@@ -18,3 +18,10 @@ run and jump with a rigged male or female anime-style character; things happenin
 - `mode:change` {mode: 'story' | 'walk'}: story lane shows a button "Dạo làng" after the reveal; character lane takes the
   camera in walk mode and gives it back (exact pose) in story mode.
 - `ctx.player` {position, active}: set by the character lane.
+
+## Added after user message (2026-12-17): hosted on a VPS, one private link for the two of them
+- Lane O: private room link, both walk together, service worker caching, every failure degrades (see lanes/O-net/BRIEF.md).
+- Lane K: high-end anime toon rendering for ORIGINAL characters + never-stuck rules (see addendum in its brief).
+- Boot is already hardened by the coordinator: each module has a 15 s timeout and is skipped on error, GLB loads time out
+  at 12 s, config.json retries 3 times then falls back, WebGL context loss is handled. Your module must not rely on another
+  module existing (check ctx fields, listen to events).

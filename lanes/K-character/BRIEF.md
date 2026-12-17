@@ -21,3 +21,27 @@ Goal: an original anime-style couple (one male, one female, user picks who to pl
 5. Mode: listen `mode:change`; in 'walk' take over the camera (camera-controls from story must be disabled by story lane on the
    same event), spawn on the plaza facing the tree; set `ctx.player`.
 Budget: ≤ 6 draw calls per character, ≤ 25k tris each, CPU ≤ 1 ms/frame for both characters.
+
+## Addendum (user, 2026-12-17): "shader, material, xịn như Genshin" because his girlfriend loves Genshin
+Target the *quality level and technique family* of modern anime action-RPG rendering, with ORIGINAL characters
+(no Genshin characters, names, outfits, logos, UI or assets — and do not mention the game in shipped UI text):
+- Custom toon shader (ShaderMaterial or onBeforeCompile on MeshToonMaterial), per material type:
+  - Body/clothes: lit/shadow split with a 2D ramp texture (warm shadow tint, not grey), soft step via `smoothstep`,
+    material ID map so cloth, leather, metal, skin get different ramps; specular highlight shapes for metal/hair (anisotropic
+    hair "angel ring" band); subtle matcap for metal trims; rim light (fresnel × depth-difference style) tinted by the
+    scene's glow colour; receive the scene's lights (tree glow, lanterns) as coloured rim/ambient.
+  - Face: SDF face-shadow map (generated texture, threshold by light angle in head space) so the face shadow is clean and
+    stylised; blush; eyes with layered iris, highlight sprites that follow the camera, eyebrows rendered through hair.
+  - Outlines: inverted-hull pass with per-vertex width (thinner at tips), coloured outline (dark warm tone of the base),
+    scaled by camera distance; disabled on tier 0.
+  - Hair/scarf/coat-tail physics: spring bones (VRM) or your own verlet chain on the fallback rig, collision with body capsules.
+  - Bloom-friendly: emissive accents (earrings, scarf embroidery) that catch the post bloom.
+- The procedural fallback must already look like a polished stylised 3D character (not a capsule man): sculpt-like
+  silhouette from lathe/tube/skinned parts, hair cards with the hair shader, real face texture from astra-local
+  (generate an original anime face texture: big eyes, front view, flat colours, transparent bg).
+- **Never get stuck** (user requirement): unstuck routine (if the capsule overlaps a collider for 0.5 s or velocity is zero
+  while input is held for 1.5 s, step out along the shortest resolve vector; failing that teleport to the last safe
+  position); respawn button "Về gốc cây"; fall below ground → respawn; out-of-bounds → gentle push back; loading the VRM
+  fails or times out (12 s) → fallback rig, game still playable; switching character mid-walk keeps position.
+Proof: before/after screenshots of the character close up (front, 3/4, back) at 1366x768 and phone portrait, the unstuck
+test (`node --test src/character/*.test.mjs`) and GPU ms with both characters on screen.
