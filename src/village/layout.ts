@@ -113,10 +113,13 @@ export function walls(anchors: THREE.Vector3[]) {
   return points;
 }
 
+export const marketFir = new THREE.Vector3(-13.3,groundHeight(-13.3,13.3),13.3);
+
 export function register(world: World, sites: Site[], parapets: THREE.Vector3[], models: Map<string,THREE.Object3D>) {
   const start = world.colliders.length;
   const previous = world.groundHeight;
   world.groundHeight = groundHeight;
+  world.addCircle(marketFir.x,marketFir.z,.69,marketFir.y+2.45,'market-fir');
   if (!world.colliders.some(item => item.kind === 'circle' && item.x === 0 && item.z === 0)) {
     world.addCircle(0, 0, .9, 8.4, 'tree');
   }

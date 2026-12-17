@@ -1,10 +1,12 @@
 import * as THREE from 'three';
 import type { Ctx, SceneModule } from '../types';
 import { buildings, library, placeCabin, square, triangles } from './architecture';
+import { baubles, complete } from './baubles';
 import { doors } from './doors';
 import { festival } from './festival';
 import { footprints, landscape } from './landscape';
 import { layout, register } from './layout';
+import { marketLights } from './marketLights';
 import { paints } from './materials';
 import { night } from './night';
 import { people, villagers } from './people';
@@ -29,13 +31,15 @@ export async function createVillage(ctx: Ctx): Promise<SceneModule> {
   const walls = square(group,maps,assets.roots.get('plaza'));
   const architecture = buildings(ctx,group,sites,maps,assets);
   const crowd = people(ctx,maps,sites,shapes);
+  const game = baubles(ctx);
+  const market = marketLights(ctx,maps,game.state);
   const details = tier>0 ? night(ctx,maps,sites,assets.roots,crowd.meshes.length>0) : undefined;
   let available = [114000,198000,448000][tier];
   function refresh(camera = ctx.camera) {
-    const figures = crowd.update(camera);
+    const figures = crowd.update(camera,ctx.uniforms.uTime.value-game.state.finished);
     details?.update(camera);
     const props = details?.mesh.visible ? triangles(details.mesh) : 0;
-    architecture.refresh(available-figures-props,camera);
+    architecture.refresh(available-figures-props-market.update(camera),camera);
   }
   const entrances = doors(ctx,group,sites,assets.roots,maps,refresh);
   const ground = landscape(tier,sites,maps);
@@ -55,6 +59,7 @@ export async function createVillage(ctx: Ctx): Promise<SceneModule> {
     available -= triangles(child)*(child===trails.tracks ? trails.tracks.instanceMatrix.count : count);
   });
   if (details) group.add(details.mesh);
+  group.add(market.mesh);
   for (const mesh of crowd.meshes) group.add(mesh);
   refresh();
   const unregister = register(ctx.world,sites,walls,assets.roots);
@@ -64,6 +69,8 @@ export async function createVillage(ctx: Ctx): Promise<SceneModule> {
     name: 'village', object: group,
     update(dt) {
       const inside = entrances.update(dt);
+      game.update(inside);
+      ground.material.uniforms.parcels.value = game.state.hung===complete ? 1+Number(game.state.paired) : 0;
       trails.update(inside);
       if (inside) return;
       refresh();
@@ -71,6 +78,7 @@ export async function createVillage(ctx: Ctx): Promise<SceneModule> {
     dispose() {
       if (sources.get(ctx.scene) === anchors) sources.delete(ctx.scene);
       crowd.dispose();
+      game.dispose();
       trails.dispose();
       details?.dispose();
       entrances.dispose();
