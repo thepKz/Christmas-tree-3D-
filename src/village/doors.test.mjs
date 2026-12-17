@@ -390,6 +390,149 @@ test('villagers: spatial carol on approach, wave, hand props, snowball flight an
   palette.dispose();
 });
 
+test('M8: X4 landing, remote landing, return to the ridge and tier gates',async run=>{
+  const {createVillage} = await import('./index.ts');
+  const {joint} = await import('./nightProps.ts');
+  const {ctx,controls} = fixture(run,1,true);
+  controls.dispose();
+  const timeout = globalThis.setTimeout;
+  run.mock.method(globalThis,'setTimeout',(func,ms)=>timeout(func,ms).unref());
+  ctx.camera.position.set(-4.65,11.48,-33.04);
+  ctx.camera.lookAt(-1.45,11.1,-34.25);
+  const low = await createVillage({...ctx,world:new World(),quality:{tier:0}});
+  assert.equal(low.object.getObjectByName('village/night'),undefined);
+  assert.equal(low.object.getObjectByName('chimneys/steam').material.uniforms.flame,undefined);
+  low.dispose();
+  const scene = await createVillage(ctx);
+  const details = scene.object.getObjectByName('village/night');
+  const frames = details.material.uniforms.frames.value;
+  const original = frames[joint.robin];
+  const landing = (time,anim,altitude,remote=false)=>{
+    ctx.uniforms.uTime.value=time;
+    const position = new THREE.Vector3(-1.45,altitude,-34.25);
+    if (remote) ctx.bus.dispatchEvent(new CustomEvent('net:partner',{detail:{position,anim}}));
+    else Object.assign(ctx.player,{position,anim});
+    scene.update(.016,time);
+    assert.equal(frames[joint.robin],original);
+    assert.ok(frames.every(matrix=>matrix.elements.every(Number.isFinite)));
+    return original.elements[13];
+  };
+  const perch = landing(0,'air',14);
+  assert.equal(landing(.15,'air',12),perch);
+  landing(.4,'land',10.95);
+  assert.ok(landing(1.2,'idle',10.95)>perch+1);
+  assert.ok(Math.abs(landing(10,'idle',10.95)-perch)<1e-5);
+  landing(11,'air',12,true);
+  landing(11.5,'idle',10.95,true);
+  assert.ok(landing(12.5,'idle',10.95,true)>perch+1);
+  landing(21,'air',1);
+  assert.ok(Math.abs(landing(22,'land',0)-perch)<1e-5);
+  assert.ok(Math.abs(landing(23,'idle',0)-perch)<1e-5);
+  scene.dispose();
+});
+
+test('M8: downhill, seated pair on the runners, hands reaching the fire',async()=>{
+  const {cast,place,choreography} = await import('./villagerMotion.ts');
+  const actors = cast(layout(1),true);
+  const riders = actors.filter(actor=>actor.part==='rider');
+  const guests = actors.filter(actor=>actor.part==='warming');
+  assert.equal(riders.length,2);
+  assert.equal(guests.length,2);
+  let height = Infinity;
+  for (const time of [1,2.5,4.5,6.28]) {
+    for (const actor of riders) place(actor,time);
+    assert.ok(riders[0].feet.y<height);
+    height = riders[0].feet.y;
+    assert.ok(Math.abs(riders[0].feet.distanceTo(riders[1].feet)-.574)<.001);
+  }
+  const {pose,palette} = choreography(4);
+  [...guests,...riders].forEach((actor,index)=>{
+    place(actor,4.5);
+    pose(actor,index,4.5,guests[0]);
+    for (const bone of [10,11]) {
+      const hand = new THREE.Matrix4().fromArray(palette.image.data,(index*20+bone)*16);
+      if (index<2) assert.ok(hand.elements[14]>.5);
+      else assert.ok(hand.elements[13]>.61);
+    }
+  });
+  assert.ok(palette.image.data.every(Number.isFinite));
+  palette.dispose();
+});
+
+test('M8: footprints use bounded storage, skip ice, teleports, air and the local VFX pass',async run=>{
+  const {landscape,footprints} = await import('./landscape.ts');
+  const {ctx,controls} = fixture(run,1);
+  controls.dispose();
+  const terrain = landscape(1,[],ctx.uniforms);
+  const traces = footprints(ctx,terrain.geometry);
+  const {tracks} = traces, count = tracks.count, store = tracks.instanceMatrix.array;
+  const step = (east,up,south)=>{
+    ctx.uniforms.uTime.value+=.23;
+    ctx.player.position.set(east,up,south);
+    traces.update(false);
+  };
+  step(0,0,21);step(0,0,21.5);
+  assert.equal(tracks.count,count+1);
+  assert.ok(Math.abs(store[count*16+3]-ctx.uniforms.uTime.value)<1e-5);
+  step(0,2,22);step(0,0,23);step(0,0,30);step(30,0,-11);step(30,0,-11.5);
+  assert.equal(tracks.count,count+1);
+  for (let index=0;index<260;index++) step(0,0,32+index%20*.5);
+  assert.equal(tracks.count,tracks.instanceMatrix.count);
+  assert.equal(tracks.instanceMatrix.array,store);
+  assert.ok(store.every(Number.isFinite));
+  traces.dispose();
+  const vfx = new THREE.Group();
+  vfx.name = 'vfx';
+  ctx.scene.add(vfx);
+  const together = footprints(ctx,terrain.geometry);
+  together.update(false);
+  ctx.player.position.z+=.6;
+  together.update(false);
+  assert.equal(together.tracks.count,count);
+  for (const south of [21,21.6]) ctx.bus.dispatchEvent(new CustomEvent('net:partner',{detail:{position:new THREE.Vector3(0,0,south)}}));
+  assert.equal(together.tracks.count,count+1);
+  together.dispose();
+  ctx.bus.dispatchEvent(new CustomEvent('net:partner',{detail:{position:new THREE.Vector3(0,0,22.2)}}));
+  assert.equal(together.tracks.count,count+1);
+});
+
+test('M8: greeting lasts 2.6 seconds, rearms only after passing and cycles distinct NFC lines',async run=>{
+  const {greeting} = await import('./greeting.ts');
+  const {ctx,controls} = fixture(run,1);
+  controls.dispose();
+  const phrases = [];
+  const previous = globalThis.getComputedStyle;
+  globalThis.getComputedStyle = ()=>({getPropertyValue:()=> 'sans-serif'});
+  run.after(()=>{ if (previous) globalThis.getComputedStyle=previous; else delete globalThis.getComputedStyle; });
+  run.mock.method(Control.prototype,'getContext',()=>({
+    measureText:()=>({actualBoundingBoxAscent:30,actualBoundingBoxDescent:7}),fillText:line=>phrases.push(line),
+  }));
+  ctx.config.villageGreetings = [' Chào bạn! ','Chào bạn!'.normalize('NFD'),'Ấm quá!',null,''];
+  const hello = greeting(ctx);
+  assert.deepEqual(phrases,['Chào bạn!','Ấm quá!']);
+  const cast = [{part:'singer',scale:1,feet:new THREE.Vector3()}];
+  ctx.camera.position.set(0,1.5,5);
+  ctx.camera.lookAt(0,1.25,0);
+  ctx.camera.updateMatrixWorld();
+  const contact = new THREE.InstancedMesh(new THREE.PlaneGeometry(),new THREE.MeshBasicMaterial(),1);
+  function say(time,distance=2) {
+    contact.count=0;
+    ctx.player.position.z=distance;
+    ctx.uniforms.uTime.value=time;
+    hello.update(cast,1,ctx.camera,contact);
+    return contact.count ? contact.instanceMatrix.array[15]-2 : -1;
+  }
+  assert.equal(say(0),0);
+  assert.equal(say(2.58),0);
+  assert.equal(say(2.61),-1);
+  assert.equal(say(7),-1);
+  assert.equal(say(8,6),-1);
+  assert.equal(say(9),1);
+  assert.equal(say(15,6),-1);
+  assert.equal(say(16),0);
+  hello.dispose();
+});
+
 for (const real of [true,false]) test(`village budgets, ${real ? 'Blender' : 'fallback'}`,{
   skip:real && !existsSync(folder+'/houses.glb'),
 },async run => {

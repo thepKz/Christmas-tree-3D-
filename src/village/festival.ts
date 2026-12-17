@@ -3,16 +3,18 @@ import type { Tier } from '../types';
 import type { Anchors } from './architecture';
 import { Batch } from './batch';
 import { cottageShape } from './craft';
-import type { Site } from './layout';
+import { hearth, pond, type Site } from './layout';
 import { haze, type Paints } from './materials';
 
 interface Flare { point: THREE.Vector3; size: number; tint: number }
 
 function billboards(points: Flare[], maps: Paints, vapour: boolean) {
+  const billow = vapour && !!maps.flame;
   const material = new THREE.ShaderMaterial({
-    uniforms: maps, defines: vapour ? { VAPOUR: 1 } : {},
+    uniforms: maps, defines: billow ? { BILLOW: 1 } : vapour ? { VAPOUR: 1 } : {},
     transparent: true, depthWrite: false, blending: vapour ? THREE.NormalBlending : THREE.AdditiveBlending,
     vertexShader: `
+      uniform float uTime, uWind;
       varying vec2 local;
       varying vec3 tint;
       varying float fade, phase;
@@ -24,7 +26,25 @@ function billboards(points: Flare[], maps: Paints, vapour: boolean) {
         local = uv;
         tint = instanceColor;
         vec4 center = viewMatrix * vec4(point,1.);
-        #ifdef VAPOUR
+        #ifdef BILLOW
+          float layer = instanceMatrix[1].y;
+          fade = 1.-smoothstep(30.,52.,range);
+          if (layer < 0.) {
+            phase = -1.;
+            center.xy += vec2(position.x*.86,position.y*(1.+.057*sin(9.*uTime)))*size;
+          } else {
+            float age = fract(layer + uTime*(size<2. ? .59 : .255) + phase*.13);
+            age *= .66+.34*age;
+            float gust = (.17+.51*uWind)*age*age;
+            float curl = .049*age*sin(phase+10.*age-1.6*uTime);
+            vec3 drift = vec3(gust+curl,age,.36*gust-curl);
+            center = viewMatrix*vec4(point+size*drift,1.);
+            center.xy += position.xy*size*(.125+.45*age);
+            fade *= smoothstep(0.,.035,age)*(1.-smoothstep(.09,.98,age));
+            phase = age;
+          }
+          if (fade<=0.) { gl_Position = vec4(2.,2.,2.,1.); return; }
+        #elif defined(VAPOUR)
           fade = 1.-smoothstep(27.,46.,range);
           center.xy += vec2(position.x*.81,uv.y)*size;
         #else
@@ -34,13 +54,28 @@ function billboards(points: Flare[], maps: Paints, vapour: boolean) {
         gl_Position = projectionMatrix * center;
       }`,
     fragmentShader: `
-      uniform sampler2D snow;
+      uniform sampler2D snow, flame;
       uniform float uTime, uReveal, uWind;
       varying vec2 local;
       varying vec3 tint;
       varying float fade, phase;
       void main() {
-        #ifdef VAPOUR
+        #ifdef BILLOW
+          if (phase<0.) {
+            vec2 flameUV = local;
+            flameUV.x += local.y*.046*sin(12.*local.y-6.*uTime);
+            vec3 fire = texture2D(flame,flameUV).rgb;
+            float glow = smoothstep(.002,.35,fire.r);
+            gl_FragColor = vec4((fire*vec3(4.6,2.8,1.6)+vec3(.18,.013,0.))*(.35+.65*uReveal),glow*fade);
+          } else {
+            vec2 drift = local*.31+vec2(phase,-uTime*.15);
+            float noise = texture2D(snow,drift).r;
+            float edge = length(local-.5)+.125*(noise-.68);
+            float soft = 1.-smoothstep(.01,.5,edge);
+            vec3 smoke = mix(tint*.49,tint,noise*.65+phase*.26);
+            gl_FragColor = vec4(smoke,.41*fade*soft*(.42+.8*noise));
+          }
+        #elif defined(VAPOUR)
           float height = local.y;
           vec2 flow = vec2(local.x*.55+phase,height-uTime*.246);
           float roll = texture2D(snow,flow).r-.73;
@@ -64,12 +99,19 @@ function billboards(points: Flare[], maps: Paints, vapour: boolean) {
         #include <colorspace_fragment>
       }`,
   });
-  const mesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(),material,points.length);
+  const layers = billow ? 10 : 1;
+  const mesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(),material,points.length*layers);
   mesh.name = vapour ? 'chimneys/steam' : 'lanterns/glints';
-  points.forEach(({point,size,tint},index) => {
-    mesh.setMatrixAt(index,new THREE.Matrix4().makeScale(size,size,size).setPosition(point));
-    mesh.setColorAt(index,new THREE.Color(tint));
-  });
+  mesh.count = 0;
+  const frame = new THREE.Matrix4(), colour = new THREE.Color();
+  for (const {point,size,tint} of points) {
+    const fire = size<0;
+    for (let index=0;index<(fire ? 1 : layers);index++) {
+      frame.makeScale(Math.abs(size),fire ? -1 : index/layers,size).setPosition(point);
+      mesh.setMatrixAt(mesh.count,frame);
+      mesh.setColorAt(mesh.count++,colour.setHex(tint));
+    }
+  }
   return mesh;
 }
 
@@ -172,6 +214,12 @@ function lantern(batch: Batch, center: THREE.Vector3, yaw: number) {
   batch.frame.identity();
 }
 
+export function rinkLight(index: number) {
+  const along = index/18;
+  const up = 2.94-2.83*along*(1-along)-(index%3===0 ? .11 : 0);
+  return new THREE.Vector3(pond.x+11.2*(along-.5),up,pond.y-5.9);
+}
+
 export function festival(tier: Tier, sites: Site[], anchors: Map<string, Anchors>, maps: Paints) {
   const sparks: Flare[] = [], plumes: Flare[] = [];
   const rig = new Batch();
@@ -253,6 +301,15 @@ export function festival(tier: Tier, sites: Site[], anchors: Map<string, Anchors
     if (!smoke.length && stall) smoke.push(new THREE.Vector3(0,1.54,.73));
     if (kind === 'cabin') smoke.push(anchors.has(kind) ? new THREE.Vector3(1.573,6.179,-1.463) : chimney);
     for (const point of smoke) plumes.push({point:transform(point),size:stall ? 1.08 : 3.74,tint:stall ? 0xffdbb1 : 0xbad0eb});
+  }
+  if (tier>0) {
+    const core = hearth.clone();
+    core.y += .57;
+    sparks.push({point:core,size:3.8,tint:0xff7022});
+    plumes.push({point:core,size:2.65,tint:0xc2a8a2},{point:core,size:-1.18,tint:0xffbb51});
+    for (let index=0;index<=18;index++) {
+      sparks.push({point:rinkLight(index),size:index%3===0 ? 1.52:.86,tint:index%3===0 ? 0xffab45:0x83ede7});
+    }
   }
   const wires = new THREE.Mesh(rig.build(),decorations(maps));
   wires.name = 'garlands/stars';

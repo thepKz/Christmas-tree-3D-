@@ -150,6 +150,7 @@ export function buildings(ctx: Ctx, group: THREE.Group, sites: Site[], maps: Pai
       entries.push({site,full,proxy,reach,bounds,distance:0});
     }
   }
+  const cutoff = [45,58,68][tier];
   let lastBudget = -1;
   const last = new THREE.Vector3(Infinity,0,0);
   const projection = new THREE.Matrix4(), previous = new THREE.Matrix4();
@@ -167,8 +168,15 @@ export function buildings(ctx: Ctx, group: THREE.Group, sites: Site[], maps: Pai
     for (const entry of entries) {
       entry.distance = frustum.intersectsSphere(entry.bounds) ? eye.distanceTo(entry.site.center) : Infinity;
     }
-    entries.sort((first,second) => first.distance - second.distance);
-    const cutoff = [45,58,68][tier];
+    for (let index=1;index<entries.length;index++) {
+      const entry = entries[index];
+      let slot = index;
+      while (slot>0 && entries[slot-1].distance>entry.distance) {
+        entries[slot] = entries[slot-1];
+        slot--;
+      }
+      entries[slot] = entry;
+    }
     for (const entry of entries) {
       if (entry.distance >= cutoff) break;
       const cost = triangles(entry.proxy);

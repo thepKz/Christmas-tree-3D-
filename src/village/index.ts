@@ -6,6 +6,7 @@ import { festival } from './festival';
 import { footprints, landscape } from './landscape';
 import { layout, register } from './layout';
 import { paints } from './materials';
+import { night } from './night';
 import { people, villagers } from './people';
 
 export async function createVillage(ctx: Ctx): Promise<SceneModule> {
@@ -17,16 +18,25 @@ export async function createVillage(ctx: Ctx): Promise<SceneModule> {
   const walls = square(group,maps,assets.roots.get('plaza'));
   const architecture = buildings(ctx,group,sites,maps,assets);
   const crowd = people(ctx,maps,sites,shapes);
+  const details = tier>0 ? night(ctx,maps,sites,assets.roots,crowd.meshes.length>0) : undefined;
   let available = [114000,198000,448000][tier];
   function refresh(camera = ctx.camera) {
-    architecture.refresh(available-crowd.update(camera),camera);
+    const figures = crowd.update(camera);
+    details?.update(camera);
+    const props = details?.mesh.visible ? triangles(details.mesh) : 0;
+    architecture.refresh(available-figures-props,camera);
   }
   const entrances = doors(ctx,group,sites,assets.roots,maps,refresh);
-  group.add(landscape(tier,sites,maps),footprints(tier),
+  const ground = landscape(tier,sites,maps);
+  const trails = footprints(ctx,ground.geometry);
+  group.add(ground,trails.tracks,
     ...festival(tier,assets.west ? sites.filter(site=>site.kind!=='cabin') : sites,architecture.anchors,maps));
   group.traverse(child => {
-    if (child instanceof THREE.Mesh) available -= triangles(child) * (child instanceof THREE.InstancedMesh ? child.count : 1);
+    if (!(child instanceof THREE.Mesh)) return;
+    const count = child instanceof THREE.InstancedMesh ? child.count : 1;
+    available -= triangles(child)*(child===trails.tracks ? trails.tracks.instanceMatrix.count : count);
   });
+  if (details) group.add(details.mesh);
   for (const mesh of crowd.meshes) group.add(mesh);
   refresh();
   const unregister = register(ctx.world,sites,walls,assets.roots);
@@ -34,10 +44,15 @@ export async function createVillage(ctx: Ctx): Promise<SceneModule> {
   return {
     name: 'village', object: group,
     update(dt) {
-      if (entrances.update(dt)) return;
+      const inside = entrances.update(dt);
+      trails.update(inside);
+      if (inside) return;
       refresh();
     },
     dispose() {
+      crowd.dispose();
+      trails.dispose();
+      details?.dispose();
       entrances.dispose();
       restoreCabin?.();
       unregister();

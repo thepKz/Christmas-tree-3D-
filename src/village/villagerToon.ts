@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { pond } from './layout';
+import { hearth, pond } from './layout';
 import { haze, type Paints } from './materials';
 
 const coats = [0x9d2646,0x164f50,0x2a4678,0x288589,0xc65232,0x764374,0xb92d49,0x154261,
@@ -10,8 +10,8 @@ export function villagerToon(maps: Paints, palette: THREE.DataTexture, mirror=fa
   return new THREE.ShaderMaterial({
     uniforms: { uTime: maps.uTime, uReveal: maps.uReveal, knit: maps.knit, bones:{ value:palette },
       coats:{ value:coats.map(colour=>new THREE.Color(colour)) },
-      scarves:{ value:scarves.map(colour=>new THREE.Color(colour)) }, pond:{ value:pond } },
-    defines: mirror ? { MIRROR:1 } : {},
+      scarves:{ value:scarves.map(colour=>new THREE.Color(colour)) }, pond:{ value:pond }, hearth:{ value:hearth } },
+    defines: { ...(mirror && { MIRROR:1 }), ...(maps.flame && { FIRESIDE:1 }) },
     transparent:mirror, depthWrite:!mirror, side:mirror ? THREE.BackSide : THREE.FrontSide,
     vertexShader: `
       uniform sampler2D bones;
@@ -61,6 +61,7 @@ export function villagerToon(maps: Paints, palette: THREE.DataTexture, mirror=fa
       uniform sampler2D knit;
       uniform float uTime, uReveal;
       uniform vec4 pond;
+      uniform vec3 hearth;
       varying vec3 point, facing, rest, base;
       varying vec2 stitch;
       flat varying int dye, costume;
@@ -129,6 +130,12 @@ export function villagerToon(maps: Paints, palette: THREE.DataTexture, mirror=fa
         float edge = smoothstep(0.,.013,fwidth(point.z));
         colour += (.054+colour)*glow*(.15+.21*warm)*(dye==8 ? .19 : 1.);
         colour += (moon+glow*(.51+warm*1.32))*fresnel*(.29+.28*edge)*(dye==8 || dye==7 ? .25 : .78);
+        #ifdef FIRESIDE
+          vec3 heat = hearth + vec3(0.,.65,0.) - point;
+          float bounce = max(.0,dot(normalDir,normalize(heat)));
+          colour += (.11+paint)*vec3(1.,.37,.083)*(.15+bounce)*(.94+.1*sin(uTime*9.))
+            * (1.-smoothstep(.2,2.5,dot(heat,heat)))*uReveal;
+        #endif
         colour = min(colour,vec3(1.));
         if (dye == 11) colour = vec3(1.,.49,.129)*(2.65+1.3*uReveal+.43*sin(uTime*2.));
         #ifdef MIRROR

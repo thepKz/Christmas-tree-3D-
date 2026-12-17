@@ -5,7 +5,8 @@ export async function paints(ctx: Ctx) {
   const loader = new THREE.TextureLoader();
   const textures: Record<string, THREE.IUniform<THREE.Texture>> = {};
   const colours = { cobbles: 0x918e8c, snow: 0xe5ebfa, timber: 0xb28463, window: 0xffad5e, wreath: 0x143628, ice: 0x284a66,
-    'fir-rope': 0x123d32, 'lantern-silk': 0xffbf6d, knit: 0x945463 };
+    'fir-rope': 0x123d32, 'lantern-silk': 0xffbf6d, knit: 0x945463,
+    ...(ctx.quality.tier>0 && { flame: 0x000000 }) };
   await Promise.all(Object.entries(colours).map(async ([key, colour]) => {
     const pixel = new THREE.DataTexture(new Uint8Array([colour >> 16, colour >> 8, colour, key === 'wreath' ? 0 : 255]), 1, 1);
     const texture = await Promise.race([
@@ -14,7 +15,7 @@ export async function paints(ctx: Ctx) {
     ]);
     texture.colorSpace = THREE.SRGBColorSpace;
     if (key === 'fir-rope') texture.wrapS = THREE.RepeatWrapping;
-    else if (!['window','wreath','lantern-silk'].includes(key)) texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+    else if (!['window','wreath','lantern-silk','flame'].includes(key)) texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
     texture.anisotropy = [1, 2, 4][ctx.quality.tier];
     texture.needsUpdate = true;
     textures[key] = { value: texture };
@@ -35,7 +36,7 @@ export function facade(maps: Paints, simple = false, surface?: THREE.MeshStandar
   return new THREE.ShaderMaterial({
     uniforms: { ...maps, atlas: { value: surface?.map ?? null }, relief: { value: surface?.normalMap ?? null },
       glass: { value: glass ?? null } },
-    defines: { ...(simple && { DISTANT: 1 }), ...(!simple && surface?.normalMap && { RELIEF: 1 }) },
+    defines: { ...(maps.flame ? {} : { QUIET: 1 }), ...(simple && { DISTANT: 1 }), ...(!simple && surface?.normalMap && { RELIEF: 1 }) },
     vertexShader: `
       attribute vec4 paint;
       varying vec4 finish;
@@ -116,15 +117,23 @@ export function facade(maps: Paints, simple = false, surface?: THREE.MeshStandar
               if (max(pane.x,pane.y) <= 1.01) {
                 vec2 edge = min(pane,1.-pane);
                 float clear = smoothstep(.0,.075,min(edge.x,edge.y));
-                float moment = mod(uTime+seed*4.3+dot(direction.xz,vec2(7.,13.)),23.);
+                #ifndef QUIET
+                float room = seed*4.3+dot(direction.xz,vec2(7.,13.))+step(2.8,place.y)*8.9;
+                float moment = mod(uTime+room,23.);
                 float near = smoothstep(1.,4.1,moment)*(1.-smoothstep(7.,10.,moment));
-                float separation = .64-.48*near;
+                float separation = .65-.49*near;
+                float pass = smoothstep(11.,18.,moment);
+                float visitor = silhouette(pane-vec2(-.26+1.52*pass,.022*sin(8.*moment)),.054);
                 float sway = .016*sin(2.3*moment);
                 float couple = max(silhouette(pane-vec2(.5-separation,.045+sway),.067+sway),
                                    silhouette(pane-vec2(.5+separation,-.02-sway),-.065));
-                float drape = 1.-smoothstep(.086,.142,edge.x+.057*sin(pane.y*5.));
-                colour *= .76+.24*clear-.81*near*couple*clear;
-                colour *= 1.-drape*vec3(.29,.49,.55)*(.8+.2*cos(145.*edge.x));
+                float movement = max(near*couple,visitor*step(0.,cos(room)));
+                float folds = edge.x+.09*sin(pane.y*4.4)-.012*sin(1.5*uTime+room+pane.y*3.);
+                float drape = 1.-smoothstep(.122,.144,folds);
+                colour *= .76+.24*clear-.82*movement*clear*(1.-.9*drape);
+                colour *= 1.-drape*vec3(.38,.72,.77)*(.81+.19*cos(108.*folds));
+                colour += vec3(.34,.15,.037)*drape*(1.-smoothstep(.009,.015,abs(folds-.107)));
+                #endif
                 colour += (1.-clear)*vec3(.047,.09,.165);
               }
             }

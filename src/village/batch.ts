@@ -56,6 +56,8 @@ export class Batch {
     this.append(cube, local.premultiply(this.frame), colour);
   }
 
+  get indexCount() { return this.indices.length; }
+
   build() {
     const geometry = new THREE.BufferGeometry();
     geometry.setIndex(this.indices);
