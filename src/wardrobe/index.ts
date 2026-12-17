@@ -168,7 +168,8 @@ export async function createWardrobe(ctx: Ctx): Promise<SceneModule> {
         const flyer = !dressed?.wings || !lift.outside ? null : localActor ? (flying ? player : null) : remoteAir;
         const {roll,beat} = banks[who](dt,flyer,reduced.matches);
         const root = actorRoots[who];
-        if (root) root.rotation.z = flyer ? roll*.64 : 0;
+        const tilt = flyer ? roll*.64 : 0;
+        if (root && root.rotation.z !== tilt) root.rotation.z = tilt;
         dressed?.animate(dt,!!flyer || editing===who,reduced.matches,roll,beat);
         const draw = localActor ? glide.draw : second.update;
         draw(flyer,characters[who]?.look?.wings ?? 'none',reduced.matches,dressed?.pair,localActor ? undefined : root);

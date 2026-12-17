@@ -1,4 +1,4 @@
-import { Vector3 } from 'three';
+import { Vector2, Vector3 } from 'three';
 import type { Ctx } from '../types';
 import { cleanText, filters, type Activity, type Filter, type Pair } from '../../server/social-rules';
 import type { VoiceState } from './audio';
@@ -110,6 +110,7 @@ function speaker(parent: HTMLElement, mine: boolean, ctx: Ctx, still: boolean) {
   const stack = element(parent, 'div', `qs-stack ${mine ? 'qs-mine' : ''}`);
   const lines: { node: HTMLElement; ink: HTMLElement; rest: HTMLElement; start: number; glyphs: string[]; shown: number; role: string }[] = [];
   const point = new Vector3();
+  const viewport = new Vector2();
   const segmenter = typeof Intl.Segmenter === 'function' && new Intl.Segmenter('vi');
   return {
     say(text: string, role: string) {
@@ -126,11 +127,13 @@ function speaker(parent: HTMLElement, mine: boolean, ctx: Ctx, still: boolean) {
       while (lines.length && time - lines[0].start >= 6.45) lines.shift()!.node.remove();
       if (!lines.length) return;
       point.copy(head).project(ctx.camera);
-      stack.hidden = Math.abs(point.z) > 1 || Math.abs(point.x) > 1.1 || Math.abs(point.y) > 1.25;
-      if (stack.hidden) return;
-      const headX = Math.round((point.x + 1) * innerWidth / 2);
+      const hidden = Math.abs(point.z) > 1 || Math.abs(point.x) > 1.1 || Math.abs(point.y) > 1.25;
+      if (stack.hidden !== hidden) stack.hidden = hidden;
+      if (hidden) return;
+      const { width, height } = ctx.renderer.getSize(viewport);
+      const headX = Math.round((point.x + 1) * width / 2);
       stack.style.setProperty('--head-x', `${headX}px`);
-      stack.style.setProperty('--head-y', `${Math.round((1 - point.y) * innerHeight / 2)}px`);
+      stack.style.setProperty('--head-y', `${Math.round((1 - point.y) * height / 2)}px`);
       for (const line of lines) {
         const age = time - line.start;
         const count = still ? line.glyphs.length : Math.min(line.glyphs.length, 1 + Math.floor(age * Math.max(32, line.glyphs.length / 2.2)));

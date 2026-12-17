@@ -10,8 +10,10 @@ const { clamp, damp, smoothstep } = MathUtils;
 const fuel = 5.5, gravity = 17.8, radius = 70;
 
 export function banking() {
+  const level = { roll: 0, beat: 0 };
   let last: number | undefined, roll = 0, beat = 0;
   return (dt: number, flyer: Pick<Partner,'yaw'|'velocity'> | null, reduced: boolean) => {
+    if (!flyer && last === undefined && !roll && !beat) return level;
     const yaw = flyer?.yaw;
     const turn = last===undefined || yaw===undefined ? 0 : yaw-last;
     last = yaw;

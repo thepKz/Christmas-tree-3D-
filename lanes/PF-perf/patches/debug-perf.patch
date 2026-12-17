@@ -1,0 +1,12 @@
+diff --git a/src/main.ts b/src/main.ts
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -5,3 +5,4 @@
+ import { detectQuality, DPR_CAP, AdaptiveScale, GpuTimer } from './core/quality';
+ import { PerfOverlay } from './core/perf';
++import { measureUpdates } from '../lanes/PF-perf/updates';
+ import { World } from './core/world';
+@@ -131,2 +132,3 @@
+   const perf = new PerfOverlay(renderer, quality);
++  if (new URLSearchParams(location.search).get('debug') === 'perf') measureUpdates(modules, post, perf);
+   const adaptive = new AdaptiveScale(quality);
