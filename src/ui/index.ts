@@ -4,6 +4,7 @@ import { characterNames } from '../story/names';
 import { mountPrompts } from './prompts';
 import { firstSteps } from './firstSteps';
 import { cameraTool } from './camera';
+import { settingsSheet } from './settings';
 import './feedback';
 
 function closeMenuFirst(event: KeyboardEvent) {
@@ -45,11 +46,7 @@ export async function createWalkHud(ctx: Ctx): Promise<SceneModule> {
   const hints = firstSteps(ctx, controls, signal);
   const tools = document.createElement('div');
   tools.className = 'winter-tools';
-  tools.innerHTML = '<button type="button" class="winter-replay">Xem lại hướng dẫn</button>';
-  tools.querySelector('button')!.onclick = () => {
-    hints.replay();
-    menu.focus({ preventScroll: true });
-  };
+  settingsSheet(ctx, tools, menu, hints.replay, signal);
   ctx.canvas.addEventListener('touchend', event => {
     if (event.cancelable && document.querySelector('.memories-view[open][data-projecting]')) event.preventDefault();
   }, { passive: false, signal });
