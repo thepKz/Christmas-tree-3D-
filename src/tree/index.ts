@@ -1,15 +1,43 @@
-// STUB (lane A replaces): stacked cones following profile.ts.
 import * as THREE from 'three';
 import type { Ctx, SceneModule } from '../types';
-import { TREE_HEIGHT, TRUNK_HEIGHT, radiusAt } from './profile';
+import { foldedSprig, needles } from './foliage';
+import { grow } from './growth';
+import { firMaterial } from './shading';
 
-export async function createTree(_ctx: Ctx): Promise<SceneModule> {
-  const g = new THREE.Group();
-  const pts: THREE.Vector2[] = [];
-  for (let i = 0; i <= 40; i++) { const y = TRUNK_HEIGHT + (i / 40) * (TREE_HEIGHT - TRUNK_HEIGHT); pts.push(new THREE.Vector2(radiusAt(y) * 0.96, y)); }
-  const cone = new THREE.Mesh(new THREE.LatheGeometry(pts, 48), new THREE.MeshStandardMaterial({ color: '#123D32', roughness: 0.8, side: THREE.DoubleSide }));
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.13, TRUNK_HEIGHT + 0.2), new THREE.MeshStandardMaterial({ color: '#4a3020' }));
-  trunk.position.y = TRUNK_HEIGHT / 2;
-  g.add(cone, trunk);
-  return { name: 'tree', object: g };
+export async function createTree(ctx: Ctx): Promise<SceneModule> {
+  const tier = ctx.quality.tier;
+  const loader = new THREE.TextureLoader().setPath(`${ctx.base}textures/tree/`);
+  const maps = ['bark.webp', 'bark-n.webp', 'fir.webp'].map(file => loader.loadAsync(file));
+  const { wood, snow, sprays, shoots, tufts } = grow(tier, ctx.config.memories.length);
+  const [bark, normal, atlas] = await Promise.all(maps);
+  bark.colorSpace = atlas.colorSpace = THREE.SRGBColorSpace;
+  bark.wrapS = bark.wrapT = normal.wrapS = normal.wrapT = THREE.RepeatWrapping;
+  atlas.anisotropy = [1, 2, 4][tier];
+  const timber = firMaterial(ctx, { map: bark, normalMap: normal, normalScale: new THREE.Vector2(0.73, 0.73) });
+  const powder = firMaterial(ctx, { color: '#e3eefb', roughness: 0.96 });
+  powder.defines = { ...powder.defines, FIR_SNOW: 1 };
+  const leaves = firMaterial(ctx, { map: atlas, side: THREE.DoubleSide, alphaTest: 0.4 });
+  const tips = firMaterial(ctx, { side: THREE.DoubleSide });
+  leaves.defines = { ...leaves.defines, FIR_NEEDLES: 1 };
+  tips.defines = { ...tips.defines, FIR_NEEDLES: 1 };
+  const meshes = [
+    new THREE.Mesh(wood.geometry(), timber),
+    new THREE.Mesh(snow.geometry(), powder),
+    tufts.mesh(needles(tier), tips),
+    sprays.mesh(foldedSprig(tier, false), leaves),
+    shoots.mesh(foldedSprig(tier, true), leaves),
+  ];
+  const tree = new THREE.Group();
+  tree.add(...meshes);
+  return {
+    name: 'tree', object: tree,
+    dispose() {
+      for (const mesh of meshes) {
+        if (mesh instanceof THREE.InstancedMesh) mesh.dispose();
+        mesh.geometry.dispose();
+      }
+      for (const material of [timber, powder, leaves, tips]) material.dispose();
+      for (const texture of [bark, normal, atlas]) texture.dispose();
+    },
+  };
 }
