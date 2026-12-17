@@ -12,7 +12,8 @@ export function lampAt(point: THREE.Vector3, buffer: number[]) {
   const turn = Math.round((point.y - first) * GARLAND_TURNS / rise - angle);
   const progress = THREE.MathUtils.clamp((turn + angle) / GARLAND_TURNS, 0, 1);
   garlandPoint(progress, bulb);
-  buffer.push(bulb.x, bulb.y, bulb.z, progress);
+  const arcFraction = progress * (2 - progress);
+  buffer.push(bulb.x, bulb.y, bulb.z, arcFraction);
 }
 
 export function seeded(seed: number) {
@@ -49,7 +50,7 @@ export function foldedSprig(tier: Tier, narrow: boolean) {
   const half = (narrow ? 144 : 368) / 1024;
   for (let row = 0; row <= rows; row++) {
     const along = row / rows;
-    const trim = row === rows && rows > 1 ? (narrow ? 0.8 : 0.54) : 1;
+    const trim = row === rows ? (narrow ? 0.8 : 0.59) : 1;
     const tint = 0.57 + along * 0.49;
     for (const side of [-1, 0, 1]) {
       const edge = side * trim;
