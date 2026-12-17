@@ -1,5 +1,5 @@
 import { Box3, Color, Group, LoadingManager, MathUtils, Mesh, Vector3, Vector4 } from 'three';
-import type { Material, SkinnedMesh } from 'three';
+import type { ShaderMaterial, SkinnedMesh, Texture } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { Ctx } from '../../types';
 import { joints, type Bones, type Character, type Rig } from '../rig';
@@ -10,9 +10,11 @@ type Vrm = Avatar & {
   lookAt?: { autoUpdate: boolean; yaw: number; pitch: number };
   expressionManager?: { expressionMap: Record<string, unknown>; setValue(name: string, value: number): void };
 };
-type Toon = Material & {
+type Toon = ShaderMaterial & {
   isMToonMaterial?: boolean; isOutline: boolean; outlineWidthFactor: number;
-  shadeColorFactor: Color; parametricRimColorFactor: Color; rimLightingMixFactor: number;
+  ignoreVertexColor: boolean; outlineWidthMode: string;
+  map: Texture | null; shadeMultiplyTexture: Texture | null;
+  shadeColorFactor: Color; parametricRimColorFactor: Color;
 };
 export type Mood = 'neutral' | 'happy' | 'surprised' | 'shy';
 export interface VrmRig extends Rig {
@@ -23,15 +25,31 @@ export interface VrmRig extends Rig {
   blink(): void;
 }
 
+function finish(material: Toon, name: string) {
+  if (material.vertexColors && material.userData.useVertexTint === true) {
+    material.ignoreVertexColor = false;
+    material.fragmentShader = material.fragmentShader.replaceAll('*= vColor;', '*= vColor.rgb;');
+  }
+  if (/eye|brow|lash|iris|pupil|mouth|teeth|lip|瞳|眉|口/i.test(name)) return 0;
+  const hair = /hair|bang|fringe|髪/i.test(name);
+  const skin = !hair && /face|skin|肌|顔/i.test(name);
+  if (skin) {
+    material.shadeMultiplyTexture ??= material.map;
+  } else if (!material.shadeMultiplyTexture || material.shadeMultiplyTexture.source === material.map?.source) {
+    material.shadeColorFactor.multiply(new Color('#ffe1ce')).lerp(new Color('#704050'), .09);
+  }
+  return skin ? .32 : hair ? 1 : .72;
+}
+
 function surface(scene: Group, ctx?: Scene) {
-  const materials = new Set<Toon>();
+  const materials = new Map<Toon, string>();
   let calls = 0, triangles = 0, outlines = 0, extra = 0;
   scene.traverseVisible(mesh => {
     if (!(mesh instanceof Mesh)) return;
     const { geometry, material } = mesh;
     function count(pass: Toon, vertices: number) {
       if (!pass?.visible) return;
-      if (pass.isMToonMaterial) materials.add(pass);
+      if (pass.isMToonMaterial) materials.set(pass, pass.name || mesh.name);
       if (pass.isOutline) { outlines++; extra += vertices / 3; }
       else { calls++; triangles += vertices / 3; }
     }
@@ -42,12 +60,10 @@ function surface(scene: Group, ctx?: Scene) {
   const tier = ctx?.quality.tier ?? 2;
   const ink = tier > 0 && calls + outlines <= 5 && triangles + extra <= 24998;
   const bronze = new Color('#ebaa68').multiplyScalar(.26);
-  const shade = new Color('#ffe1ce');
-  const passes = Array.from(materials, material => {
+  const passes = Array.from(materials, ([material, name]) => {
     if (material.isOutline) material.visible = ink;
-    material.shadeColorFactor.multiply(shade).lerp(new Color('#704050'), .09);
-    material.rimLightingMixFactor = .48;
-    return { material, rim: material.parametricRimColorFactor.clone(), width: material.outlineWidthFactor };
+    const warmth = finish(material, name);
+    return { material, warmth, rim: material.parametricRimColorFactor.clone(), width: material.outlineWidthFactor };
   });
   const eye = new Vector3();
   return {
@@ -55,10 +71,14 @@ function surface(scene: Group, ctx?: Scene) {
     light(bones: Bones) {
       const reveal = ctx?.uniforms.uReveal.value ?? 1;
       const distance = ctx ? bones.head.getWorldPosition(eye).distanceTo(ctx.camera.position) : 3;
-      const fade = 1 - MathUtils.smoothstep(distance, 3.6, 9);
-      for (const { material, rim, width } of passes) {
-        material.parametricRimColorFactor.copy(rim).lerp(bronze, .19 + reveal * .48);
-        if (material.isOutline && ink) material.outlineWidthFactor = width * fade * (tier === 1 ? .72 : .88);
+      const fade = (1 - MathUtils.smoothstep(distance, 3.6, 9)) * (tier === 1 ? .72 : .88);
+      const framing = distance * Math.tan(MathUtils.degToRad(ctx?.camera.fov ?? 42) * .5);
+      for (const { material, rim, width, warmth } of passes) {
+        if (warmth) material.parametricRimColorFactor.copy(rim).lerp(bronze, warmth * (.19 + reveal * .48));
+        if (material.isOutline && ink) {
+          const limit = material.outlineWidthMode === 'worldCoordinates' ? framing * .004 : .003;
+          material.outlineWidthFactor = Math.min(width, limit) * fade;
+        }
       }
     },
   };
@@ -97,11 +117,18 @@ function expressionDriver(vrm: Vrm, input: Vector4) {
   };
 }
 
+function validHeader(buffer: ArrayBuffer) {
+  if (buffer.byteLength < 24) return false;
+  const header = new DataView(buffer);
+  const jsonLength = header.getUint32(12, true);
+  return header.getUint32(0, true) === 0x46546c67 && header.getUint32(4, true) === 2 &&
+    header.getUint32(8, true) === buffer.byteLength && header.getUint32(16, true) === 0x4e4f534a &&
+    jsonLength > 0 && jsonLength % 4 === 0 && jsonLength <= buffer.byteLength - 20;
+}
+
 export async function parseVrm(buffer: ArrayBuffer, who: Character, ctx?: Scene, signal?: AbortSignal): Promise<VrmRig> {
   signal?.throwIfAborted();
-  const header = new DataView(buffer);
-  if (buffer.byteLength < 20 || header.getUint32(0, true) !== 0x46546c67 || header.getUint32(4, true) !== 2 ||
-      header.getUint32(8, true) !== buffer.byteLength) throw new Error('Tệp VRM không hợp lệ.');
+  if (!validHeader(buffer)) throw new Error('Tệp VRM không hợp lệ.');
   const [{ VRMLoaderPlugin, VRMUtils }, { MeshoptDecoder }] = await Promise.all([
     import('../vendor/three-vrm-3.6.1/lib/three-vrm.module.min.js'),
     import('three/addons/libs/meshopt_decoder.module.js'),
@@ -156,17 +183,24 @@ export async function parseVrm(buffer: ArrayBuffer, who: Character, ctx?: Scene,
 }
 
 export async function loadVrmCharacter(who: Character, ctx?: Scene, signal?: AbortSignal): Promise<VrmRig | null> {
+  function fallback(reason: string) {
+    console.info(`[VRM] ${who}.vrm: ${reason}. Dùng nhân vật dự phòng.`);
+    return null;
+  }
   try {
     signal?.throwIfAborted();
     const response = await fetch(`${ctx?.base ?? './'}characters/vrm/${who}.vrm`, { signal });
     signal?.throwIfAborted();
-    if (!response.ok || response.headers.get('content-type')?.includes('text/html')) return null;
+    if (!response.ok || response.status === 206) return fallback(`HTTP ${response.status}`);
+    const type = response.headers.get('content-type')?.split(';', 1)[0].trim().toLowerCase();
+    if (type && /^(text\/|application\/(?:xhtml\+xml|json|xml)$)/.test(type)) return fallback('phản hồi không phải tệp nhị phân');
     const rig = await parseVrm(await response.arrayBuffer(), who, ctx, signal);
+    if (signal?.aborted) { rig.dispose(); signal.throwIfAborted(); }
     if (rig.calls <= 5 && rig.triangles <= 24998) return rig;
     rig.dispose();
-    console.warn(`${who}.vrm vượt ngân sách nhân vật. Kiểm tra lại trong ?vrm.`);
+    return fallback('vượt ngân sách nhân vật, kiểm tra trong ?vrm');
   } catch {
     signal?.throwIfAborted();
+    return fallback('không tải hoặc đọc được tệp');
   }
-  return null;
 }

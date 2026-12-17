@@ -53,8 +53,10 @@ export async function fixture() {
     json.images.push({ name: material.name, bufferView: view, mimeType: 'image/png' });
     material.pbrMetallicRoughness.baseColorTexture = { index: json.textures.push({ source: json.images.length - 1 }) - 1 };
     const outline = material.name === 'Winter';
+    if (outline) material.extras = { ...material.extras, useVertexTint: true };
     material.extensions = { VRMC_materials_mtoon: {
       specVersion: '1.0', shadeColorFactor: [.78, .64, .69], shadingToonyFactor: .74,
+      shadeMultiplyTexture: material.pbrMetallicRoughness.baseColorTexture,
       outlineWidthMode: outline ? 'worldCoordinates' : 'none', outlineWidthFactor: outline ? .0026 : 0,
       outlineColorFactor: [.044, .014, .028], parametricRimColorFactor: [.1, .08, .07],
     } };

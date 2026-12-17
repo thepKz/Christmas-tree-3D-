@@ -60,14 +60,21 @@ function textureGroups(json) {
   for (const [index, material] of (json.materials ?? []).entries()) {
     const legacy = json.extensions.VRM?.materialProperties?.[index];
     const slots = legacy?.textureProperties;
+    const toon = material.extensions?.VRMC_materials_mtoon;
     const name = `${material.name} ${legacy?.name}`;
     if (/face|iris|eye|brow|lip|mouth|顔|瞳/i.test(name)) {
-      for (const texture of [material.pbrMetallicRoughness?.baseColorTexture?.index, slots?._MainTex, slots?._ShadeTexture]) faces.add(texture);
+      for (const texture of [material.pbrMetallicRoughness?.baseColorTexture?.index, toon?.shadeMultiplyTexture?.index,
+        material.emissiveTexture?.index, slots?._MainTex, slots?._ShadeTexture]) faces.add(texture);
     }
     for (const texture of [material.normalTexture?.index, material.occlusionTexture?.index,
-      material.pbrMetallicRoughness?.metallicRoughnessTexture?.index, slots?._BumpMap, slots?._OutlineWidthTexture]) lossless.add(texture);
+      material.pbrMetallicRoughness?.metallicRoughnessTexture?.index, toon?.shadingShiftTexture?.index,
+      toon?.outlineWidthMultiplyTexture?.index, toon?.uvAnimationMaskTexture?.index,
+      slots?._BumpMap, slots?._OutlineWidthTexture, slots?._ShadingGradeTexture, slots?._UvAnimMaskTexture]) lossless.add(texture);
   }
-  const sources = group => new Set([...group].map(index => json.textures?.[index]?.source));
+  const sources = group => new Set([...group].map(index => {
+    const texture = json.textures?.[index];
+    return texture?.extensions?.[webp]?.source ?? texture?.source;
+  }));
   return { face: sources(faces), lossless: sources(lossless) };
 }
 
@@ -90,7 +97,7 @@ async function textures(json, views, faceSize) {
   for (const texture of json.textures ?? []) {
     if (texture.source == null) continue;
     texture.extensions ??= {};
-    texture.extensions[webp] = { source: texture.source };
+    texture.extensions[webp] ??= { source: texture.source };
     delete texture.source;
   }
   addExtension(json, webp);
