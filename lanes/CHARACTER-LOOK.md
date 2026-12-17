@@ -27,3 +27,11 @@ The user sent two reference images: lanes/review/ref-her.jpg and lanes/review/re
 - Both: black hair is the key identity now (replaces the previous brown/blue-black looks).
 - Keep the winter outfits (lanes S/X) and the skeleton contract.
 - Acceptance: side-by-side renders (ours vs reference, same framing 0° and 30°) in lanes/<lane>/renders/look/.
+
+## Proportions (user, 2026-12-17 18:40) — HARD acceptance, "khác = không đạt"
+- Heights: him 1.80 m, her 1.70 m (top of head, no hat, in world metres, shoes on). Adult bodies (~7.5 heads tall),
+  long legs, narrow waist for her, broader shoulders for him. No chibi / child proportions anywhere.
+- Face proportions must read like the two reference images: adult oval/V face, small chin, eyes at mid-head,
+  eye height ~1/2 of current, nose and mouth small but present, no round baby cheeks, no big cartoon blush.
+- Eye colours from the references: her dark grey-black, him grey. Not red/cyan.
+- Acceptance: same-framing side-by-side vs reference + a height chart (both next to a 1 m ruler).
