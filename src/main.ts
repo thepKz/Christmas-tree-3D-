@@ -21,6 +21,24 @@ import { createCharacter } from './character';
 
 const base = import.meta.env.BASE_URL;
 
+const FALLBACK_CONFIG: GiftConfig = {
+  herName: 'Em', fromName: 'Anh', initials: 'A ♥ E', letter: ['Giáng sinh này, anh muốn ở cạnh em.'],
+  finale: 'Giáng sinh an lành, em yêu', memories: [],
+};
+
+/** config.json with 3 retries (flaky mobile networks), then a built-in fallback so the gift always opens. */
+async function loadConfig(): Promise<GiftConfig> {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const r = await fetch(`${base}gift/config.json`, { cache: attempt ? 'reload' : 'default' });
+      if (r.ok) return { ...FALLBACK_CONFIG, ...(await r.json()) };
+    } catch { /* retry */ }
+    await new Promise((res) => setTimeout(res, 600 * (attempt + 1)));
+  }
+  console.warn('[boot] config.json unavailable, using fallback');
+  return FALLBACK_CONFIG;
+}
+
 async function boot() {
   const canvas = document.querySelector<HTMLCanvasElement>('#scene')!;
   const renderer = new THREE.WebGLRenderer({
@@ -36,7 +54,7 @@ async function boot() {
   const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.05, 400);
   camera.position.set(0, 2.2, 9.5);
 
-  const config: GiftConfig = await fetch(`${base}gift/config.json`).then((r) => r.json());
+  const config = await loadConfig();
   const bus = new EventTarget();
   const ctx: Ctx = {
     renderer, scene, camera, canvas, quality, config, base, bus,
@@ -61,11 +79,24 @@ async function boot() {
   resize();
 
   // Order matters only for envMap: environment first so materials can use ctx.envMap.
+  // Robustness (VPS / bad networks): a module that throws or takes too long is skipped, never blocks the gift.
   const modules: SceneModule[] = [];
-  for (const create of [createEnvironment, createVillage, createSky, createTree, createProps, createOrnaments, createLights, createMemories, createParticles, createStory, createCharacter, createSound]) {
-    const m = await create(ctx);
-    scene.add(m.object);
-    modules.push(m);
+  const factories = [createEnvironment, createVillage, createSky, createTree, createProps, createOrnaments, createLights,
+    createMemories, createParticles, createStory, createCharacter, createSound];
+  const MODULE_TIMEOUT_MS = 15000;
+  for (const create of factories) {
+    const started = performance.now();
+    try {
+      const m = await Promise.race([
+        create(ctx),
+        new Promise<never>((_, reject) => setTimeout(() => reject(new Error(`timeout after ${MODULE_TIMEOUT_MS} ms`)), MODULE_TIMEOUT_MS)),
+      ]);
+      scene.add(m.object);
+      modules.push(m);
+    } catch (err) {
+      console.warn(`[boot] module ${create.name} skipped:`, err);
+    }
+    dispatchEvent(new CustomEvent('boot-progress', { detail: { done: modules.length, total: factories.length, ms: performance.now() - started } }));
   }
 
   // Pre-compile every shader and upload every texture before the reveal so the first frames do not hitch (lane 8).
@@ -86,6 +117,9 @@ async function boot() {
   for (const o of hidden) o.visible = false;
   document.documentElement.dataset.ready = '1';
   dispatchEvent(new Event('scene-ready'));
+
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); console.warn('[gl] context lost'); });
+  canvas.addEventListener('webglcontextrestored', () => { console.warn('[gl] context restored'); resize(); });
 
   const perf = new PerfOverlay(renderer, quality);
   const adaptive = new AdaptiveScale(quality);
