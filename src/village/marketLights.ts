@@ -113,13 +113,21 @@ export function marketLights(ctx: Ctx, maps: Paints, state: ReturnType<typeof ba
   mesh.frustumCulled = false;
   const frustum = new THREE.Frustum(), projection = new THREE.Matrix4(), bounds = new THREE.Sphere();
   const reach = [22,30,40][tier];
+  const drift = plaza.map(()=>0);
+  let previousTime = -Infinity;
   function update(camera: THREE.PerspectiveCamera) {
+    const now = ctx.uniforms.uTime.value;
+    const elapsed = Math.max(0,now-previousTime);
+    previousTime = now;
     camera.updateMatrixWorld();
     frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
     bounds.center.copy(marketFir).y += 1.22;
     bounds.radius = 1.53;
     const tree = camera.position.distanceToSquared(marketFir)<reach**2 && frustum.intersectsSphere(bounds);
     mesh.visible = tree;
+    const feet = ctx.player?.active ? ctx.player.position : null;
+    const east = feet ? camera.position.x-feet.x : 0, south = feet ? camera.position.z-feet.z : 0;
+    const boom = Math.hypot(east,south);
     bounds.radius = .45;
     for (let index=0;index<plaza.length;index++) {
       const bit = 1<<index, anchor = mounts[index];
@@ -129,9 +137,20 @@ export function marketLights(ctx: Ctx, maps: Paints, state: ReturnType<typeof ba
       } else {
         const spot = plaza[index];
         bounds.center.copy(spot).y += .94;
-        const floating = ctx.player?.active && !(state.picked & bit) && camera.position.distanceToSquared(spot)<24**2
+        const looseSpot = feet && !(state.picked & bit);
+        if (looseSpot && boom>1.5 && feet.distanceToSquared(spot)<3.5**2) {
+          const lateral = ((spot.x-feet.x)*south-(spot.z-feet.z)*east)/boom;
+          const side = Math.abs(lateral)>.06 ? Math.sign(lateral) : Math.sign(drift[index]) || 1;
+          const distance = feet.distanceTo(spot);
+          const clearance = Math.max(0,.62+.09*distance-Math.abs(lateral));
+          const target = side*clearance*(1-THREE.MathUtils.smoothstep(distance,2.2,3.5));
+          drift[index] = THREE.MathUtils.damp(drift[index],target,16,elapsed);
+          bounds.center.x += drift[index]*south/boom;
+          bounds.center.z -= drift[index]*east/boom;
+        } else drift[index] = 0;
+        const floating = looseSpot && camera.position.distanceToSquared(spot)<24**2
           && frustum.intersectsSphere(bounds);
-        anchor.set(spot.x-marketFir.x,.94-marketFir.y,spot.z-marketFir.z,floating ? 1 : 0);
+        anchor.set(bounds.center.x-marketFir.x,bounds.center.y-marketFir.y,bounds.center.z-marketFir.z,floating ? 1 : 0);
         if (floating) mesh.visible = true;
       }
     }

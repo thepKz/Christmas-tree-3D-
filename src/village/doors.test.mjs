@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { registerHooks } from 'node:module';
+import { registerHooks, stripTypeScriptTypes } from 'node:module';
 import { existsSync, readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { World } from '../core/world.ts';
@@ -13,6 +13,8 @@ registerHooks({
   },
   load(url,context,next) {
     if (url.endsWith('.css')) return { format:'module', source:'', shortCircuit:true };
+    if (url.endsWith('/props/craft.ts')) return {format:'module',shortCircuit:true,
+      source:stripTypeScriptTypes(readFileSync(new URL(url),'utf8'),{mode:'transform'})};
     return next(url,context);
   },
 });
@@ -33,7 +35,7 @@ class Control extends EventTarget {
   matches() { return false; }
   setAttribute(name,value) { this[name] = value; }
   remove() { this.removed = true; }
-  getContext() { return { drawImage() {} }; }
+  getContext() { return { drawImage() {}, strokeText() {}, fillText() {} }; }
 }
 
 function fixture(run, tier=1, real=false) {
@@ -61,8 +63,9 @@ function fixture(run, tier=1, real=false) {
     const method = options?.method ?? request.method ?? 'GET';
     requests.push({method,url});
     if (!real) return new Response(null,{status:404});
-    const path = url.endsWith('/villagers.glb') ? 'public/textures/village/villagers.glb'
-      : url.endsWith('/cabin.glb') ? 'public/models/cabin.glb' : folder+'/'+url.split('/').at(-1);
+    const filename = url.split('/').at(-1);
+    const path = filename==='villagers.glb' ? 'public/textures/village/villagers.glb'
+      : (url.includes('/models/village/') ? folder : 'public/models')+'/'+filename;
     if (!existsSync(path)) return new Response(null,{status:404});
     return new Response(method==='HEAD' ? null : readFileSync(path),{headers:{'content-type':'model/gltf-binary'}});
   });
@@ -628,6 +631,92 @@ test('M8: greeting lasts 2.6 seconds, rearms only after passing and cycles disti
   assert.equal(say(15,6),-1);
   assert.equal(say(16),0);
   hello.dispose();
+});
+
+test('M11: clear default follow camera to player and each floating bauble from both directions',async run=>{
+  const {ctx,controls,position,maps} = fixture(run,1,true);
+  controls.dispose();
+  const {follow} = await import('../character/camera.ts');
+  const {path} = await import('../props/path.ts');
+  const {model} = await import('../props/craft.ts');
+  const {plaza} = await import('./baubles.ts');
+  const {marketLights} = await import('./marketLights.ts');
+  ctx.config.herName = 'Em';
+  ctx.renderer.extensions = {has:()=>false};
+  ctx.camera.aspect = 667/375;
+  const ray = new THREE.Raycaster(), camera = ctx.camera;
+  const screenX = point=>(point.clone().project(camera).x+1)*667/2;
+  for (const tier of [2,1,0]) {
+    ctx.quality.tier = tier;
+    const models = await Promise.all([
+      model(ctx,'snowman',[0,12000,12000],3), model(ctx,'lantern_star',[0,3000,3000],2), model(ctx,'grotto',[0,8800,15000],3),
+    ]);
+    if (tier===2) assert.ok(models.every(Boolean),'missing plaza models');
+    const light = marketLights(ctx,maps,{picked:0,hung:0});
+    const {group} = path(ctx,new THREE.MeshStandardMaterial({side:THREE.DoubleSide}),...models);
+    group.updateMatrixWorld();
+    for (const [index,spot] of plaza.entries()) for (const sign of [1,-1]) {
+      const heading = sign===1 ? 0 : Math.PI;
+      for (const yaw of [heading,-Math.PI/2,Math.PI/2,-1.33]) {
+        const orbit = follow(ctx);
+        orbit.orbit((Math.PI-yaw)/.0054,0);
+        for (const distance of [2.16,1.22,.12,0]) {
+          position.copy(spot).z -= sign*distance;
+          for (let frame=0;frame<60;frame++) {
+            maps.uTime.value += 1/30;
+            orbit.update(1/30,position,heading,false);
+            if (frame>=30) light.update(camera);
+          }
+          const label = 'tier '+tier+' spot '+(index+1)+' zOffset='+(-sign*distance)+' yaw='+yaw;
+          const pivot = position.clone().setY(1.21);
+          if (distance<=1.65) assert.ok(Math.abs(camera.position.distanceTo(pivot)-3.55)<.001,'short boom: '+label);
+          const mount = light.mesh.material.uniforms.mounts.value[index];
+          assert.equal(mount.w,1,label);
+          const bauble = new THREE.Vector3().copy(mount).add(light.mesh.position);
+          const gap = Math.abs(screenX(bauble)-screenX(position.clone().setY(.94)));
+          assert.ok(gap>42,'behind player: '+label+' gap='+gap);
+          assert.ok(bauble.clone().setY(0).distanceTo(spot)<.9,'drift: '+label);
+          for (const target of [position.clone().setY(1.56),position.clone().setY(.98),bauble]) {
+            const delta = target.clone().sub(camera.position);
+            ray.far = delta.length();
+            ray.set(camera.position,delta.normalize());
+            const hit = ray.intersectObject(group)[0];
+            assert.ok(!hit,label+' blocked by '+hit?.object.name+' at '+target.toArray());
+          }
+        }
+      }
+    }
+  }
+});
+
+test('M11: O5 snapshot retires a competing pickup or hang before the next frame, without echo',async run=>{
+  const {ctx,controls,position,button,press} = fixture(run);
+  controls.dispose();
+  const {baubles,plaza} = await import('./baubles.ts');
+  const {marketFir} = await import('./layout.ts');
+  const game = baubles(ctx), sent = [], rewards = [];
+  ctx.bus.addEventListener('net:send',event=>sent.push(event.detail));
+  ctx.bus.addEventListener('inventory:add',event=>rewards.push(event.detail.id));
+  function receive(picked,hung) {
+    const detail = {action:'baubles',picked,hung,self:false};
+    ctx.bus.dispatchEvent(new CustomEvent('net:event',{detail}));
+  }
+  position.copy(plaza[3]);
+  game.update(false);
+  assert.equal(button.ariaLabel,'Nhặt châu');
+  receive(8,0);
+  assert.ok(button.hidden && !press());
+  position.copy(marketFir).x += 1.3;
+  game.update(false);
+  assert.equal(button.ariaLabel,'Treo châu 0/5');
+  receive(31,15);
+  assert.equal(button.ariaLabel,'Treo châu 4/5');
+  receive(31,31);
+  receive(31,31);
+  assert.ok(button.hidden && !press());
+  assert.deepEqual(rewards,['market-starlight']);
+  assert.deepEqual(sent,[]);
+  game.dispose();
 });
 
 test('M10: five pickups on foot, E and click, one light strand per hang, solo gift and teardown',async run=>{
