@@ -80,6 +80,33 @@ function stage(context,tier=1,models) {
   return {player,porch,camera,orbit,position,her,him,world,bus,scene,dialogue,start,ticks,focus:cast.getObjectByName('Portrait focus')};
 }
 
+test('play-distance glance clears her profile without turning the body or accumulating on the head',context => {
+  const {her,camera,position} = stage(context);
+  const {body,bones} = her;
+  body.name = 'her';
+  const animator = animate({camera,uniforms:{uTime:{value:1}}},body,
+    {root:body,bones,baked:{},update(){},dispose(){}},{},0);
+  context.after(() => animator.dispose());
+  const idle = {grounded:true,turn:0,speed:0,vertical:0,emote:null};
+  const rest = bones.head.quaternion.clone();
+  camera.position.copy(body.position);
+  camera.position.z += 3.54;
+  for (const angle of [0,30,60,90,120,-120,-90,-60,-30,180]) {
+    const yaw = body.rotation.y = angle*Math.PI/180;
+    animator.update(1/60,idle,position,false);
+    const first = bones.head.quaternion.clone();
+    animator.update(1/60,idle,position,false);
+    assert.equal(body.rotation.y,yaw);
+    assert.ok(first.angleTo(bones.head.quaternion)<1e-6);
+    if (Math.abs(angle)<=30 || angle===180) assert.ok(first.angleTo(rest)<1e-6);
+    else assert.ok(Math.abs(yaw+bones.head.rotation.y)<1.23);
+  }
+  body.rotation.y = Math.PI/2;
+  camera.position.z = body.position.z+1;
+  animator.update(1/60,idle,position,false);
+  assert.ok(bones.head.quaternion.angleTo(rest)<1e-6);
+});
+
 test('a stationary baked clip does not retain the seated knees after Q releases them',context => {
   const {her,position} = stage(context);
   const {body,bones} = her;

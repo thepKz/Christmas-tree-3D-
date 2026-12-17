@@ -133,6 +133,12 @@ export async function blender(path: string, contract: Contract, shop: Shop, sign
     const catchlight = { value: 1 };
     const laugh = eyes?.morphTargetDictionary?.laugh;
     const toon = shop.material(character);
+    let litFrame = -1;
+    function relight(renderer: THREE.WebGLRenderer) {
+      if (litFrame === renderer.info.render.frame) return;
+      litFrame = renderer.info.render.frame;
+      toon.update(bones.head);
+    }
     materials.add(toon.fill);
     if (toon.outline) materials.add(toon.outline);
     for (const mesh of parts) root.add(mesh);
@@ -157,11 +163,13 @@ export async function blender(path: string, contract: Contract, shop: Shop, sign
       const options = {vertexShader:toon.fill.vertexShader, fragmentShader:toon.fill.fragmentShader,
         uniforms:{...toon.fill.uniforms,catchlight,blush:{value:0},eyeLevel:{value:eyeLevel},albedo:{value:map},distanceMap:{value:sdf}},vertexColors:mesh === body};
       mesh.material = new THREE.ShaderMaterial({...options,defines,transparent:brows,depthTest:true,depthWrite:!brows});
+      mesh.onBeforeRender = relight;
       if (overlay) mesh.renderOrder = 3;
       if (!overlay && toon.outline && mesh.geometry.attributes._outline && calls < 6 && triangles+count(mesh) <= 25000) {
         const ink = new THREE.SkinnedMesh(mesh.geometry,new THREE.ShaderMaterial({...options,
           defines:{...defines,INK:1},side:THREE.BackSide}));
         ink.bind(mesh.skeleton,mesh.bindMatrix);
+        ink.onBeforeRender = relight;
         ink.morphTargetInfluences = mesh.morphTargetInfluences;
         mesh.add(ink);
         calls++;
@@ -176,7 +184,6 @@ export async function blender(path: string, contract: Contract, shop: Shop, sign
       expressions(parts,look);
       const laughing = laugh == null ? 0 : eyes?.morphTargetInfluences?.[laugh] ?? 0;
       catchlight.value = 1-Math.max(look.z,laughing);
-      toon.update(bones.head);
     }};
   } finally {
     if (!mounted) dispose();
