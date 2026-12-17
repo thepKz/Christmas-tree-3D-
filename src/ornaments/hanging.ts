@@ -1,5 +1,5 @@
 import { Raycaster, Vector2, Vector3, type Object3D } from 'three';
-import type { Ctx } from '../types';
+import type { BusEvents, Ctx } from '../types';
 import { MEMORY_CLEAR_RADIUS, memorySlots, ornamentSlots } from '../tree/profile';
 import { radial } from './surface';
 
@@ -40,6 +40,18 @@ export interface Chime {
 export function listen(ctx: Ctx, chimes: Chime[]) {
   const { canvas, interactive, camera } = ctx;
   const ray = new Raycaster();
+  const center = new Vector3();
+  const reach = 0.6;
+  function ripple(event: Event) {
+    const { point, strength } = (event as CustomEvent<BusEvents['tree:touch']>).detail;
+    if (!(strength > 0)) return;
+    for (const chime of chimes) {
+      const distance = chime.target.getWorldPosition(center).distanceTo(point);
+      if (distance >= reach) continue;
+      chime.strike = ctx.uniforms.uTime.value;
+      chime.amplitude = 0.43 * Math.min(1, strength) * (1 - distance / reach);
+    }
+  }
   const byTarget = new Map(chimes.map(chime => [chime.target, chime]));
   interactive.push(...byTarget.keys());
   const start = new Vector2(), pointer = new Vector2();
@@ -68,16 +80,18 @@ export function listen(ctx: Ctx, chimes: Chime[]) {
     const hit = ray.intersectObjects(interactive, false)[0];
     const chime = hit && byTarget.get(hit.object);
     if (!chime || ray.ray.direction.dot(chime.normal) > 0.04) return;
-    chime.strike = ctx.uniforms.uTime.value;
+    ctx.emit('tree:touch', { point: chime.target.getWorldPosition(new Vector3()), strength: 1 });
     chime.amplitude = 0.43 + 0.026 * Math.abs(event.clientX - start.x);
     ctx.emit('ornament:tap', { object: chime.target, pitch: chime.pitch });
   }
 
+  ctx.bus.addEventListener('tree:touch', ripple);
   canvas.addEventListener('pointerdown', press);
   canvas.addEventListener('pointermove', move);
   canvas.addEventListener('pointercancel', cancel);
   canvas.addEventListener('pointerup', release);
   return () => {
+    ctx.bus.removeEventListener('tree:touch', ripple);
     canvas.removeEventListener('pointerdown', press);
     canvas.removeEventListener('pointermove', move);
     canvas.removeEventListener('pointercancel', cancel);
