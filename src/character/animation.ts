@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import type { Ctx } from '../types';
 import { cueVfx } from '../vfx/cue';
 import { joints, palette, sides, type Motion, type ClipSlots, type Rig } from './rig';
-import type { Actor, Cue } from '../../lanes/AN-anim/perform';
+import { onLocomotion } from './camera';
+import type { Actor, Cue } from './perform';
 
 export const performers = new WeakMap<THREE.Object3D,Actor>();
 
@@ -36,18 +37,22 @@ export type Gait = { speed: number; vertical: number; turn: number; grounded: bo
 
 export function animate(ctx: Ctx, body: THREE.Group, rig: Rig, clips: ClipSlots, phaseOffset: number) {
   const { bones, cloth } = rig;
+  const cues = new AbortController();
   let disposed = false;
   let film: Actor | undefined;
   async function prepare() {
     if (!rig.baked?.idle || !rig.root.getObjectByName('upperChest') || (body.name !== 'her' && body.name !== 'him')) return;
     const rest = bones.hips.position.clone();
     palette(rig.root,body.name === 'her');
-    const { perform } = await import('../../lanes/AN-anim/perform');
+    const { perform } = await import('./perform');
     if (disposed) return;
     mixer.stopAllAction();
     action = null;
     film = perform(ctx,body,rig,rest,phaseOffset);
     performers.set(body,film);
+    onLocomotion(ctx.bus,cue => {
+      if (cue.character === body.name && !film?.external) film?.trigger(cue.clip,cue.radians);
+    },cues.signal);
   }
   const hips = bones.hips.position.y;
   const tail = pendulum(.25,.17,.178), edge = pendulum(.27,.206,.17);
@@ -220,6 +225,7 @@ export function animate(ctx: Ctx, body: THREE.Group, rig: Rig, clips: ClipSlots,
   }
   return { update, ready, dispose() {
     disposed = true;
+    cues.abort();
     if (film && performers.get(body) === film) performers.delete(body);
     mixer.stopAllAction(); mixer.uncacheRoot(rig.root); rig.dispose();
   } };

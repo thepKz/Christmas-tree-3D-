@@ -43,7 +43,7 @@ export function moments(ctx: Ctx, cast: Group, actors: Record<Character,Subject>
   const host = new Vector3(), focus = new Vector3(), pivot = new Vector3(), ray = new Vector3();
   const walk = new Vector3(), rotation = new Quaternion();
   let step = 0, walkDistance = 0, walkFov = 0, pressed = false, role: Character = 'her';
-  let shot: Moment | undefined, requested: Moment | undefined, cancelled = false, progress = 0;
+  let shot: Moment | 'turnSmile' | undefined, requested: Moment | undefined, cancelled = false, progress = 0;
   const composition = framing(ctx,actors,host);
   let station: Object3D | undefined;
   let angle = 0, tilt = 0, distance = 0, span = 0, depth = 0;
@@ -71,11 +71,13 @@ export function moments(ctx: Ctx, cast: Group, actors: Record<Character,Subject>
   bus.addEventListener('world:enter',() => { inside = true; reset(); },{signal});
   bus.addEventListener('world:exit',() => { inside = false; },{signal});
 
-  function current(): Moment | undefined {
+  function current(): Moment | 'turnSmile' | undefined {
+    const actor = performers.get(her.body);
+    if (actor?.external && actor.status.take === 'turnSmile' && performers.get(him.body)?.external) return 'turnSmile';
     if (requested) return requested;
     if (dialogue ? dialogue.open : clock.value < talkingUntil) return 'santa';
     if (!globalThis.document?.querySelector('.qs:not([hidden]) .qs-stop')) return;
-    if (shot && shot !== 'santa') return shot;
+    if (shot && shot !== 'santa' && shot !== 'turnSmile') return shot;
     const first = her.body.position, second = him.body.position;
     const separation = Math.hypot(first.x-second.x,first.z-second.z);
     const facing = Math.cos(her.body.rotation.y-him.body.rotation.y);
@@ -120,25 +122,41 @@ export function moments(ctx: Ctx, cast: Group, actors: Record<Character,Subject>
       withSanta = next === 'santa';
       if (withSanta) actors[role].body.visible = true;
       else her.body.visible = him.body.visible = true;
-      const contact = (next === 'hug' || next === 'hands') && performers.get(her.body)?.external && performers.get(him.body)?.external;
-      if (contact) {
-        herLook.copy(her.bones.head.quaternion);
-        himLook.copy(him.bones.head.quaternion);
-      }
-      const target = composition.frame(next,role,station,entering,weight);
-      if (contact) {
-        her.bones.head.quaternion.copy(herLook);
-        him.bones.head.quaternion.copy(himLook);
-        her.bones.head.updateWorldMatrix(true,true);
-        him.bones.head.updateWorldMatrix(true,true);
-      }
+      const actress = performers.get(her.body), actor = performers.get(him.body);
+      const contact = actress?.external && actor?.external;
+      const reveal = next === 'turnSmile';
       if (entering) angle = walkAngle;
-      angle += shortest(target.yaw-angle);
-      focus.copy(target.focus);
-      tilt = target.pitch;
-      distance = target.distance;
-      span = target.span;
-      depth = target.depth;
+      if (reveal || (next === 'hug' && contact)) {
+        const left = her.body.position, right = him.body.position;
+        const bearing = reveal ? Math.atan2(right.z-left.z,left.x-right.x) : her.body.rotation.y-Math.PI/2+.29;
+        angle += shortest(bearing-angle);
+        focus.lerpVectors(left,right,.5);
+        focus.y += reveal ? 1.422 : 1.376;
+        tilt = reveal ? .036 : .087;
+        distance = 2.14;
+        span = Math.max(reveal ? .83 : 1.008,(reveal ? 1.22 : 1.02)/camera.aspect);
+        depth = 0;
+      } else {
+        const linked = next === 'hands' && contact;
+        if (linked) {
+          herLook.copy(her.bones.head.quaternion);
+          himLook.copy(him.bones.head.quaternion);
+        }
+        const target = composition.frame(next,role,station,entering,weight);
+        if (linked) {
+          her.bones.head.quaternion.copy(herLook);
+          him.bones.head.quaternion.copy(himLook);
+          her.bones.head.updateWorldMatrix(true,true);
+          him.bones.head.updateWorldMatrix(true,true);
+        }
+        angle += shortest(target.yaw-angle);
+        focus.copy(target.focus);
+        tilt = target.pitch;
+        distance = target.distance;
+        if (linked) focus.y -= .095;
+        span = target.span + (linked ? .225 : 0);
+        depth = target.depth;
+      }
     }
     const edge = Math.min(progress,1-progress);
     const ramp = edge < .045 ? edge*edge/.09 : edge-.0225;
@@ -179,7 +197,7 @@ export function moments(ctx: Ctx, cast: Group, actors: Record<Character,Subject>
         walkDistance = .08;
       }
       present();
-      faces.update(step,cancelled ? undefined : shot,role,walkDistance,host);
+      faces.update(step,cancelled || shot === 'turnSmile' ? undefined : shot,role,walkDistance,host);
       step = 0;
     }
   };

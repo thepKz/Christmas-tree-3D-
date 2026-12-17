@@ -6,7 +6,7 @@ import { boomLimit, locomotion } from '../character/physics';
 import { layout } from '../village/layout';
 import type { Pair } from '../../server/social-rules';
 import { performers } from '../character/animation';
-import { company } from '../../lanes/AN-anim/duet';
+import { company } from './duet';
 
 export type Player = NonNullable<Ctx['player']> & {
   character: Character; velocity: Vector3; yaw: number; emote: string | null;
@@ -110,7 +110,8 @@ export function motion(ctx: Ctx, cast: Object3D, still: boolean) {
       const elapsed = ctx.uniforms.uTime.value - start;
       const weight = still ? 1 : MathUtils.smootherstep(elapsed, .52, 1.75) - MathUtils.smootherstep(elapsed, 3.2, 4.6);
       const bearing = pair.yaw + (pair.lead === 'her' ? -.22 : .22);
-      const distance = Math.max(1.02, 1.22 / camera.aspect) / (2 * Math.tan(camera.fov * Math.PI / 360));
+      const staged = performers.get(actors.her)?.external && performers.get(actors.him)?.external;
+      const distance = Math.max(staged ? 1.256 : 1.02, 1.22 / camera.aspect) / (2 * Math.tan(camera.fov * Math.PI / 360));
       target.set(Math.sin(bearing), .03, Math.cos(bearing)).normalize();
       if (boomLimit(world, focus, target, distance) >= distance - .01) {
         const blend = still ? 1 : MathUtils.smootherstep(elapsed, 0, .68);
@@ -377,7 +378,7 @@ export function motion(ctx: Ctx, cast: Object3D, still: boolean) {
         if (kind === 'hug') frame(kind,yaw,elapsed);
         else {
           focus.copy(center);
-          focus.y += 1.46;
+          focus.y += 1.338;
         }
       } else if (kind === 'carry') {
         const driver = !remote || me === actors.him;
