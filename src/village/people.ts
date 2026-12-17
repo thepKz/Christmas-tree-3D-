@@ -1,122 +1,122 @@
 import * as THREE from 'three';
-import type { Tier } from '../types';
-import { Batch } from './batch';
-import { groundHeight, pond } from './layout';
-import { haze, type Paints } from './materials';
+import type { Ctx } from '../types';
+import { loadGLB } from '../core/gltf';
+import { triangles } from './architecture';
+import type { Site } from './layout';
+import type { Paints } from './materials';
+import { cast, choir, choreography, place, snowbank, type Neighbour } from './villagerMotion';
+import { villagerToon } from './villagerToon';
 
-function coat() {
-  const batch = new Batch();
-  const wool = new THREE.IcosahedronGeometry(.5,1);
-  const knit = new THREE.CylinderGeometry(.5,.5,1,9);
-  const boots = 0x211c2a;
-  for (const side of [-1,1]) {
-    batch.piece(knit,side*.108,.313,0,.132,.52,.141,0x273341);
-    batch.piece(wool,side*.108,.074,.039,.179,.138,.313,boots);
-    batch.box(side*.108,.016,.037,.04,.03,.24,0x93a9c7);
-    batch.piece(knit,side*.241,1.036,0,.127,.53,.139,0xf7f1dc,1,side*.32);
-    batch.piece(wool,side*.317,.792,.031,.129,.182,.159,boots);
-  }
-  batch.piece(new THREE.CylinderGeometry(.181,.283,.74,10),0,.926,0,1,1,.84,0xe2d5c0,1);
-  batch.piece(knit,0,.606,0,.56,.076,.487,0xefe5ce);
-  batch.piece(wool,0,1.419,.025,.329,.411,.326,0x97594a);
-  batch.piece(wool,0,1.456,-.046,.389,.418,.335,0x382933);
-  batch.piece(wool,0,1.629,0,.395,.323,.384,0xe1b784,1);
-  batch.piece(knit,0,1.574,0,.412,.084,.403,0xffeccc);
-  batch.piece(wool,0,1.806,0,.136,.131,.131,0xffeccc);
-  batch.piece(knit,0,1.279,.017,.469,.147,.414,0xf3bc75);
-  batch.box(.113,1.113,.179,.13,.417,.052,0xd4844b,0,.105);
-  for (let button = 0; button < 3; button++) batch.piece(wool,0,.74+.139*button,.223-.013*button,.039,.039,.039,0xffdbac);
-  return batch.build();
+export async function villagers(ctx: Ctx) {
+  const gltf = await loadGLB(ctx.base+'textures/village/villagers.glb',8000);
+  const shapes = new Map<string,THREE.BufferGeometry>();
+  gltf?.scene.traverse(node=>{
+    if (node instanceof THREE.Mesh && node.geometry.attributes._dress) {
+      shapes.set(node.name,node.geometry);
+      node.material.dispose();
+    }
+  });
+  return shapes;
 }
 
-function costume(maps: Paints, mirrored: boolean) {
-  return new THREE.ShaderMaterial({
-    uniforms: { ...maps, pond: {value: pond} },
-    defines: mirrored ? { MIRROR: 1 } : {},
-    side: mirrored ? THREE.BackSide : THREE.FrontSide,
-    transparent: mirrored, depthWrite: !mirrored,
-    vertexShader: `
-      uniform float uTime;
-      attribute vec4 paint;
-      varying vec3 point, tint;
+function shadows(capacity: number) {
+  const shader = new THREE.ShaderMaterial({
+    transparent:true, depthWrite:false,
+    vertexShader:`
+      varying vec2 offset;
       void main() {
-        vec3 local = position;
-        bool skate = gl_InstanceID < 2;
-        float phase = float(gl_InstanceID)*.81;
-        float stride = sin(uTime*(skate ? 2.12 : 5.37) + phase);
-        float side = sign(position.x);
-        if (position.y < .56) {
-          local.z += side*stride*(.56-position.y)*.37;
-          local.y += max(0.,side*stride)*.056;
-          if (skate) local.x += side*stride*.075;
-        } else if (abs(position.x) > .204 && position.y > .68) {
-          local.z -= side*stride*.145;
-          if (skate) local.x += side*.14;
-        }
-        local.x += local.y*stride*(skate ? .094 : .014);
-        point = (instanceMatrix * vec4(local,1.)).xyz;
-        vec3 facing = normalize(mat3(instanceMatrix)*normal);
-        float rim = pow(1.-abs(dot(facing,normalize(cameraPosition-point))),2.);
-        vec3 albedo = paint.rgb * (paint.w>.5 ? instanceColor : vec3(1.));
-        tint = albedo*(.26+.33*max(dot(facing,vec3(.54,.8,.27)),0.)) + rim*vec3(.114,.151,.187);
-        #ifdef MIRROR
-          point.y = -point.y;
-          float fraction = (cameraPosition.y-.022) / max(.05,cameraPosition.y-point.y);
-          point = mix(cameraPosition,point,fraction);
-        #endif
-        gl_Position = projectionMatrix * viewMatrix * vec4(point,1.);
-        if (!skate && distance(cameraPosition.xz,instanceMatrix[3].xz)<1.85) gl_Position = vec4(2.,2.,2.,1.);
+        offset = uv*2.-1.;
+        gl_Position = projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
       }`,
-    fragmentShader: `
-      varying vec3 point, tint;
-      uniform vec4 pond;
-      ${haze}
+    fragmentShader:`
+      varying vec2 offset;
       void main() {
-        #ifdef MIRROR
-          float edge = length((point.xz-pond.xy)/pond.zw);
-          gl_FragColor = vec4(tint*.38,.52*(1.-smoothstep(.78,.99,edge)));
-        #else
-          gl_FragColor = vec4(atmosphere(tint,length(cameraPosition-point)),1.);
-        #endif
+        gl_FragColor = vec4(.008,.012,.037,.59*(1.-smoothstep(.015,1.,dot(offset,offset))));
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
   });
+  const plane = new THREE.PlaneGeometry(.96,.64).rotateX(-Math.PI/2).translate(0,.025,0);
+  return new THREE.InstancedMesh(plane,shader,capacity);
 }
 
-export function people(tier: Tier, maps: Paints) {
-  const shape = coat(), pairs = tier+1;
-  const figures = new THREE.InstancedMesh(shape,costume(maps,false),2 + 2*pairs);
-  const reflections = new THREE.InstancedMesh(shape,costume(maps,true),2);
-  figures.name = 'couples/skaters';
-  reflections.name = 'ice/reflections';
-  reflections.frustumCulled = false;
-  figures.boundingSphere = new THREE.Sphere(new THREE.Vector3(7,1,0),37);
-  const palette = [0x90213f,0x185450,0x223954,0xcf5453,0x814065,0x28615b,0x932e31,0x285576];
-  for (let index = 0; index < figures.count; index++) {
-    const tint = new THREE.Color(palette[index]);
-    figures.setColorAt(index,tint);
-    if (index < 2) reflections.setColorAt(index,tint);
+export function people(ctx: Ctx, maps: Paints, sites: Site[], shapes: Map<string,THREE.BufferGeometry>) {
+  const high = shapes.get('Festive'), low = shapes.get('Distant'), snow = shapes.get('Snowfriend');
+  if (!high || !low || !snow) return { meshes: [], update: () => 0 };
+  const { tier } = ctx.quality;
+  const castList = cast(sites), candidates: Neighbour[] = [];
+  const receiver = castList.find(actor=>actor.part==='catcher')!;
+  const capacity = tier===0 ? 6 : castList.length;
+  const {palette,pose} = choreography(capacity);
+  const cloth = villagerToon(maps,palette);
+  const near = new THREE.InstancedMesh(high,cloth,capacity);
+  const far = new THREE.InstancedMesh(low,cloth,capacity);
+  const mirror = new THREE.InstancedMesh(low,villagerToon(maps,palette,true),2);
+  const contact = shadows(capacity+1);
+  const snowman = new THREE.Mesh(snow,cloth);
+  snowman.name = 'village/snowfriend';
+  snowman.position.copy(snowbank);
+  snowman.rotation.y = -.51;
+  snowman.updateMatrix();
+  const batches = [near,far,mirror,contact];
+  const meshes = [...batches,snowman];
+  batches.forEach((batch,index)=>{
+    batch.name = ['villagers/near','villagers/far','ice/reflections','villagers/contact'][index];
+    batch.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    batch.frustumCulled = false;
+  });
+  const frustum = new THREE.Frustum(), projection = new THREE.Matrix4(), bounds = new THREE.Sphere();
+  const tag = new THREE.Color();
+  let audible = false;
+  function record(batch: THREE.InstancedMesh, actor: Neighbour, row: number) {
+    batch.setMatrixAt(batch.count,actor.matrix);
+    batch.setColorAt(batch.count++,tag.setRGB(row,actor.costume,0));
   }
-  const pose = new THREE.Matrix4(), scale = new THREE.Vector3();
-  function update() {
+  function update(camera = ctx.camera) {
+    const player = ctx.player?.active ? ctx.player.position : undefined;
+    const range = player?.distanceTo(choir) ?? Infinity;
+    if (!audible && range<8) {
+      const carol = {name:'carol',position:choir.clone()};
+      ctx.emit('sound:sfx',carol);
+      audible = true;
+    } else if (range>11) audible = false;
     const time = maps.uTime.value;
-    for (let index = 0; index < figures.count; index++) {
-      const partner = index % 2, skating = index < 2;
-      const angle = skating ? time*.32 + partner*.24 : time*.047 + Math.floor(index/2) * 2*Math.PI / pairs + 1.8;
-      const radial = 15.12 + partner*.74;
-      const width = skating ? 4.43 + partner*.84 : radial;
-      const depth = skating ? 2.48 + partner*.65 : radial;
-      const east = width*Math.sin(angle) + (skating ? pond.x : 0);
-      const south = depth*Math.cos(angle) + (skating ? pond.y : 0);
-      pose.makeRotationY(Math.atan2(width*Math.cos(angle),-depth*Math.sin(angle)));
-      pose.scale(scale.setScalar(partner ? .99 : .915));
-      pose.setPosition(east,skating ? .009 : groundHeight(east,south),south);
-      figures.setMatrixAt(index,pose);
-      if (skating) reflections.setMatrixAt(index,pose);
+    camera.updateMatrixWorld();
+    frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+    const reach = [24,36,49][tier];
+    candidates.length = 0;
+    for (const actor of castList) {
+      place(actor,time,player);
+      bounds.center.copy(actor.feet);
+      bounds.center.y += .91*actor.scale;
+      bounds.radius = actor.part==='pitcher' ? 3.3 : 1.26*actor.scale;
+      actor.distance = camera.position.distanceTo(bounds.center);
+      if (actor.distance<reach && actor.distance>.43 && frustum.intersectsSphere(bounds)) candidates.push(actor);
     }
-    figures.instanceMatrix.needsUpdate = reflections.instanceMatrix.needsUpdate = true;
+    candidates.sort((first,second)=>first.distance-second.distance);
+    for (const batch of batches) batch.count = 0;
+    for (let row=0;row<Math.min(capacity,candidates.length);row++) {
+      const actor = candidates[row];
+      pose(actor,row,time,receiver);
+      const detailed = actor.distance<[6,9,14][tier] && row<[3,5,8][tier];
+      record(detailed ? near : far,actor,row);
+      if (actor.part==='skater') record(mirror,actor,row);
+      contact.setMatrixAt(contact.count++,actor.matrix);
+    }
+    bounds.center.copy(snowbank).y += .54;
+    bounds.radius = .81;
+    snowman.visible = camera.position.distanceTo(snowbank)<reach && frustum.intersectsSphere(bounds);
+    if (snowman.visible) contact.setMatrixAt(contact.count++,snowman.matrix);
+    if (near.count+far.count) palette.needsUpdate = true;
+    let cost = snowman.visible ? triangles(snowman) : 0;
+    for (const batch of batches) {
+      batch.visible = batch.count>0;
+      if (!batch.visible) continue;
+      batch.instanceMatrix.needsUpdate = true;
+      if (batch.instanceColor) batch.instanceColor.needsUpdate = true;
+      cost += triangles(batch)*batch.count;
+    }
+    return cost;
   }
-  update();
-  return { figures, reflections, update };
+  return {meshes,update};
 }

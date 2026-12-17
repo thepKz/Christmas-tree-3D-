@@ -5,7 +5,7 @@ export async function paints(ctx: Ctx) {
   const loader = new THREE.TextureLoader();
   const textures: Record<string, THREE.IUniform<THREE.Texture>> = {};
   const colours = { cobbles: 0x918e8c, snow: 0xe5ebfa, timber: 0xb28463, window: 0xffad5e, wreath: 0x143628, ice: 0x284a66,
-    'fir-rope': 0x123d32, 'lantern-silk': 0xffbf6d };
+    'fir-rope': 0x123d32, 'lantern-silk': 0xffbf6d, knit: 0x945463 };
   await Promise.all(Object.entries(colours).map(async ([key, colour]) => {
     const pixel = new THREE.DataTexture(new Uint8Array([colour >> 16, colour >> 8, colour, key === 'wreath' ? 0 : 255]), 1, 1);
     const texture = await Promise.race([
@@ -63,9 +63,11 @@ export function facade(maps: Paints, simple = false, surface?: THREE.MeshStandar
       varying float seed;
       ${haze}
       float silhouette(vec2 point, float lean) {
-        float head = length((point-vec2(lean,.56))*vec2(1.,.84));
-        float coat = length((point-vec2(0.,.08))*vec2(1.,.43));
-        return 1.-smoothstep(.0,.045,min(head-.096,coat-.164));
+        float head = length((point-vec2(lean,.561))*vec2(1.,.86))-.088;
+        float bun = length(point-vec2(lean-sign(lean)*.082,.607))-.049;
+        float collar = length((point-vec2(lean*.52,.408))*vec2(.74,1.))-.071;
+        float coat = length((point-vec2(0.,.08))*vec2(1.,.49))-.164;
+        return 1.-smoothstep(.0,.048,min(min(head,bun),min(coat,collar)));
       }
       void main() {
         int kind = int(finish.w+.5);
@@ -114,11 +116,15 @@ export function facade(maps: Paints, simple = false, surface?: THREE.MeshStandar
               if (max(pane.x,pane.y) <= 1.01) {
                 vec2 edge = min(pane,1.-pane);
                 float clear = smoothstep(.0,.075,min(edge.x,edge.y));
-                float moment = mod(uTime+seed*4.3+dot(direction.xz,vec2(7.,13.)),37.);
+                float moment = mod(uTime+seed*4.3+dot(direction.xz,vec2(7.,13.)),23.);
                 float near = smoothstep(1.,4.1,moment)*(1.-smoothstep(7.,10.,moment));
                 float separation = .64-.48*near;
-                float couple = max(silhouette(pane-vec2(.5-separation,.045),.07),silhouette(pane-vec2(.5+separation,-.02),-.065));
+                float sway = .016*sin(2.3*moment);
+                float couple = max(silhouette(pane-vec2(.5-separation,.045+sway),.067+sway),
+                                   silhouette(pane-vec2(.5+separation,-.02-sway),-.065));
+                float drape = 1.-smoothstep(.086,.142,edge.x+.057*sin(pane.y*5.));
                 colour *= .76+.24*clear-.81*near*couple*clear;
+                colour *= 1.-drape*vec3(.29,.49,.55)*(.8+.2*cos(145.*edge.x));
                 colour += (1.-clear)*vec3(.047,.09,.165);
               }
             }

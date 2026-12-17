@@ -54,7 +54,8 @@ function fixture(run, tier=1, real=false) {
     const method = options?.method ?? request.method ?? 'GET';
     requests.push({method,url});
     if (!real) return new Response(null,{status:404});
-    const path = url.endsWith('/cabin.glb') ? 'public/models/cabin.glb' : folder+'/'+url.split('/').at(-1);
+    const path = url.endsWith('/villagers.glb') ? 'public/textures/village/villagers.glb'
+      : url.endsWith('/cabin.glb') ? 'public/models/cabin.glb' : folder+'/'+url.split('/').at(-1);
     if (!existsSync(path)) return new Response(null,{status:404});
     return new Response(method==='HEAD' ? null : readFileSync(path),{headers:{'content-type':'model/gltf-binary'}});
   });
@@ -313,6 +314,71 @@ test('667x375: keep the ring in Blender geometry on phones and refresh when look
   }
 });
 
+test('villagers: spatial carol on approach, wave, hand props, snowball flight and clear paths',async run=>{
+  const {villagers,people} = await import('./people.ts');
+  const {cast,choir,place,choreography,snowbank} = await import('./villagerMotion.ts');
+  const {ctx,controls} = fixture(run,1,true);
+  controls.dispose();
+  const sites = layout(1), actors = cast(sites);
+  assert.equal(actors.filter(actor=>actor.part==='vendor').length,4);
+  assert.equal(actors.filter(actor=>actor.part==='singer').length,3);
+  const models = await villagers(ctx);
+  const calls = [];
+  ctx.emit = (type,detail)=>calls.push({type,...detail});
+  const colliders = ctx.world.colliders.slice();
+  const crowd = people(ctx,ctx.uniforms,sites,models);
+  const look = (east,south,focus) => {
+    ctx.camera.position.set(east,1.43,south);
+    ctx.camera.lookAt(focus);
+    return crowd.update();
+  };
+  const [near,far,ice,,friend] = crowd.meshes;
+  assert.ok(near.geometry.index.count>far.geometry.index.count);
+  assert.ok(near.geometry.attributes._dress.array.every(Number.isFinite));
+  const hand = new THREE.Vector3();
+  const pose = (row,joint)=>new THREE.Matrix4().fromArray(near.material.uniforms.bones.value.image.data,(row*20+joint)*16);
+  assert.ok(look(choir.x,-27,choir)>0);
+  assert.equal(near.count,3);
+  assert.equal(calls.length,0);
+  assert.equal(pose(0,12).elements[15],1);
+  const initial = hand.setFromMatrixPosition(pose(0,10)).y;
+  ctx.player.position.set(choir.x,0,-29.2);
+  crowd.update();crowd.update();
+  assert.ok(hand.setFromMatrixPosition(pose(0,10)).y>initial+.25);
+  assert.deepEqual(calls,[{type:'sound:sfx',name:'carol',position:choir}]);
+  ctx.player.position.set(0,0,0);crowd.update();
+  ctx.player.position.set(choir.x,0,-29.2);crowd.update();
+  assert.equal(calls.length,2);
+  ctx.player.active=false;
+  ctx.uniforms.uTime.value=0;
+  look(33.52,-9.22,new THREE.Vector3(29.83,.81,-7.34));
+  assert.equal(ice.count,2);
+  look(9.68,8.39,snowbank);
+  assert.equal(friend.visible,true);
+  assert.deepEqual(ctx.world.colliders,colliders);
+  assert.equal(look(90,90,new THREE.Vector3(100,1,90)),0);
+  const {palette,pose:animate} = choreography(actors.length);
+  const catcher=actors.find(actor=>actor.part==='catcher');
+  for (const time of [.4,1.81,2.36,4.19,35.5]) {
+    actors.forEach(actor=>place(actor,time));
+    actors.forEach((actor,index)=>animate(actor,index,time,catcher));
+    const data = palette.image.data;
+    assert.ok(data.every(Number.isFinite));
+    const bones = (part,joint)=>actors.flatMap((actor,index)=>actor.part===part ? [data.slice((index*20+joint)*16,(index*20+joint+1)*16)] : []);
+    assert.ok(bones('vendor',13).every(matrix=>matrix[15]===1));
+    assert.ok(bones('walker',14).every(matrix=>matrix[15]===1));
+    assert.ok(bones('skater',16).every(matrix=>matrix[15]===1));
+    if (time===1.81) assert.ok(bones('pitcher',15)[0][13]>2.2);
+    if (time===2.36) assert.equal(bones('catcher',15)[0][15],1);
+  }
+  for (const actor of actors.filter(actor=>actor.part!=='vendor')) {
+    const feet = actor.feet.clone();
+    place(actor,35.5,feet);
+    assert.ok(actor.feet.distanceTo(feet)>.58,actor.part);
+  }
+  palette.dispose();
+});
+
 for (const real of [true,false]) test(`village budgets, ${real ? 'Blender' : 'fallback'}`,{
   skip:real && !existsSync(folder+'/houses.glb'),
 },async run => {
@@ -336,13 +402,17 @@ for (const real of [true,false]) test(`village budgets, ${real ? 'Blender' : 'fa
         ? Math.hypot(center.x-item.x,center.z-item.z)<item.r
         : center.x>=item.minX-.001 && center.x<=item.maxX+.001 && center.z>=item.minZ-.001 && center.z<=item.maxZ+.001)),kind);
     }
-    let poses=0, maxCalls=0, maxTriangles=0;
+    let poses=0, maxCalls=0, maxTriangles=0, maxCrowd=0, maxFigures=0;
+    const crowd = meshes.filter(mesh=>/^(villagers\/|ice\/reflections|village\/snowfriend)/.test(mesh.name));
     for (let east=-70; east<=70; east+=5) for (let south=-70; south<=70; south+=5) {
       if (Math.hypot(east,south)>70) continue;
       camera.position.set(east,2.2,south);
       for (let heading=0; heading<8; heading++) {
         camera.rotation.y=heading*Math.PI/4;
+        ctx.uniforms.uTime.value = poses*.016;
         village.update(.016,poses*.016);
+        maxCrowd = Math.max(maxCrowd,crowd.filter(mesh=>mesh.visible).length);
+        maxFigures = Math.max(maxFigures,crowd.reduce((sum,mesh)=>sum+(/^villagers\/(near|far)$/.test(mesh.name) ? mesh.count : 0),0));
         let calls=0, triangles=0;
         for (const mesh of meshes) {
           if (!mesh.visible) continue;
@@ -358,6 +428,9 @@ for (const real of [true,false]) test(`village budgets, ${real ? 'Blender' : 'fa
       }
     }
     console.log(`${real?'GLB':'fallback'} tier=${tier} poses=${poses} calls=${maxCalls} triangles=${maxTriangles} colliders=${world.colliders.length}`);
+    console.log({tier,maxCrowd,maxFigures});
+    assert.ok(maxCrowd<=8 && (tier!==0 || maxFigures<=6));
+    if (real) assert.ok(maxFigures>=3);
     assert.ok(maxCalls<=40 && maxTriangles<=[114000,200000,450000][tier]);
     village.dispose();
     assert.equal(world.colliders.length,0);

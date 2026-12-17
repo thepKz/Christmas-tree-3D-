@@ -6,33 +6,36 @@ import { festival } from './festival';
 import { footprints, landscape } from './landscape';
 import { layout, register } from './layout';
 import { paints } from './materials';
-import { people } from './people';
+import { people, villagers } from './people';
 
 export async function createVillage(ctx: Ctx): Promise<SceneModule> {
   const { tier } = ctx.quality;
-  const [maps, assets] = await Promise.all([paints(ctx),library(ctx)]);
+  const [maps, assets, shapes] = await Promise.all([paints(ctx),library(ctx),villagers(ctx)]);
   const group = new THREE.Group();
   group.name = 'village';
   const sites = layout(tier);
   const walls = square(group,maps,assets.roots.get('plaza'));
   const architecture = buildings(ctx,group,sites,maps,assets);
-  const crowd = people(tier,maps);
+  const crowd = people(ctx,maps,sites,shapes);
   let available = [114000,198000,448000][tier];
-  const entrances = doors(ctx,group,sites,assets.roots,maps,camera => architecture.refresh(available,camera));
-  group.add(landscape(tier,sites,maps),footprints(tier),crowd.figures,crowd.reflections,
+  function refresh(camera = ctx.camera) {
+    architecture.refresh(available-crowd.update(camera),camera);
+  }
+  const entrances = doors(ctx,group,sites,assets.roots,maps,refresh);
+  group.add(landscape(tier,sites,maps),footprints(tier),
     ...festival(tier,assets.west ? sites.filter(site=>site.kind!=='cabin') : sites,architecture.anchors,maps));
   group.traverse(child => {
     if (child instanceof THREE.Mesh) available -= triangles(child) * (child instanceof THREE.InstancedMesh ? child.count : 1);
   });
-  architecture.refresh(available);
+  for (const mesh of crowd.meshes) group.add(mesh);
+  refresh();
   const unregister = register(ctx.world,sites,walls,assets.roots);
   const restoreCabin = assets.west && placeCabin(assets.west,sites.find(site=>site.kind==='cabin')!);
   return {
     name: 'village', object: group,
     update(dt) {
       if (entrances.update(dt)) return;
-      architecture.refresh(available);
-      if (maps.uTime === ctx.uniforms.uTime) crowd.update();
+      refresh();
     },
     dispose() {
       entrances.dispose();
