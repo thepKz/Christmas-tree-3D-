@@ -9,10 +9,13 @@ const root = resolve('dist');
 const origin = 'http://127.0.0.1:5190';
 const round10 = process.argv.includes('r10');
 const round11 = process.argv.includes('r11');
-const round13 = process.argv.includes('r13');
+const round14 = process.argv.includes('r14');
+const round13 = round14 || process.argv.includes('r13');
 const round12 = round13 || process.argv.includes('r12');
-const round = round13 ? 'r13' : round12 ? 'r12' : round11 ? 'r11' : round10 ? 'r10' : 'r9';
-const output = `assets-src/S-char-body/${round}/${process.argv.includes('before')?'before':'game'}`;
+const round = round14 ? 'r14' : round13 ? 'r13' : round12 ? 'r12' : round11 ? 'r11' : round10 ? 'r10' : 'r9';
+const tier = round14 ? Number(process.env.QA_TIER ?? 1) : 1;
+assert([0,1,2].includes(tier));
+const output = `assets-src/S-char-body/${round}/${tier!==1?'tier'+tier:process.argv.includes('before')?'before':'game'}`;
 mkdirSync(output,{recursive:true});
 try {
   const page = await browser.newPage({viewport:{width:667,height:375}, isMobile:true,
@@ -27,7 +30,7 @@ try {
   const errors = [];
   page.on('pageerror', error=>errors.push(error.message));
   if (round10) page.on('console',entry=>{ if (entry.text().startsWith('[boot]')) console.log(entry.text()); });
-  await page.goto(origin+'/?debug=perf'+(round11 || round12?'&tier=1':''),{waitUntil:'domcontentloaded'});
+  await page.goto(origin+'/?debug=perf'+(round11 || round12?'&tier='+tier:''),{waitUntil:'domcontentloaded'});
   await page.locator('html[data-ready="1"]').waitFor({timeout:90000});
   if (await page.locator('[data-j]').isVisible()) await page.keyboard.press('Control+Shift+d');
   await page.locator('.gs-envelope').tap();
@@ -37,6 +40,7 @@ try {
   await page.locator('.gs-walk').tap();
   await page.waitForFunction(()=>__ctx.player?.active);
   console.log(browser.version(),await page.evaluate(()=>[innerWidth,innerHeight,__ctx.quality.tier]));
+  if (round14) assert.equal(await page.evaluate(()=>__ctx.quality.tier),tier);
   async function menuTap(selector) {
     const button = page.locator(selector);
     const menu = page.locator('.winter-menu[aria-expanded=false]');

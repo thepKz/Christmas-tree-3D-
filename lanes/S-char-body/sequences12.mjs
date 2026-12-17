@@ -8,7 +8,13 @@ export async function sequences(page,output,menuTap) {
     if (who==='him') await menuTap('[data-role=him]');
     await page.waitForFunction(name=>__ctx.player.character===name && __ctx.scene.getObjectByName('wardrobe:'+name+'-winter'),who);
     await page.screenshot({path:output+'/'+who+'-hud.png',scale:'css'});
-    const result = await page.evaluate(async role=>{
+    if (output.includes('/r14/')) {
+      const { study } = await import('./lights14.mjs');
+      await page.waitForFunction(name=>__ctx.scene.getObjectByName(name+'Body').material.uniforms.catchlight.value>.95,who);
+      await study(page,output,who);
+      if (output.includes('/r14/tier')) continue;
+    }
+    const result = await page.evaluate(async ({role,portrait})=>{
       const {scene,camera,renderer,player,uniforms,quality} = __ctx;
       const body = scene.getObjectByName(role+'Body');
       const actor = body.parent.parent;
@@ -68,6 +74,7 @@ export async function sequences(page,output,menuTap) {
       };
       for(const angle of [0,30,60,90]) {
         await tick();
+        if (portrait) await until(()=>body.material.uniforms.catchlight.value>.95);
         snap('face'+angle,angle*Math.PI/180,true);
       }
       key('KeyW',true);
@@ -79,12 +86,13 @@ export async function sequences(page,output,menuTap) {
       await sample('run',5);
       const start = actor.rotation.y;
       key('KeyW',false);
-      key('KeyS',true);
+      const pivot = portrait ? 'KeyQ' : 'KeyS';
+      key(pivot,true);
       for (const [index,target] of [0,1.18,3.131].entries()) {
         if(target) await until(()=>Math.abs(actor.rotation.y-start)>=target);
         snap('turn'+index,2.88+start-actor.rotation.y);
       }
-      key('KeyS',false);
+      key(pivot,false);
       key('ShiftLeft',false);
       key('Space',true);
       await until(()=>player.anim==='start' || player.anim==='air');
@@ -94,6 +102,10 @@ export async function sequences(page,output,menuTap) {
       snap('jump1');
       await until(()=>player.anim==='land');
       snap('jump2');
+      if (portrait) {
+        document.querySelector('[data-role=home]').click();
+        await until(()=>player.anim==='idle');
+      }
       const wind=uniforms.uWind;
       const descriptor=Object.getOwnPropertyDescriptor(wind,'value');
       let force=0;
@@ -107,7 +119,7 @@ export async function sequences(page,output,menuTap) {
       } finally { Object.defineProperty(wind,'value',descriptor); }
       return {images,log,tier:quality.tier,silk,layers,masked:body.material.fragmentShader.includes('.a < .44'),
         body:body.geometry.index.count/3,outfit:scene.getObjectByName('wardrobe:'+role+'-winter').geometry.index.count/3};
-    },who);
+    },{role:who,portrait:output.includes('/r14/')});
     const {images,...summary} = result;
     for(const [name,image] of Object.entries(images)) writeFileSync(output+'/'+who+'-'+name+'.png',Buffer.from(image,'base64'));
     writeFileSync(output+'/'+who+'.json',JSON.stringify(summary,null,2));
@@ -115,7 +127,7 @@ export async function sequences(page,output,menuTap) {
     console.log(who,summary.tier,summary.body,summary.outfit,summary.masked,summary.log.map(row=>row.state).join(' '),
       'turn',Math.abs(turn[2].yaw-turn[0].yaw)*180/Math.PI);
     assert(summary.masked && summary.log.every(row=>[0,1].includes(row.tier)));
-    if (output.endsWith('/r13/game')) {
+    if (output.endsWith('/r13/game') || output.endsWith('/r14/game')) {
       assert(summary.silk);
       assert(summary.layers.every(([,ink,skip])=>!ink || skip));
     }
