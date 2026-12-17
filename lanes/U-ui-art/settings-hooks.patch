@@ -1,0 +1,88 @@
+diff --git a/src/mobile/haptics.ts b/src/mobile/haptics.ts
+--- a/src/mobile/haptics.ts
++++ b/src/mobile/haptics.ts
+@@ -8,3 +8,4 @@
+   function pulse(pattern: VibratePattern) {
+-    if (document.hidden || reduced.matches || !ctx.player?.active) return;
++    if (document.hidden || reduced.matches || !ctx.player?.active) return;
++    if (document.documentElement?.hasAttribute('data-winter-no-haptics')) return;
+     try { navigator.vibrate(pattern); } catch {}
+diff --git a/src/sound/index.ts b/src/sound/index.ts
+--- a/src/sound/index.ts
++++ b/src/sound/index.ts
+@@ -27,3 +27,11 @@
+   let phase: Phase = 'intro';
+-  const saved = preferences();
++  const saved = preferences();
++  let music = 1, effects = 1;
++  ctx.bus.addEventListener('sound:volume', event => {
++    const detail = (event as CustomEvent<{ music: number; effects: number }>).detail;
++    if (!Number.isFinite(detail?.music) || !Number.isFinite(detail?.effects)) return;
++    music = Math.max(0, Math.min(1, detail.music));
++    effects = Math.max(0, Math.min(1, detail.effects));
++    player?.levels(music, effects);
++  }, { signal });
+   let muted = saved.muted, preparing = false;
+@@ -65,3 +73,4 @@
+       if (signal.aborted) return;
+-      player = performanceFor(ctx, context, bank, muted, saved.volume);
++      player = performanceFor(ctx, context, bank, muted, saved.volume);
++      player.levels(music, effects, true);
+       timer = window.setInterval(player.schedule, 40);
+diff --git a/src/sound/performance.ts b/src/sound/performance.ts
+--- a/src/sound/performance.ts
++++ b/src/sound/performance.ts
+@@ -456,3 +456,4 @@
+     ride: scene.ride, duet: scene.duet, reset: scene.reset,
+-    mute(value: boolean) { muted = value; mix.mute(value); },
++    levels: mix.levels,
++    mute(value: boolean) { muted = value; mix.mute(value); },
+   };
+diff --git a/src/sound/mixer.ts b/src/sound/mixer.ts
+--- a/src/sound/mixer.ts
++++ b/src/sound/mixer.ts
+@@ -47,3 +47,6 @@
+   const master = gain(limiter, muted ? 0 : level);
+-  const room = gain(master, 1);
++  const hall = gain(master, 1);
++  const score = gain(hall, 1);
++  const room = gain(hall, 1);
++  const dryEffects = gain(master, 1);
+   const reverb = audio.createConvolver();
+@@ -54,3 +57,3 @@
+   warmth.frequency.value = 5500;
+-  room.connect(reverb).connect(warmth).connect(gain(master, .14));
++  hall.connect(reverb).connect(warmth).connect(gain(master, .14));
+
+@@ -61,3 +64,3 @@
+   walls.frequency.value = open;
+-  walls.connect(room);
++  walls.connect(score);
+   const duck = gain(walls, 1);
+@@ -65,4 +68,4 @@
+   const music = gain(focus, 0);
+-  const ambience = gain(master, 0);
+-  const chimes = gain(room, 1);
++  const ambience = gain(dryEffects, 0);
++  const chimes = gain(hall, 1);
+   chimes.connect(gain(reverb, 1.4));
+@@ -165,3 +168,3 @@
+       source.loopEnd = source.buffer.duration;
+-      const shutter = gain(master, 0);
++      const shutter = gain(dryEffects, 0);
+       shutter.gain.setTargetAtTime(.078, now, .05);
+@@ -197,3 +200,13 @@
+     },
+-    mute(value: boolean) {
++    levels(musicLevel: number, effectsLevel: number, initial = false) {
++      function adjust(node: GainNode, value: number) {
++        if (initial) node.gain.value = value;
++        else node.gain.setTargetAtTime(value, audio.currentTime, .018);
++      }
++      adjust(score, musicLevel);
++      adjust(room, effectsLevel);
++      adjust(chimes, effectsLevel);
++      adjust(dryEffects, effectsLevel);
++    },
++    mute(value: boolean) {
+       master.gain.setTargetAtTime(value ? 0 : level, audio.currentTime, .018);

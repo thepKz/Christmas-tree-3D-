@@ -43,7 +43,7 @@ export function passenger(body: THREE.Object3D, wagon: THREE.Group, side: number
   socket.rotation.y = -side*.068;
   wagon.add(socket);
   const shadow = body.children.find(mesh => mesh instanceof THREE.Mesh && mesh.geometry instanceof THREE.PlaneGeometry);
-  const offset = new THREE.Vector3(), walk = new THREE.Vector3(), turn = new THREE.Quaternion();
+  const offset = new THREE.Vector3(), walk = new THREE.Vector3(), walkRotation = new THREE.Euler();
   let rig: THREE.Object3D | undefined, pose: ReturnType<typeof sit> | undefined;
   let visible = false, grounded = false, seated = false;
   function restore() {
@@ -52,7 +52,7 @@ export function passenger(body: THREE.Object3D, wagon: THREE.Group, side: number
     pose?.action.stop();
     pose?.hair.forEach((value,parting) => { parting.value = value; });
     body.position.copy(walk);
-    body.quaternion.copy(turn);
+    body.rotation.copy(walkRotation);
     body.visible = visible;
     if (shadow) shadow.visible = grounded;
     body.updateMatrixWorld(true);
@@ -69,7 +69,7 @@ export function passenger(body: THREE.Object3D, wagon: THREE.Group, side: number
       body.visible = true;
       if (shadow) { grounded = shadow.visible; shadow.visible = false; }
       walk.copy(body.position);
-      turn.copy(body.quaternion);
+      walkRotation.copy(body.rotation);
       pose.action.play();
       pose.hair.forEach((_,parting) => {
         pose!.hair.set(parting,parting.value);

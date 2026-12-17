@@ -1,4 +1,7 @@
-import { MathUtils, Vector3, type Group, type Object3D, type ShaderMaterial, type SkinnedMesh } from 'three';
+import {
+  EqualStencilFunc, MathUtils, ReplaceStencilOp, Vector3,
+  type Group, type Object3D, type ShaderMaterial, type SkinnedMesh,
+} from 'three';
 import type { Ctx } from '../../src/types';
 
 type Role = 'her' | 'him';
@@ -71,7 +74,37 @@ function perform(pose: ReturnType<typeof expression>, shot: Shot, age: number, h
   }
 }
 
-function bind(actor: Actor) {
+function fringeLayer(face: SkinnedMesh, eyes: SkinnedMesh, role: Role, ctx: Ctx) {
+  const skin = face.material as ShaderMaterial, lines = eyes.material as ShaderMaterial;
+  if (!eyes.geometry?.hasAttribute('_fringe_ink') || !lines.defines?.GLINT || lines.defines.FRINGE_INK) return;
+  if (ctx.renderer?.getContextAttributes()?.stencil) {
+    const bit = role === 'her' ? 1 : 2;
+    skin.stencilWrite = lines.stencilWrite = true;
+    skin.stencilRef = lines.stencilRef = bit;
+    skin.stencilWriteMask = lines.stencilFuncMask = bit;
+    skin.stencilZFail = skin.stencilZPass = ReplaceStencilOp;
+    lines.stencilFunc = EqualStencilFunc;
+  }
+  lines.defines.FRINGE_INK = 1;
+  lines.vertexShader = `
+    #define main eyePass
+    ${lines.vertexShader}
+    #undef main
+    attribute float _fringe_ink;
+    void main() {
+      eyePass();
+      if (_fringe_ink > .5) {
+        float facing = eyeView.z + .46 * sign(position.x) * eyeView.x;
+        float show = smoothstep(.44,.81,facing) * smoothstep(.3,.68,eyeView.z);
+        vec4 layer = projectionMatrix * vec4(positionView.xy, positionView.z + .043 * show, 1.);
+        gl_Position.z = min(gl_Position.z, layer.z * gl_Position.w / max(.001,layer.w));
+      }
+    }
+  `;
+  lines.needsUpdate = true;
+}
+
+function bind(actor: Actor, role: Role, ctx: Ctx) {
   const { head } = actor.bones;
   const left = head.getObjectByName('leftEye'), right = head.getObjectByName('rightEye');
   const face = actor.body.getObjectByName('Face') as SkinnedMesh | undefined;
@@ -80,6 +113,7 @@ function bind(actor: Actor) {
   const uniforms = (face.material as ShaderMaterial).uniforms;
   const center = new Vector3().lerpVectors(left.position,right.position,.5);
   if (!uniforms?.expression || !uniforms.catchlight) return;
+  fringeLayer(face,eyes,role,ctx);
   return { head, left, right, face, eyes, parts:[face,eyes], center, uniforms };
 }
 
@@ -115,12 +149,12 @@ function performer(ctx: Ctx, role: Role, actor: Actor, partner: Actor) {
     weight = yaw = pitch = speech = until = nod = 0;
   }
   function update(next: Shot | undefined, dt: number, host: Vector3) {
-    if (!next && !weight && !sound && !speech) return;
-    if (!actor.body.visible) return reset();
     if (bound !== actor.bones.head) {
       bound = actor.bones.head;
-      rig = bind(actor);
+      rig = bind(actor,role,ctx);
     }
+    if (!next && !weight && !sound && !speech) return;
+    if (!actor.body.visible) return reset();
     if (!rig) return reset();
     const { head, left, right, center, face, eyes, uniforms } = rig;
     const now = ctx.uniforms.uTime.value;
@@ -160,7 +194,7 @@ function performer(ctx: Ctx, role: Role, actor: Actor, partner: Actor) {
       head.rotation.x += nod*(pitch*.49 - .008*Math.sin(age*2.17));
       head.rotation.z += nod*.009*Math.sin(age*1.23);
       head.updateWorldMatrix(true,true);
-      actor.relight(0);
+      actor.relight(nod*(her ? .045 : .38));
     }
 
     if (now >= until) sound = undefined;

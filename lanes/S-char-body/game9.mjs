@@ -8,7 +8,8 @@ const browser = await chromium.launch({ executablePath: process.env.QA_CHROME })
 const root = resolve('dist');
 const origin = 'http://127.0.0.1:5190';
 const round10 = process.argv.includes('r10');
-const output = round10 ? 'assets-src/S-char-body/r10/game' : 'assets-src/S-char-body/r9/game';
+const round11 = process.argv.includes('r11');
+const output = `assets-src/S-char-body/${round11?'r11':round10?'r10':'r9'}/game`;
 mkdirSync(output,{recursive:true});
 try {
   const page = await browser.newPage({viewport:{width:667,height:375}, isMobile:true,
@@ -23,7 +24,7 @@ try {
   const errors = [];
   page.on('pageerror', error=>errors.push(error.message));
   if (round10) page.on('console',entry=>{ if (entry.text().startsWith('[boot]')) console.log(entry.text()); });
-  await page.goto(origin+'/?debug=perf',{waitUntil:'domcontentloaded'});
+  await page.goto(origin+'/?debug=perf'+(round11?'&tier=1':''),{waitUntil:'domcontentloaded'});
   await page.locator('html[data-ready="1"]').waitFor({timeout:90000});
   if (await page.locator('[data-j]').isVisible()) await page.keyboard.press('Control+Shift+d');
   await page.locator('.gs-envelope').tap();
@@ -39,7 +40,10 @@ try {
     if (!await button.isVisible() && await menu.isVisible()) await menu.tap();
     await button.tap();
   }
-  for (const who of round10 ? ['him'] : ['her','him']) {
+  if (round11) {
+    const { pairs } = await import('./pairs11.mjs');
+    await pairs(page,output,menuTap);
+  } else for (const who of round10 ? ['him'] : ['her','him']) {
     if (who==='him') await menuTap('[data-role="him"]');
     await page.waitForFunction(name => __ctx.player.character===name &&
       __ctx.scene.getObjectByName(name+'Body')?.skeleton?.bones.some(joint=>joint.name==='hair_side_left_2'),who);

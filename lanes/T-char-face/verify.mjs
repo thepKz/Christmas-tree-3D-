@@ -57,9 +57,10 @@ function verifyLids(eyes, who) {
   const {uv,position} = eyes.geometry.attributes;
   const weights = eyes.morphTargetInfluences;
   const keys = eyes.morphTargetDictionary;
-  const span = (who === 'her' ? .73*.238 : .74*.232)*.241;
-  const gap = span*(who === 'her' ? .94 : 1);
-  const aperture = span*(who === 'her' ? .302 : .278);
+  const width = .241*(who === 'her' ? .73 : .74);
+  const span = width*(who === 'her' ? .244 : .255);
+  const gap = width*(who === 'her' ? .452 : .5)-span;
+  const aperture = span*(who === 'her' ? .297 : .324);
   for (const sign of [1,-1]) {
     const lid = Array.from({length:position.count}, (_, index) => index).filter(index =>
       Math.sign(position.getX(index)) === sign && uv.getX(index) < 416/1024);
@@ -71,7 +72,7 @@ function verifyLids(eyes, who) {
       return rim.reduce((sum, index) => sum+position.getY(index), 0)/rim.length;
     });
     const tilt = Math.atan2(corners[1]-corners[0], span)*180/Math.PI;
-    assert(Math.abs(tilt-(who === 'her' ? -2.6 : 2)) < .07, 'outer corner at 99.9% span');
+    assert(Math.abs(tilt-(who === 'her' ? -2.6 : .9)) < .07, 'outer corner at 99.9% span');
     const center = lid.filter(index => Math.abs(uv.getX(index)*1024-208) < .01);
     const height = () => {
       const vertical = center.map(index => eyes.getVertexPosition(index,point).y);
@@ -130,7 +131,11 @@ function verify(mesh, contract, body) {
     }
     assert(Math.max(...neck)-Math.min(...neck) > 145, 'neck UV spans shadow and collar');
     const ear = Math.max(...ears)-Math.min(...ears);
-    assert(ear > .036 && ear < (contract.character === 'him' ? .039 : .045), 'ear height');
+    const expected = contract.character === 'him' ? .04488 : .03872;
+    assert(Math.abs(ear-expected) < .0008, 'ear height at both detail levels');
+    const earCenter = (Math.min(...ears)+Math.max(...ears))/2;
+    const drop = contract.character === 'him' ? .010935 : .013165;
+    assert(Math.abs(contract.faceGuide.eyeLine-earCenter-drop) < .0001, 'ear placement');
     verifyInk(mesh.geometry);
   } else {
     assert.deepEqual(groups, new Set(['head','leftEye','rightEye']));
@@ -139,14 +144,25 @@ function verify(mesh, contract, body) {
     assert.deepEqual(Object.keys(mesh.morphTargetDictionary), keys.filter(name => name.length > 1));
     const glint = mesh.geometry.attributes._glint;
     assert.equal(glint.count, position.count);
-    const primary = new Set(), secondary = new Set();
+    const ink = mesh.geometry.attributes._fringe_ink;
+    assert.equal(ink.count, position.count);
+    const primary = new Set(), secondary = new Set(), strokes = new Set();
     const uv = mesh.geometry.attributes.uv;
     for (let slot=0; slot<position.count; slot++) {
-      const atLight = uv.getX(slot) === 452/1024 && uv.getY(slot) === 784/1024;
+      const horizontal = uv.getX(slot)*1024, row = uv.getY(slot)*1024;
+      const atLight = horizontal === 452 && row === 784;
+      if (ink.getX(slot)) {
+        assert.equal(ink.getX(slot),1);
+        assert(row === 708 && (horizontal === 452 || horizontal === 508), 'only lashes and brows');
+        assert(position.getY(slot) > mesh.userData.eyeLine-.005, 'no lower lid');
+        strokes.add(horizontal*Math.sign(position.getX(slot)));
+      }
+      if (horizontal < 416 || row === 784) assert.equal(ink.getX(slot),0,'iris and highlights stay behind fringe');
       assert.equal(glint.getX(slot), Number(atLight));
       if (atLight) primary.add(Math.sign(position.getX(slot)));
       if (uv.getX(slot) === 508/1024 && uv.getY(slot) === 784/1024) secondary.add(Math.sign(position.getX(slot)));
     }
+    assert.deepEqual(strokes,new Set([-508,-452,452,508]));
     for (const highlights of [primary,secondary]) assert.deepEqual(highlights, new Set([-1, 1]));
   }
   for (const slot of Object.values(mesh.morphTargetDictionary)) {
@@ -176,8 +192,8 @@ function verifyPaint(face, who) {
   assert(collar[1]-neck[1] > 50 && collar[0]-neck[0] > 40, 'shadow below chin');
   assert(who === 'her' ? neck[0]-neck[2] > 40 : neck[2] > neck[1]+4, 'neck temperature');
   if (who === 'her') {
-    assert(plain[1]-sample(350, 398)[1] > 18 && plain[1]-sample(512, 455)[1] > 18, 'cheek and nose glaze');
-    assert(sample(512, 540)[1]-sample(512, 530)[1] > 14, 'lip reflection');
+    assert(plain[1]-sample(350, 398)[1] > 18 && plain[1]-sample(512, 479)[1] > 18, 'cheek and nose glaze');
+    assert(sample(512, 546)[1]-sample(512, 537)[1] > 14, 'lip reflection');
   }
   console.log(who, 'sRGB iris', [...iris], 'cheeks', [...other], [...mark], 'neck', [...neck], [...collar]);
 }

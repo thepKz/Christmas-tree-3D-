@@ -80,10 +80,10 @@ function stage(context,tier=1,models) {
   return {player,porch,camera,orbit,position,her,him,world,bus,scene,dialogue,start,ticks,focus:cast.getObjectByName('Portrait focus')};
 }
 
-test('play-distance glance clears her profile without turning the body or accumulating on the head',context => {
-  const {her,camera,position} = stage(context);
-  const {body,bones} = her;
-  body.name = 'her';
+for (const role of ['her','him']) test(`${role}: play-distance glance clears the profile without accumulating`,context => {
+  const scene = stage(context);
+  const {camera,position} = scene;
+  const {body,bones} = scene[role];
   const animator = animate({camera,uniforms:{uTime:{value:1}}},body,
     {root:body,bones,baked:{},update(){},dispose(){}},{},0);
   context.after(() => animator.dispose());
@@ -91,15 +91,16 @@ test('play-distance glance clears her profile without turning the body or accumu
   const rest = bones.head.quaternion.clone();
   camera.position.copy(body.position);
   camera.position.z += 3.54;
-  for (const angle of [0,30,60,90,120,-120,-90,-60,-30,180]) {
+  for (let angle=-180;angle<=180;angle+=5) {
     const yaw = body.rotation.y = angle*Math.PI/180;
     animator.update(1/60,idle,position,false);
     const first = bones.head.quaternion.clone();
     animator.update(1/60,idle,position,false);
     assert.equal(body.rotation.y,yaw);
     assert.ok(first.angleTo(bones.head.quaternion)<1e-6);
-    if (Math.abs(angle)<=30 || angle===180) assert.ok(first.angleTo(rest)<1e-6);
-    else assert.ok(Math.abs(yaw+bones.head.rotation.y)<1.23);
+    if (Math.abs(angle)<=30 || Math.abs(angle)===180) assert.ok(first.angleTo(rest)<1e-6);
+    else if (Math.abs(angle)<=120) assert.ok(Math.abs(yaw+bones.head.rotation.y)<1.23);
+    assert.ok(first.angleTo(rest)<=1.04+1e-6);
   }
   body.rotation.y = Math.PI/2;
   camera.position.z = body.position.z+1;

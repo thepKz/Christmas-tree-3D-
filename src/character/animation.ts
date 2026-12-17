@@ -1,7 +1,16 @@
 import * as THREE from 'three';
 import type { Ctx } from '../types';
 import { cueVfx } from '../vfx/cue';
-import { joints, sides, type Motion, type ClipSlots, type Rig } from './rig';
+import { joints, palette, sides, type Motion, type ClipSlots, type Rig } from './rig';
+import type { Actor, Cue } from '../../lanes/AN-anim/perform';
+
+export const performers = new WeakMap<THREE.Object3D,Actor>();
+
+export function cueMotion(body: THREE.Object3D, name: Cue, direction = 1) {
+  const actor = performers.get(body);
+  actor?.trigger(name,direction);
+  return Boolean(actor);
+}
 
 const clamp = THREE.MathUtils.clamp;
 const damp = THREE.MathUtils.damp;
@@ -27,6 +36,19 @@ export type Gait = { speed: number; vertical: number; turn: number; grounded: bo
 
 export function animate(ctx: Ctx, body: THREE.Group, rig: Rig, clips: ClipSlots, phaseOffset: number) {
   const { bones, cloth } = rig;
+  let disposed = false;
+  let film: Actor | undefined;
+  async function prepare() {
+    if (!rig.baked?.idle || !rig.root.getObjectByName('upperChest') || (body.name !== 'her' && body.name !== 'him')) return;
+    const rest = bones.hips.position.clone();
+    palette(rig.root,body.name === 'her');
+    const { perform } = await import('../../lanes/AN-anim/perform');
+    if (disposed) return;
+    mixer.stopAllAction();
+    action = null;
+    film = perform(ctx,body,rig,rest,phaseOffset);
+    performers.set(body,film);
+  }
   const hips = bones.hips.position.y;
   const tail = pendulum(.25,.17,.178), edge = pendulum(.27,.206,.17);
   const hair = pendulum(.21,.15,.154), tips = pendulum(.16,.18,.166), coat = pendulum(.33,.172,.153);
@@ -39,6 +61,7 @@ export function animate(ctx: Ctx, body: THREE.Group, rig: Rig, clips: ClipSlots,
   let warmth = 0, glance = 0, resting = 0;
   const foot = new THREE.Vector3();
   const heights = [0,0];
+  const ready = prepare().catch(() => console.warn('Không tải được chuyển động, dùng clip có sẵn.'));
 
   function update(dt: number, gait: Gait, target: THREE.Vector3, audible: boolean) {
     const { speed, turn, vertical, emote } = gait;
@@ -53,6 +76,12 @@ export function animate(ctx: Ctx, body: THREE.Group, rig: Rig, clips: ClipSlots,
     landing = Math.max(0,landing - dt * 5);
     state = !grounded ? vertical > 3 ? 'start' : 'air' : landing > .1 ? 'land' : emote ??
       (speed > 2.55 ? 'run' : speed > .06 ? 'walk' : Math.abs(turn) > .22 ? 'turn' : 'idle');
+    if (film && !clips[state]) {
+      if (action) { mixer.stopAllAction(); action = null; }
+      if (!film.external) film.solo(dt,gait,target,audible);
+      film.external = false;
+      return state;
+    }
     const { baked } = rig;
     resting = state==='idle' && !clips.idle ? resting+dt : 0;
     const still = THREE.MathUtils.smoothstep(resting,.6,1.3);
@@ -109,7 +138,7 @@ export function animate(ctx: Ctx, body: THREE.Group, rig: Rig, clips: ClipSlots,
       }
       mixer.update(dt);
       for (const [index,pose] of played.entries()) pose.copy(bones[joints[index]].quaternion);
-      if (body.name === 'her' && ctx.camera) {
+      if (ctx.camera) {
         const camera = ctx.camera.position;
         const bearing = Math.atan2(camera.x-position.x,camera.z-position.z) - yaw;
         const side = Math.atan2(Math.sin(bearing),Math.cos(bearing));
@@ -189,5 +218,9 @@ export function animate(ctx: Ctx, body: THREE.Group, rig: Rig, clips: ClipSlots,
     rig.update(dt);
     return state;
   }
-  return { update, dispose() { mixer.stopAllAction(); mixer.uncacheRoot(rig.root); rig.dispose(); } };
+  return { update, ready, dispose() {
+    disposed = true;
+    if (film && performers.get(body) === film) performers.delete(body);
+    mixer.stopAllAction(); mixer.uncacheRoot(rig.root); rig.dispose();
+  } };
 }
