@@ -38,9 +38,11 @@ const finaleVertex = `
 
     float depth = max(1.0, length(cameraPosition - vec3(0.0, 2.1, 0.0)) * 0.52);
     float unit = 2.0 * depth / (projectionMatrix[1][1] * uViewport.y);
-    vec3 anchor = vec3(0.0, 0.053 * uViewport.y * unit, -depth);
-    float heartWidth = min(0.67 * uViewport.x, 0.51 * uViewport.y);
-    float textWidth = min(0.84 * uViewport.x, uViewport.y * min(1.08, 0.26 / max(0.01, uLayout.x)));
+    float portrait = 1.0 - smoothstep(0.67, 1.0, uViewport.x / uViewport.y);
+    vec3 anchor = vec3(0.0, 0.053 * (1.0 - portrait) * uViewport.y * unit, -depth);
+    float heartWidth = min(mix(0.67, 0.82, portrait) * uViewport.x, mix(0.51, 0.68, portrait) * uViewport.y);
+    float textHeight = mix(0.26, 0.39, portrait) / max(0.01, uLayout.x);
+    float textWidth = min(mix(0.84, 0.90, portrait) * uViewport.x, uViewport.y * min(1.08, textHeight));
     vec3 heart = position;
     float yaw = 0.26 * sin(elapsed * 2.1) * uMotion;
     heart.xz = mat2(cos(yaw), sin(yaw), -sin(yaw), cos(yaw)) * heart.xz;

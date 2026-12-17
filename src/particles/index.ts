@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Ctx, SceneModule } from '../types';
 import { createSnow } from './snow';
+import { createPowder } from './powder';
 import { createDust, createTrail } from './sparks';
 import { createFinale } from './finale';
 
@@ -23,11 +24,12 @@ export async function createParticles(ctx: Ctx): Promise<SceneModule> {
     uAtmosphere: { value: 1 },
     uViewport: { value: new THREE.Vector3() },
   };
-  const { flurry, ice, atlas } = createSnow(ctx, uniforms);
+  const { flurry, ice, atlas, stellar } = createSnow(ctx, uniforms);
   const dust = createDust(ctx, uniforms);
   const trail = createTrail(ctx, uniforms);
   const finale = createFinale(ctx, uniforms);
-  const layers = [flurry, ice, dust, trail.points, finale.points];
+  const powder = createPowder(ctx, uniforms);
+  const layers = [flurry, ice, dust, powder.points, trail.points, finale.points];
   layers.forEach((layer, index) => {
     layer.frustumCulled = false;
     layer.renderOrder = 10 + index;
@@ -41,16 +43,20 @@ export async function createParticles(ctx: Ctx): Promise<SceneModule> {
         state.pending = null;
       }
       const focus = finale.update();
-      group.visible = !state.memory;
       uniforms.uMotion.value = Number(!reduceMotion.matches);
       uniforms.uViewport.value.set(ctx.canvas.width, ctx.canvas.height, ctx.renderer.getPixelRatio());
       uniforms.uAtmosphere.value = state.memory ? 0 : state.letter ? 0.2 : 1 - 0.95 * focus;
-      dust.visible = ctx.uniforms.uReveal.value > 0 && !state.letter;
+      powder.update();
+      group.visible = !state.memory || powder.points.visible;
+      flurry.visible = ice.visible = !state.memory;
+      dust.visible = ctx.uniforms.uReveal.value > 0 && !state.letter && !state.memory;
       trail.update();
     },
     dispose() {
       trail.dispose();
+      powder.dispose();
       atlas.dispose();
+      stellar.dispose();
       for (const layer of layers) {
         layer.geometry.dispose();
         layer.material.dispose();
