@@ -1,9 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
-import { Group, PerspectiveCamera, Scene, Vector3 } from 'three';
+import { readFile } from 'node:fs/promises';
+import { CylinderGeometry, Group, Mesh, PerspectiveCamera, Raycaster, Scene, Vector3 } from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { World } from '../core/world.ts';
-import { skeleton } from './rig.ts';
+import { joints, skeleton } from './rig.ts';
 
 const hooks = registerHooks({resolve(specifier,context,next) {
   return next(specifier.startsWith('.') && !specifier.endsWith('.ts') ? specifier+'.ts' : specifier,context);
@@ -11,10 +14,12 @@ const hooks = registerHooks({resolve(specifier,context,next) {
 const { follow } = await import('./camera.ts');
 const { moments } = await import('./moments.ts');
 const { motion } = await import('../social/motion.ts');
+const { layout, register } = await import('../village/layout.ts');
+const { doorView } = await import('../village/doorView.ts');
 const { animate } = await import('./animation.ts');
 test.after(() => hooks.deregister());
 
-function stage(context,tier=1) {
+function stage(context,tier=1,models) {
   const scene = new Scene(), bus = new EventTarget(), world = new World(), cast = new Group();
   const camera = new PerspectiveCamera(40,667/375,.05,400);
   const position = new Vector3(0,0,7);
@@ -23,15 +28,18 @@ function stage(context,tier=1) {
   const clock = {value:0};
   const ctx = {scene,camera,bus,world,player,quality:{tier},uniforms:{uTime:clock}};
   const control = new AbortController();
+  cast.name = 'character';
   scene.add(cast);
   function actor(name,eyeLine) {
-    const body = new Group(), bones = skeleton(name === 'her');
+    const body = models?.[name] ?? new Group();
+    const bones = models ? Object.fromEntries(joints.map(joint=>[joint,body.getObjectByName(joint)])) : skeleton(name === 'her');
     body.name = name;
-    body.add(bones.hips);
+    if (!models) body.add(bones.hips);
     cast.add(body);
     return {body,bones,eyeLine,relight(){}};
   }
   const her = actor('her',1.58), him = actor('him',1.67);
+  const porch = models ? doorView(ctx) : undefined;
   const before = scene.onBeforeRender;
   const orbit = follow(ctx), director = moments(ctx,cast,{her,him},control.signal);
   const social = motion(ctx,cast,false);
@@ -42,6 +50,7 @@ function stage(context,tier=1) {
     delete globalThis.document;
     control.abort();
     assert.equal(scene.onBeforeRender,before);
+    porch?.dispose();
     assert.ok(!cast.getObjectByName('Portrait focus'));
   });
   function start(kind) {
@@ -68,7 +77,7 @@ function stage(context,tier=1) {
   }
   orbit.reset();
   ticks(1,0);
-  return {camera,orbit,position,her,him,world,bus,scene,dialogue,start,ticks,focus:cast.getObjectByName('Portrait focus')};
+  return {player,porch,camera,orbit,position,her,him,world,bus,scene,dialogue,start,ticks,focus:cast.getObjectByName('Portrait focus')};
 }
 
 test('a stationary baked clip does not retain the seated knees after Q releases them',context => {
@@ -113,6 +122,143 @@ for (const kind of ['hug','hands','dance','sit']) {
     assert.equal(focus.visible,false);
   });
 }
+
+async function villageCast(context) {
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const load = async name => {
+    const bytes = await readFile(new URL('../../public/'+name+'.glb',import.meta.url));
+    return (await loader.parseAsync(Uint8Array.from(bytes).buffer,'')).scene;
+  };
+  const bitmap = globalThis.createImageBitmap, scope = globalThis.self;
+  globalThis.self = globalThis;
+  globalThis.createImageBitmap = async () => ({close(){}});
+  try {
+    const [her,him,host,sleigh] = await Promise.all([
+      'characters/her/her_lod1','characters/him/him_lod1','models/santa/santa_lod1','models/santa/sleigh_lod1',
+    ].map(load));
+    const setup = stage(context,1,{her,him});
+    const {world,scene} = setup;
+    register(world,layout(1),[],new Map());
+    host.position.set(-5.47,0,4.67);
+    host.rotation.y = Math.PI/2;
+    sleigh.position.set(-7.05,0,4.54);
+    sleigh.rotation.y = -Math.PI;
+    scene.add(host,sleigh);
+    world.addCircle(-5.47,4.67,.48,1.86,'santa');
+    for (const offset of [-.77,0,.77]) world.addCircle(-7.05,4.54+offset,.82,1.86,'santa');
+    const tree = new Mesh(new CylinderGeometry(3.34,3.34,8.4,64));
+    tree.position.y = 4.2;
+    scene.add(tree);
+    return {...setup,host,sleigh,tree};
+  } finally {
+    if (bitmap) globalThis.createImageBitmap = bitmap;
+    else delete globalThis.createImageBitmap;
+    if (scope) globalThis.self = scope;
+    else delete globalThis.self;
+  }
+}
+
+function assertFaces({camera,her,him,host,sleigh,tree},santa) {
+  const pair = [her.body,santa ? host : him.body];
+  const sight = new Raycaster();
+  for (const actor of pair) {
+    assert.ok(actor.visible);
+    const partner = pair.find(other=>other !== actor);
+    partner.getObjectByProperty('isSkinnedMesh',true).computeBoundingSphere();
+    const head = actor.getObjectByName('head');
+    const scalp = actor.getObjectByProperty('isSkinnedMesh',true);
+    const skin = scalp.geometry.attributes.skinIndex;
+    const point = new Vector3();
+    const base = head.getWorldPosition(new Vector3()).y;
+    for (let index=0;index<skin.count;index++) {
+      if (!head.getObjectById(scalp.skeleton.bones[skin.getX(index)].id)) continue;
+      scalp.getVertexPosition(index,point).applyMatrix4(scalp.matrixWorld);
+      if (point.y < base-.03) continue;
+      point.project(camera);
+      assert.ok(Math.abs(point.x) <= .84 && Math.abs(point.y) <= .84,actor.name+' head margin: '+point.toArray());
+    }
+    const forward = head.getWorldDirection(new Vector3());
+    for (const name of ['leftEye','rightEye']) {
+      const eye = head.getObjectByName(name).getWorldPosition(new Vector3());
+      const direction = eye.clone().sub(camera.position);
+      sight.far = direction.length()-.001;
+      sight.set(camera.position,direction.normalize());
+      assert.ok(direction.dot(forward) < -.76,actor.name+' turned away');
+      const hits = sight.intersectObjects([partner,sleigh,tree],true);
+      assert.equal(hits.length,0,actor.name+' '+name+' behind '+hits[0]?.object.name);
+      const point = eye.project(camera);
+      assert.ok(point.z > -1 && point.z < 1 && Math.abs(point.x) <= .84);
+      assert.ok(point.y >= 1/3 && point.y <= .84,actor.name+' '+name+' y='+point.y);
+    }
+  }
+}
+
+for (const kind of ['hug','hands','dance','sit','santa']) {
+  test(kind+': clear rays to all four GLB eyes, upper third at 667x375',async context => {
+    const setup = await villageCast(context);
+    const {start,ticks,position,bus,dialogue,host,camera} = setup;
+    const santa = kind === 'santa';
+    if (santa) {
+      position.set(-5.47,0,5.76);
+      host.rotation.y = 0;
+      ticks(30);
+      dialogue.open = true;
+      bus.dispatchEvent(new CustomEvent('sound:sfx',{detail:{name:'santa'}}));
+    } else start(kind);
+    for (const count of [36,18,45]) {
+      ticks(count);
+      assertFaces(setup,santa);
+      if (santa) assert.ok(camera.position.x > host.position.x,'orbit away from the sleigh');
+    }
+    if (santa) {
+      dialogue.open = false;
+      ticks(36);
+      assert.equal(host.getObjectByName('head').rotation.y,0);
+    }
+  });
+}
+
+test('a post outside the centre boom blocks one eye: reframe before exposure',async context => {
+  const setup = await villageCast(context);
+  const {world,camera,her,start,ticks} = setup;
+  start('hands');
+  ticks(36);
+  const anchor = her.body.getObjectByName('rightEye').getWorldPosition(new Vector3());
+  const post = camera.position.clone().lerp(anchor,.65);
+  const old = camera.position.clone();
+  world.addCircle(post.x,post.z,.045,2.1,'post');
+  ticks(1);
+  assert.ok(camera.position.distanceTo(old) > .1);
+  assertFaces(setup,false);
+  const column = new Mesh(new CylinderGeometry(.045,.045,2.1,32));
+  column.position.set(post.x,1.05,post.z);
+  column.updateMatrixWorld();
+  for (const actor of [setup.her,setup.him]) {
+    for (const name of ['leftEye','rightEye']) {
+      const delta = actor.body.getObjectByName(name).getWorldPosition(new Vector3()).sub(camera.position);
+      const sight = new Raycaster(camera.position,delta.clone().normalize(),0,delta.length());
+      assert.equal(sight.intersectObject(column).length,0);
+    }
+  }
+});
+
+test('porch camera yields only during the two-shot by the house',async context => {
+  const setup = await villageCast(context);
+  const {camera,start,ticks,her,position,porch,world} = setup;
+  position.set(5.67,0,17.6);
+  setup.player.yaw = .33;
+  world.addBox(5,19,8,24,8,'house_01');
+  porch.approach(true);
+  ticks(18);
+  assert.equal(her.body.visible,false);
+  start('hands');
+  assert.ok(ticks(36).jump < .32);
+  assertFaces(setup,false);
+  assert.ok(camera.position.z < 19);
+  start(null);
+  assert.ok(ticks(37).jump < .32);
+  assert.equal(her.body.visible,false);
+});
 
 test('camera input cancels on that tick; holding hands cannot reacquire the lens', context => {
   const {camera,start,orbit,ticks} = stage(context,0);

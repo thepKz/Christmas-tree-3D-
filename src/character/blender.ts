@@ -169,7 +169,7 @@ export async function blender(path: string, contract: Contract, shop: Shop, sign
       }
     }
     mounted = true;
-    return {root,bones,baked,expression:toon.expression,dispose,update() {
+    return {root,bones,baked,expression:toon.expression,parting:toon.fill.uniforms.parting,dispose,update() {
       const look = toon.expression;
       left.rotation.set(-look.y*.38,look.x*.47,0);
       right.rotation.copy(left.rotation);
