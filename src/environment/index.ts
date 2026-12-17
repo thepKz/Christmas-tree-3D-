@@ -9,6 +9,7 @@ import { cost, forest } from './forest';
 import { candlelight, logHouse, parcels } from './props';
 import { sky } from './sky';
 import { dressStreets } from './streets';
+import { weather } from './weather';
 
 function fit(model: THREE.Group, width: number, clearance = Infinity) {
   const bounds = new THREE.Box3().setFromObject(model);
@@ -90,7 +91,7 @@ export async function createEnvironment(ctx: Ctx): Promise<SceneModule> {
   lightParcels(ctx, presents);
   const shadow = parcelShadow(presents);
   const sites = pineSites(ctx.quality.tier, house.position);
-  const { reflection, direction } = sky(ctx, group, maps);
+  const { reflection, direction, light } = sky(ctx, group, maps);
   const plume = smoke(ctx, maps, chimneyOutlet(house));
   for (const root of [gifts, cabin]) {
     const parts: THREE.Mesh[] = [];
@@ -109,6 +110,7 @@ export async function createEnvironment(ctx: Ctx): Promise<SceneModule> {
     snowfield(ctx, maps, sites, house, shadow));
   const updateForest = await forest(ctx, group, sites, pine?.scene);
   const restoreStreets = dressStreets(ctx, atlas);
+  const cycle = weather(ctx, group, light);
 
   const { scene } = ctx;
   const previous = { fog: scene.fog, environment: scene.environment, intensity: scene.environmentIntensity, map: ctx.envMap };
@@ -117,8 +119,13 @@ export async function createEnvironment(ctx: Ctx): Promise<SceneModule> {
   ctx.envMap = scene.environment = reflection.texture;
   scene.environmentIntensity = .59;
   return {
-    name: 'environment', object: group, update: updateForest,
+    name: 'environment', object: group,
+    update() {
+      cycle.update();
+      updateForest();
+    },
     dispose() {
+      cycle.dispose();
       if (scene.fog === fog) scene.fog = previous.fog;
       if (ctx.envMap === reflection.texture) ctx.envMap = previous.map;
       if (scene.environment === reflection.texture) {

@@ -2,12 +2,13 @@ import * as THREE from 'three';
 import type { Ctx } from '../types';
 import { randomSequence, type Landscape } from './assets';
 import { horizon } from './horizon';
+import type { WeatherLight } from './weather';
 
-function firmament(ctx: Ctx, maps: Landscape, moonDirection: THREE.Vector3, radius: number) {
+function firmament(ctx: Ctx, maps: Landscape, moonDirection: THREE.Vector3, radius: number, light: WeatherLight) {
   const material = new THREE.ShaderMaterial({
     name: 'Polar night', side: THREE.BackSide, depthWrite: false,
     uniforms: {
-      ...ctx.uniforms, lunar: { value: maps.moon }, galaxy: { value: maps.dust }, noiseMap: { value: maps.wind },
+      ...ctx.uniforms, ...light, lunar: { value: maps.moon }, galaxy: { value: maps.dust }, noiseMap: { value: maps.wind },
       moonDirection: { value: moonDirection }, moonRadius: { value: radius }, capture: { value: 0 },
     },
     vertexShader: `
@@ -17,14 +18,14 @@ function firmament(ctx: Ctx, maps: Landscape, moonDirection: THREE.Vector3, radi
         gl_Position = (projectionMatrix * vec4(mat3(viewMatrix) * position, 1.)).xyww;
       }`,
     fragmentShader: `
-      uniform float uTime, uWind, uReveal, capture, moonRadius;
+      uniform float uTime, uFlurry, uClear, uReveal, capture, moonRadius;
       uniform vec3 moonDirection;
       uniform sampler2D lunar, galaxy, noiseMap;
       varying vec3 direction;
 
       vec3 aurora(vec3 ray) {
         float azimuth = atan(ray.x, -ray.z);
-        float drift = uTime * (.083 + .038 * uWind);
+        float drift = uTime * .0963;
         float curl = sin(7. * azimuth + drift + 1.56 * sin(4. * azimuth - drift * .51));
         float longitude = azimuth * .15915494;
         vec2 folds = texture2D(noiseMap, vec2(2. * longitude + drift * .046, .43 + .12 * ray.y)).rg - .5;
@@ -38,7 +39,9 @@ function firmament(ctx: Ctx, maps: Landscape, moonDirection: THREE.Vector3, radi
         vec3 silk = mix(vec3(.004,.32,.206),vec3(.022,.074,.28),smoothstep(.0,.067,height));
         vec3 veil = mix(vec3(.182,.028,.25),vec3(.079,.022,.24),ribs.x);
         float stripes = .27 + 1.37 * ribs.y * ribs.y;
-        return (silk * front + veil * back) * stripes * (.64 + .36 * uReveal);
+        silk += uClear * vec3(.035,.56,.42);
+        veil += uClear * vec3(.24,.043,.31) * (.54 + ribs.x);
+        return (silk * front + veil * back) * stripes * (.64 + .36 * uReveal) * (1. - .72 * uFlurry);
       }
 
       void main() {
@@ -63,7 +66,9 @@ function firmament(ctx: Ctx, maps: Landscape, moonDirection: THREE.Vector3, radi
         vec2 cloud = texture2D(noiseMap, ray.xy * vec2(.72,3.4) - vec2(.005,.0007)*uTime).rg;
         float wisps = smoothstep(.586,.845,cloud.x + .36 * (cloud.y - .5));
         float rim = exp(-.38 * abs(radius - 1.)) * (1. - smoothstep(.16,.34,ray.y));
-        sky = mix(sky, vec3(.038,.072,.168) + rim * vec3(.31,.36,.5), .38 * wisps * rim);
+        sky = mix(sky, vec3(.038,.072,.168) + rim * vec3(.31,.36,.5), .38 * wisps * rim * (1. - uClear));
+        vec3 silver = vec3(.027,.054,.125) + rim * vec3(.13,.2,.28);
+        sky = mix(sky, silver, uFlurry * (.32 + .42 * cloud.y + .18 * wisps));
         vec3 ground = vec3(.095,.144,.235) + capture * vec3(.14,.15,.17);
         gl_FragColor = vec4(mix(ground, sky * (1. + capture), smoothstep(-.08,.015,ray.y)), 1.);
         #include <colorspace_fragment>
@@ -75,7 +80,7 @@ function firmament(ctx: Ctx, maps: Landscape, moonDirection: THREE.Vector3, radi
   return dome;
 }
 
-function stars(ctx: Ctx, moonDirection: THREE.Vector3, moonRadius: number) {
+function stars(ctx: Ctx, moonDirection: THREE.Vector3, moonRadius: number, weather: WeatherLight) {
   const random = randomSequence(24012);
   const positions = [];
   const count = [6800, 12100, 19500][ctx.quality.tier];
@@ -89,10 +94,10 @@ function stars(ctx: Ctx, moonDirection: THREE.Vector3, moonRadius: number) {
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   const material = new THREE.ShaderMaterial({
-    name: 'Scintillation', uniforms: ctx.uniforms,
+    name: 'Scintillation', uniforms: { ...ctx.uniforms, ...weather },
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: `
-      uniform float uTime;
+      uniform float uTime, uFlurry, uClear;
       varying vec3 light;
       void main() {
         float phase = dot(position,vec3(361.1,317.7,571.3));
@@ -101,6 +106,7 @@ function stars(ctx: Ctx, moonDirection: THREE.Vector3, moonRadius: number) {
         vec3 tint = mix(vec3(.23,.48,1.),vec3(1.,.67,.35),fract(phase*17.));
         tint = mix(tint,vec3(1.,.3,.61),smoothstep(.71,.96,fract(phase*9.)));
         light = tint * (.46 + 2.38 * power) * twinkle * smoothstep(.036,.19,position.y);
+        light *= 1. - .89 * uFlurry + .21 * uClear;
         gl_PointSize = 1.54 + power * 2.48;
         gl_Position = (projectionMatrix * vec4(mat3(viewMatrix) * position,1.)).xyww;
       }`,
@@ -121,7 +127,8 @@ export function sky(ctx: Ctx, group: THREE.Group, maps: Landscape) {
   const portrait = ctx.camera.aspect < .8;
   const direction = new THREE.Vector3(portrait ? -.244 : -.114, .193, -1).normalize();
   const radius = portrait ? .061 : .073;
-  const dome = firmament(ctx, maps, direction, radius);
+  const light = { uFlurry: { value: 0 }, uClear: { value: 0 } };
+  const dome = firmament(ctx, maps, direction, radius, light);
   const captureScene = new THREE.Scene();
   captureScene.add(dome);
   const generator = new THREE.PMREMGenerator(ctx.renderer);
@@ -132,7 +139,7 @@ export function sky(ctx: Ctx, group: THREE.Group, maps: Landscape) {
   const moon = new THREE.DirectionalLight('#bdd6ff', 1.28);
   moon.position.copy(direction).setY(.87);
   const fill = new THREE.HemisphereLight('#b3cbff', '#809bc1', 1.04);
-  group.add(dome, stars(ctx, direction, radius), moon, fill);
+  group.add(dome, stars(ctx, direction, radius, light), moon, fill);
   horizon(ctx, group, maps, direction);
-  return { reflection, direction };
+  return { reflection, direction, light };
 }

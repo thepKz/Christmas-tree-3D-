@@ -275,7 +275,7 @@ export function mist(ctx: Ctx, maps: Landscape, direction: THREE.Vector3) {
       uniform vec3 moonDirection;
       uniform float uTime, uWind;
       void main() {
-        float flow = uTime * (.004 + uWind * .008);
+        float flow = uTime * .0068 + .018 * (uWind - .35);
         vec2 curls = texture2D(noiseMap, point.xz * .041 + vec2(-flow, point.y*.086)).rg;
         float height = max(0., point.y);
         float wisps = height - 1.03 - 1.6 * (curls.x - .5);
