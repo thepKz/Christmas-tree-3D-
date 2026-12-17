@@ -1,8 +1,8 @@
 import type { GiftConfig } from '../types';
-import './invitation';
+import { base } from './invitation.ts';
+import { plazaLink } from '../render/plazaLink.ts';
 import './net.css';
 
-const base = new URL(import.meta.env.BASE_URL, document.baseURI);
 let letterRequest: Promise<GiftConfig | undefined> | undefined;
 
 async function fetchLetter() {
@@ -25,7 +25,7 @@ async function fetchLetter() {
 }
 
 async function offline() {
-  if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
+  if (!base || !import.meta.env.PROD || !('serviceWorker' in navigator)) return;
   if (location.protocol !== 'https:' && location.hostname !== 'localhost') return;
   const worker = new URL('sw.js', base);
   const bundle = new URL(import.meta.url).pathname.split('/').pop();
@@ -121,8 +121,10 @@ function loading() {
   }, { once: true });
 }
 
-loading();
-window.addEventListener('scene-ready', () => {
-  const delay = document.getElementById('plaza-pack') ? 10000 : 0;
-  setTimeout(() => { void offline().catch(() => {}); }, delay);
-}, { once:true });
+if (base && typeof globalThis.window?.addEventListener === 'function') {
+  loading();
+  window.addEventListener('scene-ready', () => {
+    const delay = plazaLink() ? 10000 : 0;
+    setTimeout(() => { void offline().catch(() => {}); }, delay);
+  }, { once:true });
+}

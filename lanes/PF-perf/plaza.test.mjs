@@ -5,6 +5,7 @@ import { ImageLoader, Texture, TextureLoader } from 'three';
 import { plaza as buildPlaza } from './plaza.mjs';
 import { afterOpening, mounts, openPlaza, plaza, textures } from '../../src/render/plaza.ts';
 import { refineMobileTier } from '../../src/render/mobileTier.ts';
+import { plazaLink, preloadFetch } from '../../src/render/plazaLink.ts';
 
 const ctx = () => ({ base:'./', quality:{ tier:0, isMobile:true }, bus:new EventTarget() });
 const phase = value => new CustomEvent('story:phase', { detail:{ phase:value } });
@@ -13,6 +14,40 @@ function phone(context) {
   globalThis.document = { querySelector:() => ({ href:'pack' }), getElementById:() => ({}) };
   context.after(() => { delete globalThis.document; });
 }
+
+test('PF7: no pack or network on Node and partial DOMs', async context => {
+  context.after(() => { delete globalThis.document; });
+  const fetch = context.mock.method(globalThis, 'fetch', () => assert.fail('unexpected fetch'));
+  for (const document of [undefined, {}, { querySelector:() => null }, { querySelector:() => ({}) }]) {
+    globalThis.document = document;
+    assert.equal(plazaLink(), undefined);
+    preloadFetch('unused');
+    const scene = ctx();
+    await openPlaza(scene);
+    assert.equal(plaza(scene), undefined);
+    const quality = { isMobile:true, tier:1 };
+    refineMobileTier(quality, new URLSearchParams(), () => 0);
+    assert.equal(quality.tier, 1);
+  }
+  assert.equal(fetch.mock.callCount(), 0);
+});
+
+test('PF7: the pack is read at use time and preloads keep CORS and priority', context => {
+  phone(context);
+  const links = [];
+  assert.equal(plazaLink().href, 'pack');
+  preloadFetch('no-head');
+  document.head = { append:link => links.push(link) };
+  preloadFetch('no-create');
+  document.createElement = tag => ({ tag });
+  preloadFetch('gift/config.json');
+  preloadFetch('her_lod1.glb', 'low');
+  const fields = { tag:'link', rel:'preload', as:'fetch', crossOrigin:'anonymous' };
+  assert.deepEqual(links, [
+    { ...fields, href:'gift/config.json', fetchPriority:'auto' },
+    { ...fields, href:'her_lod1.glb', fetchPriority:'low' },
+  ]);
+});
 
 test('PF6: plaza payload contains public mips and anchors, never private media or future scenes', async () => {
   const body = await buildPlaza();

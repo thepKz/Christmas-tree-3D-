@@ -1,5 +1,6 @@
 import { ImageLoader, TextureLoader, Vector3, type Texture } from 'three';
 import type { Ctx } from '../types';
+import { plazaLink } from './plazaLink.ts';
 
 interface Pack {
   images: Record<string, string>;
@@ -10,7 +11,7 @@ interface Pack {
 const packs = new WeakMap<Ctx, Pack>();
 
 export async function openPlaza(ctx: Ctx) {
-  const link = document.querySelector<HTMLLinkElement>('#plaza-pack');
+  const link = plazaLink();
   if (!link || !ctx.quality.isMobile || ctx.quality.tier !== 0) return;
   try {
     const response = await fetch(link.href, { signal:AbortSignal.timeout(5000) });
@@ -18,8 +19,8 @@ export async function openPlaza(ctx: Ctx) {
     const pack: Pack = await response.json();
     if (!pack.images || !pack.mounts?.plaza) return;
     packs.set(ctx, pack);
-    if (!pack.icons) return;
-    const style = document.documentElement.style;
+    const style = globalThis.document?.documentElement?.style;
+    if (!pack.icons || !style?.setProperty || typeof Image !== 'function') return;
     for (const name of ['crests', 'tokens', 'garnet', 'sigils']) {
       const icon = pack.icons?.[name];
       if (!icon) continue;
@@ -27,8 +28,8 @@ export async function openPlaza(ctx: Ctx) {
       style.setProperty(key, icon);
       afterOpening(ctx, () => {
         const image = new Image();
-        image.onload = () => style.removeProperty(key);
-        image.src = ctx.base + 'ui/' + name + (devicePixelRatio >= 1.5 ? '@2x' : '') + '.webp';
+        image.onload = () => style.removeProperty?.(key);
+        image.src = ctx.base + 'ui/' + name + (globalThis.devicePixelRatio >= 1.5 ? '@2x' : '') + '.webp';
       });
     }
   } catch { return; }
@@ -99,10 +100,11 @@ function upgrade(ctx: Ctx, texture: Texture, path: string) {
     if (image && !disposed) {
       const side = Math.max(image.width, image.height);
       if (side > 1024) {
-        const canvas = document.createElement('canvas');
+        const canvas = globalThis.document?.createElement?.('canvas');
+        if (!canvas) return;
         canvas.width = Math.max(1, Math.round(image.width * 1024 / side));
         canvas.height = Math.max(1, Math.round(image.height * 1024 / side));
-        const paint = canvas.getContext('2d');
+        const paint = canvas.getContext?.('2d');
         if (!paint) return;
         paint.drawImage(image, 0, 0, canvas.width, canvas.height);
         texture.image = canvas;

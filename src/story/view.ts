@@ -1,4 +1,5 @@
 import { visitFor } from './visit';
+import { plazaLink } from '../render/plazaLink.ts';
 import { watchLoad } from './load';
 import { offerCopy, preloadInvite } from './arrival';
 
@@ -17,7 +18,7 @@ const motes = `<span class="gs-motes" aria-hidden="true">${star.repeat(8)}</span
 
 export function mountStory() {
   const visit = visitFor(new URL(location.href));
-  if (!visit.state.opened && !document.getElementById('plaza-pack')) preloadInvite();
+  if (!visit.state.opened && !plazaLink()) preloadInvite();
   const root = document.createElement('div');
   root.className = 'gift-story';
   root.dataset.tier = '0';

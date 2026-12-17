@@ -1,5 +1,6 @@
 import { Group } from 'three';
 import type { BusEvents, Ctx, SceneModule } from '../types';
+import { plazaLink } from '../render/plazaLink.ts';
 import { createCamera } from './camera';
 import { preparePhone } from './arrival';
 import { guide } from './guide';
@@ -47,7 +48,7 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
   const onward = get('.gs-continue');
   const finale = get('.gs-finale');
   let opening: ReturnType<typeof playOpening> | undefined;
-  let warmPending = !document.getElementById('plaza-pack');
+  let warmPending = !plazaLink();
   let docking = false;
   let type: ReturnType<typeof writeLetter> | undefined;
   let letterStart = 0;

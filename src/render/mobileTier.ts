@@ -1,4 +1,5 @@
 import type { Quality } from '../types';
+import { plazaLink } from './plazaLink.ts';
 
 function sampleMotion() {
   const start = performance.now();
@@ -9,7 +10,7 @@ function sampleMotion() {
 
 export function refineMobileTier(quality: Quality, query: URLSearchParams, sample = sampleMotion) {
   if (!quality.isMobile || quality.tier !== 1 || /^[012]$/.test(query.get('tier') ?? '')) return;
-  if (globalThis.document?.getElementById('plaza-pack')) { quality.tier = 0; return; }
+  if (plazaLink()) { quality.tier = 0; return; }
   sample();
   let slow = 0;
   for (let count = 1; count <= 3; count++) {

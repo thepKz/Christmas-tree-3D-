@@ -7,6 +7,7 @@ import {
 import type { Ctx, Tier } from '../types';
 import { facadeBatches } from './facades';
 import { refineMobileTier } from './mobileTier';
+import { plazaLink } from './plazaLink.ts';
 
 export interface Post { render(dt: number): void; setSize(w: number, h: number): void; }
 
@@ -141,7 +142,7 @@ export function createPost(ctx: Ctx): Post {
     if (!compact) bloom.mipmapBlurPass.setSize(extraction.width, extraction.height);
   };
   sizeBlur();
-  if (document.getElementById('plaza-pack')) {
+  if (plazaLink() && typeof globalThis.window?.addEventListener === 'function') {
     const compileForComposer = (event: Event) => {
       const { done, total } = (event as CustomEvent).detail;
       if (done !== total) return;

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Ctx, SceneModule, BusEvents } from '../types';
+import { plazaLink, preloadFetch } from '../render/plazaLink.ts';
 import { animate, type Gait } from './animation';
 import { follow } from './camera';
 import { moments } from './moments';
@@ -9,6 +10,7 @@ import { locomotion } from './physics';
 import { fabrics } from './toon';
 import { tuneMToon } from './mtoon';
 import { attachVrmDebug } from './vrm/debug';
+import { hasVrm } from './vrm-manifest.ts';
 import type { Character, ClipSlots, Rig } from './rig';
 
 export type { Character, ClipSlots } from './rig';
@@ -41,17 +43,11 @@ function actor(ctx: Ctx, name: Character, fabricsShared: ReturnType<typeof fabri
   const request = new AbortController();
   const cancel = () => request.abort();
   signal.addEventListener('abort',cancel,{once:true});
-  const timer = setTimeout(cancel, document.getElementById('plaza-pack') ? 90000 : 12000);
-  const external = import.meta.glob('/public/characters/vrm/*.vrm', { query: '?url' });
-  const custom = Object.hasOwn(external, '/public/characters/vrm/'+name+'.vrm');
-  if (!custom && document.getElementById('plaza-pack')) {
-    const body = document.createElement('link');
-    body.rel = 'preload';
-    body.as = 'fetch';
-    body.fetchPriority = 'low';
-    body.crossOrigin = 'anonymous';
-    body.href = ctx.base+'characters/'+name+'/'+name+'_lod1.glb';
-    document.head.append(body);
+  const packed = plazaLink();
+  const timer = setTimeout(cancel, packed ? 90000 : 12000);
+  const custom = hasVrm(name);
+  if (!custom && packed) {
+    preloadFetch(ctx.base+'characters/'+name+'/'+name+'_lod1.glb', 'low');
   }
   const preferred = custom
     ? import('./vrm').then(module => module.loadVrmCharacter(name,ctx,request.signal)).catch(() => null)
