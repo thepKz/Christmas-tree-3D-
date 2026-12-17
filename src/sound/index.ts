@@ -1,7 +1,18 @@
 import { Group, type Vector3 } from 'three';
 import type { BusEvents, Ctx, SceneModule } from '../types';
 import type { VfxCue } from '../vfx/cue';
+import type { Duet, Wing } from './moments';
 import { performanceFor, type Phase } from './performance';
+
+function preferences() {
+  try {
+    const url = new URL(location.href);
+    const key = 'gift:visit:1:' + url.pathname + '?r=' + encodeURIComponent(url.searchParams.get('r') || '');
+    const saved = JSON.parse(localStorage.getItem(key) || 'null');
+    const volume = saved?.volume;
+    return { muted: saved?.muted === true, volume: Number.isFinite(volume) && volume >= 0 && volume <= 1 ? volume : 1 };
+  } catch { return { muted: false, volume: 1 }; }
+}
 
 export async function createSound(ctx: Ctx): Promise<SceneModule> {
   const object = new Group();
@@ -14,8 +25,14 @@ export async function createSound(ctx: Ctx): Promise<SceneModule> {
   let timer: number | undefined;
   let player: ReturnType<typeof performanceFor> | undefined;
   let phase: Phase = 'intro';
-  let muted = false, preparing = false;
-  let inside = false, wings = false;
+  const saved = preferences();
+  let muted = saved.muted, preparing = false;
+  let filmStart: number | undefined;
+  let inside = false;
+  let wings: Wing | undefined;
+  let ride: HTMLDialogElement | null = null;
+  let social: HTMLElement | null = null;
+  let pair: Duet | undefined;
   let touch: BusEvents['tree:touch'] | undefined;
   let video: number | undefined;
   let projecting = false;
@@ -46,12 +63,13 @@ export async function createSound(ctx: Ctx): Promise<SceneModule> {
       const bytes = await preload ?? await load();
       const bank = await context.decodeAudioData(bytes);
       if (signal.aborted) return;
-      player = performanceFor(ctx, context, bank, muted);
+      player = performanceFor(ctx, context, bank, muted, saved.volume);
       timer = window.setInterval(player.schedule, 40);
       playback();
-      player.enter(phase);
+      player.enter(phase, filmStart);
       if (inside) player.interior(true);
-      if (wings) player.glide(true);
+      if (ride?.open) player.ride(true);
+      else if (wings) player.glide(true, wings);
     } catch (error) {
       if (!signal.aborted) console.warn('Chưa thể phát âm thanh', error);
     } finally {
@@ -77,16 +95,20 @@ export async function createSound(ctx: Ctx): Promise<SceneModule> {
     }
   }
 
-  function enter(next: Phase) {
+  function enter(next: Phase, replay = false) {
     if (signal.aborted) return;
+    if (next !== 'finale') filmStart = undefined;
+    else if (phase !== 'finale' || replay) filmStart = ctx.uniforms.uTime?.value ?? audio?.currentTime;
     phase = next;
     if (phase === 'reveal') unlock();
     if (phase === 'intro') {
       closeVideo();
       pocket = null;
-      inside = wings = false;
+      inside = false;
+      wings = pair = undefined;
+      ride = null;
     }
-    player?.enter(phase);
+    player?.enter(phase, filmStart);
   }
 
   for (const event of ['pointerdown', 'touchend', 'keydown']) {
@@ -103,6 +125,9 @@ export async function createSound(ctx: Ctx): Promise<SceneModule> {
     ctx.bus.addEventListener(name, event => handle((event as CustomEvent<BusEvents[Name]>).detail, event), { signal });
   }
   on('story:phase', detail => enter(detail.phase));
+  ctx.bus.addEventListener('sound:cue', event => {
+    if ((event as CustomEvent).detail?.name === 'finale') enter('finale', true);
+  }, { signal });
   on('finale:heart', () => enter('finale'));
   on('tree:touch', detail => {
     touch = detail;
@@ -145,8 +170,12 @@ export async function createSound(ctx: Ctx): Promise<SceneModule> {
   });
   on('sound:sfx', ({ name, position }: BusEvents['sound:sfx'] & { position?: Vector3 }, event) => {
     if (name === 'santa') pocket = document.querySelector?.('.noel-pocket');
+    if (name === 'sleigh-bells') {
+      ride = document.querySelector?.<HTMLDialogElement>('.noel-ride[open]') ?? null;
+      if (player || ride) event.preventDefault();
+      if (ride) return player?.ride(true);
+    }
     if (!player) return;
-    if (name === 'sleigh-bells') event.preventDefault();
     if (name === 'carol' && position) player.carol(position);
     else player.cue(name);
   });
@@ -161,25 +190,39 @@ export async function createSound(ctx: Ctx): Promise<SceneModule> {
     inside = value;
     pocket = null;
     if (!inside && projecting) closeVideo();
-    wings = false;
+    wings = undefined;
     player?.interior(inside);
     player?.cue('door');
   }
   ctx.bus.addEventListener('world:enter', () => doorway(true), { signal });
   ctx.bus.addEventListener('world:exit', () => doorway(false), { signal });
-  ctx.bus.addEventListener('wings:open', () => {
-    wings = !inside;
-    player?.glide(wings);
+  ctx.bus.addEventListener('wings:open', event => {
+    if (inside || ride) return;
+    const who = (event as CustomEvent).detail?.character;
+    const actor = who && ctx.scene.getObjectByName('character')?.getObjectByName(who);
+    wings = actor?.getObjectByName('wardrobe:gold') ? 'gold' : actor?.getObjectByName('wardrobe:silk') ? 'silk' : 'ice';
+    player?.glide(true, wings);
   }, { signal });
   ctx.bus.addEventListener('wings:close', () => {
-    wings = false;
-    player?.glide(false);
+    const walker = ctx.player as (Ctx['player'] & { anim?: string }) | null;
+    const feet = walker?.position;
+    const roof = !!(wings && walker?.active && walker.anim === 'land' && feet &&
+      feet.y > (ctx.world?.groundHeight(feet.x, feet.z) ?? 0) + 2);
+    wings = undefined;
+    player?.glide(false, undefined, roof);
+  }, { signal });
+  ctx.bus.addEventListener('net:send', event => {
+    const message = (event as CustomEvent).detail;
+    if (message?.action !== 'sleigh' || inside) return;
+    if (message.phase === 'exit') ride = null;
+    player?.ride(message.phase === 'start');
   }, { signal });
   on('mode:change', ({ mode }) => {
     if (mode === 'walk') return;
     pocket = null;
-    wings = false;
-    player?.glide(false);
+    wings = pair = undefined;
+    ride = null;
+    player?.reset();
     doorway(false);
   });
   ctx.bus.addEventListener('vfx:cue', event => {
@@ -192,8 +235,10 @@ export async function createSound(ctx: Ctx): Promise<SceneModule> {
     if (emote === 'hug' || emote === 'dance') player?.cue(emote);
   }, { signal });
   ctx.bus.addEventListener('social:pair', event => {
-    const pair = (event as CustomEvent).detail;
-    if (pair?.active && (pair.kind === 'dance' || pair.kind === 'hug')) player?.cue(pair.kind);
+    const detail = (event as CustomEvent).detail;
+    if (detail?.active && (detail.kind === 'dance' || detail.kind === 'hug')) player?.cue(detail.kind);
+    pair = detail?.active && ['carry', 'gift', 'stars', 'kiss'].includes(detail.kind) ? detail.kind : undefined;
+    player?.duet(pair);
   }, { signal });
   document.addEventListener('click', event => {
     if (event.target instanceof Element && event.target.closest('.noel-talk[open] .noel-next')) player?.cue('dialogue');
@@ -204,9 +249,26 @@ export async function createSound(ctx: Ctx): Promise<SceneModule> {
     }
   }, { signal, capture: true });
 
+  function activeDuet(): Duet | undefined {
+    if (inside || ride || phase !== 'explore') return;
+    if (pair) return pair;
+    if (!ctx.player?.active) return;
+    social ??= document.querySelector?.('.qs');
+    if (!social || social.hidden || !social.classList?.contains('qs-duet')) return;
+    if (social.classList.contains('qs-ride')) return 'carry';
+    if (social.classList.contains('qs-gift')) return 'gift';
+    const pose = ctx.scene.getObjectByName('character')?.getObjectByName('her')?.quaternion;
+    if (pose) return pose.x ** 2 + pose.z ** 2 > .25 ? 'stars' : 'kiss';
+  }
+
   return {
     name: 'sound', object,
     update() {
+      if (ride && !ride.open) {
+        ride = null;
+        player?.ride(false);
+      }
+      player?.duet(activeDuet());
       if (pocket && !pocket.hidden) {
         pocket = null;
         player?.cue('gift');

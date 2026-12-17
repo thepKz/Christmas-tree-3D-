@@ -203,7 +203,8 @@ test('picture bell, pitched ornament priority, musical clock, letter, video, fin
   assert.equal(duck.gain.points.at(-1).target, 1);
   emit('story:phase', { phase: 'letter' });
   assert(nodes('gain').some(node => node.gain.points.at(-1)?.target === .63 * 2.14));
-  assert.equal(capture(() => emit('story:phase', { phase: 'finale' })).length, 18);
+  const opening = capture(() => emit('story:phase', { phase: 'finale' }));
+  assert.deepEqual(opening.map(source => source.offset), ['felt55', 'strings60', 'felt69', 'strings60', 'strings67'].map(name => samples[name][0]));
   assert.equal(capture(() => emit('finale:heart', {})).length, 0);
 });
 
@@ -368,10 +369,10 @@ test('dance: active pair or live pose, never an invitation or a repeated frame',
   assert.equal(capture(() => pair(true)).length, 6);
 });
 
-for (const tier of [0, 1, 2]) test('tier ' + tier + ': sound clock drives real aurora, one meteor shimmer', async check => {
+async function skyBoot(check, tier, reduced = false) {
   let sky;
-  const { ctx, emit, beats, advance, sources } = await boot(check, tier, false, async ctx => {
-    globalThis.matchMedia = () => ({ matches: false });
+  const fixture = await boot(check, tier, false, async ctx => {
+    globalThis.matchMedia = () => ({ matches: reduced });
     check.after(() => { delete globalThis.matchMedia; });
     check.mock.method(TextureLoader.prototype, 'load', (path, ready) => {
       const texture = new Texture();
@@ -381,7 +382,10 @@ for (const tier of [0, 1, 2]) test('tier ' + tier + ': sound clock drives real a
     ctx.uniforms.uTime = { value: 0 };
     ctx.uniforms.uReveal = { value: 1 };
     ctx.canvas = new EventTarget();
+    ctx.canvas.width = 667;
     ctx.canvas.height = 375;
+    ctx.camera.aspect = ctx.canvas.width / ctx.canvas.height;
+    ctx.camera.updateProjectionMatrix();
     ctx.camera.position.set(0, 4, 16);
     ctx.camera.lookAt(0, 3, 0);
     ctx.camera.updateMatrixWorld();
@@ -389,6 +393,11 @@ for (const tier of [0, 1, 2]) test('tier ' + tier + ': sound clock drives real a
     ctx.scene.add(sky.object);
     check.after(() => sky.dispose());
   });
+  return { ...fixture, sky };
+}
+
+for (const tier of [0, 1, 2]) test('tier ' + tier + ': sound clock drives real aurora, one meteor shimmer', async check => {
+  const { ctx, emit, beats, advance, sources, sky } = await skyBoot(check, tier);
   const aurora = ctx.scene.getObjectByName('Lụa cực quang').material.uniforms;
   const meteor = ctx.scene.getObjectByName('Chòm sao');
   const ticks = [];
@@ -417,4 +426,189 @@ for (const tier of [0, 1, 2]) test('tier ' + tier + ': sound clock drives real a
   advance(1);
   assert.equal(ticks.length, 16);
   check.diagnostic('15 beats / 7.2 s, aurora ' + ticks[0] + ' to ' + ticks[14] + ', meteor air at ' + air[0].at.toFixed(2));
+});
+
+for (const reduced of [false, true]) test('667x375: real N7 sky through closing card, reduced=' + reduced, async check => {
+  const warnings = check.mock.method(console, 'warn', () => {});
+  const errors = check.mock.method(console, 'error', () => {});
+  const { ctx, sky, emit, fire, advance, audio, sources, beats, capture } = await skyBoot(check, 1, reduced);
+  const cues = [];
+  ctx.bus.addEventListener('sound:cue', event => cues.push(event.detail.name));
+  emit('ornament:tap', { object: new Object3D(), pitch: 880 });
+  audio.currentTime = .1;
+  emit('ornament:tap', { object: new Object3D(), pitch: 988 });
+  const before = sources().length;
+  emit('story:phase', { phase: 'finale' });
+  assert.deepEqual(cues, ['finale']);
+  assert.equal(capture(() => { emit('finale:heart', {}); fire('sparkle'); }).length, 0);
+  const end = reduced ? 14 : 54;
+  const stars = ctx.scene.getObjectByName('Chòm sao');
+  for (let frame = 1; frame <= (end + 2) * 25; frame++) {
+    ctx.uniforms.uTime.value = frame / 25;
+    sky.update(.04);
+    advance(.04);
+    if (frame === (reduced ? 2 : 205)) assert(stars.visible);
+  }
+  const voices = sources().slice(before);
+  const at = sample => voices.filter(source => source.offset === samples[sample][0]).map(source => Number((source.at - .1).toFixed(3)));
+  assert.deepEqual(at('glass'), reduced ? [0, .32] : [8.2, 8.52]);
+  assert.deepEqual(at('glock'), reduced ? [0, 4.2, 9, 11, 14.39, 14.97] : [8.2, 12.4, 35.5, 40.1, 51, 54.39, 54.97]);
+  assert.equal(at('brush0').length, 0);
+  assert.equal(beats.length, end * 2);
+  assert(voices.every(voice => voice.at >= .1 && voice.end > voice.at && voice.playbackRate.value > 0));
+  assert.equal(warnings.mock.callCount() + errors.mock.callCount(), 0);
+  check.diagnostic(`${end}s + 2s: ${voices.length} voices, ${beats.length} beats, glock ${at('glock')}, 0 warnings/errors`);
+});
+
+test('N7 skip, replay and late decode follow scene time, leaving restores the theme', async check => {
+  const { ctx, emit, audio, advance, resolve, capture, sources, nodes } = await boot(check, 1, true);
+  const clock = ctx.uniforms.uTime = { value: 20 };
+  const replay = () => { emit('sound:cue', { name: 'finale' }); emit('finale:heart', {}); };
+  let card = false;
+  document.querySelector = selector => selector.includes('noel-card') && card;
+  emit('story:phase', { phase: 'finale' });
+  replay();
+  clock.value += 8.12;
+  await resolve();
+  assert.equal(sources().length, 1);
+  assert.equal(sources()[0].offset, samples.glock[0]);
+  assert(Math.abs(sources()[0].at - .08) < .001);
+  card = true;
+  assert.equal(capture(() => advance(.1)).length, 4);
+  assert.equal(capture(() => advance(1)).length, 0);
+  card = false;
+  clock.value += 1;
+  assert.equal(capture(replay).length, 5);
+  assert.equal(capture(replay).length, 0);
+  emit('sound:mute', { muted: true });
+  clock.value += 8.2;
+  assert.equal(capture(() => advance(.1)).length, 0);
+  emit('sound:mute', { muted: false });
+  clock.value += 4.2;
+  assert(capture(() => advance(.1)).some(source => source.offset === samples.glock[0] && Math.abs(source.at - audio.currentTime) < .001));
+  const theme = capture(() => emit('story:phase', { phase: 'explore' }));
+  assert(nodes('gain').some(node => node.gain.points.at(-1)?.target === 2.14));
+  assert(theme.some(voice => voice.offset === samples.piano69[0]));
+});
+
+test('Y4: riding host, joining guest, four hooves, wind and no stranded duck', async check => {
+  const { emit, fire, audio, ctx, module, capture, nodes } = await boot(check);
+  const ride = { open: true };
+  document.querySelector = selector => selector === '.noel-ride[open]' && ride.open ? ride : null;
+  emit('story:phase', { phase: 'explore' });
+  const send = phase => emit('net:send', { action: 'sleigh', phase, id: 'test' });
+  const launch = new CustomEvent('sound:sfx', { cancelable: true, detail: { name: 'sleigh-bells' } });
+  assert.equal(capture(() => { assert(!ctx.bus.dispatchEvent(launch)); send('start'); }).length, 2);
+  const duck = nodes('gain').find(node => node.gain.points.at(-1)?.target === .78);
+  const breeze = nodes('source').find(source => source.loopStart === samples.wind[0]).playbackRate;
+  assert(breeze.points.at(-1).target > 1.1);
+  assert.equal(capture(() => { fire('step-snow'); fire('sleigh'); }).length, 0);
+  const move = frames => capture(() => {
+    for (let frame = 0; frame < frames; frame++) { audio.currentTime += .0625; module.update(); }
+  });
+  const gallop = move(16);
+  assert.equal(gallop.filter(source => source.buffer.duration < .24).length, 4);
+  assert(gallop.some(source => source.offset === samples.sleigh0[0]));
+  emit('sound:mute', { muted: true });
+  assert.equal(move(16).length, 0);
+  emit('sound:mute', { muted: false });
+  send('exit');
+  assert.equal(move(16).length, 0);
+  assert.equal(duck.gain.points.at(-1).target, 1);
+  assert.equal(breeze.points.at(-1).target, breeze.value);
+  fire('sleigh-bells');
+  assert(move(16).length >= 4);
+  ride.open = false;
+  assert.equal(move(16).length, 0);
+  assert.equal(duck.gain.points.at(-1).target, 1);
+  send('start');
+  const journey = move(76 * 16);
+  const hooves = journey.filter(source => source.buffer.duration < .24);
+  assert(hooves.length >= 300 && hooves.length <= 308);
+  assert.equal(new Set(hooves.map(source => source.buffer)).size, 1);
+  assert.equal(move(16).length, 0);
+  assert.equal(duck.gain.points.at(-1).target, 1);
+  check.diagnostic(`76s: ${hooves.length} hoof impacts sharing one buffer, ${journey.length - hooves.length} bell strikes`);
+});
+
+test('X4: mounted wings, wind rates, roof contact only when landed', async check => {
+  const { ctx, emit, capture, audio, nodes } = await boot(check);
+  const cast = new Object3D(), actor = new Object3D(), mount = new Object3D();
+  cast.name = 'character'; actor.name = 'him'; cast.add(actor); actor.add(mount); ctx.scene.add(cast);
+  ctx.player = { active: true, position: new Vector3(3, 9, 1), anim: 'air' };
+  emit('story:phase', { phase: 'explore' });
+  const wind = nodes('source').find(source => source.loopStart === samples.wind[0]).playbackRate;
+  const speeds = new Set();
+  for (const [kind, accent] of Object.entries({ ice: 'glass', gold: 'page', silk: 'strings67' })) {
+    mount.name = 'wardrobe:' + kind;
+    const open = () => emit('wings:open', { character: 'him', position: ctx.player.position });
+    const voices = capture(open);
+    assert(voices.some(source => source.offset === samples[accent][0]));
+    assert.equal(capture(open).length, 0);
+    speeds.add(wind.points.at(-1).target);
+    audio.currentTime += 1;
+    ctx.player.anim = kind === 'ice' ? 'air' : 'land';
+    if (kind === 'silk') ctx.player.position.y = 0;
+    const landing = capture(() => emit('wings:close', { character: 'him' }));
+    assert.equal(landing.length, kind === 'gold' ? 3 : 0);
+    assert.equal(wind.points.at(-1).target, wind.value);
+  }
+  assert.equal(speeds.size, 3);
+});
+
+test('Q9: live duet classes and pose, step by distance, gift sparkle only once, kiss and hush', async check => {
+  const { ctx, emit, capture, audio, fire, nodes, module } = await boot(check);
+  const cast = new Object3D(), her = new Object3D();
+  cast.name = 'character'; her.name = 'her'; cast.add(her); ctx.scene.add(cast);
+  ctx.player = { active: true, position: new Vector3() };
+  emit('story:phase', { phase: 'explore' });
+  const classes = new Set(['qs-duet', 'qs-ride']);
+  document.querySelector = selector => selector === '.qs' ? { classList: { contains: name => classes.has(name) } } : null;
+  function move(seconds) { return capture(() => { audio.currentTime += seconds; module.update(); }); }
+  move(.1);
+  assert.equal(capture(() => fire('step-snow')).length, 0);
+  assert.equal(move(.76).length, 0);
+  ctx.player.position.x += .39;
+  assert.equal(move(.27).length, 3);
+  assert.equal(move(.6).length, 0);
+  classes.delete('qs-ride'); classes.add('qs-gift');
+  move(.1);
+  assert.equal(move(2.45).length, 0);
+  assert.equal(move(.07).length, 3);
+  move(.32);
+  const gift = capture(() => fire('sparkle'));
+  assert.equal(gift.length, 5);
+  assert.equal(gift.at(-1).offset, samples.glock[0]);
+  assert(Math.abs(gift.at(-1).at - audio.currentTime - .72) < 1e-5);
+  assert.equal(capture(() => fire('sparkle')).length, 0);
+  classes.delete('qs-gift');
+  move(.1);
+  assert.equal(move(1.76).length, 0);
+  assert.deepEqual(move(.08).map(source => source.offset), [samples.celesta[0], samples.glock[0]]);
+  her.rotateX(-Math.PI / 2);
+  move(.1);
+  const hush = nodes('gain').find(node => node.gain.points.at(-1)?.target === .38);
+  assert(hush);
+  assert.equal(move(.91).length, 3);
+  assert.equal(capture(() => fire('firework')).length, 0);
+  classes.clear();
+  move(.1);
+  assert.equal(hush.gain.points.at(-1).target, 1);
+});
+
+test('room volume is read before first gesture and survives mute, duck and replay', async check => {
+  const { emit, nodes } = await boot(check, 1, false, () => {
+    globalThis.location = { href: 'https://example.invalid/gift/?r=private' };
+    globalThis.localStorage = { getItem: key => key === 'gift:visit:1:/gift/?r=private' ? '{"volume":0.35,"muted":true}' : null };
+    check.after(() => { delete globalThis.location; delete globalThis.localStorage; });
+  });
+  const master = nodes('compressor')[0].inputs[0].gain;
+  assert.equal(master.value, 0);
+  emit('story:phase', { phase: 'explore' });
+  emit('sound:mute', { muted: false });
+  emit('memory:open', { index: 0 });
+  emit('sound:cue', { name: 'finale' });
+  emit('sound:mute', { muted: true });
+  emit('sound:mute', { muted: false });
+  assert.deepEqual(master.points.map(point => point.target), [.82 * .35, 0, .82 * .35]);
 });

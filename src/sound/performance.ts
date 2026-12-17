@@ -1,13 +1,19 @@
 import { MathUtils, Vector3, type BufferGeometry, type Mesh, type Object3D, type ShaderMaterial } from 'three';
 import type { BusEvents, Ctx } from '../types';
+import { arrangement, closing } from './finale';
 import { mixer } from './mixer';
+import { moments, type Wing } from './moments';
 import { BAR, harmony, motif, note, score, type Hit, type Sample } from './score';
 
 export type Phase = BusEvents['story:phase']['phase'];
 
-export function performanceFor(ctx: Ctx, audio: BaseAudioContext, bank: AudioBuffer, muted: boolean) {
+export function performanceFor(ctx: Ctx, audio: BaseAudioContext, bank: AudioBuffer, muted: boolean, volume = 1) {
   const { camera, quality, uniforms } = ctx;
-  const mix = mixer(audio, bank, quality.tier, muted);
+  const mix = mixer(audio, bank, quality.tier, muted, volume);
+  const motion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
+  const time = () => uniforms.uTime?.value ?? audio.currentTime;
+  const scene = moments(ctx, audio, mix, time, () => muted);
+  let film: { start: number; reduced: boolean; bus: GainNode; card: boolean } | undefined;
   const scratch = new Vector3();
   const position = new Vector3();
   const forward = new Vector3();
@@ -22,7 +28,7 @@ export function performanceFor(ctx: Ctx, audio: BaseAudioContext, bank: AudioBuf
   let shooting = false, dancing = false, watching = false, dialogue = 0;
   let phase: Phase = 'intro';
   let nextBell = 0, steps = 0, travel = 0, lastFrame = 0;
-  let inside = false, flying = false, shots = 0;
+  let inside = false, shots = 0;
   let clockStart = 0, clockBar = 0, lastBeat = -1;
   let bar = 0, downbeat = 0, index = 0;
   let reading = false;
@@ -41,7 +47,7 @@ export function performanceFor(ctx: Ctx, audio: BaseAudioContext, bank: AudioBuf
   function interior(value: boolean) {
     inside = value;
     travel = 0;
-    glide(false);
+    if (inside) scene.reset();
     const anchor = inside && ctx.scene.getObjectByName('hearth-sparks')?.parent;
     if (anchor) anchor.getWorldPosition(scratch);
     else scratch.set(MathUtils.lerp(-4.08, 1.8, MathUtils.smoothstep(camera.aspect, .52, 1.34)), 1, -21);
@@ -51,17 +57,10 @@ export function performanceFor(ctx: Ctx, audio: BaseAudioContext, bank: AudioBuf
   }
   interior(false);
 
-  function wind() {
-    const gust = .06 + .056 * uniforms.uWind.value;
-    mix.breeze.gain.setTargetAtTime(flying ? .29 + gust : gust, audio.currentTime, flying ? .12 : .23);
-  }
-
-  function glide(open: boolean) {
-    if (open === flying || (open && inside)) return;
-    flying = open;
-    mix.flight(open);
-    wind();
-    if (open) cue('wing');
+  function glide(open: boolean, kind?: Wing, landing = false) {
+    if (open && inside) return;
+    scene.glide(open, kind, landing);
+    if (landing) last.set('step', audio.currentTime);
   }
 
   function allow(name: string, spacing: number, at = audio.currentTime) {
@@ -164,6 +163,7 @@ export function performanceFor(ctx: Ctx, audio: BaseAudioContext, bank: AudioBuf
         break;
       case 'lights-on':
       case 'sparkle': {
+        if (film || (name === 'sparkle' && scene.gift())) break;
         const lights = name === 'lights-on';
         if (!allow(name, lights ? 2.4 : .64)) return;
         const notes = lights ? [74, 76, 78, 81, 83, 86, 88, 90, 93, 95, 98] : [78, 81, 86, 83, 90];
@@ -220,7 +220,7 @@ export function performanceFor(ctx: Ctx, audio: BaseAudioContext, bank: AudioBuf
         effect('page', .074, delay + .79, .36, 1.41);
         break;
       case 'shooting-star': {
-        if (!outdoors() || !allow(name, 3)) break;
+        if (!outdoors() || scene.quiet || !allow(name, 3)) break;
         const edge = side ?? 1;
         const count = quality.tier ? 5 : 3;
         for (let order = 0; order < count; order++) {
@@ -249,12 +249,12 @@ export function performanceFor(ctx: Ctx, audio: BaseAudioContext, bank: AudioBuf
         break;
       }
       case 'firework':
-        if (!inside && phase !== 'letter' && allow(name, .32)) {
+        if (!inside && !scene.quiet && phase !== 'letter' && allow(name, .32)) {
           mix.foley('firework', phase === 'finale' ? .19 : .24, delay, shots++ % 2 ? .34 : -.34, .9 + Math.random() * .19);
         }
         break;
       case 'sleigh': {
-        if (inside || phase === 'letter' || !allow(name, 1.28, audio.currentTime + delay)) break;
+        if (inside || scene.quiet || phase === 'letter' || !allow(name, 1.28, audio.currentTime + delay)) break;
         const pan = side ?? (sleigh?.visible ? panAt(sleigh.getWorldPosition(scratch)) : 0);
         const volume = .31 - .093 * Math.abs(pan);
         effect('sleigh0', volume, delay, pan, 1 - pan * .09, mix.chimes);
@@ -284,7 +284,7 @@ export function performanceFor(ctx: Ctx, audio: BaseAudioContext, bank: AudioBuf
       case 'step':
       case 'step-wood':
       case 'step-snow': {
-        if (flying || !allow('step', name === 'step' ? .375 : .115)) break;
+        if (scene.moving || !allow('step', name === 'step' ? .375 : .115)) break;
         const pan = side ?? (steps % 2 ? .18 : -.18);
         const rate = .9 + Math.random() * .2;
         if (inside || name === 'step-wood') mix.foley('wood', .164, delay, pan, rate);
@@ -296,8 +296,48 @@ export function performanceFor(ctx: Ctx, audio: BaseAudioContext, bank: AudioBuf
     }
   }
 
+  function stopScore() {
+    film?.bus.gain.setTargetAtTime(0, audio.currentTime, .035);
+    film = undefined;
+  }
+
+  function startScore(start: number) {
+    stopScore();
+    const reduced = !!motion?.matches;
+    film = { start, reduced, bus: mix.scoreBus(), card: false };
+    hits = arrangement(quality.tier, reduced, recalled);
+    index = 0;
+    lastBeat = -1;
+  }
+
+  function scheduleScore() {
+    if (!film || film.card) return;
+    if (motion?.matches && !film.reduced) startScore(film.start);
+    const age = time() - film.start;
+    const now = audio.currentTime;
+    if (age >= (film.reduced ? 14 : 54) || globalThis.document?.querySelector?.('.noel-film .noel-card:not([inert])')) {
+      film.bus.gain.setTargetAtTime(0, now, .07);
+      film.bus = mix.scoreBus();
+      film.card = true;
+      if (!muted) for (const hit of closing) mix.play(film.bus, hit, now);
+      return;
+    }
+    const beat = Math.floor(age * 4 / BAR);
+    if (beat > lastBeat) {
+      lastBeat = beat;
+      if (!muted) ctx.emit('sound:beat', { beat: beat % 4, bar: Math.floor(beat / 4), bpm: 240 / BAR });
+    }
+    while (index < hits.length && hits[index].at <= age + .15) {
+      const hit = hits[index++];
+      if (!muted && hit.at >= age - .055) {
+        mix.play(film.bus, hit, now - age, hit.sample.startsWith('strings') ? .38 : .002);
+      }
+    }
+  }
+
   function schedule() {
     if (phase === 'intro' || audio.state !== 'running') return;
+    if (film) return scheduleScore();
     const now = audio.currentTime;
     const beat = Math.floor((now - clockStart) * 4 / BAR);
     if (beat > lastBeat) {
@@ -323,18 +363,21 @@ export function performanceFor(ctx: Ctx, audio: BaseAudioContext, bank: AudioBuf
       downbeat += BAR;
       hits = [];
     }
-    if (now >= nextBell && !inside && !muted && phase !== 'letter' && phase !== 'finale') {
+    if (now >= nextBell && !inside && !muted && !scene.quiet && phase !== 'letter' && phase !== 'finale') {
       effect('church', .082, 0, -.54, 1, mix.chimes);
       effect('church', .054, 2.7, -.49, 4 / 3, mix.chimes);
       nextBell = now + 47 + Math.random() * 36;
     }
   }
 
-  function enter(next: Phase) {
-    if (next === phase) return;
-    const fresh = phase === 'intro' || next === 'reveal';
+  function enter(next: Phase, start?: number) {
+    if (next === phase && !(film && start !== undefined && start !== film.start)) return;
+    const fresh = phase === 'intro' || phase === 'finale' || next === 'reveal';
+    const returning = phase === 'finale' && next === 'explore';
     const wasLetter = phase === 'letter';
+    stopScore();
     phase = next;
+    if (next !== 'explore') scene.reset();
     mix.carol(outdoors());
     const now = audio.currentTime;
     mix.ambience.gain.setTargetAtTime(next === 'intro' ? 0 : next === 'letter' ? .38 : 1, now, .28);
@@ -346,11 +389,17 @@ export function performanceFor(ctx: Ctx, audio: BaseAudioContext, bank: AudioBuf
       last.clear();
       return;
     }
-    if (fresh || next === 'finale') {
+    if (next === 'finale') {
+      mix.fadeMusic(0);
+      startScore(start ?? time());
+      schedule();
+      return;
+    }
+    if (fresh) {
       hits = [];
       reading = false;
-      bar = next === 'finale' ? 4 : 0;
-      downbeat = now + (next === 'finale' ? 2.2 : .085);
+      bar = returning ? 4 : 0;
+      downbeat = now + .085;
       clockStart = downbeat;
       clockBar = bar;
       lastBeat = -1;
@@ -359,17 +408,12 @@ export function performanceFor(ctx: Ctx, audio: BaseAudioContext, bank: AudioBuf
       camera.getWorldPosition(position);
       travel = steps = 0;
     }
-    if (next === 'finale') {
-      heart();
-      mix.fadeMusic(0, 2.04);
-    } else {
-      if (fresh || wasLetter || next === 'letter') mix.fadeMusic(next === 'letter' ? .63 : 1);
-      if (next === 'letter') cue('paper');
-      if (next === 'reveal') {
-        cue('seal');
-        cue('paper', .125);
-        cue('lights-on', .17);
-      }
+    if (fresh || wasLetter || next === 'letter') mix.fadeMusic(next === 'letter' ? .63 : 1);
+    if (next === 'letter') cue('paper');
+    if (next === 'reveal') {
+      cue('seal');
+      cue('paper', .125);
+      cue('lights-on', .17);
     }
     schedule();
   }
@@ -388,7 +432,7 @@ export function performanceFor(ctx: Ctx, audio: BaseAudioContext, bank: AudioBuf
     if (feet) audio.listener.setPosition(feet.x, feet.y + 1.35, feet.z);
     else audio.listener.setPosition(position.x, position.y, position.z);
     audio.listener.setOrientation(forward.x, forward.y, forward.z, up.x, up.y, up.z);
-    wind();
+    scene.update();
     const sky = stars?.material?.uniforms;
     const meteor = !!(stars?.visible && sky?.meteor?.value);
     if (meteor && !shooting) cue('shooting-star', 0, sky?.field?.value?.x < 0 ? -1 : 1);
@@ -409,6 +453,7 @@ export function performanceFor(ctx: Ctx, audio: BaseAudioContext, bank: AudioBuf
 
   return {
     enter, cue, ornament, touch, update, interior, glide, schedule, video, carol,
+    ride: scene.ride, duet: scene.duet, reset: scene.reset,
     mute(value: boolean) { muted = value; mix.mute(value); },
   };
 }
