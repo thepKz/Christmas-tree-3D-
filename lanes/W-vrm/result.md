@@ -2,131 +2,139 @@
 
 ## Done (what, where: file:line)
 
-- `src/character/vrm/index.ts:100` đọc VRM 0.x/1.0 đóng gói trong GLB bằng three-vrm có sẵn và MeshoptDecoder, dùng xương chuẩn cho K, đặt chân và tỉ lệ, cập nhật spring, mắt, biểu cảm và MToon. `src/character/vrm/index.ts:158` thử `characters/vrm/{her,him}.vrm` theo base URL, trả `null` để K chọn tiếp nếu không dùng được.
-- `src/character/vrm/preview.ts:21` phòng thử cục bộ, kéo thả hoặc chọn tệp, thay mẫu, chuyển động, biểu cảm, xoay, cận mặt, PNG. `src/character/vrm/stage.ts:8` dùng `follow`, `locomotion`, `animate` của K và vòng dựng hình có sẵn. `src/character/vrm/debug.ts:1` thêm lối vào từ bảng hiệu năng.
-- `lanes/W-vrm/k-hook.patch:1` thêm 10 dòng, thay 1 dòng trong `src/character/index.ts` của **K round 5**. Không sửa trực tiếp bất kỳ tệp K nào trong W hay worktree khác. K thay đổi trong lúc làm: blob W `dbd1496`, blob K và main sau ghép `bb2db33`. `git diff main --stat -- src/character/index.ts` tại W báo 5 dòng thêm, 10 dòng bớt. Theo điều kiện trong brief, chỉ áp dụng vào bản sao cô lập của K và main, không ghi đè K. **Cần áp dụng patch sau ghép để bật tính năng.**
-- `tools/vrm/fixture.mjs:13` tạo fixture 1.0 từ skeleton S, thân và mặt LOD1 S/T, GLTFExporter, MToon, mắt, 4 biểu cảm, 6 chuỗi động. Không dùng mẫu CC0 làm nhân vật. `tools/vrm/optimize.mjs:143` dùng glTF-Transform NodeIO đọc và đối chiếu từng accessor sau nén, giữ chỉ mục VRM, WebP, meshopt, nạp lại với three-vrm và so các liên kết. Chỉ hợp nhất vật liệu 1.0 trùng hoàn toàn nếu an toàn, không đánh lại số vật liệu gắn biểu cảm hoặc bảng VRM 0.x. Tệp đích phải chưa tồn tại.
-- `public/characters/vrm/README.md:1` hướng dẫn xuất, thử, đặt tệp. Không commit tệp .vrm, .env hoặc thư viện. `src/character/vrm/noel.webp` là dải len thêu cho hộp chọn tệp, Vite chỉ tải cùng phòng thử. Chọn đường dẫn này thay cho `public/textures/` vì brief W không cấp quyền ghi ở đó.
+- Bản kiểm tra ngày 17/12/2026 trên `lane/w-vrm`, nền `75cd91e`. K6 `1e7741c` và T2 `52f7aab` đã ở trong lịch sử nhánh. Đã kiểm `git merge-base --is-ancestor` cho từng SHA, cả hai exit 0. Không cần merge riêng T, không áp lại `lanes/W-vrm/k-hook.patch` của vòng trước. Không sửa tệp K, T, cấu hình triển khai hay manifest chung.
+- `src/character/index.ts:40` của K ưu tiên VRM cá nhân, sau đó gọi loader Blender của K, giữ đường VRM cũ của K và nhân vật dự phòng. `src/character/index.ts:73` mở `?vrm`, `:80` gắn liên kết khi bật debug. `src/character/vrm/preview.ts:21` xử lý chọn/thả tệp cục bộ, đi, chạy, nhảy, biểu cảm, chớp mắt, xoay, cận mặt, PNG. `public/characters/vrm/README.md:3` hướng dẫn thử và xuất, `:24` hướng dẫn nén.
+- `src/character/vrm/index.ts:120` và `:185`: kiểm HTTP, loại phản hồi dạng văn bản, magic glTF, phiên bản, chiều dài GLB và chunk JSON trước khi gọi parser. Lỗi thông thường trả `null`, ghi một dòng info cho mỗi lần thất bại, không ghi nội dung phản hồi. Hủy chủ động giữ AbortError theo hợp đồng, hook của K bắt lỗi. `tools/vrm/vrm.test.mjs:97` kiểm cả HTML gắn sai MIME, tệp cụt, 206, 404, offline, parser từ chối và tải thành công trở lại. Tám phản hồi hỏng không gọi `parseAsync` lần nào. Không tái hiện được lỗi uncaught ban đầu trên bản gốc bằng các ca test sẵn có.
+- `src/character/vrm/stage.ts:36` dùng cùng `tuneMToon` với chế độ chơi thay vì sao chép shader. Mặt shift/toony 0,28/0,86, tóc 0,03/0,92. `src/character/vrm/index.ts:28` và `:44` giữ màu mắt và bản đồ bóng riêng, chỉnh ánh viền theo `uReveal`, vật liệu, khoảng cách, FOV và tier. Không giả định VRM có SDF. Xương chuẩn, biểu cảm, look-at và spring vẫn do three-vrm và lớp chuyển động K cập nhật.
+- `tools/vrm/fixture.mjs:13` tạo VRM 1.0 bằng GLTFExporter trên rig S, nhận `Face` cùng `eye_over` hoặc `FaceBrows`. Điều phối đã lấy thay đổi tên của K vào `9c672ac`. W kiểm chớp mắt trên lớp thứ hai và giữ màu đỉnh riêng của bộ Winter bằng cờ `useVertexTint`. Lần dựng đầu cho tóc xám và bốt trắng. Khi bật màu, MToon 3.6.1 nhân RGB với vec4 của Three r187 làm lỗi biên dịch. Đã giới hạn sửa `.rgb` ở material chủ động bật cờ, không sửa thư viện. Bốn ảnh bên dưới là lần dựng lại sau sửa.
+- `tools/vrm/optimize.mjs:58` và `:150`: bảo toàn bản đồ bóng mặt và mặt nạ MToon, nhận nguồn WebP có sẵn, giữ gộp material trùng an toàn, WebP, Meshopt, đối chiếu accessor bằng glTF-Transform và nạp lại. `tools/vrm/vrm.test.mjs:58` kiểm mặt 2048 và dữ liệu mask từng pixel. Không giảm đa giác hoặc gộp các primitive khác nhau.
+- `src/character/vrm/noel.webp` và `src/character/vrm/preview.css:47`: thay dải lặp bằng toàn cảnh làng tuyết thêu trên nhung đỏ, chỉ tải trong phòng thử. Đúng phạm vi W, không ghi sang public/textures. Đã xem ảnh gốc, ảnh nén và ảnh GPU.
 
 ## Evidence
 
-Node v24.18.0. Không cài vào node_modules chung. Các gói riêng của CLI được lấy từ cache có sẵn:
-
-```text
-npm install --prefix tools/vrm --offline --no-save --no-audit --no-fund --no-package-lock @gltf-transform/core@4.5.1 @gltf-transform/extensions@4.5.1 sharp@0.35.6
-added 9 packages in 2s
-node tools/vrm/fixture.mjs assets-src/W-vrm/couple.vrm
-VRM 1, 55 bones, 9 spring joints, 4 expressions, 1332620 bytes
-node tools/vrm/optimize.mjs assets-src/W-vrm/couple.vrm assets-src/W-vrm/couple-small.vrm
-before { bytes: 1332620, triangles: 10490, calls: 3 } after { bytes: 382404, triangles: 10490, calls: 3 }
-Reload OK: VRM 1, 55 bones, 4 expressions, 9 spring joints, 3 MToon passes
-node tools/vrm/optimize.mjs tools/vrm/fixtures/fleur.vrm assets-src/W-vrm/fleur-small.vrm
-before { bytes: 12262060, triangles: 13405, calls: 16 } after { bytes: 1980100, triangles: 13405, calls: 16 }
-Reload OK: VRM 0, 55 bones, 17 expressions, 24 spring joints, 21 MToon passes
-node tools/vrm/optimize.mjs tools/vrm/fixtures/vulpek.vrm assets-src/W-vrm/vulpek-small.vrm
-before { bytes: 10749628, triangles: 12061, calls: 21 } after { bytes: 1955164, triangles: 12061, calls: 21 }
-Reload OK: VRM 0, 54 bones, 18 expressions, 47 spring joints, 27 MToon passes
-```
-
-Tham số cuối của CLI là độ phân giải mặt, `1024` (mặc định) hoặc `2048`. Số lượt vẽ CLI đếm primitive cơ sở, chưa cộng viền và bóng. Cả hai tệp của điều phối viên chỉ dùng để test, vẫn vượt giới hạn lượt vẽ. Không đưa vào `public` hoặc bản build. Không lấy số MB giảm để suy ra tăng FPS.
-
-```text
-node tools/gen-image.mjs assets-src/W-vrm/noel.png "Seamless tileable texture, top-down flat even lighting, no shadows, no text. Photoreal macro textile scan of deep wine burgundy merino wool with dense fine hand knit V stitches, embroidered Nordic eight-pointed champagne golden snowflake stars repeated in alternating offset rows, a few tiny ivory pearl-thread diamonds, mini intricate copper stitches. Luxury winter couture miniature, fine tactile fibers, beautiful delicate sparkle in the yarn, restrained, rich dark red negative space, no border, no garment shape, no folds, no perspective, fills the image edge to edge." opaque 1024x1024
-saved assets-src/W-vrm/noel.png 3596792 bytes
-python -c "from PIL import Image;img=Image.open('assets-src/W-vrm/noel.png');img.resize((672,672),Image.Resampling.LANCZOS).crop((0,226,672,446)).save('src/character/vrm/noel.webp',quality=85,method=6)"
-```
-
-Đã mở kiểm tra ảnh gốc và dải WebP 672x220, 60.054 byte.
-
-Kết quả tại W, tất cả exit 0:
+Node v24.18.0. Dùng sẵn CLI cục bộ `tools/vrm/node_modules` với `@gltf-transform/core` và `@gltf-transform/extensions` 4.5.1, `sharp` 0.35.6. Không chạy npm ci, không cài thư viện vào dự án. Các đường dẫn `assets-src/W-vrm/w2` là đầu ra hoặc dụng cụ đo cục bộ, không đóng gói.
 
 ```text
 node --test tools/vrm/vrm.test.mjs
-ℹ tests 9
+ℹ tests 10
 ℹ suites 0
-ℹ pass 9
+ℹ pass 10
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 6452.07
+ℹ duration_ms 5404.6969
+
+node --test tools/vrm/vrm.test.mjs src/character/*.test.mjs
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8119.4245
 
 npm run typecheck
 > giang-sinh-cua-hai-ta@2.0.0 typecheck
 > tsc --noEmit
 
 npx vite build
-dist/assets/three-vrm.module.min-Bbgv6ZIo.js  147.01 kB │ gzip:  34.64 kB
-dist/assets/three.module-t0MyPJHQ.js          364.56 kB │ gzip:  88.55 kB
-dist/assets/three.core-DbXhRA8X.js            382.79 kB │ gzip: 101.39 kB
-dist/assets/index-UYXXMyYk.js                 619.30 kB │ gzip: 240.78 kB
-✓ built in 433ms
+dist/assets/three-vrm.module.min-Bujx-irF.js    151.45 kB │ gzip:  35.56 kB
+dist/assets/three.module-t0MyPJHQ.js            364.56 kB │ gzip:  88.55 kB
+dist/assets/three.core-DbXhRA8X.js              382.79 kB │ gzip: 101.39 kB
+dist/assets/index-BMdUK1go.js                   651.76 kB │ gzip: 251.09 kB
+✓ built in 506ms
 ```
 
-Đo fixture ở `tools/vrm/runtime.mjs:25` bằng tổng geometry và group hiện hữu sau khi chạy `stage.update`, tính cả bóng dưới chân. Không phải đo GPU của toàn cảnh.
+Cả bốn lệnh exit 0. `git diff --check 75cd91e` sạch. `Get-ChildItem dist -Filter *.vrm -Recurse` không có tệp. Hai mẫu CC0 chỉ được đọc để kiểm, không chép vào public. Kiểm tĩnh `deploy/nginx.conf:44` có `try_files $uri =404;` cho `/characters/` và `/models/`, `:50` cũng có cho `/gift/`. Đã so regex với cả hai đường dẫn VRM và hai GLB, cả bốn đều khớp. Không đổi nginx.
 
-| Tier | Lượt vẽ | Tam giác | Viền |
-| --- | ---: | ---: | --- |
-| 0 | 4 | 10.492 | Tắt |
-| 1 | 5 | 18.966 | Có |
-| 2 | 5 | 18.966 | Có |
+### Fixture, nén và nạp lại
 
-Đối chiếu tích hợp: bản W cũ chưa gọi hook nên không dùng riêng build W để chứng minh. Bản thử K đầu tiên thiếu `server/social-rules` trong thư mục trích xuất, gây lỗi tsc của social. Trích xuất lại đủ `server` và texture CSS rồi kiểm lại đạt, không đổi mã social. Lần đo sau dùng cùng snapshot main `e2064ae` trước và sau patch:
+```text
+node tools/vrm/fixture.mjs assets-src/W-vrm/w2/final.vrm
+VRM 1, 55 bones, 9 spring joints, 4 expressions, 1461664 bytes
+node tools/vrm/optimize.mjs assets-src/W-vrm/w2/final.vrm assets-src/W-vrm/w2/final-min.vrm
+before { bytes: 1461664, triangles: 11842, calls: 3 } after { bytes: 425724, triangles: 11842, calls: 3 }
+Reload OK: VRM 1, 55 bones, 4 expressions, 9 spring joints, 4 MToon passes
+node tools/vrm/optimize.mjs tools/vrm/fixtures/fleur.vrm assets-src/W-vrm/w2/fleur-min.vrm
+before { bytes: 12262060, triangles: 13405, calls: 16 } after { bytes: 1980100, triangles: 13405, calls: 16 }
+Reload OK: VRM 0, 55 bones, 17 expressions, 24 spring joints, 21 MToon passes
+node tools/vrm/optimize.mjs tools/vrm/fixtures/vulpek.vrm assets-src/W-vrm/w2/vulpek-min.vrm
+before { bytes: 10749628, triangles: 12061, calls: 21 } after { bytes: 1955164, triangles: 12061, calls: 21 }
+Reload OK: VRM 0, 54 bones, 18 expressions, 47 spring joints, 27 MToon passes
+```
+
+Số liệu CLI là primitive gốc. Bảng dưới là tổng mesh và group hiển thị bằng `tools/vrm/runtime.mjs` sau `stage.update`, tính cả bóng dưới chân và viền. Mỗi ô là lượt vẽ / tam giác cho một nhân vật. Với bản cũ, trích `public/characters/her/face_lod1.glb` từ `d803328` vào bản sao cô lập của `75cd91e` có mã W mới. `node --test assets-src/W-vrm/w2/legacy-check/tools/vrm/vrm.test.mjs` với `NODE_PATH` trỏ tới `tools/vrm/node_modules`: 10 pass, 0 fail, 0 skip.
+
+| Mặt | Tier 0 | Tier 1 | Tier 2 |
+| --- | ---: | ---: | ---: |
+| T2 eye_over | 4 / 11.844 | 5 / 21.690 | 5 / 21.690 |
+| FaceBrows | 4 / 11.864 | 5 / 21.710 | 5 / 21.710 |
+
+### Ảnh GPU 667 × 375, tier 1
+
+[Phòng thử](fitting-667.webp) | [Cận mặt](close-667.webp) | [Xoay khi chạy](turn-667.webp) | [Đi bộ](walk-667.webp)
+
+`python assets-src/W-vrm/w2/capture.py flow` exit 0. Đo với WebGLRenderer r187, cầu nối cục bộ tới EGL/ANGLE OpenGL ES 3.0 trên RTX 3060, không mở trình duyệt. `flow.mjs` đóng gói `src/character/index.ts` qua Rolldown, thay DOM và fetch, chạy `createCharacter` thật với `?vrm`, tệp lỗi, thả fixture, biểu cảm, xoay và dispose, rồi gọi lại với `mode:change` walk, phím S. Đầu vào `winter-min.vrm` trùng `final-min.vrm` theo `git hash-object` (`485f68c8edfee87a7559d2face580c554cd55951`). Khung hình thật qua glReadPixels, nền trơn để soi từng nhân vật, không ghép HUD. Dùng ánh trăng và fill theo sky.ts. Ẩn người thứ hai khi chụp walk để đo riêng W. Camera cận cắt bóng khỏi khung. Dòng cảnh báo float do cầu nối không cung cấp extension, phép đo dùng framebuffer thường.
+
+```text
+THREE.WebGLRenderer: EXT_color_buffer_float extension not supported.
+fitting { frame: 1, calls: 5, triangles: 21690, points: 0, lines: 0 }
+close { frame: 2, calls: 4, triangles: 21688, points: 0, lines: 0 }
+turn { frame: 3, calls: 5, triangles: 21690, points: 0, lines: 0 }
+preview status: VRM 1 / 21.688 tam giác / 4 lượt vẽ
+[VRM] him.vrm: phản hồi không phải tệp nhị phân. Dùng nhân vật dự phòng.
+requests: [
+  '/gift/characters/vrm/her.vrm',
+  '/gift/characters/vrm/him.vrm',
+  '/gift/characters/him/skeleton.json',
+  '/gift/characters/him/him_lod1.glb',
+  '/gift/characters/him/face_lod1.glb'
+] her { calls: 5, triangles: 21690 } him { calls: 6, triangles: 22918 }
+walk { frame: 4, calls: 5, triangles: 21690, points: 0, lines: 0 }
+bad file -> drop -> pose -> dispose -> VRM first + SPA fallback to Blender: OK
+```
+
+### Texture và bundle
+
+```text
+node tools/gen-image.mjs assets-src/W-vrm/w2/village.png "Extreme macro photoreal couture Christmas wool tapestry, full bleed deep cranberry burgundy felt. One tiny richly embroidered winter panorama runs horizontally across the entire CENTER of fabric like the decorative hem on a handmade vintage velvet dress. All imagery inside the central horizontal third, very wide low skyline, clean dark burgundy negative space above and below. A pair of snow-dusted miniature Alpine chalets with warm honey-lit windows, a single evergreen Christmas tree with a gold star, winding ivory thread snowdrifts, clusters of fine champagne-gold metallic thread firs and a dusting of tiny cross-stitch stars toward both sides. Exactly straight-on, sharp raised silk stitches, fine hair and velvet nap, cinematic warm highlights, detailed tactile embroidery on deep red. No people, no text, no frame, no logos, no mockup, no watermark." opaque 1536x1024
+saved assets-src/W-vrm/w2/village.png 3043607 bytes
+```
+
+Astra-local trả ảnh 2172 × 724. Sharp cắt dọc từ 17%, giữ 58% chiều cao, resize ngang 960 px, WebP q84: 960 × 186, 58.722 byte, giảm 1.332 byte. Kiểm CSS `impeccable.cmd detect --json src/character/vrm/preview.css` trả `[]`.
+
+Đo riêng thay đổi W bằng cách dùng cùng thư mục nguồn trước và sau, không so hai lần build khác đường dẫn. Không tính README, ảnh kiểm tra hoặc cache. JS +1.069, CSS +36, WebP -1.332, tổng **-227 byte** chưa gzip.
 
 ```powershell
-$scratch='assets-src/W-vrm/round5'
-New-Item -ItemType Directory -Path $scratch
-git archive --format=tar -o assets-src/W-vrm/round5.tar e2064ae src server public/textures/P-type public/textures/story public/characters/her public/characters/him index.html package.json tsconfig.json vite.config.ts
-tar -xf assets-src/W-vrm/round5.tar -C $scratch
-git apply --check --directory=$scratch lanes/W-vrm/k-hook.patch
-Push-Location $scratch
+$folder='assets-src/W-vrm/w2/reference'
+git archive --format tar -o assets-src/W-vrm/w2/reference.tar 75cd91e src server public/textures index.html package.json tsconfig.json vite.config.ts
+tar -xf assets-src/W-vrm/w2/reference.tar -C $folder
+Push-Location $folder
 npx --offline vite build
-ls dist/assets/*.js | measure -Sum Length
-ls dist/assets/*.css | measure -Sum Length
 Pop-Location
-Copy-Item -Recurse src/character/vrm "$scratch/src/character/vrm"
-git apply --directory=$scratch lanes/W-vrm/k-hook.patch
-New-Item -ItemType Directory -Path "$scratch/tools/vrm"
-Copy-Item tools/vrm/*.mjs "$scratch/tools/vrm"
-Copy-Item -Recurse tools/vrm/fixtures "$scratch/tools/vrm/fixtures"
-$env:NODE_PATH=(Resolve-Path tools/vrm/node_modules).Path
-Push-Location $scratch
-npm run typecheck
-npx --offline vite build
-ls dist/assets/*.js | measure -Sum Length
-ls dist/assets/*.css | measure -Sum Length
-node --test tools/vrm/vrm.test.mjs
+Copy-Item src/character/vrm/* $folder/src/character/vrm/
+Push-Location $folder
+npx --offline vite build --outDir after
+foreach($out in @('dist','after')) { foreach($suffix in @('js','css','webp')){echo "$out $suffix $((ls $out/assets/*.$suffix | measure Length -Sum).Sum)"}}
 Pop-Location
-Remove-Item Env:NODE_PATH
 ```
 
 ```text
-baseline: ✓ built in 1.21s
-> tsc --noEmit
-main types=0
-dist/assets/index-Ch056pdg.js                   613.73 kB │ gzip: 238.20 kB
-✓ built in 289ms
-main build=0
-ℹ tests 9
-ℹ suites 0
-ℹ pass 9
-ℹ fail 0
-ℹ cancelled 0
-ℹ skipped 0
-ℹ todo 0
-ℹ duration_ms 5586.0413
-main tests=0
+dist js 1688421
+dist css 68151
+dist webp 377950
+after js 1689490
+after css 68187
+after webp 376618
 ```
-
-Tổng toàn bộ chunk JS 1.619.993 lên 1.635.991 byte (+15.998), CSS 50.180 lên 52.591 (+2.411), WebP +60.054. Tổng tăng 78.463 byte chưa gzip, không tính README. `git -C ../../christmas-tree apply --check "$((Get-Location).Path)/lanes/W-vrm/k-hook.patch"` exit 0, chỉ đọc.
 
 ## Not verified / risks
 
-- Không mở trình duyệt hoặc dev server theo `lanes/coord.md`. `idle.webp`, `run.webp`, `portrait.webp` là ảnh đối chiếu CPU đã xem, không phải screenshot trình duyệt. `node assets-src/W-vrm/poses.mjs` (script tạm cục bộ) lấy vertex đã skin/morph và camera từ stage, cắt giữa khung hình, tô texture với ánh sáng xấp xỉ. Không chứng minh shader MToon WebGL, giao diện, ghép làng, lưu PNG, thao tác điện thoại hoặc 60 FPS.
-- Mẫu CC0 quá nhiều vật liệu nên chỉ xem được trong phòng thử. Số lượt vẽ và tam giác không giảm khi nén các mẫu này. Trên bản chơi, nếu quá 5 lượt hoặc 24.998 tam giác sau khi bỏ viền, loader trả `null` và K dùng dự phòng. Chưa có hai tệp cá nhân. Giữ nguyên nhánh dự phòng cũ của K, kể cả đường dẫn `.vrm` cũ nếu tồn tại sau khi Blender thất bại.
-- CLI dành cho bản xuất VRoid gốc đóng gói một buffer. Không nén lại meshopt, Draco, KTX2 hay tệp tham chiếu ngoài. Thư viện CLI và mẫu 0.x không nằm trong commit W. Nếu thiếu mẫu CC0, hai test tương ứng tự skip.
+- Quy tắc điều phối số 9 cấm browser/dev server. Ảnh EGL không phải screenshot trình duyệt. Chưa xác nhận cảnh làng đầy đủ, postprocessing, HUD, tải PNG từ nút, thao tác cảm ứng, HTTP thật hay 60 FPS trên điện thoại. Chưa có hai tệp VRoid cá nhân. Không phát hành hai mẫu CC0, chúng vượt giới hạn lượt vẽ.
+- Máy dùng lại thư viện CLI đã có. Nếu chưa có, từ cache: `npm install --prefix tools/vrm --offline --no-save --no-audit --no-fund --no-package-lock @gltf-transform/core@4.5.1 @gltf-transform/extensions@4.5.1 sharp@0.35.6`. Không áp dụng cho node_modules chung. Tệp CLI đích phải chưa tồn tại.
 
 ## Requests to coordinator
 
-1. Sau khi ghép W vào main có K round 5, chạy `git apply --check lanes/W-vrm/k-hook.patch` rồi `git apply lanes/W-vrm/k-hook.patch`. Patch chỉ chạm `src/character/index.ts`. Kiểm tra lại typecheck và build tại nhánh ghép.
-2. Dùng bản thử `assets-src/W-vrm/couple-small.vrm` trong worktree W hoặc tạo lại bằng CLI. Xem `?vrm` và bảng debug trên desktop và điện thoại ngang, thử đổi tệp, chuyển động, biểu cảm, xoay, cận mặt, lưu PNG, chụp màn hình thật. Kiểm tra riêng thứ tự VRM cá nhân hợp lệ, GLB, nhân vật dự phòng khi tệp vắng hoặc hỏng. Không đưa hai mẫu CC0 lên trang.
+- Không cần áp lại các patch hook/fixture/preview. Sau ghép W, kiểm `?debug=perf` và `?vrm` ngang 667 × 375 trên trang đầy đủ. Dùng fixture nén kiểm chọn/thả, cận, xoay, chớp mắt, PNG và đi bộ. Xác minh HTTP 404 cho tệp thiếu trên máy chủ thật. Chỉ đưa bản VRoid cá nhân được duyệt vào `public/characters/vrm/`.
