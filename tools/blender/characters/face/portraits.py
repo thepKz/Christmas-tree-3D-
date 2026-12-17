@@ -18,7 +18,7 @@ RAW = ROOT/SOURCE
 
 
 def transfer(obj, rest):
-    """Keep geometric outline vectors independent from the ellipsoid's radiance normals."""
+    """Blend back to the proxy at the temples, preserving relief in the portrait plane."""
     mesh = obj.data
     directions = [value.vector.copy() for value in mesh.attributes['_OUTLINE'].data]
     colours = mesh.color_attributes.new(name='Ink', type='FLOAT_COLOR', domain='POINT')
@@ -41,7 +41,8 @@ def transfer(obj, rest):
             proxy = Vector((across*(1-.23*plane)/(rest.width*.5)**2,
                             -depth/110**2, (height-18)*(1-.2*plane)/122**2)).normalized()
             jaw = max(0., min(1., (-height-68)/28))
-            normal = normal.lerp(proxy, 1-.24*jaw).normalized()
+            relief = plane*max(0., min(1., (64-abs(across))/24, (62-height)/26))
+            normal = normal.lerp(proxy, (1-.24*jaw)*(1-.82*relief)).normalized()
         normals.append(normal)
     mesh.color_attributes.active_color = colours
     mesh.normals_split_custom_set_from_vertices(normals)

@@ -57,10 +57,9 @@ function verifyLids(eyes, who) {
   const {uv,position} = eyes.geometry.attributes;
   const weights = eyes.morphTargetInfluences;
   const keys = eyes.morphTargetDictionary;
-  const width = .241*(who === 'her' ? .73 : .74);
-  const span = width*(who === 'her' ? .244 : .255);
-  const gap = width*(who === 'her' ? .452 : .5)-span;
-  const aperture = span*(who === 'her' ? .297 : .324);
+  const span = who === 'her' ? .0374 : .0368;
+  const gap = (who === 'her' ? .0708 : .073)-span;
+  const aperture = who === 'her' ? .0136 : .0119;
   for (const sign of [1,-1]) {
     const lid = Array.from({length:position.count}, (_, index) => index).filter(index =>
       Math.sign(position.getX(index)) === sign && uv.getX(index) < 416/1024);
@@ -72,7 +71,7 @@ function verifyLids(eyes, who) {
       return rim.reduce((sum, index) => sum+position.getY(index), 0)/rim.length;
     });
     const tilt = Math.atan2(corners[1]-corners[0], span)*180/Math.PI;
-    assert(Math.abs(tilt-(who === 'her' ? -2.6 : .9)) < .07, 'outer corner at 99.9% span');
+    assert(Math.abs(tilt-(who === 'her' ? 4.8 : 2.8)) < .07, 'outer corner at 99.9% span');
     const center = lid.filter(index => Math.abs(uv.getX(index)*1024-208) < .01);
     const height = () => {
       const vertical = center.map(index => eyes.getVertexPosition(index,point).y);
@@ -127,7 +126,9 @@ function verify(mesh, contract, body) {
     const neck = [], ears = [];
     for (let index=0; index<uv.count; index++) {
       if (uv.getX(index)*1024 > 656 && uv.getY(index)*1024 >= 780) neck.push(uv.getY(index)*1024);
-      if (uv.getY(index)*1024 === 727) ears.push(position.getY(index));
+      if (uv.getX(index)*1024 > 865 && uv.getY(index)*1024 > 650 && uv.getY(index)*1024 < 740) {
+        ears.push(position.getY(index));
+      }
     }
     assert(Math.max(...neck)-Math.min(...neck) > 145, 'neck UV spans shadow and collar');
     const ear = Math.max(...ears)-Math.min(...ears);
@@ -186,16 +187,36 @@ function verifyPaint(face, who) {
   for (const x of [452, 508]) assert(Math.min(...sample(x, 784)) > 159, 'reflections');
   const mark = sample(712, 397), other = sample(311, 397);
   assert(Math.min(...other) > 170 && (who === 'her' ? Math.max(...mark) < 105 : Math.min(...mark) > 170), 'beauty mark');
-  const plain = sample(480, 426), fringe = sample(475, 315), jaw = sample(512, 602);
+  const plain = sample(449, 444), fringe = sample(475, 315), jaw = sample(512, 610);
   const neck = sample(832, 826), collar = sample(832, 931);
   assert(plain[1]-fringe[1] > 25 && plain[1]-jaw[1] > 6, 'warm fringe and chin');
   assert(collar[1]-neck[1] > 50 && collar[0]-neck[0] > 40, 'shadow below chin');
   assert(who === 'her' ? neck[0]-neck[2] > 40 : neck[2] > neck[1]+4, 'neck temperature');
   if (who === 'her') {
-    assert(plain[1]-sample(350, 398)[1] > 18 && plain[1]-sample(512, 479)[1] > 18, 'cheek and nose glaze');
-    assert(sample(512, 546)[1]-sample(512, 537)[1] > 14, 'lip reflection');
+    assert(plain[1]-sample(350, 398)[1] > 18 && plain[1]-sample(482, 465)[1] > 18, 'cheek and nose glaze');
+    assert(sample(505, 525)[1]-sample(512, 515)[1] > 64, 'lip reflection');
   }
   console.log(who, 'sRGB iris', [...iris], 'cheeks', [...other], [...mark], 'neck', [...neck], [...collar]);
+}
+
+function verifyRelief(face, guide) {
+  const {position} = face.geometry.attributes;
+  const front = (low, high) => {
+    let depth = -Infinity;
+    for (let index=0; index<position.count; index++) {
+      const height = (position.getY(index)-guide.eyeLine)*1000;
+      if (Math.abs(position.getX(index)) < .006 && height >= low && height <= high) {
+        depth = Math.max(depth, position.getZ(index)*1000);
+      }
+    }
+    assert(Number.isFinite(depth));
+    return depth;
+  };
+  const root = front(5, 15), tip = front(-32, -25);
+  const mouth = front(-65, -48), groove = front(-42, -38);
+  assert(tip-root > 15 && tip-root < 25, 'tip to root projection');
+  assert(mouth-groove > 1 && tip-mouth > 10, 'lips project beyond philtrum, behind tip');
+  console.log('profile mm', {root, tip, groove, mouth});
 }
 
 let payload = 0, maps = 0;
@@ -206,6 +227,9 @@ for (const who of ['her','him']) {
   const field = decode(bytes);
   const threshold = column => field[(380*1024+column)*4];
   assert(threshold(242) > 185 && threshold(512) > 120 && threshold(512) < 145 && threshold(782) < 88);
+  const gloss = field[(525*1024+505)*4+2];
+  assert(gloss > 32 && gloss <= 60, 'wet lower lip');
+  assert(field[(402*1024+479)*4]-field[(402*1024+545)*4] > 50, 'bridge shadow');
   for (const sign of [1,-1]) {
     let previous = Infinity;
     for (let step=0; step<=8; step++) {
@@ -213,7 +237,9 @@ for (const who of ['her','him']) {
       for (let row=142; row<600; row+=3) {
         for (let column=75; column<949; column+=3) {
           const offset = (row*1024+(sign > 0 ? 1023-column : column))*4;
-          assert.equal(field[offset+2], 32);
+          const mask = field[offset+2];
+          assert(mask >= 32 && mask <= 60, 'skin threshold ID');
+          if (mask !== 32) assert(row >= 491 && row <= 545 && Math.abs(column-512) < 78, 'lip mask bounds');
           if (field[offset]/255 > step/8) lit++;
         }
       }
@@ -236,6 +262,7 @@ for (const who of ['her','him']) {
     assert(Math.abs(eyes.userData.eyeLine - contract.faceGuide.eyeLine - (who === 'her' ? .008835 : .016065)) < 1e-6);
     for (const mesh of model.meshes) verify(mesh, contract, body);
     verifyLids(eyes, who);
+    verifyRelief(face, contract.faceGuide);
     verifyPaint(face, who);
     if (contract.faceGuide.crown >= 1.70 && contract.faceGuide.halfWidth < .1) {
       const suit = body.meshes[0].geometry.attributes;

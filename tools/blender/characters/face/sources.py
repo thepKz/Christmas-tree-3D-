@@ -11,6 +11,11 @@ IRIS = ('Original, delicate semi-realistic anime illustration, iris albedo textu
         'Round black pupil exactly centered, 34 percent of iris diameter. Matte, no catchlight, no text, '
         'no face, no lashes or eyelid, no eyeball, no objects or border. Only the flat iris design. ')
 PAINTINGS = {
+    'satin': 'Seamless tileable macro material texture of fine rose satin lip tint, a flat continuous field of '
+             'muted pink red lip pigment with natural extremely fine faint mostly vertical vermilion creases, '
+             'delicate irregular broken translucent peach streaks. Entire square covered in one uniform color '
+             'material. Orthographic top-down, professionally cross polarized flat diffuse albedo, no shadows, '
+             'no light spots, no objects, NO FACE, no mouth, no lettering, no border.',
     'sumi': IRIS + 'Sumi ink, soft charcoal black and pearl grey, translucent pools layered like smoke '
                    'in glass, fine irregular fibers, softly feathered radial brushwork, muted and calm.',
     'graphite': IRIS + 'Smoky graphite grey with a whisper of violet. Modern hand inked animation cel. '
