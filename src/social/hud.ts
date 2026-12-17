@@ -145,6 +145,7 @@ function speaker(parent: HTMLElement, mine: boolean, ctx: Ctx, still: boolean) {
 }
 
 export function hud(ctx: Ctx, commands: Commands, signal: AbortSignal, still: boolean) {
+  const herName = ctx.config?.herName?.normalize('NFC').replace(/[\u00b7\u2014\s]+/gu, ' ').trim() || 'Em';
   const root = element(document.body, 'section', 'qs');
   root.hidden = true;
   root.lang = 'vi';
@@ -184,6 +185,14 @@ export function hud(ctx: Ctx, commands: Commands, signal: AbortSignal, still: bo
   const history = element(log, 'div', 'qs-history');
   history.setAttribute('role', 'log');
   const input = composer(log, 'Nhắn một lời…', 200, commands.chat);
+  function showLatest() { history.scrollTop = history.scrollHeight; }
+  if (typeof ResizeObserver !== 'undefined') {
+    const resize = new ResizeObserver(() => {
+      if (document.activeElement === input) showLatest();
+    });
+    resize.observe(history);
+    signal.addEventListener('abort', () => resize.disconnect(), { once: true });
+  }
   const wheel = element(root, 'div', 'qs-wheel');
   wheel.setAttribute('role', 'dialog');
   wheel.setAttribute('aria-label', 'Nói nhanh');
@@ -220,7 +229,7 @@ export function hud(ctx: Ctx, commands: Commands, signal: AbortSignal, still: bo
     chat.setAttribute('aria-expanded', String(panel === log || panel === wheel));
     if (panel === log) {
       chat.classList.remove('qs-unread');
-      history.scrollTop = history.scrollHeight;
+      showLatest();
       input.focus();
     }
   }
@@ -346,10 +355,10 @@ export function hud(ctx: Ctx, commands: Commands, signal: AbortSignal, still: bo
     say(mine: boolean, text: string, character: string) {
       (mine ? self : partner).say(text);
       const row = element(history, 'p', '');
-      element(row, 'strong', '', !mine && offline ? 'Bạn đồng hành' : character === 'her' ? 'Em' : 'Anh');
+      element(row, 'strong', '', !mine && offline ? 'Bạn đồng hành' : character === 'her' ? herName : 'Anh');
       element(row, 'span', '', text);
       if (history.childElementCount > 50) history.firstChild?.remove();
-      if (!log.hidden) history.scrollTop = history.scrollHeight;
+      if (!log.hidden) showLatest();
       else if (!mine) chat.classList.add('qs-unread');
     },
     notice(text: string) { toast.textContent = text; toastUntil = ctx.uniforms.uTime.value + 3; },

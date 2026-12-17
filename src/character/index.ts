@@ -6,6 +6,8 @@ import { fallback } from './fallback';
 import { controls } from './input';
 import { locomotion } from './physics';
 import { fabrics } from './toon';
+import { tuneMToon } from './mtoon';
+import { attachVrmDebug } from './vrm/debug';
 import type { Character, ClipSlots, Rig } from './rig';
 
 export type { Character, ClipSlots } from './rig';
@@ -35,9 +37,14 @@ function actor(ctx: Ctx, name: Character, fabricsShared: ReturnType<typeof fabri
   const cancel = () => request.abort();
   signal.addEventListener('abort',cancel,{once:true});
   const timer = setTimeout(cancel,12000);
-  void import('./avatar').then(module => module.avatar(ctx.base,name,request.signal,fabricsShared)).then(rig => {
+  const preferred = import('./vrm').then(module => module.loadVrmCharacter(name,ctx,request.signal)).catch(() => null);
+  void preferred.then(rig => {
+    if (rig || request.signal.aborted) return rig;
+    return import('./avatar').then(module => module.avatar(ctx.base,name,request.signal,fabricsShared));
+  }).then(rig => {
     if (!rig) return;
     if (request.signal.aborted) { rig.dispose(); return; }
+    if (!rig.baked) tuneMToon(rig.root);
     const replacement = mount(rig);
     body.remove(original.root);
     animator.dispose();
@@ -61,11 +68,16 @@ function actor(ctx: Ctx, name: Character, fabricsShared: ReturnType<typeof fabri
 }
 
 export async function createCharacter(ctx: Ctx): Promise<SceneModule> {
+  const query = new URLSearchParams(globalThis.location?.search);
+  if (query.has('vrm')) {
+    return (await import('./vrm/preview')).createVrmPreview(ctx);
+  }
   const object = new THREE.Group();
   object.name = 'character';
   object.visible = false;
   const { camera, world } = ctx;
   const controller = new AbortController();
+  if (query.has('debug')) attachVrmDebug(controller.signal);
   const shared = fabrics(ctx);
   const actors = { her:actor(ctx,'her',shared,controller.signal), him:actor(ctx,'him',shared,controller.signal) };
   object.add(actors.her.body,actors.him.body);
@@ -88,7 +100,7 @@ export async function createCharacter(ctx: Ctx): Promise<SceneModule> {
     orbit.update(0,position,player.yaw,false);
   }
   const input = controls(ctx.canvas,orbit,choice => { player.character = choice; },respawn,
-    () => { wavingUntil = ctx.uniforms.uTime.value + 1.72; });
+    () => { wavingUntil = ctx.uniforms.uTime.value + 1.72; }, ctx.config.herName);
   function visible(active: boolean) {
     if (active === player.active) return;
     object.visible = player.active = active;

@@ -1,0 +1,13 @@
+diff --git a/src/character/vrm/preview.ts b/src/character/vrm/preview.ts
+--- a/src/character/vrm/preview.ts
++++ b/src/character/vrm/preview.ts
+@@ -2,3 +2,4 @@
+ import { parseVrm, type Mood, type VrmRig } from './index';
+ import { stage } from './stage';
++import { tuneMToon } from '../mtoon';
+ import './preview.css';
+@@ -63,3 +64,4 @@
+       rig = next;
+       rig.mood = mood.value as Mood;
++      tuneMToon(rig.root);
+       studio.mount(rig);

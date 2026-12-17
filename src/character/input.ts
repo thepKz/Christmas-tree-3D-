@@ -16,14 +16,14 @@ const icon = {
 };
 
 export function controls(canvas: HTMLCanvasElement, camera: ReturnType<typeof follow>,
-  select: (choice: Character) => void, respawn: () => void, wave: () => void) {
+  select: (choice: Character) => void, respawn: () => void, wave: () => void, herName: string) {
   const hud = document.createElement('div');
   hud.className = 'walk-controls';
   hud.hidden = true;
   hud.innerHTML = `
     <div class="walk-top-left">
       <div class="walk-switch" role="group" aria-label="Chọn nhân vật">
-        <button type="button" data-role="her" aria-pressed="true" aria-label="Chơi Công Túa"><b>E</b></button>
+        <button type="button" data-role="her" aria-pressed="true"><b>E</b></button>
         <button type="button" data-role="him" aria-pressed="false" aria-label="Chơi Anh"><b>A</b></button>
       </div>
       <button type="button" class="walk-icon" data-role="home" aria-label="Về gốc cây" title="Về gốc cây">${icon.tree}</button>
@@ -65,6 +65,7 @@ export function controls(canvas: HTMLCanvasElement, camera: ReturnType<typeof fo
     for (const role of ['her','him']) button(role).setAttribute('aria-pressed', String(role === choice));
     select(choice);
   }
+  button('her').setAttribute('aria-label', `Chơi ${herName.normalize('NFC').replace(/[\u00b7\u2014\s]+/gu, ' ').trim() || 'Em'}`);
   button('her').onclick = () => choose('her');
   button('him').onclick = () => choose('him');
   button('home').onclick = () => { clear(); respawn(); };

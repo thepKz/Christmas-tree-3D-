@@ -104,7 +104,8 @@ export async function blender(path: string, contract: Contract, shop: Shop, sign
     signal.throwIfAborted();
     const bodies = skins(root), parts = skins(portrait);
     const body = bodies[0], face = parts.find(mesh => mesh.name === 'Face');
-    if (bodies.length !== 1 || !body.geometry.attributes._surface || !face || parts.length > 2) return null;
+    const eyes = parts.find(mesh => mesh.name === 'eye_over' || (mesh.material as THREE.Material).name === 'eye_over');
+    if (bodies.length !== 1 || !body.geometry.attributes._surface || !face || parts.length > 3) return null;
     const joints = align(body,parts,contract);
     const bones = Object.fromEntries<THREE.Object3D>(joints) as Bones;
     const left = joints.get('leftEye'), right = joints.get('rightEye');
@@ -119,35 +120,50 @@ export async function blender(path: string, contract: Contract, shop: Shop, sign
     const count = (mesh: THREE.SkinnedMesh) => mesh.geometry.index!.count/3;
     let triangles = 2 + all.reduce((sum,mesh) => sum+count(mesh),0);
     if (triangles > 25000) return null;
-    const sdf = await new THREE.TextureLoader().loadAsync(path+'face_sdf.webp');
-    textures.add(sdf);
-    sdf.colorSpace = THREE.NoColorSpace;
-    sdf.flipY = false;
+    const sdf = await new THREE.TextureLoader().loadAsync(path+'face_sdf.webp').catch(() => null);
+    if (sdf) {
+      textures.add(sdf);
+      sdf.colorSpace = THREE.NoColorSpace;
+      sdf.flipY = false;
+    }
     signal.throwIfAborted();
-    const eyeLevel = contract.faceGuide.eyeLine;
+    const eyeLevel = eyes?.userData.eyeLine ?? contract.faceGuide.eyeLine;
     if (!Number.isFinite(eyeLevel)) return null;
+    const catchlight = { value: 1 };
+    const laugh = eyes?.morphTargetDictionary?.laugh;
     const toon = shop.material(character);
     materials.add(toon.fill);
     if (toon.outline) materials.add(toon.outline);
     for (const mesh of parts) root.add(mesh);
+    let calls = all.length+1;
     for (const mesh of [face,body,...parts.filter(part => part !== face)]) {
       const source = mesh.material as THREE.MeshStandardMaterial;
       const map = source.map!;
       textures.add(map);
       materials.add(source);
-      const brows = mesh !== body && mesh !== face;
+      const overlay = mesh !== body && mesh !== face;
+      const brows = overlay && mesh !== eyes;
       if (mesh !== body) map.anisotropy = toon.fill.uniforms.portrait.value.anisotropy;
-      const defines = brows ? {GLB:1, PAINT:1, BROWS:1} : mesh === body ? {GLB:1} : {GLB:1, PAINT:1};
+      const defines: Record<string,number> = {...toon.fill.defines,GLB:1};
+      if (mesh !== body) {
+        defines.PAINT = 1;
+        if (eyes) defines.WINTER_FACE = 1;
+        if (overlay) defines.OVERLAY = 1;
+        if (brows) defines.BROWS = 1;
+        if (mesh === eyes && mesh.geometry.attributes._glint) defines.GLINT = 1;
+        if (!sdf) defines.NO_SDF = 1;
+      }
       const options = {vertexShader:toon.fill.vertexShader, fragmentShader:toon.fill.fragmentShader,
-        uniforms:{...toon.fill.uniforms,eyeLevel:{value:eyeLevel},albedo:{value:map},distanceMap:{value:sdf}},vertexColors:mesh === body};
-      mesh.material = new THREE.ShaderMaterial({...options,defines,transparent:brows,depthWrite:!brows});
-      if (brows) mesh.renderOrder = 3;
-      if (!brows && toon.outline && mesh.geometry.attributes._outline && triangles+count(mesh) <= 25000) {
+        uniforms:{...toon.fill.uniforms,catchlight,eyeLevel:{value:eyeLevel},albedo:{value:map},distanceMap:{value:sdf}},vertexColors:mesh === body};
+      mesh.material = new THREE.ShaderMaterial({...options,defines,transparent:brows,depthTest:true,depthWrite:!brows});
+      if (overlay) mesh.renderOrder = 3;
+      if (!overlay && toon.outline && mesh.geometry.attributes._outline && calls < 6 && triangles+count(mesh) <= 25000) {
         const ink = new THREE.SkinnedMesh(mesh.geometry,new THREE.ShaderMaterial({...options,
           defines:{...defines,INK:1},side:THREE.BackSide}));
         ink.bind(mesh.skeleton,mesh.bindMatrix);
         ink.morphTargetInfluences = mesh.morphTargetInfluences;
         mesh.add(ink);
+        calls++;
         triangles += count(mesh);
       }
     }
@@ -157,6 +173,8 @@ export async function blender(path: string, contract: Contract, shop: Shop, sign
       left.rotation.set(-look.y*.38,look.x*.47,0);
       right.rotation.copy(left.rotation);
       expressions(parts,look);
+      const laughing = laugh == null ? 0 : eyes?.morphTargetInfluences?.[laugh] ?? 0;
+      catchlight.value = 1-Math.max(look.z,laughing);
       toon.update(bones.head);
     }};
   } finally {

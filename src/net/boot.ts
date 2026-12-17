@@ -32,7 +32,7 @@ async function offline() {
   if (bundle) worker.searchParams.set('build', bundle);
   await navigator.serviceWorker.register(worker, { updateViaCache: 'none' });
   const registration = await navigator.serviceWorker.ready;
-  const paths = Object.keys(import.meta.glob('/public/{models,textures,sound,characters,gift,ui,icons}/**/*'))
+  const paths = Object.keys(import.meta.glob('/public/{models,textures,sound,characters,wardrobe,gift,icons,ui}/**/*'))
     .filter(path => !path.endsWith('.md'))
     .map(path => path.slice('/public/'.length).split('/').map(encodeURIComponent).join('/').replaceAll('%40', '@'));
   paths.push('manifest.webmanifest');

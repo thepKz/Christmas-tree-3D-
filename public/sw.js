@@ -6,7 +6,8 @@ const name = prefix + version;
 const absolute = path => new URL(path, scope).href;
 const index = absolute('index.html');
 const configPath = 'gift/config.json';
-const resource = /^(?:(assets|models|textures|sound|characters|gift|ui|icons)\/|manifest\.webmanifest$)/;
+const resource = /^(?:(assets|models|textures|sound|characters|wardrobe|gift|icons|ui)\/|manifest\.webmanifest$)/;
+const saveData = () => self.navigator?.connection?.saveData === true;
 
 function relative(url) {
   if (url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)) return null;
@@ -15,6 +16,8 @@ function relative(url) {
 
 async function store(cache, key, response) {
   if (response.status !== 200 || response.redirected || response.type === 'opaque') return;
+  if (key !== index && (/no-store/i.test(response.headers.get('Cache-Control')) ||
+      response.headers.get('Content-Type')?.includes('text/html'))) return;
   try { await cache.put(key, response.clone()); } catch {}
 }
 
@@ -22,7 +25,10 @@ async function fetchConfig(request, cache) {
   const response = await fetch(request, { cache, priority: 'high', signal: AbortSignal.timeout(8000) });
   if (response.ok) {
     const gift = await response.clone().json();
-    if (!Array.isArray(gift?.letter) || !gift.letter.length) throw new Error('Invalid letter');
+    if (!Array.isArray(gift?.letter) || !gift.letter.length || !gift.letter.every(line => typeof line === 'string') ||
+        typeof gift.fromName !== 'string' || (gift.passcode !== undefined && typeof gift.passcode !== 'string')) {
+      throw new Error('Invalid letter');
+    }
   }
   return response;
 }
@@ -36,7 +42,7 @@ async function precache() {
   if (!paths.length) throw new Error('assets');
   await cache.addAll([...new Set(paths)].map(url => new Request(url, { signal: AbortSignal.timeout(30000) })));
   await cache.put(index, page);
-  if (release) await warm(release.paths);
+  if (release && !saveData()) await warm(release.paths);
 }
 
 let warming;
@@ -52,7 +58,9 @@ async function warm(paths) {
       try {
         if (await cache.match(url.href)) continue;
         const response = path === configPath ? await fetchConfig(url.href, 'no-cache')
-          : await fetch(url.href, { cache: 'no-cache', priority: 'low', signal: AbortSignal.timeout(30000) });
+          : await fetch(url.href, {
+            cache: path.startsWith('assets/') ? 'default' : 'no-cache', priority: 'low', signal: AbortSignal.timeout(30000),
+          });
         await store(cache, url.href, response);
       } catch {}
     }
@@ -69,7 +77,7 @@ self.addEventListener('activate', event => {
   })());
 });
 self.addEventListener('message', event => {
-  if (event.data?.type !== 'warm' || !Array.isArray(event.data.paths)) return;
+  if (event.data?.type !== 'warm' || !Array.isArray(event.data.paths) || saveData()) return;
   warming ??= warm(release?.paths ?? event.data.paths).finally(() => { warming = undefined; });
   event.waitUntil(warming);
 });
@@ -90,9 +98,9 @@ async function slice(response, range) {
   return new Response(body.slice(start, end + 1), { status: 206, headers });
 }
 
-async function respond(request, path) {
-  const page = path === '' || path === 'index.html';
-  const fresh = page || path.startsWith('gift/');
+async function respond(event, path, page) {
+  const { request } = event;
+  const fresh = page || /^(gift\/|icons\/|ui\/|manifest\.webmanifest$)/.test(path);
   const cache = await caches.open(name).catch(() => null);
   const key = page ? index : request.url;
   const range = request.headers.get('Range');
@@ -108,7 +116,7 @@ async function respond(request, path) {
       : await fetch(request, fresh ? { signal: AbortSignal.timeout(4500) } : undefined);
     if (response.status < 500) {
       if (cache && !range && (!page || response.headers.get('Content-Type')?.includes('text/html'))) {
-        await store(cache, key, response);
+        event.waitUntil(store(cache, key, response));
       }
       return response;
     }
@@ -121,7 +129,8 @@ self.addEventListener('fetch', event => {
   const { request } = event;
   const path = relative(new URL(request.url));
   if (path === null || path === 'ws' || path.startsWith('ws/')) return;
-  if (request.method !== 'GET' && !(request.method === 'HEAD' && /^(models|characters)\/.*\.glb$/i.test(path))) return;
-  if (path !== '' && path !== 'index.html' && !resource.test(path)) return;
-  event.respondWith(respond(request, path));
+  if (request.method !== 'GET' && !(request.method === 'HEAD' && /^(models|characters|wardrobe)\/.*\.glb$/i.test(path))) return;
+  const page = path === '' || path === 'index.html';
+  if (!page && !resource.test(path)) return;
+  event.respondWith(respond(event, path, page));
 });

@@ -8,13 +8,15 @@ const code = await readFile(new URL('../public/sw.js', import.meta.url), 'utf8')
 const entry = '<script type="module" src="./assets/main.js"></script><link href="./assets/theme.css">';
 const gift = JSON.stringify({ letter: ['Gửi Mây'], fromName: 'Anh', passcode: '0123' });
 
-async function worker(source = code, fromDisk) {
+async function worker(source = code, fromDisk, saveData = false) {
   const handlers = {}, records = new Map(), fetched = [], deleted = [];
+  const policies = new Map(), writes = [];
   let offline = false;
-  async function fetch(input) {
+  async function fetch(input, options) {
     const url = new URL(input.url ?? input);
     if (offline) throw new TypeError('offline');
     fetched.push(url.href);
+    policies.set(url.pathname, options);
     const page = ['/', '/index.html'].includes(url.pathname);
     const response = fromDisk ? await fromDisk(url) : page ? entry : url.pathname === '/gift/config.json' ? gift : url.pathname;
     if (response instanceof Response) return response;
@@ -35,6 +37,7 @@ async function worker(source = code, fromDisk) {
     delete: async key => deleted.push(key),
   };
   const self = {
+    navigator: { connection: { saveData } },
     registration: { scope }, location: new URL('sw.js?build=build-2', scope),
     clients: { claim: async () => {} }, addEventListener(type, handler) { handlers[type] = handler; },
   };
@@ -42,13 +45,13 @@ async function worker(source = code, fromDisk) {
   function dispatch(type, extra) {
     let result;
     const capture = promise => { result = promise; };
-    handlers[type]({ ...extra, waitUntil: capture, respondWith: capture });
+    handlers[type]({ ...extra, waitUntil: type === 'fetch' ? promise => writes.push(promise) : capture, respondWith: capture });
     return result;
   }
   await dispatch('install');
   await dispatch('activate');
   return {
-    records, fetched, deleted,
+    records, fetched, deleted, policies, writes,
     warm: paths => dispatch('message', { data: { type: 'warm', paths } }),
     off: () => { offline = true; },
     request: (path, options) => dispatch('fetch', { request: new Request(new URL(path, scope), options) }),
@@ -91,27 +94,62 @@ test('SW: warm config first, retain good letter after malformed 200, never mask 
   const path = 'gift/config.json';
   const run = await worker(code, url => url.pathname === `/${path}` ? current : entry);
   const before = run.fetched.length;
-  await run.warm(['models/a.glb', 'models/b.glb', 'models/c.glb', path]);
+  await run.warm(['models/a.glb', 'assets/chunk-123.js', 'models/c.glb', path]);
   assert.equal(run.fetched[before], scope + path);
+  assert.equal(run.policies.get(`/${path}`).priority, 'high');
+  assert.equal(run.policies.get('/models/a.glb').priority, 'low');
+  assert.equal(run.policies.get('/models/a.glb').cache, 'no-cache');
+  assert.equal(run.policies.get('/assets/chunk-123.js').cache, 'default');
   current = '<html>no config</html>';
+  assert.equal(await (await run.request(path)).text(), gift);
+  current = JSON.stringify({ letter: [null], fromName: 'Anh' });
   assert.equal(await (await run.request(path)).text(), gift);
   current = new Response(null, { status: 403 });
   assert.equal((await run.request(path)).status, 403);
 });
 
-test('SW: cache-first media, network-first invite + gift, offline reload and range seek', async () => {
+test('SW: Save-Data skips install and message warming but stores on-demand GETs via waitUntil', async () => {
+  const paths = ['models/a.glb', 'assets/lazy-123.js', 'gift/config.json'];
+  const stamped = code.replace('const release = null;', `const release = ${JSON.stringify({ paths })};`);
+  const run = await worker(stamped, undefined, true);
+  await run.warm(paths);
+  assert.deepEqual(run.fetched, ['index.html', 'assets/main.js', 'assets/theme.css'].map(path => scope + path));
+  await run.request('gift/config.json');
+  await run.request('models/a.glb');
+  assert.equal(run.writes.length, 2);
+  await Promise.all(run.writes);
+  run.off();
+  assert.equal((await run.request('models/a.glb', { method: 'HEAD' })).status, 200);
+  assert.equal(await (await run.request('gift/config.json')).text(), gift);
+});
+
+test('SW: never store no-store resources or HTML fallback in place of a GLB', async () => {
+  const run = await worker(code, url => url.pathname.endsWith('.glb')
+    ? new Response(entry, { headers: { 'Content-Type': 'text/html' } })
+    : url.pathname.endsWith('.webp') ? new Response('private', { headers: { 'Cache-Control': 'no-store' } }) : entry);
+  await run.request('/models/missing.glb');
+  await run.request('/textures/private.webp');
+  await Promise.all(run.writes);
+  assert.equal(run.records.size, 3);
+});
+
+test('SW: cache-first media, network-first invite + gift + UI, offline reload and range seek', async () => {
   const run = await worker();
   const paths = ['textures/forest.webp', 'models/house.glb', 'characters/her.vrm', 'sound/bell.mp3',
-    'ui/rime@2x.webp', 'icons/tree-192.png', 'manifest.webmanifest'];
-  await run.warm([...paths, 'gift/config.json', 'gift/clip.mp4']);
+    'wardrobe/her-snow.glb', 'wardrobe/thumbs/her-snow.webp'];
+  const ui = ['ui/rime@2x.webp', 'icons/tree-192.png', 'manifest.webmanifest'];
+  await run.warm([...paths, ...ui, 'gift/config.json', 'gift/clip.mp4']);
   const before = run.fetched.length;
   for (const path of paths) assert.equal(await (await run.request(path)).text(), `/${path}`);
   assert.equal(run.fetched.length, before);
-  await run.request('/?r=sample');
-  await run.request('gift/config.json');
-  assert.equal(run.fetched.length, before + 2);
+  const fresh = [...ui, '?r=sample', 'gift/config.json'];
+  for (const path of fresh) await run.request(path);
+  assert.deepEqual(run.fetched.slice(before), fresh.map(path => scope + path));
+  await Promise.all(run.writes);
   assert.equal(run.records.has(`${scope}?r=sample`), false);
   run.off();
+  for (const path of ui) assert.equal(await (await run.request(path)).text(), `/${path}`);
+  assert.equal((await run.request('wardrobe/her-snow.glb', { method: 'HEAD' })).status, 200);
   assert.equal(await (await run.request('/?r=sample')).text(), entry);
   assert.equal(await (await run.request('/gift/config.json')).text(), gift);
   assert.equal((await run.request('/assets/main.js')).status, 200);

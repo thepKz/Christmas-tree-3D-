@@ -48,9 +48,10 @@ html[data-vrm] #ui { display: none; }
   content: '';
   display: block;
   margin: 0 -20px 14px;
-  height: clamp(36px, 10vh, 94px);
+  aspect-ratio: 960 / 186;
+  max-height: 24svh;
   border-bottom: 2px solid var(--champagne);
-  background: var(--burgundy) url('./noel.webp') center / 336px;
+  background: var(--burgundy) url('./noel.webp') center / cover no-repeat;
 }
 .vrm-invite h1 { margin: 0; font: 600 clamp(2rem, 7vh, 3rem)/var(--leading-title) var(--serif); }
 .vrm-invite p { margin: 6px 0 16px; text-wrap: balance; }
@@ -70,7 +71,7 @@ html[data-vrm] #ui { display: none; }
 .vrm-preview button:is([aria-pressed=true],:hover) { background: var(--champagne); color: var(--midnight); }
 @media (max-height: 440px) {
   .vrm-invite { padding-bottom: 12px; }
-  .vrm-invite::before { margin-bottom: 6px; }
+  .vrm-invite::before { margin-bottom: 6px; max-height: 19svh; }
   .vrm-invite p { margin: 0 0 8px; }
   .vrm-tools { gap: 0; }
 }

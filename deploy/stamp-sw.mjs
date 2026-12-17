@@ -9,7 +9,7 @@ const source = await readFile(new URL('../public/sw.js', import.meta.url), 'utf8
 const paths = (await readdir(root, { recursive: true, withFileTypes: true }))
   .filter(file => file.isFile() && !file.name.endsWith('.md'))
   .map(file => join(file.parentPath, file.name).slice(root.length).replaceAll('\\', '/'))
-  .filter(path => /^(?:(assets|models|textures|sound|characters|gift|ui|icons)\/|manifest\.webmanifest$)/.test(path)).sort();
+  .filter(path => /^(?:(assets|models|textures|sound|characters|wardrobe|gift|icons|ui)\/|manifest\.webmanifest$)/.test(path)).sort();
 if (!paths.some(path => path.startsWith('assets/'))) throw new Error('Build dist/ first');
 const hash = createHash('sha256').update(source);
 for (const path of ['index.html', ...paths]) {

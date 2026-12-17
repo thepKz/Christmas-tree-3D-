@@ -1,5 +1,6 @@
 import { Group, Vector3 } from 'three';
 import type { Ctx, SceneModule } from '../types';
+import { socialDial } from '../social/channel';
 import { connect, identity, invitation, type Action, type Emote, type Pose } from './sync';
 import { presence } from './presence';
 import './boot';
@@ -30,22 +31,7 @@ function movement(ctx: Ctx, wave: () => void) {
   };
 }
 
-function addressLetter(recipient: string) {
-  const name = recipient.replace(/[\u00b7\u2014\s]+/gu, ' ').trim();
-  if (!name) return;
-  const title = `Thư gửi ${name}`;
-  const read = document.querySelector('.gs-explore .gs-read');
-  const icon = read?.querySelector('svg');
-  if (read && icon) {
-    const label = document.createElement('span');
-    label.textContent = title;
-    read.replaceChildren(icon, label);
-  }
-  document.querySelector('.gs-letter')?.setAttribute('aria-label', title);
-}
-
 export async function createNet(ctx: Ctx): Promise<SceneModule> {
-  addressLetter(ctx.config.herName);
   const object = new Group();
   object.name = 'net';
   const link = invitation(new URL(location.href));
@@ -58,6 +44,10 @@ export async function createNet(ctx: Ctx): Promise<SceneModule> {
   }
   const session = connect(link, identity(link.room), {
     state: ui.state,
+    dial: socialDial(ctx),
+    wardrobe(character, look) {
+      ctx.bus.dispatchEvent(new CustomEvent('net:event',{ detail:{action:'wardrobe', character, look, self:false} }));
+    },
     event(action, self) {
       const detail = { action, self };
       ctx.bus.dispatchEvent(new CustomEvent('net:event', { detail }));
@@ -78,7 +68,12 @@ export async function createNet(ctx: Ctx): Promise<SceneModule> {
     if (phase === 'finale') session.action('fireworks');
   }, { signal });
   ctx.bus.addEventListener('net:send', event => {
-    const detail = (event as CustomEvent<{ action: Action; remote?: boolean }>).detail;
+    const detail = (event as CustomEvent<{action:Action; remote?:boolean} |
+      {action:'wardrobe'; character:Pose['character']; look:unknown; remote?:boolean}>).detail;
+    if (detail?.action==='wardrobe') {
+      if (!detail.remote) session.wardrobe(detail.character,detail.look);
+      return;
+    }
     if (detail && !detail.remote) session.action(detail.action);
   }, { signal });
   for (const action of ['lantern', 'fireworks'] as const) {
