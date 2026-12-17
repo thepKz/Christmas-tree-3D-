@@ -42,7 +42,7 @@ test('walk keeps a 1.68 m actor in the 40–45% band, preserves portrait zoom an
   }
 });
 
-function pair(context, {tier=2,wrongBind=false,missing='',suffix='_lod1'}={}) {
+function pair(context, {tier=2,wrongBind=false,missing='',suffix='_lod1',winter=false}={}) {
   const {shop} = fixture(context,tier);
   const bones = {...skeleton(true),leftEye:new THREE.Bone(),rightEye:new THREE.Bone()};
   for (const name of ['leftEye','rightEye']) {
@@ -78,6 +78,16 @@ function pair(context, {tier=2,wrongBind=false,missing='',suffix='_lod1'}={}) {
     mesh.bind(new THREE.Skeleton(first ? Object.values(bones) : [head]));
     mesh.morphTargetDictionary = {blinkLeft:1,blinkRight:0,A:2,smile:3};
     mesh.morphTargetInfluences = [0,0,0,0];
+    if (!first && winter) {
+      const eyes = new THREE.SkinnedMesh(geometry.clone(),mesh.material);
+      eyes.name = 'eye_over';
+      eyes.userData.eyeLine = 1.459835;
+      eyes.geometry.setAttribute('_glint',new THREE.BufferAttribute(new Float32Array(geometry.attributes.position.count),1));
+      eyes.bind(mesh.skeleton,mesh.bindMatrix);
+      eyes.morphTargetDictionary = {laugh:0,blinkLeft:1,blinkRight:2};
+      eyes.morphTargetInfluences = [0,0,0];
+      scene.add(eyes);
+    }
     first=false;
     return {scene,animations:clips};
   });
@@ -106,6 +116,32 @@ test('bind by name before playback, preserve morph indices and share them with t
   assert.deepEqual(face.morphTargetInfluences,[1,1,.24,.385]);
   assert.equal(face.children[0].morphTargetInfluences,face.morphTargetInfluences);
   assert.ok(bones.leftEye.rotation.y>0);
+});
+
+test('winter eye order, opacity, glint and blink survive a missing SDF', async context => {
+  const {load} = pair(context,{winter:true});
+  THREE.TextureLoader.prototype.loadAsync.mock.mockImplementation(async () => {throw Error('404');});
+  const rig = await load();
+  const face = rig.root.getObjectByName('Face'), eyes = rig.root.getObjectByName('eye_over');
+  assert.equal(face.material.defines.NO_SDF,1);
+  assert.equal(face.material.defines.WINTER_FACE,1);
+  assert.equal(face.material.vertexColors,false);
+  assert.equal(eyes.material.defines.GLINT,1);
+  assert.ok(eyes.material.depthTest && eyes.material.depthWrite && !eyes.material.transparent);
+  assert.ok(eyes.renderOrder > face.renderOrder && eyes.renderOrder > rig.root.getObjectByName('Body').renderOrder);
+  assert.equal(eyes.material.uniforms.eyeLevel.value,1.459835);
+  assert.equal(eyes.material.uniforms.faceLight,face.material.uniforms.faceLight);
+  rig.expression.z = 1;
+  rig.update(.016);
+  assert.deepEqual(eyes.morphTargetInfluences,[0,1,1]);
+  assert.equal(eyes.material.uniforms.catchlight.value,0);
+  rig.expression.z = 0;
+  eyes.morphTargetInfluences[0] = 1;
+  rig.update(.016);
+  assert.equal(eyes.material.uniforms.catchlight.value,0);
+  eyes.morphTargetInfluences[0] = 0;
+  rig.update(.016);
+  assert.equal(eyes.material.uniforms.catchlight.value,1);
 });
 
 test('a base pair without LOD1 is supported; tier 0 has no outline', async context => {

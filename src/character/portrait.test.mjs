@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { fabrics } from './toon.ts';
+import { tuneMToon } from './mtoon.ts';
 
 function fixture(context, tier) {
   const scene = new THREE.Scene(), head = new THREE.Object3D();
@@ -22,6 +23,8 @@ function fixture(context, tier) {
 
 test('shared atlas survives a single VRM swap; expressions are independent, tier zero has no ink', context => {
   const {her,him} = fixture(context,0);
+  assert.equal(her.fill.uniforms.silk.value,null);
+  assert.equal(her.fill.defines.LOW,1);
   const portrait = her.fill.uniforms.portrait.value;
   assert.equal(portrait.name,'expressions.webp');
   assert.equal(portrait,him.fill.uniforms.portrait.value);
@@ -32,6 +35,51 @@ test('shared atlas survives a single VRM swap; expressions are independent, tier
   portrait.addEventListener('dispose', () => { disposed = true; });
   her.dispose();
   assert.equal(disposed,false);
+});
+
+test('directional target, mirror side and vertical hold are independent per animated head', context => {
+  const {scene,head,shop,her,him} = fixture(context,2);
+  const sun = new THREE.DirectionalLight();
+  sun.target.position.set(1,1,1);
+  sun.position.set(2,1,2);
+  scene.add(sun,sun.target);
+  shop.scan();
+  const left = her.fill.uniforms.faceLight.value;
+  const right = him.fill.uniforms.faceLight.value;
+  assert.equal(her.fill.uniforms.silk.value,him.fill.uniforms.silk.value);
+  her.update(head);
+  head.rotation.y = Math.PI/2;
+  him.update(head);
+  assert.ok(Math.abs(left.x-.25)<1e-6 && left.y===0);
+  assert.ok(Math.abs(right.x-.25)<1e-6 && right.y===1);
+  sun.position.set(1,3,1);
+  him.update(head);
+  assert.ok(Math.abs(right.x-.25)<1e-6 && right.y===1);
+  sun.position.set(0,1,1);
+  him.update(head);
+  assert.ok(Math.abs(right.x-1)<1e-6);
+  assert.equal(left.x,.25);
+  assert.equal(her.outline.uniforms.faceLight.value,left);
+  her.dispose();
+});
+
+test('MToon keeps authored face textures, eye paint and non-VRM materials untouched', () => {
+  const shaded = {name:'Face',isMToonMaterial:true,shadeMultiplyTexture:{},shadeColorFactor:new THREE.Color()};
+  const skin = {...shaded,shadeMultiplyTexture:null,shadeColorFactor:new THREE.Color()};
+  const hair = {name:'Hair_Front',isMToonMaterial:true};
+  const eye = {name:'Face_Eyebrow',isMToonMaterial:true};
+  const cloth = {name:'Winter',isMToonMaterial:true};
+  const base = {name:'Skin'};
+  const root = new THREE.Mesh(new THREE.BufferGeometry(),[skin,shaded,hair,eye,base,cloth]);
+  tuneMToon(root);
+  assert.deepEqual(skin.shadeColorFactor.toArray(),[.815,.521,.646]);
+  assert.equal(shaded.shadeColorFactor.getHex(),0xffffff);
+  assert.equal(skin.shadingShiftFactor,.28);
+  assert.equal(hair.shadingToonyFactor,.92);
+  assert.equal(cloth.giEqualizationFactor,.70);
+  assert.equal(eye.shadingToonyFactor,undefined);
+  assert.equal(base.shadingToonyFactor,undefined);
+  root.geometry.dispose();
 });
 
 test('face light rotates with the head and a nearby lantern adds warm rim without a point light', context => {
