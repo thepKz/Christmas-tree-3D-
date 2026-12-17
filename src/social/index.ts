@@ -208,7 +208,7 @@ export async function createSocial(ctx: Ctx): Promise<SceneModule> {
     }
     const levels = sound.update(delta.subVectors(stage.other, stage.local), right.setFromMatrixColumn(ctx.camera.matrixWorld, 0));
     visuals.update(stage, levels, pair, elapsed);
-    ui.update(time, near, stage.head, stage.partnerHead, elapsed);
+    ui.update(time, near, stage.head, stage.partnerHead, elapsed, stage.byBench);
   }
   return { name: 'social', object, update, dispose() {
     leave();

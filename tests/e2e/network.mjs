@@ -28,11 +28,56 @@ async function social(open, data) {
   assert.deepEqual(data.chatButtons, [1, 1]);
   assert.deepEqual(data.voiceButtons, [1, 1]);
   data.checks.push('chat and mic on both pages');
+  const heart = page => page.getByRole('button', { name: /^Cùng nhau, gợi ý:/ });
+  await second.setViewportSize({ width: 667, height: 375 });
+  data.arc = [];
+  for (const page of tabs) {
+    const { width, height } = page.viewportSize();
+    await heart(page).waitFor();
+    for (const state of ['near', 'wheel']) {
+      if (state === 'wheel') {
+        await heart(page).tap();
+        const dial = page.locator('.qs-arc');
+        await dial.evaluate(async arc => Promise.all(arc.getAnimations().map(animation => animation.finished)));
+        const rim = await dial.boundingBox();
+        assert(rim.x + rim.width < (await heart(page).boundingBox()).x, 'dial clears the close button');
+      }
+      await shot(page, `${data.name}-${state}-${width}`);
+      if (width === 667) await page.screenshot({ path: `${output}/${data.name}-${state}-detail.png`,
+        clip: { x: width - 320, y: height - 240, width: 320, height: 240 } });
+      const boxes = await page.locator('.walk-act:visible,.qs-together:visible,.qs-arc button:visible').evaluateAll(buttons => buttons.map(button => {
+        const { x, y, width, height } = button.getBoundingClientRect();
+        return { name: button.dataset.action || button.getAttribute('aria-label'), x, y, width, height,
+          medallion: getComputedStyle(button).backgroundImage !== 'none',
+          reachable: button.contains(document.elementFromPoint(x + width / 2, y + height / 2)) };
+      }));
+      data.arc.push({ width, height, state, boxes });
+      assert.equal(boxes.length, state === 'near' ? 3 : 8);
+      assert.equal(boxes.filter(box => box.medallion).length, state === 'near' ? 3 : 2);
+      if (state === 'wheel') assert.deepEqual(boxes.slice(1).map(box => box.name), ['hug', 'hands', 'dance', 'sit', 'throw', 'photo', 'more']);
+      for (const [index, box] of boxes.entries()) {
+        assert(box.reachable && box.width >= 46 && box.height >= 46, box.name);
+        assert(box.x >= .46 * width && box.y > 60 && box.x + box.width <= width && box.y + box.height <= height, box.name);
+        for (const other of boxes.slice(index + 1)) {
+          assert(box.x + box.width <= other.x || other.x + other.width <= box.x ||
+            box.y + box.height <= other.y || other.y + other.height <= box.y, `${box.name} overlaps ${other.name}`);
+        }
+      }
+    }
+    data.checks.push(`compact arc ${width}x${height}`);
+  }
+  await first.locator('.qs-arc [data-action=more]').tap();
+  assert.equal(await first.locator('.qs-menu > button:visible').count(), 3);
+  await first.keyboard.press('Escape');
+  await second.locator('.qs-arc [data-action=photo]').tap();
+  await second.locator('.qs-menu').getByText('Chụp ảnh', { exact: true }).waitFor();
+  await second.keyboard.press('Escape');
   await first.locator('.walk-wave').tap();
   await second.waitForFunction(() => qaEvents.some(event => event[1]?.emote === 'wave' && event[1].partner));
   await shot(second, `${data.name}-wave`);
   data.checks.push('two players, wave');
   await first.waitForTimeout(1600);
+  await heart(second).tap();
   const hug = page => page.getByRole('button', { name: 'Ôm nhau', exact: true });
   await hug(second).tap();
   await first.locator('.qs-detail').getByText('Ôm nhau?', { exact: true }).waitFor();
@@ -41,7 +86,8 @@ async function social(open, data) {
   await Promise.all(tabs.map(page => page.locator('.qs-lock .qs-stop').waitFor()));
   await first.waitForTimeout(1400);
   await shot(first, `${data.name}-hug`);
-  await Promise.all(tabs.map(page => hug(page).waitFor({ timeout: 10000 })));
+  await Promise.all(tabs.map(page => heart(page).waitFor({ timeout: 10000 })));
+  await second.setViewportSize({ width: 915, height: 412 });
   data.checks.push('hug accepted and controls restored');
   for (const page of tabs) await chat(page).tap();
   for (const [sender, receiver, text] of [[first, second, 'Mình tới rồi!'], [second, first, 'Cùng ngắm tuyết nhé!']]) {
@@ -99,6 +145,33 @@ async function social(open, data) {
   });
   await first.locator('html[data-keyboard]').waitFor({ state: 'detached' });
   data.checks.push('latest message visible and Enter delivered above simulated keyboard');
+  await first.getByRole('button', { name: 'Đóng trò chuyện' }).tap();
+  await second.setViewportSize({ width: 667, height: 375 });
+  await Promise.all(tabs.map((page, index) => page.evaluate(offset => {
+    __ctx.player.position.set(6.68 + offset, 0, -6.95);
+  }, index)));
+  await Promise.all(tabs.map(page => page.locator('.qs-together[data-suggestion=sit]').waitFor()));
+  await Promise.all(tabs.map(page => page.locator('.qs-speech').first().waitFor({ state: 'hidden', timeout: 25000 })));
+  await shot(second, `${data.name}-bench-667`);
+  await heart(first).tap();
+  await first.locator('.qs-arc [data-action=sit]').waitFor();
+  await first.waitForTimeout(250);
+  await shot(first, `${data.name}-bench-844`);
+  await first.locator('.qs-arc [data-action=sit]').tap();
+  await second.locator('.qs-detail').getByText('Ngồi bên nhau?', { exact: true }).waitFor();
+  await second.getByRole('button', { name: 'Để sau', exact: true }).tap();
+  await Promise.all(tabs.map(page => heart(page).waitFor()));
+  data.checks.push('bench suggestion, sit invite declined, controls restored');
+  await second.setViewportSize({ width: 932, height: 430 });
+  await heart(second).tap();
+  await second.locator('.qs-arc').waitFor();
+  await second.setViewportSize({ width: 932, height: 431 });
+  await heart(second).waitFor({ state: 'hidden' });
+  await hug(second).waitFor();
+  await second.setViewportSize({ width: 667, height: 375 });
+  await heart(second).waitFor();
+  await hug(second).waitFor({ state: 'hidden' });
+  data.checks.push('430 compact, 431 direct, 375 collapsed');
 }
 
 async function offline(open, data) {

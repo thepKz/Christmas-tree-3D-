@@ -15,6 +15,7 @@ const icons = {
   send: 'M2 11l19-8-6 18-4-7z M11 14 21 3', close: 'M6 6l12 12M6 18 18 6',
   listen: 'M3 14v-2a9 9 0 0 1 18 0v2M3 13h4v7H5a2 2 0 0 1-2-2zM21 13h-4v7h2a2 2 0 0 0 2-2z',
   hangup: 'M2 14q10-9 20 0l-2 4-5-2v-3H9v3l-5 2z',
+  heart: 'M12 21C9 18 1 13 1 7.8A5.9 5.9 0 0 1 12 5 5.9 5.9 0 0 1 23 7.8C23 13 15 18 12 21Z',
   hug: 'M12 20C6 16 2 12 2 8a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 4-4 8-10 12zM3 11l5 2 2-1M21 11l-5 2-2-1',
   hands: 'M2 8l4-3 5 1M2 15l4 1 6 4q2 1 3-1l4-5M22 8l-5-3h-4l-5 5q1 3 4 1l2-1 5 4 3-1M14 15l3 2',
   sit: 'M4 12V5h16v7M4 8h16M2 12h20v3H2zM5 15v5m14-5v5',
@@ -166,14 +167,30 @@ export function hud(ctx: Ctx, commands: Commands, signal: AbortSignal, still: bo
   const listen = button(bar, 'Nghe', commands.listen, 'listen');
   const hangup = button(bar, 'Ngắt thoại', commands.hangup, 'hangup');
   mic.hidden = listen.hidden = hangup.hidden = true;
+  const compact = window.matchMedia?.('(max-height: 430px)');
+  const together = button(root, 'Cùng nhau', () => showArc(near.hidden), 'heart');
+  together.classList.add('qs-together');
+  element(together, 'span', 'qs-cue').setAttribute('aria-hidden', 'true');
   const near = element(root, 'div', 'qs-arc');
+  near.id = 'qs-actions';
+  together.setAttribute('aria-controls', near.id);
   near.setAttribute('role', 'group');
   near.setAttribute('aria-label', 'Cùng nhau');
-  for (const kind of ['hug', 'hands', 'dance', 'sit', 'throw', 'photo'] as const) {
-    button(near, titles[kind], () => kind === 'photo' ? options(kind) : propose(kind), kind).dataset.action = kind;
-  }
+  const actions = (['hug', 'hands', 'dance', 'sit', 'throw', 'photo'] as const).map((kind, index) => {
+    const action = button(near, titles[kind], () => kind === 'photo' ? options(kind) : propose(kind), kind);
+    action.dataset.action = kind;
+    action.style.setProperty('--angle', `${index * 60}deg`);
+    return action;
+  });
   button(near, 'Thêm hoạt động cùng nhau', () => options('more'), 'more').dataset.action = 'more';
-  near.hidden = true;
+  near.onclick = event => {
+    if (event.target !== near || together.hidden) return;
+    const bounds = near.getBoundingClientRect();
+    const dx = event.clientX - bounds.left - bounds.width / 2;
+    const dy = event.clientY - bounds.top - bounds.height / 2;
+    if (Math.hypot(dx, dy) < 31) return;
+    actions[(Math.round(Math.atan2(dx, -dy) * 3 / Math.PI) + 6) % 6].click();
+  };
   const toast = element(root, 'div', 'qs-toast qs-glass');
   toast.setAttribute('role', 'status');
   const log = element(root, 'div', 'qs-sheet qs-log qs-glass');
@@ -215,10 +232,20 @@ export function hud(ctx: Ctx, commands: Commands, signal: AbortSignal, still: bo
   let pair: Pair | undefined, picked = -1, offline = true, toastUntil = 0, longMic = false, ignoreClick = false;
   let timer = 0, micTimer = 0, holding = false, preview = '', closeEnough = false;
   let chatPointer: number | undefined, micPointer: number | undefined;
-  function showArc() {
+  function showArc(expand = false) {
     const hidden = !closeEnough || Boolean(pair) || !log.hidden || !menu.hidden || !wheel.hidden;
-    if (near.hidden !== hidden) near.hidden = hidden;
+    together.hidden = hidden || !compact?.matches;
+    near.hidden = hidden || (!together.hidden && !expand);
+    together.setAttribute('aria-expanded', String(!together.hidden && !near.hidden));
   }
+  function dismissOutside(event: Event) {
+    if (together.hidden || near.hidden) return;
+    const path = event.composedPath();
+    if (!path.includes(near) && !path.includes(together)) showArc();
+  }
+  compact?.addEventListener('change', () => showArc(), { signal });
+  window.addEventListener('pointerdown', dismissOutside, { capture: true, signal });
+  window.addEventListener('focusin', dismissOutside, { signal });
   function open(panel: HTMLElement | null) {
     for (const target of [menu, log, detail, wheel]) target.hidden = target !== panel;
     if (pair && panel === null) detail.hidden = !frame.hidden;
@@ -305,11 +332,14 @@ export function hud(ctx: Ctx, commands: Commands, signal: AbortSignal, still: bo
     commands.press(false);
   }
   mic.onpointerup = mic.onlostpointercapture = mic.onpointercancel = releaseMic;
-  window.addEventListener('blur', () => { releaseChat(); releaseMic(); }, { signal });
+  window.addEventListener('blur', () => { releaseChat(); releaseMic(); showArc(); }, { signal });
   window.addEventListener('keydown', event => {
     if (root.hidden || event.isComposing || event.metaKey || event.altKey || event.ctrlKey) return;
     if (event.code === 'Escape') {
-      if (!log.hidden || !menu.hidden || !wheel.hidden) open(null);
+      if (!together.hidden && !near.hidden) {
+        showArc();
+        together.focus({ preventScroll: true });
+      } else if (!log.hidden || !menu.hidden || !wheel.hidden) open(null);
       else if (pair) commands.cancel();
       else return;
     } else if ((event.target as HTMLElement)?.closest?.('input,textarea,select,[contenteditable]')) return;
@@ -389,7 +419,12 @@ export function hud(ctx: Ctx, commands: Commands, signal: AbortSignal, still: bo
       }
       button(detail, waiting ? 'Hủy' : 'Để sau', commands.cancel);
     },
-    update(time: number, close: boolean, first: Vector3, second: Vector3, elapsed: number) {
+    update(time: number, close: boolean, first: Vector3, second: Vector3, elapsed: number, byBench = false) {
+      const suggestion = byBench ? 'sit' : 'hug';
+      if (close && together.dataset.suggestion !== suggestion) {
+        together.dataset.suggestion = suggestion;
+        together.setAttribute('aria-label', `Cùng nhau, gợi ý: ${titles[suggestion]}`);
+      }
       if (close !== closeEnough) {
         closeEnough = close;
         if (!close && !menu.hidden) open(null);

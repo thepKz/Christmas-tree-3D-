@@ -52,7 +52,7 @@ def create(who, low):
     guide = json.loads((PUBLIC/who/'skeleton.json').read_text())
     level = guide['faceGuide']['eyeLine']
     rig = armature(guide)
-    material, texture = base_material('winter/'+who)
+    material, texture = base_material(SOURCE.name+'/'+who)
     detail = material.copy()
     detail.name = 'eye_over'
     rest = WinterFace(who, low)
@@ -104,7 +104,7 @@ def light(who, material, texture, previous):
     else:
         for node in control.node_tree.nodes:
             if node.type == 'MIX_RGB' and node.blend_type == 'MIX':
-                node.inputs[1].default_value = (.85, .48, .54, 1)
+                node.inputs[1].default_value = (.838, .508, .658, 1)
             if node.type == 'MIX_RGB' and node.blend_type == 'ADD':
                 node.inputs[2].default_value = (.035, .044, .063, 1)
     return control.inputs[2]

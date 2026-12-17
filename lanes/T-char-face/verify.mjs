@@ -6,7 +6,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 const root = 'public/characters';
-const shared = existsSync(`${root}/her/skeleton.json`) ? root : `../S-char-body/${root}`;
+const shared = process.argv[2] ?? (existsSync(`${root}/her/skeleton.json`) ? root : `../S-char-body/${root}`);
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const keys = ['blinkLeft','blinkRight','smile','A','I','U','E','O','surprised','shy','angry','sad','wink','laugh','pout'];
 const point = new Vector3();
@@ -57,15 +57,21 @@ function verifyLids(eyes, who) {
   const {uv,position} = eyes.geometry.attributes;
   const weights = eyes.morphTargetInfluences;
   const keys = eyes.morphTargetDictionary;
-  const span = (who === 'her' ? .77*.245 : .75*.225)*.241;
-  const gap = span*(who === 'her' ? .95 : 1.02);
-  const aperture = span*(who === 'her' ? .64 : .49);
+  const span = (who === 'her' ? .73*.238 : .74*.232)*.241;
+  const gap = span*(who === 'her' ? .94 : 1);
+  const aperture = span*(who === 'her' ? .345 : .32);
   for (const sign of [1,-1]) {
     const lid = Array.from({length:position.count}, (_, index) => index).filter(index =>
       Math.sign(position.getX(index)) === sign && uv.getX(index) < 416/1024);
     const horizontal = lid.map(index => sign*position.getX(index));
     assert(Math.abs(2*Math.min(...horizontal)-gap) < .0001);
     assert(Math.abs(Math.max(...horizontal)-Math.min(...horizontal)-span) < .0001);
+    const corners = [Math.min(...horizontal), Math.max(...horizontal)].map(edge => {
+      const rim = lid.filter(index => Math.abs(sign*position.getX(index)-edge) < .000001);
+      return rim.reduce((sum, index) => sum+position.getY(index), 0)/rim.length;
+    });
+    const tilt = Math.atan2(corners[1]-corners[0], span)*180/Math.PI;
+    assert(Math.abs(tilt-(who === 'her' ? -2.6 : 2)) < .07, 'outer corner at 99.9% span');
     const center = lid.filter(index => Math.abs(uv.getX(index)*1024-208) < .01);
     const height = () => {
       const vertical = center.map(index => eyes.getVertexPosition(index,point).y);
@@ -146,6 +152,18 @@ function verify(mesh, contract, body) {
   }
 }
 
+function verifyPaint(face, who) {
+  const pixels = face.material.map.image.data;
+  const sample = (x, y) => pixels.slice(4*(1024*y+x), 4*(1024*y+x)+3);
+  const iris = sample(207, 927);
+  assert(Math.max(...iris)-Math.min(...iris) < 21, 'neutral charcoal');
+  assert(Math.max(...iris) < 155 && Math.min(...iris) > 30, 'iris fibres visible');
+  for (const x of [452, 508]) assert(Math.min(...sample(x, 784)) > 159, 'reflections');
+  const mark = sample(712, 397), other = sample(311, 397);
+  assert(Math.min(...other) > 170 && (who === 'her' ? Math.max(...mark) < 105 : Math.min(...mark) > 170), 'beauty mark');
+  console.log(who, 'sRGB iris', [...iris], 'cheeks', [...other], [...mark]);
+}
+
 let payload = 0, maps = 0;
 for (const who of ['her','him']) {
   const source = `${shared}/${who}`;
@@ -184,6 +202,7 @@ for (const who of ['her','him']) {
     assert(Math.abs(eyes.userData.eyeLine - contract.faceGuide.eyeLine - (who === 'her' ? .008835 : .016065)) < 1e-6);
     for (const mesh of model.meshes) verify(mesh, contract, body);
     verifyLids(eyes, who);
+    verifyPaint(face, who);
     const {skinIndex, position} = eyes.geometry.attributes;
     for (const name of ['leftEye','rightEye']) {
       const bone = body.scene.getObjectByName(name);
