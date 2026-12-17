@@ -6,8 +6,10 @@ import { characterNames, nameplates } from './names';
 import { playOpening, warmReveal } from './opening';
 import { mountStory, trackRing, writeLetter } from './view';
 import { nearbyPhoto, roomPresence } from './walk';
+import './lettering.css';
 import './story.css';
 
+void document.fonts?.load('400 24px "Great Vibes"', 'Gửi').catch(() => {});
 let loadingView: ReturnType<typeof mountStory> | undefined = mountStory();
 const display = (text: string) => text.replace(/[\u00b7\u2014]/g, ' ');
 

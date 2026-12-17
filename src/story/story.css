@@ -781,7 +781,8 @@ body:has(.qs:is(.qs-lock, .qs-dialog):not([hidden])) .gs-back { display: none; }
   padding: 2px 12px;
   box-shadow: 0 3px 8px #02062155;
 }
-body:has(.qs:not(.qs-dialog) .qs-stack:not([hidden]):not(:empty)) .gs-nameplate { visibility: hidden; }
+.qs-stack[data-gs-occluded],
+body:has(.qs:not(.qs-dialog) .qs-stack:not([hidden], [data-gs-occluded]):not(:empty)) .gs-nameplate { visibility: hidden; }
 .qs-speech[data-speaker]::before {
   content: attr(data-speaker) ': ';
   font-weight: 600;
