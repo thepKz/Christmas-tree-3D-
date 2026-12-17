@@ -1,14 +1,14 @@
 # Công Túa | Bàn giao kỹ thuật
 
-Nguồn `public/characters/her/` tại `2decead` cộng hiệu chỉnh MO `geometry/her.bin` (71.032 byte). Cao 1,700 m, đế giày ở 0 m, không tính mũ. Hệ glTF +Y lên, +Z trước. Tóc đen, kẹp hồng và mũ nồi giữ riêng ở nguồn. [Góc xoay](../renders/her-turntable.webp), [tư thế](../renders/her-poses.webp), [đối chiếu](../renders/look/her.webp).
+Nguồn `public/characters/her/` và `public/wardrobe/` tại `bb58ca1` cộng hiệu chỉnh MO `geometry/her.bin` (95.720 byte). Cao 1,700 m, đế giày ở 0 m, không tính mũ. Hệ glTF +Y lên, +Z trước. Tóc đen, kẹp hồng và mũ nồi giữ riêng ở nguồn. [Góc xoay](../renders/her-turntable.webp), [tư thế](../renders/her-poses.webp), [lễ phục](../renders/her-formal.webp), [đối chiếu T6](../renders/look/her.webp).
 
 | Mức | Thân và tóc | Mặt | Mắt | Tổng tam giác | Xương tác động |
 |---|---:|---:|---:|---:|---:|
 | 0 | 24.414 | 3.210 | 1.492 | 29.116 | 47 |
 | 1 | 9.532 | 1.338 | 632 | 11.502 | 47 |
-| 2 | 3.666 | 840 | 394 | 4.900 | 46 |
+| 2 | 3.666 | 840 | 396 | 4.902 | 46 |
 
-Mỗi mức có 3 lượt vẽ gốc và 3 vật liệu. GLB thân 1.270.052 / 852.816 byte, mặt 469.832 / 247.320 byte. LOD2 dùng chung buffer đỉnh, UV, morph và texture của LOD1; chỉ thay chỉ mục. Bảng skin 51 xương thay vì 75; vẫn giữ node điều khiển và ngón tay trong rig. Tối đa hai ảnh hưởng mỗi đỉnh. Bốn morph `Shoulder.L`, `Shoulder.R`, `Knee.L`, `Knee.R` chạy trước skin. Tóc gáy bám ngực ở vùng khăn, ngọn giữ chuyển động; tóc mai dịch ra trước tối đa 28 mm. Thử lại chuyển động gió khi thay rig.
+Mỗi mức có 3 lượt vẽ gốc và 3 vật liệu. GLB thân 1.270.052 / 852.816 byte, mặt 474.532 / 250.020 byte. LOD2 dùng chung buffer đỉnh, UV, morph và texture của LOD1; chỉ thay chỉ mục. Bảng skin 51 xương thay vì 75; vẫn giữ node điều khiển và ngón tay trong rig. Tối đa hai ảnh hưởng mỗi đỉnh. Bốn morph `Shoulder.L`, `Shoulder.R`, `Knee.L`, `Knee.R` chạy trước skin. Tóc gáy bám ngực ở vùng khăn, ngọn giữ chuyển động; tóc mai dịch ra trước tối đa 28 mm. Thử lại chuyển động gió khi thay rig.
 
 ## Bản đồ
 
@@ -18,4 +18,4 @@ Mỗi mức có 3 lượt vẽ gốc và 3 vật liệu. GLB thân 1.270.052 / 8
 
 ## Giới hạn
 
-Chưa gắn vào runtime K/X. Không tính viền, bóng, phụ kiện rời, cánh và hiệu ứng. Kiểm va chạm theo cặp tại năm tư thế, không phải kiểm liên tục hai người. Xem [bằng chứng và thứ tự nạp](../result.md).
+Chưa gắn vào runtime K/X. Không tính viền, bóng, phụ kiện rời, cánh và hiệu ứng. Kiểm va chạm theo cặp tại năm tư thế, không phải kiểm liên tục hai người. Xem [kiểm tra R2](../result2.md) và [thứ tự nạp](../result.md#requests-to-coordinator).

@@ -1,6 +1,6 @@
 # Anh | Bàn giao kỹ thuật
 
-Nguồn `public/characters/him/` tại `2decead` cộng hiệu chỉnh MO `geometry/him.bin` (34.696 byte). Cao 1,800 m từ đế giày, đế ở 0 m. Hệ glTF +Y lên, +Z trước. Tóc ngắn đen ánh tím và áo duffle xanh đêm. [Góc xoay](../renders/him-turntable.webp), [tư thế](../renders/him-poses.webp), [đối chiếu](../renders/look/him.webp).
+Nguồn `public/characters/him/` và `public/wardrobe/` tại `bb58ca1` cộng hiệu chỉnh MO `geometry/him.bin` (65.600 byte). Cao 1,800 m từ đế giày, đế ở 0 m. Hệ glTF +Y lên, +Z trước. Tóc ngắn đen ánh tím và áo duffle xanh đêm. [Góc xoay](../renders/him-turntable.webp), [tư thế](../renders/him-poses.webp), [lễ phục S11](../renders/him-formal.webp), [đối chiếu T6](../renders/look/him.webp).
 
 | Mức | Thân và tóc | Mặt | Mắt | Tổng tam giác | Xương tác động |
 |---|---:|---:|---:|---:|---:|
@@ -8,7 +8,7 @@ Nguồn `public/characters/him/` tại `2decead` cộng hiệu chỉnh MO `geome
 | 1 | 9.896 | 1.344 | 604 | 11.844 | 60 |
 | 2 | 3.548 | 838 | 392 | 4.778 | 57 |
 
-Mỗi mức có 3 lượt vẽ gốc và 3 vật liệu. GLB thân 1.108.780 / 830.140 byte, mặt 453.404 / 235.992 byte. LOD2 chỉ thay chỉ mục trên buffer LOD1. Giữ rig 70 node; bảng skin 60 thay vì 66 xương có ảnh hưởng ban đầu. Chuyển đốt cuối ngón giữa, áp út, út hai bên về đốt liền trước trong găng. Không còn chuyển động riêng ở sáu đầu ngón đó. Giữ ngón trỏ, ngón cái, khớp mắt và hàm. Tối đa hai ảnh hưởng mỗi đỉnh. `Shoulder.L`, `Shoulder.R`, `Knee.L`, `Knee.R` chạy trước skin.
+Mỗi mức có 3 lượt vẽ gốc và 3 vật liệu. GLB thân 1.108.780 / 830.140 byte, mặt 461.380 / 240.856 byte. LOD2 chỉ thay chỉ mục trên buffer LOD1. Giữ rig 70 node; bảng skin 60 thay vì 66 xương có ảnh hưởng ban đầu. Chuyển đốt cuối ngón giữa, áp út, út hai bên về đốt liền trước trong găng. Không còn chuyển động riêng ở sáu đầu ngón đó. Giữ ngón trỏ, ngón cái, khớp mắt và hàm. Tối đa hai ảnh hưởng mỗi đỉnh. `Shoulder.L`, `Shoulder.R`, `Knee.L`, `Knee.R` chạy trước skin.
 
 ## Bản đồ
 
@@ -18,4 +18,4 @@ Mỗi mức có 3 lượt vẽ gốc và 3 vật liệu. GLB thân 1.108.780 / 8
 
 ## Giới hạn
 
-Chưa gắn vào runtime K/X. Không tính viền, bóng, phụ kiện rời, cánh và hiệu ứng. Kiểm va chạm theo cặp tại năm tư thế, chưa kiểm gió và tương tác cả hai cùng lúc. Xem [bằng chứng và thứ tự nạp](../result.md).
+Chưa gắn vào runtime K/X. Không tính viền, bóng, phụ kiện rời, cánh và hiệu ứng. Kiểm va chạm theo cặp tại năm tư thế, chưa kiểm gió và tương tác cả hai cùng lúc. Xem [kiểm tra R2](../result2.md) và [thứ tự nạp](../result.md#requests-to-coordinator).

@@ -135,6 +135,11 @@ for (const who of ['her','him']) {
     const outfits = [];
     for (const style of ['winter','wool','lantern','star','snow']) {
       const {meshes:[dress]} = await load(`wardrobe/${who}-${style}`);
+      const {position} = dress.geometry.attributes;
+      const originalX = position.getX(0);
+      position.setX(0,originalX+.001);
+      assert.throws(()=>fit(style,dress),{message:`Stale model fitting: ${style}`});
+      position.setX(0,originalX);
       fit(style,dress).edit();
       const stats = measure([dress]);
       const {skinIndex,skinWeight} = dress.geometry.attributes;

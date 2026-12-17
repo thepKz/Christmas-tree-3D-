@@ -1,5 +1,6 @@
 """Compose the transparent Blender plates; no re-painting of the models."""
 from pathlib import Path
+import sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageOps
 
@@ -11,6 +12,7 @@ GOLD = '#EBC783'
 WHITE = '#FFF2D7'
 MUTED = '#c5d6df'
 NAMES = {'her': 'Công Túa', 'him': 'Anh'}
+POSES = [('Arms','Giơ tay'),('Squat','Ngồi xổm'),('Sit_Idle','Ngồi'),('Hug','Ôm'),('Kiss','Nghiêng hôn')]
 
 
 def plate(width, height):
@@ -45,9 +47,26 @@ def print_model(image, figure, center, baseline, size):
     image.paste(crop,(center-crop.width//2,baseline-crop.height),crop)
 
 
+def formal(who):
+    board = plate(2770,2160)
+    heading(board, NAMES[who], 'LỄ PHỤC MÙA ĐÔNG    /    THỬ DÁNG')
+    for column, (_, title) in enumerate(POSES):
+        label(board, (875+column*410,178), title, 31, WHITE, anchor='mm')
+    for row, (style, name) in enumerate([('snow','Tuyết Tinh'),('lantern','Đèn Lồng'),('star','Đêm Sao')]):
+        top = 178+row*650
+        label(board, (340,top), name, 36, GOLD, anchor='mm')
+        detail = asset(who,style+'-detail').resize((590,590),Image.Resampling.LANCZOS)
+        board.paste(detail,(45,top+30),detail)
+        for column,(shot,_) in enumerate(POSES):
+            print_model(board,asset(who,style+'-'+shot),875+column*410,top+575,(397,535))
+        if row < 2:
+            ImageDraw.Draw(board).line((660,top+620,2706,top+620),fill='#667280')
+    board.save(OUT/f'{who}-formal.webp',quality=94)
+
+
 def contact(who, index, is_pose):
     board = plate(2300,1260)
-    shots = [('Arms','Giơ tay'),('Squat','Ngồi xổm'),('Sit_Idle','Ngồi'),('Hug','Ôm'),('Kiss','Nghiêng hôn')] if is_pose else [
+    shots = POSES if is_pose else [
         (f'view{angle}',f'{angle}°') for angle in (0,30,90,180)]
     heading(board,NAMES[who],f'0{index}    /    '+('BIÊN ĐỘ CHUYỂN ĐỘNG' if is_pose else 'CÁC GÓC NHÌN'))
     step = (board.width-80)//len(shots)
@@ -94,6 +113,10 @@ def heights():
 
 
 if __name__ == '__main__':
+    if 'formal' in sys.argv:
+        for who in NAMES:
+            formal(who)
+        sys.exit(0)
     preview = plate(667,375)
     for index, who in enumerate(NAMES,1):
         contact(who,index,False)

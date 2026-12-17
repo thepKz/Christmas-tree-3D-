@@ -5,6 +5,7 @@ import struct
 import sys
 from collections import Counter
 from pathlib import Path
+from unittest.mock import patch
 
 import bmesh
 import bpy
@@ -17,12 +18,12 @@ sys.dont_write_bytecode = True
 sys.path[:0] = [str(ROOT / 'tools/blender' / folder) for folder in ('characters', 'wardrobe')] + [str(LANE)]
 
 from couture import HANDS, outfit
-from check_motion import pose_trees, surfaces
+from check_motion import PARTS, pose_trees, surfaces
 from face.winter_face import WinterFace
 from locks import style
 from motion import pose, rotation, smooth
 from rig import SIDES, face_height
-from tailor import Tailor
+from tailor import Tailor, mix
 from winter import coat, dress, scarf, sleeve
 
 
@@ -49,33 +50,48 @@ def sources(who):
 ZONES = {'UpperArm': 'shoulder', 'LowerArm': 'elbow', 'LowerLeg': 'knee', 'neck': 'neck', 'jaw': 'jaw'}
 POSES = [('Arms', 0), ('Squat', 0), ('Sit_Idle', .15), ('Hug', .5), ('Kiss', .42)]
 CHECKS = ('holes', 'bad_edges', 'bad_verts', 'doubles', 'zero_area', 'bad_weights', 'nonquads', 'unapplied')
+FORMAL = ('lantern', 'snow', 'star')
+CAPE = ('Starfall', 'Cape edges', 'Northern star', 'Northern light', 'Moon braid')
+PENDANT = ('Lamp', 'Finial', 'Silk tassel', 'Silk thread')
+LAMP = ('Lantern hanger', *PENDANT)
+SKIRT = ('Coat', 'Placket', 'Fly braid', 'Bound vents', 'Pocket welts', 'Pocket piping', 'Pocket stud',
+         'Panel seams', 'Brocade binding', 'Hem piping', 'Stellaria')
 
 
-def frame(model, clip, time):
-    if clip != 'Kiss':
-        return pose(model, clip, time)
-    root, bones, morph = pose(model, 'Idle_01', time)
-    bones['spine'] = rotation(6 if model.her else 11)
-    bones['head'] = rotation(-17 if model.her else 6, 5, -9 if model.her else 9)
+def frame(model, clip, time, costume='base'):
+    root, bones, morph = pose(model, 'Idle_01' if clip == 'Kiss' else clip, time)
+    if clip == 'Kiss':
+        bones['spine'] = rotation(6 if model.her else 11)
+        bones['head'] = rotation(-17 if model.her else 6, 5, -9 if model.her else 9)
+    if costume in FORMAL:
+        for side, sign in SIDES:
+            joint = side+'UpperArm'
+            arm = bones[joint] @ Vector((sign*.5, -.8660254, 0))
+            amount = smooth((-arm.y-.6)/.23)
+            bones[joint] = rotation(0,0,sign*7*amount) @ bones[joint]
     return root, bones, morph
 
 
 def contact_sheet(model, stage, costume='base'):
-    groups = surfaces(model)
+    with patch.dict(PARTS, cape=CAPE, lamp=LAMP, pendant=PENDANT):
+        groups = surfaces(model)
     pairs = [(part+'L', part+'R') for part in ('hand', 'cuff', 'boot', 'leg')]
     pairs.extend((limb+side, other) for side in 'LR' for limb in ('hand', 'cuff', 'sleeve')
                  for other in ('coat', 'legL', 'legR', 'head', 'scarf', 'train', 'waves', 'locks', 'fur', 'front')
                  if other in groups)
     pairs.extend((hair, other) for hair in ('waves', 'front', 'locks') if hair in groups
                  for other in ('coat', 'scarf', 'train') if other in groups)
+    if costume in FORMAL:
+        assert groups['coat'][1] and all(groups['leg'+side][1] for side in 'LR')
+        if costume != 'snow':
+            assert groups['cape' if costume=='star' else 'lamp'][1]
+        if costume == 'lantern':
+            pairs.append(('pendant','coat'))
+        pairs.extend(('coat', 'leg'+side) for side in 'LR')
+        pairs.extend((detail, limb+side) for detail in ('cape', 'lamp') if detail in groups
+                     for limb in ('hand', 'cuff', 'sleeve', 'leg', 'boot') for side in 'LR')
     for clip, time in POSES:
-        root, bones, morph = frame(model, clip, time)
-        if stage == 'after' and costume in ('lantern', 'snow', 'star'):
-            for side, sign in SIDES:
-                joint = side+'UpperArm'
-                arm = bones[joint] @ Vector((sign*.5, -.8660254, 0))
-                amount = smooth((-arm.y-.6)/.23)
-                bones[joint] = rotation(0,0,sign*7*amount) @ bones[joint]
+        root, bones, morph = frame(model, clip, time, costume if stage == 'after' else 'base')
         trees = pose_trees(model, groups, root, bones, morph)
         hits = {(first, second): len(trees[first].overlap(trees[second])) for first, second in pairs}
         yield dict(stage=stage, who=model.who, lod=int(model.low), costume=costume, pose=clip, pairs=len(pairs),
@@ -83,14 +99,18 @@ def contact_sheet(model, stage, costume='base'):
                    for (left, right), amount in hits.items() if amount))
 
 
-def dress_rehearsal(model, stage, garments):
+def undress(model):
     cutting = Tailor(model.who, model.low)
     coat(cutting)
     scarf(cutting)
     for side, sign in SIDES:
         sleeve(cutting, side, sign)
     replaced = set(cutting.parts) - HANDS
-    remaining = {name:piece for name,piece in model.parts.items() if name not in replaced}
+    return {name:piece for name,piece in model.parts.items() if name not in replaced}
+
+
+def dress_rehearsal(model, stage, garments):
+    remaining = undress(model)
     for costume, garment in garments.items():
         dressed = Tailor(model.who, model.low)
         dressed.parts = {**remaining, **garment.parts}
@@ -139,10 +159,38 @@ def retopology(part):
     uv[:] = corners
 
 
-def fit(model):
+def drape(model, costume, label, point, weights):
+    def follow(joint, amount):
+        return mix('hips', joint, round(255*amount)/255)
+
+    side = 'left' if point.x >= 0 else 'right'
+    drop = model.hip-point.y
+    leg = side+'UpperLeg'
+    tail = 'coat_tail_'+side+'_2'
+    if label in CAPE:
+        if model.her:
+            edge = smooth((abs(point.x)-.15)/.07)*smooth((drop+.32)/.14)*smooth((.05-drop)/.12)
+            point.z -= .037*edge
+        if drop > 0:
+            return follow(tail, .5*smooth(drop/.19))
+    elif label in LAMP:
+        if label != 'Lantern hanger' or drop > -.07:
+            return mix(leg, side+'LowerLeg', .2)
+    elif label in SKIRT and (not model.her or costume == 'snow'):
+        if -.085 < drop < .102 and point.z > -.04:
+            return follow(leg, smooth((drop+.085)/.155))
+        if model.her and drop > .23 and point.z < -.05:
+            return follow(tail, 1-.34*smooth((drop-.23)/.17)*smooth((-point.z-.05)/.1))
+    return weights
+
+
+def fit(model, costume='base'):
     changes = []
     for label, part in model.parts.items():
         before = [(point.copy(), row.copy()) for point, row in zip(part.points, part.weights)]
+        if costume in FORMAL:
+            for index, (point, weights) in enumerate(zip(part.points, part.weights)):
+                part.weights[index] = drape(model, costume, label, point, weights)
         retopology(part)
         for index, (point, weights) in enumerate(zip(part.points, part.weights)):
             if not model.her and label == 'Fingers':
@@ -234,7 +282,7 @@ def audit():
         for stage, report in rows.items():
             for name, model in models.items():
                 if stage == 'after':
-                    changes[f'{who}-{name}'] = fit(model)
+                    changes[f'{who}-{name}'] = fit(model, name)
                 status = transforms(who, name)
                 objects = [dict(who=who, source=name, unapplied=status['face' if label in ('Face','eye_over') else who],
                                 **inspect(label, part, model.bones))
