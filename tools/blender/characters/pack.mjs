@@ -90,7 +90,7 @@ function encode(who, low) {
     asset:{version:'2.0',generator:'Solstice | Blender + meshoptimizer'}, scene:0,
     scenes:[{nodes:[0,body]}], nodes, animations, skins:[{skeleton:0,joints:joints.map((_,index)=>index),inverseBindMatrices}],
     meshes:[{name:who+'Body',primitives:[primitive],weights:targets.map(()=>0),extras:{targetNames:Object.keys(mesh.targets)}}],
-    materials:[{name:'Winter',pbrMetallicRoughness:{baseColorTexture:{index:0},roughnessFactor:.8,metallicFactor:0}}],
+    materials:[{name:'Winter',alphaMode:'MASK',alphaCutoff:.44,pbrMetallicRoughness:{baseColorTexture:{index:0},roughnessFactor:.8,metallicFactor:0}}],
     textures:[{extensions:{EXT_texture_webp:{source:0}}}],images:[{mimeType:'image/webp',bufferView:image}],
     extensionsUsed:extensions, extensionsRequired:extensions, accessors, bufferViews,
     buffers:[{byteLength:offset},{byteLength:fallback,extensions:{[compression]:{fallback:true}}}],

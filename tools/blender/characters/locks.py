@@ -1,4 +1,4 @@
-"""Layered crown, pointed bangs, waving lengths and three-strand plait."""
+"""Thin closed strand cards. Fold UVs across both faces, preserve the wardrobe cut ranges."""
 from math import sin, cos, pi, tau
 from tailor import HAIR, GOLD, KNIT, LEATHER, ROSE, PLUM, BRASS, blend, clamp
 from rig import SIDES
@@ -22,29 +22,77 @@ def style(model):
     base = set(model.parts)
     colors = ['24202b','1f1d29','323043','16151e','211f2a'] if her else ['36323f','383542','484357','211e2b','302c38']
 
-    def lock(label, bone, index, rows, *, axis=(1,0,0), along=None, sides=(8,5), steps=None,
-             ring=True, ink=.44):
-        if steps:
-            rows = list(curved(rows,steps[int(low)]))
+    def card(label, bone, index, rows, axis, along, count, ink, loose):
+        part = model.parts[label]
+        first, offset, loop = len(part.points), len(part.faces), len(part.loops)
         sections = []
         for slot,(east,height,front,wide,deep) in enumerate(rows):
             unit = slot/(len(rows)-1)
-            shade = .74+.26*clamp(unit*4)+.26*unit**3
+            shade = .70+.30*clamp(unit*4)+.21*unit**3
             sections.append((east,height,front,wide,deep,shade))
-        start = .071*(index%9)
-        part = model.parts[label]
-        face_start, loop = len(part.faces),len(part.loops)
-        model.sweep(label,bone,colors[index%5],HAIR,sections,sides,axis=axis,along=along,
-                    uv=(start,0 if ring else .49,.41,1 if ring else .49),ink=ink)
-        if ring:
-            center = (1.522 if her else 1.525)+.0016*sin(4*index)
-            for face in part.faces[face_start:]:
-                for vertex in face:
-                    point = part.points[vertex]
-                    distance = center-point.y-.97*point.x**2
-                    level = .32+distance/(.34+max(0,abs(distance)-.04)*1.52)
-                    part.loops[loop] = (part.loops[loop][0],.51+.48*clamp(level))
-                    loop += 1
+        model.sweep(label,bone,colors[index%5],HAIR,sections,count,axis=axis,along=along,ink=ink)
+        strip = int(loose)*2 + index%2
+        across = [sin(tau*step/count-pi) for step in range(count)]
+        for face in part.faces[offset:]:
+            for vertex in face:
+                station, sample = divmod(vertex-first,count)
+                unit = station/(len(rows)-1)
+                width = .5+.49*across[sample]/max(across)
+                if label=='Crown':
+                    width,unit = .5+.21*across[sample],unit*.68
+                part.loops[loop] = ((8+124*(strip+width))/1024,(521+493*unit)/1024)
+                loop += 1
+
+    def lock(label, bone, index, rows, *, axis=(1,0,0), along=None, sides=(8,5), steps=None, ink=.44):
+        count = sides[int(low)] if isinstance(sides,tuple) else sides
+        if steps:
+            rows = list(curved(rows,steps[int(low)]))
+        if label=='Crown':
+            card(label,bone,index,rows,axis,along,count,ink,False)
+            return
+        if bone=='head':
+            joint = 'hair_side_'+('left' if rows[-1][0]>0 else 'right')+'_2'
+            if label in ('Crest','Flyaways') and rows[-1][1]>1.484:
+                joint = 'ahoge'
+            def bend(point,progress):
+                weight = progress**2*(.82 if label=='Flyaways' else .52)
+                return {'head':1-weight,joint:weight}
+            bone = bend
+        loose = ink<.2
+        split = {
+            (8,14):(6,14,3,10), (8,8):(5,9,3,7), (7,13):(5,13,4,7),
+            (7,16):(5,15,3,13), (6,12):(4,11,3,10), (6,11):(4,11,4,6),
+            (6,9):(4,8,4,6), (5,8):(3,8,3,6), (5,10):(4,10,3,4),
+        }.get((count,len(rows)))
+        main = rows
+        if label=='Sideburns' and low:
+            split = None
+        if split and not loose:
+            count,stations,edges,samples = split
+            if stations!=len(rows):
+                main = list(curved(rows,stations-1))
+            lifted = []
+            sign = 1 if index%2 else -1
+            back = label in ('Tussled nape','Waves','Undercoat')
+            for sample,(east,height,front,wide,deep) in enumerate(curved(rows,samples-1)):
+                unit = sample/(samples-1)
+                arc = sin(pi*unit)
+                sweep = (.65*wide*arc+.017*unit*unit)*sign
+                rise = (.007 if her else .011)*arc
+                east += axis[0]*sweep + (.052*east*arc if back else 0)
+                front += axis[2]*sweep + (-rise if back else rise)
+                height += .007*arc - (.007+.005*sin(index*4))*unit**3
+                if her and label in ('Waves','Sideburns'):
+                    root = clamp((height-1.511)/.102)
+                    east *= 1-.79*root
+                    front *= 1-.88*root
+                    height += (.004 if label=='Waves' else .009)*root
+                lifted.append((east,height,front,wide*.31+.00012,deep*.094+.00006))
+            card(label,bone,index+1,lifted,axis,along,edges,.07,True)
+        depth = .25 if loose else (.42 if her else .48)
+        shaped = [(east,height,front,wide*(1.15 if loose else 1.09),max(.00013,thickness*depth))
+                  for east,height,front,wide,thickness in main]
+        card(label,bone,index,shaped,axis,along,count,.51*ink,loose)
 
     lock('Crown','head',3,[(0,height,depth,width,thickness) if her else
          (0,1.451+.88*(height-1.451),depth,.86*width,.96*thickness) for height,depth,width,thickness in
@@ -64,7 +112,7 @@ def style(model):
         short_cut(model,lock)
         sprout = [(-.014,1.562,.011,.008,.006),(-.039,1.586,.043,.009,.006),
                   (-.068,1.585,.042,.005,.003),(-.087,1.603,.024,.00035,.00025)]
-    lock('Wisps','ahoge',2,sprout,axis=(0,0,1),steps=(10,6),sides=(6,4),ring=False,ink=.24)
+    lock('Wisps','ahoge',2,sprout,axis=(0,0,1),steps=(10,6),sides=(6,4),ink=.24)
     level = model.guide['eyeLine']
     summit = max(point.y for label in set(model.parts)-base for point in model.parts[label].points
                  if model.parts[label].surface[0][0]==HAIR)
@@ -72,6 +120,10 @@ def style(model):
     for label in set(model.parts)-base:
         for point in model.parts[label].points:
             if her:
+                if label in ('Sideburns','Front lengths'):
+                    tuck = clamp(1-abs(point.y-1.414)/.143)
+                    point.z -= .044*tuck*tuck*(3-2*tuck)
+                    point.x *= 1+.065*tuck
                 point.x *= 1-.072*clamp((point.y-1.32)/.14)
             point.y = level+point.y-1.451+(slope-1)*max(0,point.y-1.49)
     total = sum(part.count for part in model.parts.values() if part.surface[0][0]==HAIR)
@@ -81,8 +133,8 @@ def style(model):
 
 
 def fringe(model, lock):
-    cuts = [(-.098,1.404,-.027,.028),(-.073,1.448,-.019,.029),(-.048,1.451,-.008,.026),
-            (-.024,1.452,-.001,.024),(.003,1.454,.008,.025),(.021,1.46,.014,.019),
+    cuts = [(-.098,1.404,-.027,.028),(-.073,1.446,-.019,.029),(-.048,1.451,-.008,.026),
+            (-.024,1.454,-.001,.024),(.003,1.455,.008,.024),(.023,1.466,.014,.019),
             (.106,1.418,.015,.033)]
     for index,(tip,end,bow,size) in enumerate(cuts):
         rows = []
@@ -92,9 +144,9 @@ def fringe(model, lock):
             arc = sin(unit*pi)
             east = tip*unit+.022*(1-unit)+bow*arc
             level = 1.57*(1-unit)+end*unit+.016*arc
-            front = .124-.078*(1-unit)**3+.014*arc-3.9*east**2+.003*sin(index*4)*arc
+            front = .121-.086*(1-unit)**3+.012*arc-3.9*east**2+.003*sin(index*4)*arc
             if 0<index<6:
-                wide = size*(.61+.39*arc)*(1-unit**28)**.6+.0004
+                wide = size*(.61+.39*arc)*(1-unit**14)**.73+.0004
             else:
                 wide = size*(.37*(1-unit)+.86*arc**.86)*(1-.28*unit**2)+.0004
             rows.append((east,level,front,wide,.36*wide))
@@ -114,8 +166,9 @@ def temples(model,lock):
         for index in range(2 if model.low else 3):
             offset = (.0,.026,-.017)[index]
             scale = (1.,.85,.19)[index]
-            rows = [(.065,1.569,.025,.011),(.101+offset*.42,1.515,.079-offset,.028),
-                    (.111+offset*.51,1.459,.079-offset,.024),(.099+offset*.91,1.384,.109-offset,.029),
+            rows = [(.033,1.597,.026,.014),(.083+offset*.29,1.562,.07-offset,.028),
+                    (.106+offset*.42,1.521,.079-offset,.033),
+                    (.112+offset*.51,1.459,.077-offset,.027),(.105+offset*.91,1.384,.108-offset,.03),
                     (.09+offset,1.324,.145-offset*.37,.026),(.084+offset,1.254,.171-offset*.28,.023),
                     (.083+offset*1.21,1.147,.165,.02),(.087+offset*1.28,1.084+.017*sign+.55*offset,.16,.009),
                     (.103+offset*1.52,1.039+.021*sign+.72*offset,.156,.00035)]
@@ -134,7 +187,7 @@ def temples(model,lock):
                         (.107+sway,1.162,.171),(.106+sway*1.64,1.05+.042*cos(index),.154)]
             lock('Sideburns',silk,index,[(sign*east,level,front,wide,.57*wide)
                  for (east,level,front),wide in zip(rows,(.0018,.002,.0017,.001,.00022))],
-                 axis=(0,0,1),sides=(4,3),steps=(9,6),ink=.08,ring=False)
+                 axis=(0,0,1),sides=(4,3),steps=(9,6),ink=.08)
 
 
 def back_weights(model,sign):
@@ -240,7 +293,7 @@ def nape(model,lock):
                 for radius,level,turn,wide in [(.085,1.483,-.07,.013),(.095,1.427,.04,.034),
                 (.072,1.396,.12,.021),(.061,1.38,.1,.008),(.068+.007*cos(6*angle),1.362+.009*sin(4*angle),.19*sin(3*angle),.00033)]]
         lock('Undercoat',back_weights(model,angle),3,rows,axis=(-cos(angle),0,-sin(angle)),
-             sides=(6,4),steps=(7,5),ink=.26,ring=False)
+             sides=(6,4),steps=(7,5),ink=.26)
 
 
 def waves(model,lock):
@@ -249,20 +302,20 @@ def waves(model,lock):
         ratio = 2*index/(count-1)-1
         angle = ratio*1.42
         phase = 4.2*index
-        finish = .917+.067*ratio**2+.032*sin(phase)
+        finish = .898+.073*ratio**2+.026*sin(phase)
         rows = []
-        for level,width,depth,radius in [(1.566,.086,-.09,.021),(1.49,.128,-.14,.042),
-                (1.41,.145,-.16,.043),(1.325,.152,-.181,.04),(1.245,.147,-.205,.039),
+        for level,width,depth,radius in [(1.607,.014,-.024,.015),(1.587,.067,-.078,.028),(1.535,.116,-.132,.041),
+                (1.463,.132,-.148,.043),(1.39,.141,-.164,.045),(1.282,.148,-.191,.041),
                 (1.16,.155,-.191,.036),(1.083,.15,-.183,.032),(finish+.062,.147,-.185,.021),
                 (finish+.027,.149,-.188,.01),(finish,.154,-.184,.00036)]:
             wave = clamp((1.53-level)*3.5)
             wind = clamp((1.16-level)/.23)**2
             east = width*sin(angle)+wave*.005*sin(10*level+phase*.16)+.005*sin(phase)*wave
-            east += wind*(.022+.018*sin(phase))
+            east += wind*(.013+.013*sin(phase))
             front = depth+abs(depth)*(.98-.65*wave)*(1-cos(angle))+.01*cos(phase+wave*2)
             front += wave*.004*cos(10*level+phase*.22)
-            temple = ratio**2*clamp((level-1.277)/.13)*clamp((1.609-level)/.105)
-            front += .07*temple
+            temple = ratio**2*clamp((level-1.277)/.14)*clamp((1.609-level)/.12)
+            front += .061*temple
             radius += .016*temple
             rows.append((east,level,front,radius,.53*radius))
         axis = (-cos(angle*.81),0,-sin(angle*.81))
@@ -289,7 +342,7 @@ def tresses(model,lock):
                 (-.129+offset,1.215,.184-.002*strand,.012,.006),
                 (-.128+offset*1.1,tip+.061,.18,.008,.004),(-.127+offset*1.3,tip+.017,.173,.004,.002),
                 (-.119+offset*1.52,tip,.169+.004*strand,.0004,.0003)]
-        lock('Front lengths',fall,index,rows,along=(0,-1,0),sides=(6,4),steps=(17,12),ring=False,ink=.19)
+        lock('Front lengths',fall,index,rows,along=(0,-1,0),sides=(6,4),steps=(17,12),ink=.21)
 
 
 def beret(model):

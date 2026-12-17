@@ -108,7 +108,19 @@ def textile(group, image, face=False):
         link(soft.outputs[0],unlit.inputs[0])
     else:
         link(cel.outputs[0],unlit.inputs[0])
-    link(unlit.outputs[0],output.inputs[0])
+    if face:
+        link(unlit.outputs[0],output.inputs[0])
+    else:
+        cut = node('Math',-250,312)
+        cut.operation = 'GREATER_THAN'
+        cut.inputs[1].default_value = .44
+        link(texture.outputs['Alpha'],cut.inputs[0])
+        clear = node('BsdfTransparent',248,390)
+        layer = node('MixShader',466,263)
+        link(cut.outputs[0],layer.inputs[0])
+        link(clear.outputs[0],layer.inputs[1])
+        link(unlit.outputs[0],layer.inputs[2])
+        link(layer.outputs[0],output.inputs[0])
     return material
 
 

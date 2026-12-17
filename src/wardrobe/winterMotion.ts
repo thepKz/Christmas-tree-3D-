@@ -1,4 +1,4 @@
-import { MathUtils, Quaternion, Vector3, type Object3D, type Skeleton } from 'three';
+import { MathUtils, Matrix4, Quaternion, Vector3, type Object3D, type Skeleton } from 'three';
 import type { Character } from '../character/rig';
 import type { Ctx } from '../types';
 import type { Walker } from './flight';
@@ -9,19 +9,129 @@ const { clamp, smoothstep } = MathUtils;
 const blend = .3;
 type Gesture = 'scarf' | 'tree' | 'warm' | 'partner';
 
-function spring(stiffness: number, damping: number) {
-  let value = 0, velocity = 0;
-  return {
-    reset() { value = velocity = 0; },
-    step(dt: number, target: number) {
-      const count = Math.ceil(dt*90), step = dt/count;
-      for (let index=0;index<count;index++) {
-        velocity += ((target-value)*stiffness-velocity*damping)*step;
-        value += velocity*step;
+function drape(skeleton: Skeleton, long: boolean, quality: Ctx['quality'], cape: boolean) {
+  const hips = skeleton.getBoneByName('hips')!;
+  const volume = (name: string, bone: string, east: number, height: number, front: number,
+                  width: number, length: number, depth: number) => ({
+    name, bone:skeleton.getBoneByName(bone)!, center:new Vector3(east,height,front),
+    radii:new Vector3(width,length,depth), inverse:new Matrix4(),
+  });
+  const colliders = [
+    volume('head','head',0,.096,.004,.091,.115,.111),
+    volume('neck','neck',0,.051,0,.052,.082,.052),
+    volume('collar','neck',0,.008,-.007,long ? .132 : .149,.057,.144),
+    volume('chest','chest',0,.039,.004,long ? .152 : .188,.192,.127),
+    volume('waist','spine',0,0,0,.145,.157,.116),
+    volume('hip','hips',0,-.065,0,.168,.116,.121),
+  ];
+  for (const side of ['left','right']) {
+    const sign = side==='left' ? 1 : -1;
+    colliders.push(volume('shoulder',side+'UpperArm',-.022*sign,0,0,.086,.083,.094),
+      volume('thigh',side+'UpperLeg',sign*.005,-.161,0,.079,.215,.083));
+  }
+  const all = skeleton.bones.filter(bone=>/^(hair_|braid_|scarf_back_|coat_tail_|ahoge)/.test(bone.name)).map((bone,index)=>{
+    const name = bone.name;
+    const hem = name.startsWith('coat'), scarf = name.startsWith('scarf');
+    const side = name.startsWith('hair_side'), front = side || name.startsWith('braid');
+    const short = name==='ahoge' || (!long && !scarf && !hem);
+    const first = name.endsWith('_1');
+    const root = first && !scarf;
+    const sign = name.includes('left') ? 1 : -1;
+    const probe = new Vector3();
+    if (hem) probe.set(.008*sign,first ? -.074 : -.039,first ? -.114 : -.017);
+    else if (scarf) probe.set(.028,-.075,first ? -.043 : -.018);
+    else if (name==='ahoge') probe.set(long ? -.031 : -.027,long ? -.074 : .012,.015);
+    else if (side) probe.set(0,first ? -.05 : long ? -.192 : -.036,long && !first ? .077 : .013);
+    else if (!first && long) probe.set(0,-.085,front ? .02 : -.02);
+    else probe.set(0,long ? -.103 : -.028,long ? (front ? .053 : -.064) : -.007);
+    const stiffness = short ? 352 : root ? 225 : scarf ? 91 : hem && !cape ? 174 : 119;
+    const reach = short ? (first ? .006 : .014) : root ? .011 : scarf ? (first ? .029 : .068) :
+      hem ? (cape ? .066 : .042) : front ? .034 : .047;
+    return {bone,probe,rest:bone.position.clone(),stiffness,damping:1.38*Math.sqrt(stiffness),reach,
+      sign,front,hem,phase:index*1.967, radius:short ? .004 : hem ? .008 : .014,
+      previous:new Vector3(), speed:new Vector3(), offset:new Vector3(), velocity:new Vector3()};
+  });
+  const light = all.filter(({bone})=>!/^(hair_side|coat_tail)_.*_1$/.test(bone.name));
+  let particles = quality.tier===0 ? light : all;
+  const origin = new Vector3(), relative = new Vector3(), delta = new Vector3();
+  const target = new Vector3(), sample = new Vector3(), normal = new Vector3();
+  const parentInverse = new Matrix4();
+  let ready = false;
+  function reset() {
+    ready = false;
+    for (let index=0;index<particles.length;index++) {
+      const joint = particles[index];
+      joint.bone.position.copy(joint.rest);
+      joint.offset.setScalar(0);
+      joint.speed.setScalar(0);
+      joint.velocity.setScalar(0);
+    }
+  }
+  function step(dt: number, time: number, wind: number, walking: number, yaw: number) {
+    const active = quality.tier===0 ? light : all;
+    if (active!==particles) {
+      reset();
+      particles = active;
+    }
+    hips.updateWorldMatrix(true,true);
+    for (let index=0;index<colliders.length;index++) {
+      const collider = colliders[index];
+      collider.inverse.copy(collider.bone.matrixWorld).invert();
+    }
+    const count = Math.ceil(90*dt), tick = dt/count;
+    const cosine = Math.cos(yaw), sine = Math.sin(yaw);
+    for (let index=0;index<particles.length;index++) {
+      const joint = particles[index];
+      const {bone,probe,offset,velocity,reach,stiffness} = joint;
+      bone.position.copy(joint.rest);
+      bone.updateWorldMatrix(false,false);
+      origin.copy(probe).applyMatrix4(bone.matrixWorld);
+      if (ready) {
+        delta.subVectors(origin,joint.previous).multiplyScalar(1/dt).clampLength(0,7);
+        velocity.addScaledVector(joint.speed,.115).addScaledVector(delta,-.115);
+        joint.speed.copy(delta);
       }
-      return value;
-    },
-  };
+      joint.previous.copy(origin);
+      const wave = Math.sin(time*4.8+joint.phase);
+      const gust = wind*(.72+.26*Math.sin(time*3.7)+.15*wave);
+      const swing = .32*Math.sin(time*7.4)+.16*wave;
+      const drag = ((joint.hem ? .94 : .62)+.12*joint.sign*wave)*walking+.29*gust;
+      const lift = joint.front ? .18*gust : -drag;
+      target.set(gust+walking*swing*cosine+lift*sine,
+        .36*walking+.16*gust,-walking*swing*sine+lift*cosine).multiplyScalar(reach);
+      target.y -= .58/stiffness*(joint.hem ? Math.min(1,walking+gust) : 1);
+      for (let sub=0;sub<count;sub++) {
+        velocity.addScaledVector(delta.subVectors(target,offset),stiffness*tick);
+        velocity.multiplyScalar(1-joint.damping*tick);
+        offset.addScaledVector(velocity,tick).clampLength(0,reach);
+      }
+      sample.addVectors(origin,offset);
+      for (let pass=0;pass<4;pass++) {
+        let contact = false;
+        for (let slot=0;slot<colliders.length;slot++) {
+          const collider = colliders[slot];
+          relative.copy(sample).applyMatrix4(collider.inverse).sub(collider.center);
+          const radii = normal.copy(collider.radii).addScalar(joint.radius);
+          const distance = relative.divide(radii).lengthSq();
+          if (distance>=1) continue;
+          if (distance<1e-10) relative.set(0,0,joint.front ? 1 : -1);
+          else relative.multiplyScalar(1.0001/Math.sqrt(distance));
+          relative.multiply(radii).add(collider.center).applyMatrix4(collider.bone.matrixWorld);
+          normal.subVectors(relative,sample).normalize();
+          velocity.addScaledVector(normal,-Math.min(0,velocity.dot(normal)));
+          sample.copy(relative);
+          contact = true;
+        }
+        if (!contact) break;
+      }
+      offset.subVectors(sample,origin);
+      parentInverse.copy(bone.parent!.matrixWorld).invert();
+      bone.position.add(sample.applyMatrix4(parentInverse).sub(origin.applyMatrix4(parentInverse)));
+      bone.updateWorldMatrix(false,false);
+    }
+    ready = true;
+  }
+  return { get particles() { return particles; },colliders,step,reset };
 }
 
 function armPose(skeleton: Skeleton, side: 'left' | 'right', scarf: boolean) {
@@ -61,7 +171,7 @@ function idle(actor: Object3D, skeleton: Skeleton, who: Character, look: Look) {
   const peer = actor.parent?.children.find(other=>other.name===(who==='her' ? 'him' : 'her'));
   const target = new Vector3();
   const seen = new Set<Gesture>();
-  const options: Gesture[] = [];
+  const options: Gesture[] = [], fresh: Gesture[] = [];
   let gesture: Gesture | undefined, last: Gesture | undefined;
   let wait = 2+Math.random()*2, elapsed = 0, duration = 0, release = 0;
   const bearing = (east: number, north: number) => {
@@ -88,8 +198,17 @@ function idle(actor: Object3D, skeleton: Skeleton, who: Character, look: Look) {
       if (Math.abs(bearing(0,0))<1.36) options.push('tree');
       options.push('warm');
       if (peer?.visible && actor.position.distanceToSquared(target)<36 && Math.abs(bearing(target.x,target.z))<1.58) options.push('partner');
-      if (last && options.length>1 && options.includes(last)) options.splice(options.indexOf(last),1);
-      const fresh = options.filter(option=>!seen.has(option));
+      if (last && options.length>1) {
+        const repeat = options.indexOf(last);
+        if (repeat>=0) {
+          for (let index=repeat;index<options.length-1;index++) options[index]=options[index+1];
+          options.length--;
+        }
+      }
+      fresh.length = 0;
+      for (let index=0;index<options.length;index++) {
+        if (!seen.has(options[index])) fresh.push(options[index]);
+      }
       if (!fresh.length) seen.clear();
       const choices = fresh.length ? fresh : options;
       gesture = last = choices[Math.floor(Math.random()*choices.length)];
@@ -123,7 +242,6 @@ function idle(actor: Object3D, skeleton: Skeleton, who: Character, look: Look) {
       head.rotateX((tree ? -.256-.028*Math.sin(elapsed*2) : (who==='her' ? -.08 : .08)+.045*wave)*weight);
       head.rotateZ((tree ? .035 : -.105)*weight);
     }
-    return gesture==='tree' ? weight : 0;
   };
 }
 
@@ -133,23 +251,21 @@ export function winterMotion(ctx: Ctx, model: Model, who: Character, look: Look)
   const actor = model.root.parent ?? model.root;
   const pose = idle(actor,skeleton,who,look);
   const previous = actor.position.clone();
-  const long = who==='her';
-  const hem = spring(168,17), train = spring(103,13), fringe = spring(92,12);
-  const locks = long ? spring(129,15) : spring(235,20);
-  const parts = skeleton.bones.filter(bone=>/^(coat_tail_.*_2|scarf_back_[12]|hair_(side_)?(left|right)_[23]|braid_right_[23]|ahoge)$/.test(bone.name))
-    .map(bone=>({bone,rest:bone.position.clone()}));
+  const chains = drape(skeleton,who==='her',ctx.quality,look.outfit==='star');
   const scarf = model.neck?.children.find(item=>item.name==='wardrobe:'+look.scarf);
   const attached = scarf?.quaternion.clone();
+  const tip = skeleton.getBoneByName('scarf_back_2')!;
+  const rest = tip.position.clone();
   let paired = false;
   const pair = (event: Event) => { paired = !!(event as CustomEvent).detail?.active; };
   ctx.bus.addEventListener('social:pair',pair);
   function reset() {
     pose(0,false);
-    hem.reset(); train.reset(); fringe.reset(); locks.reset();
-    for (const {bone,rest} of parts) bone.position.copy(rest);
+    chains.reset();
     if (scarf && attached) scarf.quaternion.copy(attached);
   }
   return {
+    chains,
     dispose() { ctx.bus.removeEventListener('social:pair',pair); reset(); },
     update(dt: number, reduced: boolean, open: boolean) {
       const travel = actor.position.distanceTo(previous);
@@ -158,33 +274,13 @@ export function winterMotion(ctx: Ctx, model: Model, who: Character, look: Look)
       if (dt<=0) return;
       const player = ctx.player as Walker | null;
       const walking = Math.min(1,travel/(dt*4));
-      const time = ctx.uniforms.uTime.value + (long ? 0 : 1.81);
-      const wind = ctx.uniforms.uWind.value*(.72+.28*Math.sin(time*3.7));
-      const swing = Math.sin(time*3.2)+.42*Math.sin(time*5.3);
-      const lift = hem.step(dt,(long ? .015 : .013)*wind+.036*walking);
-      const pull = train.step(dt,.023*wind+.032*walking);
-      const tip = fringe.step(dt,pull+.009*wind*swing);
-      const sway = locks.step(dt,(wind+.45*walking)*swing);
-      const gaze = pose(dt,!!player?.active && player.anim==='idle' && !paired && !open && walking<.02 && actor.visible);
-      for (const {bone,rest} of parts) {
-        const name = bone.name, point = bone.position.copy(rest);
-        if (name.startsWith('coat')) {
-          point.z -= lift*(1+(name.includes('left') ? .11 : -.11)*swing);
-        } else if (name.startsWith('scarf')) {
-          const offset = name.endsWith('1') ? .32*pull : tip;
-          point.z -= offset;
-          point.x += .58*offset*swing;
-        } else {
-          const short = name==='ahoge' || !long;
-          point.x += (short ? .004 : .012)*sway;
-          point.z += (name.includes('side') || name.includes('braid') ? 1 : -1)*(short ? .002 : .006)*Math.abs(sway);
-          if (long && !short) point.z -= gaze*(name.includes('side') ? .075 : .037);
-        }
-      }
+      const time = ctx.uniforms.uTime.value + (who==='her' ? 0 : 1.81);
+      pose(dt,!!player?.active && player.anim==='idle' && !paired && !open && walking<.02 && actor.visible);
+      chains.step(dt,time,ctx.uniforms.uWind.value,walking,actor.rotation.y);
       if (scarf && attached) {
         scarf.quaternion.copy(attached);
-        scarf.rotateZ(tip*swing);
-        scarf.rotateX(-tip);
+        scarf.rotateZ((tip.position.x-rest.x)*2);
+        scarf.rotateX(tip.position.z-rest.z);
       }
     },
   };
