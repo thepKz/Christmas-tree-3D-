@@ -1,17 +1,25 @@
 import { Raycaster, Vector2, Vector3, type Object3D } from 'three';
 import type { BusEvents, Ctx } from '../types';
-import { MEMORY_CLEAR_RADIUS, memorySlots, ornamentSlots, TREE_SCALE } from '../tree/profile';
+import { MEMORY_CLEAR_RADIUS, memorySlots, ornamentSlots, surfaceNormal, surfacePoint, TREE_HEIGHT, TREE_SCALE, TRUNK_HEIGHT } from '../tree/profile';
 import { radial } from './surface';
 
 export function layout(count: number, ribbons: Vector3[], memories: number) {
   const frames = memorySlots(memories);
-  const candidates = ornamentSlots(count * 5).map(({ position, angle, normal, h: height }) => {
-    const scale = 1.6 * (1.08 - 0.27 * height + 0.13 * Math.sin(angle * 4.19));
+  const vignette = ['gingerbread', 'round', 'nutcracker', 'bow'] as const;
+  const featured = [1.79, 2.01, 2.25, 1.56].flatMap((level, street) => vignette.map((kind, index) => {
+    const angle = (street + 1) * Math.PI / 2 + [0.221, -0.01, -0.22, 0.32][index];
+    const height = level + [-0.04, 0.18, -0.065, 0.82][index];
+    const fraction = (height + 0.266 - TRUNK_HEIGHT) / (TREE_HEIGHT - TRUNK_HEIGHT);
+    return { position: surfacePoint(fraction, angle, 0.02), angle, h: fraction, normal: surfaceNormal(fraction, angle), kind };
+  }));
+  const scatter = ornamentSlots(count * 5).map(slot => ({ ...slot, kind: null }));
+  const candidates = [...featured, ...scatter].map(({ position, angle, normal, h: height, kind }) => {
+    const scale = kind ? 1.91 : 1.6 * (1.08 - 0.27 * height + 0.13 * Math.sin(angle * 4.19));
     const yaw = Math.PI / 2 - angle;
     const pivot = position.clone().add(radial(yaw, 0.158 * scale, 0));
     const center = pivot.clone();
     center.y -= 0.145 * scale;
-    return { position, pivot, normal, center, scale, yaw, distance: Infinity };
+    return { position, pivot, normal, center, scale, yaw, kind, distance: Infinity };
   }).filter(({ position, center }) => frames.every(frame =>
     position.distanceTo(frame.position) >= MEMORY_CLEAR_RADIUS &&
     center.distanceTo(frame.position) >= MEMORY_CLEAR_RADIUS + 0.075 * TREE_SCALE) &&
@@ -19,7 +27,8 @@ export function layout(count: number, ribbons: Vector3[], memories: number) {
 
   const selected = [];
   for (let index = 0; index < count; index++) {
-    const slot = candidates.reduce((best, current) => best.distance >= current.distance ? best : current);
+    const slot = candidates[index]?.kind ? candidates[index] :
+      candidates.reduce((best, current) => best.distance >= current.distance ? best : current);
     selected.push(slot);
     for (const candidate of candidates) {
       const spacing = candidate.center.distanceToSquared(slot.center) / (candidate.scale + slot.scale) ** 2;

@@ -35,8 +35,8 @@ const lacquer = `
   normal = normalize(normal - vec3(dFdx(stamp), dFdy(stamp), 0.) * 0.14);
   float breath = 0.84 + 0.16 * sin(uTime * 1.31 + vDetail.z + surfaceUv.y * 2.);
   vec3 core = mix(enamel, vec3(1., 0.51, 0.18), 0.37) * pow(incidence, 5.) * step(3.5, vDetail.z);
-  vec3 shell = opal * (0.047 + 1.38 * rim) + diffuseColor.rgb * (0.18 + 0.43 * stamp);
-  totalEmissiveRadiance += (shell + core * breath * 1.27) * uReveal;
+  vec3 shell = opal * (0.008 + 0.62 * rim) + diffuseColor.rgb * (0.16 + 0.27 * stamp);
+  totalEmissiveRadiance += (shell + core * breath * 0.42) * uReveal;
 
   vec2 grains = surfaceUv * vec2(31., 15.);
   vec2 pixel = fwidth(grains);
@@ -48,7 +48,12 @@ const lacquer = `
   float shine = pow(clamp(dot(direction, halfway), 0.0, 1.0), 72.0);
   float coverage = 1. - smoothstep(0.52, 1.72, max(pixel.x, pixel.y));
   float grain = 1. - smoothstep(0.08, 0.4, length(fract(grains) - 0.5));
-  totalEmissiveRadiance += vec3(29., 19., 9.) * grain * shine * (0.21 + stamp) * coverage * uReveal;
+  totalEmissiveRadiance += vec3(18., 12., 5.) * grain * shine * (0.18 + stamp) * coverage * uReveal;
+  vec3 mirror = inverseTransformDirection(reflect(-viewDirJewel, normal), viewMatrix);
+  vec2 strand = vec2(atan(mirror.z, mirror.x) * 5.093, mirror.y * 2.55 + 0.19 * mirror.x);
+  float spot = length(fract(strand) - 0.5);
+  float lights = (1.0 - smoothstep(0.05, 0.17, spot)) * (1. - smoothstep(0.36, 0.75, abs(mirror.y)));
+  totalEmissiveRadiance += vec3(3.6, 1.93, 0.65) * lights * coverage * uReveal;
 `;
 
 const keepsakes = `
@@ -58,6 +63,15 @@ const keepsakes = `
   if (vCoat.z > 0.5) {
     totalEmissiveRadiance += opal * (0.05 + 1.92 * rim) * uReveal;
     if (vCoat.z > 1.5) totalEmissiveRadiance += diffuseColor.rgb * uReveal * 0.36;
+  } else if (vCoat.z < -3.5) {
+    float fleck = texture2D(uNap, vDetail.xy).r;
+    diffuseColor.rgb *= (0.74 + 0.39 * fleck) * smoothstep(-0.14, 0.18, vDetail.w);
+    metalnessFactor = 0.14 + 0.53 * smoothstep(0.24, 0.55, diffuseColor.g);
+  } else if (vCoat.z < -2.5) {
+    float grain = texture2D(uNap, vDetail.zw * vec2(0.08, 0.012)).r;
+    float stripe = sin(vDetail.z * 10. + 5. * grain + 0.52 * vDetail.w);
+    diffuseColor.rgb *= 0.91 + 0.18 * grain + 0.09 * stripe;
+    roughnessFactor += 0.07 * stripe;
   } else if (vCoat.z < -1.5) {
     float crumb = texture2D(uNap, vDetail.zw * 0.034).r;
     diffuseColor.rgb *= clamp(crumb * 1.87 - 0.28, 0.61, 1.5);
@@ -65,7 +79,8 @@ const keepsakes = `
     float light = 1.48 + 0.24 * cos(uTime * 1.8 + vDetail.w * 0.25);
     totalEmissiveRadiance += diffuseColor.rgb * vec3(1., 0.46, 0.21) * light * uReveal;
   }
-  totalEmissiveRadiance += diffuseColor.rgb * 0.23 * uReveal;
+  float bounce = vCoat.z < -1.5 ? 0.43 + 0.18 * dot(normal, vec3(-0.52, 0.75, 0.38)) : 0.23;
+  totalEmissiveRadiance += diffuseColor.rgb * bounce * uReveal;
 `;
 
 const engraving = `
@@ -105,7 +120,7 @@ const shimmer = `
   float flash = exp(-sweep * sweep * 31.);
   float glimmer = 0.88 + 0.12 * sin(1.63 * uTime + vDetail.z * 0.42);
   totalEmissiveRadiance *= glimmer * mix(vec3(0.16, 0.08, 0.04), diffuseColor.rgb, 0.84);
-  totalEmissiveRadiance += vec3(5.5, 4., 2.7) * flash;
+  totalEmissiveRadiance += vec3(3.2, 2.3, 1.4) * flash;
   totalEmissiveRadiance *= smoothstep(0.86, 1.0, uReveal);
 `;
 
@@ -237,7 +252,8 @@ export async function finishes(ctx: Ctx, hooks: DataTexture) {
   detail(materials.regalia, 'scrolls', `
     float sweep = dot(vDetail.zw, vec2(0.067, 0.034)) - 1.58 * sin(0.71 * uTime);
     float curls = smoothstep(0.61, 0.82, diffuseColor.g);
-    float fire = 0.34 + 1.45 * curls + 2.65 * exp(-sweep * sweep * 31.);
+    float fire = 0.11 + 0.83 * curls + 1.26 * exp(-sweep * sweep * 31.);
+    fire *= 0.63 + 0.37 * dot(normal, normalize(vec3(-0.68, 0.7, 0.21)));
     totalEmissiveRadiance += diffuseColor.rgb * fire * smoothstep(0.86, 1.0, uReveal);
   `);
   return {

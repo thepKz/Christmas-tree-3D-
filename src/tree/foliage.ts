@@ -43,18 +43,18 @@ export class Surface {
   }
 }
 
-export function foldedSprig(tier: Tier, narrow: boolean) {
+export function foldedSprig(tier: Tier, narrow: boolean, snowy = false) {
   const blade = new Surface();
-  const rows = narrow ? [1, 1, 2][tier] : [1, 2, 3][tier];
-  const center = (narrow ? 880 : 368) / 1024;
-  const half = (narrow ? 144 : 368) / 1024;
+  const rows = snowy ? [2, 3, 4][tier] : narrow ? [1, 1, 2][tier] : [1, 2, 3][tier];
+  const center = snowy ? 0.5 : (narrow ? 880 : 368) / 1024;
+  const half = snowy ? 0.5 : (narrow ? 144 : 368) / 1024;
   for (let row = 0; row <= rows; row++) {
     const along = row / rows;
     const trim = row === rows ? (narrow ? 0.8 : 0.59) : 1;
     const tint = 0.57 + along * 0.49;
     for (const side of [-1, 0, 1]) {
       const edge = side * trim;
-      const bend = -Math.abs(edge) * 0.21 - Math.sin(Math.PI * along) * 0.09;
+      const bend = -Math.abs(edge) * (snowy ? 0.135 : 0.21) - Math.sin(Math.PI * along) * 0.09;
       blade.positions.push(edge * 0.5, along, bend);
       blade.normals.push(side * 0.84, 0.22 + along * 0.25, 1);
       blade.texcoords.push(center + half * edge, along);
