@@ -307,3 +307,28 @@ Không có p1 mới trong đợt này. [Đi bộ](shots/r6/walk.webp) có 854 kh
 
 1. Vào phòng 06, mở năm ảnh và máy chiếu, đóng, lặp đủ năm lần. Đi tới cửa theo `exitKey` trong `r6-attic-667.visits`, dừng ngay khi nút Ra quảng trường xuất hiện. Tại cả ba khung đã chụp, vai và khăn bạn đồng hành án giữa cảnh, đỉnh đầu ngoài khung. Không kết luận thời lượng che. Nút vẫn nhận chạm hoặc chuột và ra ngoài 3/3.
 2. Điểm cần đối chiếu: `src/village/doorView.ts:99` chỉnh camera phòng, `src/character/index.ts:170` xét khoảng cách người còn lại với camera. Chưa xác nhận nguyên nhân. Nghiệm thu: giữ rõ tâm cảnh khi sát cửa mà không mất nút hay ẩn người vĩnh viễn.
+
+## Vòng 7
+
+### V18 p3 | Không tái hiện tại cửa phòng 06 sau K10/M9
+
+**M-village và K-character** | Đối chiếu [trước](shots/r6/exit.webp) với [sau, ô dưới phải](shots/r7/exit.webp) và [số đo](r7/exit.json). Bản trích b395c6b4 có K10 cộng thay đổi src/village của 438ea08f, dist 101125a858aa3d46e0f5. Cùng 667×375, năm lượt mở đủ năm ảnh và chiếu video. Dừng ngay lúc Ra quảng trường hiện. Giữa cảnh còn thấy bản nhạc, bàn phím và ghế đàn. Nút nhận chạm, trả đúng ra làng, đi tiếp được. Không suy rộng sang bảy phòng khác.
+
+### V19 p1 | Anh không nhận lời mời lên xe tuần lộc
+
+**O-net, phối hợp Y-santa** | 292c48d, HTTPS loopback, dist đóng dấu c9ac1260df7c11e0f51e, hai Chromium cảm ứng 667×375 | [Hai màn hình](shots/r7/sleigh.webp)
+
+1. Mở cùng lời mời tạm trên hai Chromium. Cả hai đọc thư và Dạo làng. Máy thứ hai chọn Anh. Chờ hai bên thấy nhau, để Anh đứng ở gốc cây, không mở hộp thoại.
+2. Công Túa gặp ông già Noel, Tiếp hai lần, Nhận quà, Lên xe. Máy Công Túa bay nhưng máy Anh ở lại quảng trường, không có nút Lên xe. Hai bên vẫn kết nối. Lần đầu chờ nút trên máy Anh 12 giây đã hết hạn. Lượt chốt ghi cả chuyến, không tiêm sự kiện. [Khoanh vị trí ở hàng trên](shots/r7/p1.webp) và [bộ đếm wire](r7/journey.json).
+3. Y phát ở `src/santa/visit.ts:112`. `src/net/index.ts:82` không chuyển phase/id của chuyến, `src/net/sync.ts:63` và `src/net/sync.ts:219` không gửi sleigh. `server/room.mjs:13` và `server/room.mjs:196` cũng chưa chuyển tiếp. Việc thấy hai người ngồi trên xe ở máy Công Túa chỉ chứng minh hoạt cảnh cục bộ.
+4. Kiểm lại theo [yêu cầu Y4](../Y-santa/O-request.md): đúng phòng, đúng lượt, Anh nhận lời và thấy cùng tuyến, tự xuống, không nhân đôi quà. Chạy lại `node tests/e2e/round7.mjs r7-journey` sau khi build và prepare. Đây là lỗi chặn trải nghiệm hai người, không phải lỗi làm treo chuyến cá nhân.
+
+### V20 p1 | Sau chuyến xe, cả hai người lộn ngược dưới mặt đất trên máy Công Túa
+
+**Y-santa, phối hợp K-character và X-wardrobe** | 292c48d, cùng phòng tạm và thiết bị như V19. [Khoanh lỗi hàng dưới](shots/r7/p1.webp), [tủ đồ và cánh](shots/r7/wings.webp), [ba cặp khung](shots/r7/couple.webp), [posture trong JSON](r7/journey.json).
+
+1. Đi bộ từ gốc cây về bên trái đến khi gặp ông già Noel. Nhận quà, Lên xe, đợi hết tuyến, không xuống sớm. Chọn về gốc, mở Tủ đồ, Đêm Sao, Cánh, Băng ngọc. Khung thử chỉ còn hai chân chĩa lên từ đáy. Khi bay, đầu nằm thấp hơn chân. Hạ xuống thì hai nhãn ở ngay mặt đường nhưng thân người ở dưới đường. Không hết khi về gốc.
+2. Vào phòng 06, về chợ, ngắm cây rồi Dạo làng. Đề nghị nắm tay, ôm, khiêu vũ và để Anh đồng ý từng lần. Cả hai có nút dừng nhưng Công Túa chỉ thấy mặt đường trong cả ba cảnh. Anh nhìn rõ cặp đôi. Vẫn nhận sao thứ năm. Lỗi đã có **trước** khi mặc cánh, không chỉ ở camera giao diện xã hội.
+3. Mẫu thế giới trên máy Công Túa: tại 08-gift, đầu 1,482 m, bàn chân trái 0,084 m; tại 10-landed, đầu −1,482 m, chân −0,084 m. Hướng lên của cả hai thân (matrixWorld[5]) từ +1 thành −1, Euler X xấp xỉ −π, Z bằng 0. Trên máy Anh hướng lên vẫn +1. Lấy mẫu chỉ đọc ở tests/e2e/round7.mjs:99, mỗi mốc gồm hai máy, mỗi máy gồm her rồi him.
+4. Điểm nghi ngờ: src/santa/ride.ts:126 phục hồi sau render qua src/santa/passengers.ts:55. Với Three.js trong repo, thử riêng Group quay XYZ (0, π, 0), lưu và chép lại quaternion: Euler trở thành (−π, ≈0, −π), vẫn thẳng. Ghi lại Y như src/character/index.ts:168 rồi gán Z = 0 như src/wardrobe/index.ts:172 làm matrixWorld[5] từ +1 thành −1. Đây là phép cô lập, không phải bản vá đã kiểm. Đề nghị Y giữ nguyên cả ba góc và thứ tự Euler khi rời ghế, kiểm cả hai vai với yaw quanh ±π. Không sửa riêng góc máy hoặc ép tư thế ở màn thử đồ.
+5. Chạy lại cùng tuyến. Đầu phải cao hơn chân, trục đứng dương ở cả hai máy ngay khi hạ, khi về gốc, bay, vào cửa và trong ba động tác đôi. Kiểm ảnh đầy đủ, không chỉ nút dừng hay số sao. Kiểm thêm xuống sớm sau khi sửa.

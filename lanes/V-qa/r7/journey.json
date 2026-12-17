@@ -1,0 +1,2395 @@
+{
+  "name": "r7-journey",
+  "chromium": "158.0.8127.18",
+  "console": [
+    {
+      "tab": 1,
+      "type": "http",
+      "text": "404 https://localhost:50099/characters/vrm/her.vrm",
+      "count": 1
+    },
+    {
+      "tab": 1,
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "count": 2
+    },
+    {
+      "tab": 1,
+      "type": "http",
+      "text": "404 https://localhost:50099/characters/vrm/him.vrm",
+      "count": 1
+    },
+    {
+      "tab": 2,
+      "type": "http",
+      "text": "404 https://localhost:50099/characters/vrm/him.vrm",
+      "count": 1
+    },
+    {
+      "tab": 2,
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "count": 2
+    },
+    {
+      "tab": 2,
+      "type": "http",
+      "text": "404 https://localhost:50099/characters/vrm/her.vrm",
+      "count": 1
+    },
+    {
+      "tab": 1,
+      "type": "warning",
+      "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+      "count": 1
+    },
+    {
+      "tab": 2,
+      "type": "warning",
+      "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+      "count": 1
+    },
+    {
+      "tab": 2,
+      "type": "warning",
+      "text": "[.WebGL-0x780400fe7c00] GL_INVALID_VALUE: glGetProgramiv: Program object expected.",
+      "count": 12
+    }
+  ],
+  "checks": [
+    "flight",
+    "journey 6/6",
+    "stayed",
+    "offline"
+  ],
+  "pids": [
+    28600,
+    56168
+  ],
+  "server": {
+    "sockets": 2,
+    "gift": 38,
+    "ranges": 0,
+    "br": 66
+  },
+  "steps": [
+    {
+      "name": "02-envelope",
+      "phones": [
+        {
+          "net": "connected",
+          "phase": "intro",
+          "stars": 0,
+          "eye": [
+            -8.1,
+            7.68,
+            14.12
+          ]
+        },
+        {
+          "net": "connected",
+          "phase": "intro",
+          "stars": 0,
+          "eye": [
+            -8.1,
+            7.68,
+            14.12
+          ]
+        }
+      ],
+      "peer": true
+    },
+    {
+      "name": "03-tree",
+      "phones": [
+        {
+          "net": "connected",
+          "phase": "explore",
+          "stars": 0,
+          "eye": [
+            -1.04,
+            4.35,
+            16.81
+          ]
+        },
+        {
+          "net": "connected",
+          "phase": "explore",
+          "stars": 0,
+          "eye": [
+            -1.04,
+            4.35,
+            16.81
+          ]
+        }
+      ],
+      "peer": false
+    },
+    {
+      "name": "04-letter",
+      "phones": [
+        {
+          "net": "connected",
+          "phase": "letter",
+          "stars": 1,
+          "eye": [
+            -1.04,
+            4.35,
+            16.81
+          ]
+        },
+        {
+          "net": "connected",
+          "phase": "letter",
+          "stars": 1,
+          "eye": [
+            -1.04,
+            4.35,
+            16.81
+          ]
+        }
+      ],
+      "peer": false
+    },
+    {
+      "name": "05-village",
+      "phones": [
+        {
+          "net": "connected",
+          "role": "her",
+          "sees": "him",
+          "phase": "explore",
+          "stars": 1,
+          "pos": [
+            0,
+            0,
+            7
+          ],
+          "eye": [
+            0,
+            1.51,
+            10.54
+          ]
+        },
+        {
+          "net": "connected",
+          "role": "him",
+          "sees": "her",
+          "phase": "explore",
+          "stars": 1,
+          "pos": [
+            0,
+            0,
+            7
+          ],
+          "eye": [
+            0,
+            1.51,
+            10.54
+          ]
+        }
+      ],
+      "peer": true
+    },
+    {
+      "name": "06-santa",
+      "phones": [
+        {
+          "net": "connected",
+          "role": "her",
+          "sees": "him",
+          "phase": "explore",
+          "stars": 1,
+          "pos": [
+            -3.58,
+            0,
+            6.04
+          ],
+          "eye": [
+            -3.58,
+            1.51,
+            9.58
+          ]
+        },
+        {
+          "net": "connected",
+          "role": "him",
+          "sees": "her",
+          "phase": "explore",
+          "stars": 1,
+          "pos": [
+            0,
+            0,
+            7
+          ],
+          "eye": [
+            0,
+            1.51,
+            10.54
+          ]
+        }
+      ],
+      "peer": false
+    },
+    {
+      "name": "07-talk-0",
+      "phones": [
+        {
+          "net": "connected",
+          "role": "her",
+          "sees": "him",
+          "phase": "explore",
+          "stars": 1,
+          "pos": [
+            -3.58,
+            0,
+            6.02
+          ],
+          "eye": [
+            -6.17,
+            1.18,
+            9.12
+          ]
+        },
+        {
+          "net": "connected",
+          "role": "him",
+          "sees": "her",
+          "phase": "explore",
+          "stars": 1,
+          "pos": [
+            0,
+            0,
+            7
+          ],
+          "eye": [
+            0,
+            1.51,
+            10.54
+          ]
+        }
+      ],
+      "peer": false
+    },
+    {
+      "name": "07-talk-1",
+      "phones": [
+        {
+          "net": "connected",
+          "role": "her",
+          "sees": "him",
+          "phase": "explore",
+          "stars": 1,
+          "pos": [
+            -3.58,
+            0,
+            6.02
+          ],
+          "eye": [
+            -6.16,
+            1.19,
+            9.09
+          ]
+        },
+        {
+          "net": "connected",
+          "role": "him",
+          "sees": "her",
+          "phase": "explore",
+          "stars": 1,
+          "pos": [
+            0,
+            0,
+            7
+          ],
+          "eye": [
+            0,
+            1.51,
+            10.54
+          ]
+        }
+      ],
+      "peer": false
+    },
+    {
+      "name": "07-talk-2",
+      "phones": [
+        {
+          "net": "connected",
+          "role": "her",
+          "sees": "him",
+          "phase": "explore",
+          "stars": 1,
+          "pos": [
+            -3.58,
+            0,
+            6.02
+          ],
+          "eye": [
+            -6.16,
+            1.18,
+            9.1
+          ]
+        },
+        {
+          "net": "connected",
+          "role": "him",
+          "sees": "her",
+          "phase": "explore",
+          "stars": 1,
+          "pos": [
+            0,
+            0,
+            7
+          ],
+          "eye": [
+            0,
+            1.51,
+            10.54
+          ]
+        }
+      ],
+      "peer": false
+    },
+    {
+      "name": "08-gift",
+      "phones": [
+        {
+          "net": "connected",
+          "role": "her",
+          "sees": "him",
+          "phase": "explore",
+          "stars": 2,
+          "pos": [
+            -3.58,
+            0,
+            6.02
+          ],
+          "eye": [
+            -3.58,
+            1.51,
+            9.56
+          ]
+        },
+        {
+          "net": "connected",
+          "role": "him",
+          "sees": "her",
+          "phase": "explore",
+          "stars": 1,
+          "pos": [
+            0,
+            0,
+            7
+          ],
+          "eye": [
+            2.34,
+            1.38,
+            8.71
+          ]
+        }
+      ],
+      "peer": false
+    },
+    {
+      "name": "09-invite",
+      "phones": [
+        {
+          "net": "connected",
+          "role": "her",
+          "sees": "him",
+          "phase": "explore",
+          "stars": 2,
+          "pos": [
+            -3.58,
+            0,
+            6.02
+          ],
+          "eye": [
+            -12.45,
+            10.88,
+            -9.7
+          ]
+        },
+        {
+          "net": "connected",
+          "role": "him",
+          "sees": "her",
+          "phase": "explore",
+          "stars": 1,
+          "pos": [
+            0,
+            0,
+            7
+          ],
+          "eye": [
+            0,
+            1.62,
+            5.74
+          ]
+        }
+      ],
+      "peer": true
+    },
+    {
+      "name": "09-ride-8",
+      "phones": [
+        {
+          "net": "connected",
+          "role": "her",
+          "sees": "him",
+          "phase": "explore",
+          "stars": 2,
+          "pos": [
+            -3.58,
+            0,
+            6.02
+          ],
+          "eye": [
+            11.66,
+            10.4,
+            -10.45
+          ]
+        },
+        {
+          "net": "connected",
+          "role": "him",
+          "sees": "her",
+          "phase": "explore",
+          "stars": 1,
+          "pos": [
+            0,
+            0,
+            7
+          ],
+          "eye": [
+            0,
+            1.62,
+            5.74
+          ]
+        }
+      ],
+      "peer": true
+    },
+    {
+      "name": "09-ride-31",
+      "phones": [
+        {
+          "net": "connected",
+          "role": "her",
+          "sees": "him",
+          "phase": "explore",
+          "stars": 2,
+          "pos": [
+            -3.58,
+            0,
+            6.02
+          ],
+          "eye": [
+            39.64,
+            6.81,
+            -12.05
+          ]
+        },
+        {
+          "net": "connected",
+          "role": "him",
+          "sees": "her",
+          "phase": "explore",
+          "stars": 1,
+          "pos": [
+            0,
+            0,
+            7
+          ],
+          "eye": [
+            0,
+            1.62,
+            5.74
+          ]
+        }
+      ],
+      "peer": true
+    },
+    {
+      "name": "09-ride-58",
+      "phones": [
+        {
+          "net": "connected",
+          "role": "her",
+          "sees": "him",
+          "phase": "explore",
+          "stars": 2,
+          "pos": [
+            -3.58,
+            0,
+            6.02
+          ],
+          "eye": [
+            13.39,
+            32.72,
+            -11.73
+          ]
+        },
+        {
+          "net": "connected",
+          "role": "him",
+          "sees": "her",
+          "phase": "explore",
+          "stars": 1,
+          "pos": [
+            0,
+            0,
+            7
+          ],
+          "eye": [
+            0,
+            1.62,
+            5.74
+          ]
+        }
+      ],
+      "peer": true
+    },
+    {
+      "name": "10-landed",
+      "phones": [
+        {
+          "net": "connected",
+          "role": "her",
+          "sees": "him",
+          "phase": "explore",
+          "stars": 2,
+          "pos": [
+            -3.58,
+            0,
+            6.02
+          ],
+          "eye": [
+            -3.66,
+            1.53,
+            4.77
+          ]
+        },
+        {
+          "net": "connected",
+          "role": "him",
+          "sees": "her",
+          "phase": "explore",
+          "stars": 1,
+          "pos": [
+            0,
+            0,
+            7
+          ],
+          "eye": [
+            0,
+            1.62,
+            5.74
+          ]
+        }
+      ],
+      "peer": true
+    },
+    {
+      "name": "11-wardrobe",
+      "phones": [
+        {
+          "net": "connected",
+          "role": "her",
+          "sees": "him",
+          "phase": "explore",
+          "stars": 2,
+          "pos": [
+            0,
+            0,
+            7
+          ],
+          "eye": [
+            0,
+            1.51,
+            10.54
+          ]
+        },
+        {
+          "net": "connected",
+          "role": "him",
+          "sees": "her",
+          "phase": "explore",
+          "stars": 1,
+          "pos": [
+            0,
+            0,
+            7
+          ],
+          "eye": [
+            0,
+            1.62,
+            5.74
+          ]
+        }
+      ],
+      "peer": false
+    },
+    {
+      "name": "12-flight",
+      "phones": [
+        {
+          "net": "connected",
+          "role": "her",
+          "sees": "him",
+          "phase": "explore",
+          "stars": 3,
+          "pos": [
+            0,
+            4.41,
+            7
+          ],
+          "eye": [
+            0,
+            7.8,
+            11.35
+          ]
+        },
+        {
+          "net": "connected",
+          "role": "him",
+          "sees": "her",
+          "phase": "explore",
+          "stars": 1,
+          "pos": [
+            0,
+            0,
+            7
+          ],
+          "eye": [
+            0,
+            1.62,
+            5.74
+          ]
+        }
+      ],
+      "peer": true
+    },
+    {
+      "name": "13-landing",
+      "phones": [
+        {
+          "net": "connected",
+          "role": "her",
+          "sees": "him",
+          "phase": "explore",
+          "stars": 3,
+          "pos": [
+            0,
+            0,
+            7
+          ],
+          "eye": [
+            0,
+            2.18,
+            10.89
+          ]
+        },
+        {
+          "net": "connected",
+          "role": "him",
+          "sees": "her",
+          "phase": "explore",
+          "stars": 1,
+          "pos": [
+            0,
+            0,
+            7
+          ],
+          "eye": [
+            0,
+            1.62,
+            5.74
+          ]
+        }
+      ],
+      "peer": false
+    },
+    {
+      "name": "14-door",
+      "phones": [
+        {
+          "net": "connected",
+          "role": "her",
+          "sees": "him",
+          "phase": "explore",
+          "stars": 3,
+          "pos": [
+            6.32,
+            0,
+            -17.98
+          ],
+          "eye": [
+            6.32,
+            1.51,
+            -14.44
+          ]
+        },
+        {
+          "net": "connected",
+          "role": "him",
+          "sees": "her",
+          "phase": "explore",
+          "stars": 1,
+          "pos": [
+            0,
+            0,
+            7
+          ],
+          "eye": [
+            0,
+            1.62,
+            5.74
+          ]
+        }
+      ],
+      "peer": false
+    },
+    {
+      "name": "15-attic",
+      "phones": [
+        {
+          "net": "connected",
+          "role": "her",
+          "sees": "him",
+          "phase": "explore",
+          "stars": 3,
+          "pos": [
+            7.55,
+            0.01,
+            -21.03
+          ],
+          "eye": [
+            7.55,
+            1.5,
+            -21.03
+          ]
+        },
+        {
+          "net": "connected",
+          "role": "him",
+          "sees": "her",
+          "phase": "explore",
+          "stars": 1,
+          "pos": [
+            0,
+            0,
+            7
+          ],
+          "eye": [
+            0,
+            1.62,
+            5.74
+          ]
+        }
+      ],
+      "peer": false
+    },
+    {
+      "name": "16-photo",
+      "phones": [
+        {
+          "net": "connected",
+          "role": "her",
+          "sees": "him",
+          "phase": "explore",
+          "stars": 4,
+          "pos": [
+            7.55,
+            0.01,
+            -21.03
+          ],
+          "eye": [
+            7.55,
+            1.5,
+            -21.03
+          ]
+        },
+        {
+          "net": "connected",
+          "role": "him",
+          "sees": "her",
+          "phase": "explore",
+          "stars": 1,
+          "pos": [
+            0,
+            0,
+            7
+          ],
+          "eye": [
+            0,
+            1.62,
+            5.74
+          ]
+        }
+      ],
+      "peer": false
+    },
+    {
+      "name": "16-video",
+      "phones": [
+        {
+          "net": "connected",
+          "role": "her",
+          "sees": "him",
+          "phase": "explore",
+          "stars": 4,
+          "pos": [
+            7.55,
+            0.01,
+            -21.03
+          ],
+          "eye": [
+            7.55,
+            1.5,
+            -21.03
+          ]
+        },
+        {
+          "net": "connected",
+          "role": "him",
+          "sees": "her",
+          "phase": "explore",
+          "stars": 1,
+          "pos": [
+            0,
+            0,
+            7
+          ],
+          "eye": [
+            0,
+            1.62,
+            5.74
+          ]
+        }
+      ],
+      "peer": false
+    },
+    {
+      "name": "17-exit",
+      "phones": [
+        {
+          "net": "connected",
+          "role": "her",
+          "sees": "him",
+          "phase": "explore",
+          "stars": 4,
+          "pos": [
+            7.55,
+            0.01,
+            -20.37
+          ],
+          "eye": [
+            7.55,
+            1.5,
+            -20.37
+          ]
+        },
+        {
+          "net": "connected",
+          "role": "him",
+          "sees": "her",
+          "phase": "explore",
+          "stars": 1,
+          "pos": [
+            0,
+            0,
+            7
+          ],
+          "eye": [
+            0,
+            1.62,
+            5.74
+          ]
+        }
+      ],
+      "peer": false
+    },
+    {
+      "name": "18-market",
+      "phones": [
+        {
+          "net": "connected",
+          "role": "her",
+          "sees": "him",
+          "phase": "explore",
+          "stars": 4,
+          "pos": [
+            -14.62,
+            0,
+            12.12
+          ],
+          "eye": [
+            -11.13,
+            1.51,
+            12.71
+          ]
+        },
+        {
+          "net": "connected",
+          "role": "him",
+          "sees": "her",
+          "phase": "explore",
+          "stars": 1,
+          "pos": [
+            0,
+            0,
+            7
+          ],
+          "eye": [
+            0,
+            1.62,
+            5.74
+          ]
+        }
+      ],
+      "peer": false
+    },
+    {
+      "name": "19-print",
+      "phones": [
+        {
+          "net": "connected",
+          "role": "her",
+          "sees": "him",
+          "phase": "explore",
+          "stars": 4,
+          "pos": [
+            -14.62,
+            0,
+            12.12
+          ],
+          "eye": [
+            -11.13,
+            1.51,
+            12.71
+          ]
+        },
+        {
+          "net": "connected",
+          "role": "him",
+          "sees": "her",
+          "phase": "explore",
+          "stars": 1,
+          "pos": [
+            0,
+            0,
+            7
+          ],
+          "eye": [
+            0,
+            1.62,
+            5.74
+          ]
+        }
+      ],
+      "peer": false
+    },
+    {
+      "name": "20-polaroids",
+      "phones": [
+        {
+          "net": "connected",
+          "phase": "explore",
+          "stars": 4,
+          "eye": [
+            -1.04,
+            4.35,
+            16.81
+          ]
+        },
+        {
+          "net": "connected",
+          "role": "him",
+          "phase": "explore",
+          "stars": 1,
+          "pos": [
+            0,
+            0,
+            7
+          ],
+          "eye": [
+            0,
+            1.62,
+            5.74
+          ]
+        }
+      ],
+      "peer": false
+    },
+    {
+      "name": "21-polaroid",
+      "phones": [
+        {
+          "net": "connected",
+          "phase": "explore",
+          "stars": 4,
+          "eye": [
+            3.43,
+            2.43,
+            2.36
+          ]
+        },
+        {
+          "net": "connected",
+          "role": "him",
+          "phase": "explore",
+          "stars": 1,
+          "pos": [
+            0,
+            0,
+            7
+          ],
+          "eye": [
+            0,
+            1.62,
+            5.74
+          ]
+        }
+      ],
+      "peer": false
+    },
+    {
+      "name": "22-hands",
+      "phones": [
+        {
+          "net": "connected",
+          "role": "her",
+          "sees": "him",
+          "phase": "explore",
+          "stars": 4,
+          "pos": [
+            0,
+            0,
+            7
+          ],
+          "eye": [
+            0.01,
+            0.24,
+            4.95
+          ]
+        },
+        {
+          "net": "connected",
+          "role": "him",
+          "sees": "her",
+          "phase": "explore",
+          "stars": 1,
+          "pos": [
+            -0.84,
+            0,
+            7
+          ],
+          "eye": [
+            0.1,
+            1.43,
+            4.83
+          ]
+        }
+      ],
+      "peer": true
+    },
+    {
+      "name": "22-hug",
+      "phones": [
+        {
+          "net": "connected",
+          "role": "her",
+          "sees": "him",
+          "phase": "explore",
+          "stars": 4,
+          "pos": [
+            0,
+            0,
+            7
+          ],
+          "eye": [
+            -0.67,
+            0.24,
+            4.96
+          ]
+        },
+        {
+          "net": "connected",
+          "role": "him",
+          "sees": "her",
+          "phase": "explore",
+          "stars": 1,
+          "pos": [
+            -0.84,
+            0,
+            7
+          ],
+          "eye": [
+            -0.67,
+            1.42,
+            4.79
+          ]
+        }
+      ],
+      "peer": true
+    },
+    {
+      "name": "22-dance",
+      "phones": [
+        {
+          "net": "connected",
+          "role": "her",
+          "sees": "him",
+          "phase": "explore",
+          "stars": 5,
+          "pos": [
+            0,
+            0,
+            7
+          ],
+          "eye": [
+            1.53,
+            0.24,
+            6.68
+          ]
+        },
+        {
+          "net": "connected",
+          "role": "him",
+          "sees": "her",
+          "phase": "explore",
+          "stars": 2,
+          "pos": [
+            -0.84,
+            0,
+            7
+          ],
+          "eye": [
+            1.61,
+            1.44,
+            6.74
+          ]
+        }
+      ],
+      "peer": true
+    },
+    {
+      "name": "23-map",
+      "phones": [
+        {
+          "net": "connected",
+          "role": "her",
+          "sees": "him",
+          "phase": "explore",
+          "stars": 5,
+          "pos": [
+            0,
+            0,
+            7
+          ],
+          "eye": [
+            0,
+            1.51,
+            10.54
+          ]
+        },
+        {
+          "net": "connected",
+          "role": "him",
+          "sees": "her",
+          "phase": "explore",
+          "stars": 2,
+          "pos": [
+            -0.84,
+            0,
+            7
+          ],
+          "eye": [
+            -0.84,
+            1.51,
+            10.54
+          ]
+        }
+      ],
+      "peer": false
+    },
+    {
+      "name": "24-finale-10",
+      "phones": [
+        {
+          "net": "connected",
+          "phase": "finale",
+          "stars": 6,
+          "eye": [
+            -0.15,
+            3.5,
+            16.3
+          ]
+        },
+        {
+          "net": "connected",
+          "role": "him",
+          "phase": "explore",
+          "stars": 2,
+          "pos": [
+            -0.84,
+            0,
+            7
+          ],
+          "eye": [
+            1.48,
+            1.39,
+            8.77
+          ]
+        }
+      ],
+      "peer": true
+    },
+    {
+      "name": "24-finale-19",
+      "phones": [
+        {
+          "net": "connected",
+          "phase": "finale",
+          "stars": 6,
+          "eye": [
+            2.64,
+            1.4,
+            8
+          ]
+        },
+        {
+          "net": "connected",
+          "role": "him",
+          "phase": "explore",
+          "stars": 2,
+          "pos": [
+            -0.84,
+            0,
+            7
+          ],
+          "eye": [
+            -0.84,
+            1.62,
+            5.74
+          ]
+        }
+      ],
+      "peer": true
+    },
+    {
+      "name": "24-finale-38",
+      "phones": [
+        {
+          "net": "connected",
+          "phase": "finale",
+          "stars": 6,
+          "eye": [
+            0,
+            11,
+            10
+          ]
+        },
+        {
+          "net": "connected",
+          "role": "him",
+          "phase": "explore",
+          "stars": 2,
+          "pos": [
+            -0.84,
+            0,
+            7
+          ],
+          "eye": [
+            -0.84,
+            1.62,
+            5.74
+          ]
+        }
+      ],
+      "peer": true
+    },
+    {
+      "name": "25-stay",
+      "phones": [
+        {
+          "net": "connected",
+          "phase": "finale",
+          "stars": 6,
+          "eye": [
+            -1.04,
+            4.35,
+            16.81
+          ]
+        },
+        {
+          "net": "connected",
+          "role": "him",
+          "phase": "explore",
+          "stars": 2,
+          "pos": [
+            -0.84,
+            0,
+            7
+          ],
+          "eye": [
+            -0.84,
+            1.62,
+            5.74
+          ]
+        }
+      ],
+      "peer": false
+    },
+    {
+      "name": "26-back",
+      "phones": [
+        {
+          "net": "connected",
+          "role": "her",
+          "sees": "him",
+          "phase": "explore",
+          "stars": 6,
+          "pos": [
+            0,
+            0,
+            7
+          ],
+          "eye": [
+            0,
+            1.51,
+            10.54
+          ]
+        },
+        {
+          "net": "connected",
+          "role": "him",
+          "sees": "her",
+          "phase": "explore",
+          "stars": 2,
+          "pos": [
+            -0.84,
+            0,
+            7
+          ],
+          "eye": [
+            -0.84,
+            1.62,
+            5.74
+          ]
+        }
+      ],
+      "peer": true
+    },
+    {
+      "name": "27-stars",
+      "phones": [
+        {
+          "net": "connected",
+          "role": "her",
+          "sees": "him",
+          "phase": "explore",
+          "stars": 6,
+          "pos": [
+            0,
+            0,
+            7
+          ],
+          "eye": [
+            0,
+            1.51,
+            10.54
+          ]
+        },
+        {
+          "net": "connected",
+          "role": "him",
+          "sees": "her",
+          "phase": "explore",
+          "stars": 2,
+          "pos": [
+            -0.84,
+            0,
+            7
+          ],
+          "eye": [
+            -0.84,
+            1.62,
+            5.74
+          ]
+        }
+      ],
+      "peer": false
+    },
+    {
+      "name": "27-moved",
+      "phones": [
+        {
+          "net": "connected",
+          "role": "her",
+          "sees": "him",
+          "phase": "explore",
+          "stars": 6,
+          "pos": [
+            2.5,
+            0,
+            7
+          ],
+          "eye": [
+            2.5,
+            1.51,
+            10.54
+          ]
+        },
+        {
+          "net": "connected",
+          "role": "him",
+          "sees": "her",
+          "phase": "explore",
+          "stars": 2,
+          "pos": [
+            -0.84,
+            0,
+            7
+          ],
+          "eye": [
+            -0.84,
+            1.62,
+            5.74
+          ]
+        }
+      ],
+      "peer": true
+    },
+    {
+      "name": "27-home",
+      "phones": [
+        {
+          "net": "connected",
+          "role": "her",
+          "sees": "him",
+          "phase": "explore",
+          "stars": 6,
+          "pos": [
+            0,
+            0,
+            7
+          ],
+          "eye": [
+            0,
+            1.51,
+            10.54
+          ]
+        },
+        {
+          "net": "connected",
+          "role": "him",
+          "sees": "her",
+          "phase": "explore",
+          "stars": 2,
+          "pos": [
+            -0.84,
+            0,
+            7
+          ],
+          "eye": [
+            -0.84,
+            1.62,
+            5.74
+          ]
+        }
+      ],
+      "peer": false
+    }
+  ],
+  "device": {
+    "width": 667,
+    "height": 375,
+    "dpr": 2,
+    "touch": 1,
+    "tier": 1,
+    "secure": true,
+    "readyMs": 4445
+  },
+  "posture": {
+    "05-village": [
+      [
+        {
+          "role": "her",
+          "up": 1,
+          "headY": 1.481,
+          "footY": 0.084,
+          "rotation": [
+            0,
+            3.142,
+            0
+          ]
+        },
+        {
+          "role": "him",
+          "up": 1,
+          "headY": 1.569,
+          "footY": 0.081,
+          "rotation": [
+            0,
+            3.142,
+            0
+          ]
+        }
+      ],
+      [
+        {
+          "role": "her",
+          "up": 1,
+          "headY": 1.482,
+          "footY": 0.084,
+          "rotation": [
+            0,
+            3.142,
+            0
+          ]
+        },
+        {
+          "role": "him",
+          "up": 1,
+          "headY": 1.571,
+          "footY": 0.085,
+          "rotation": [
+            0,
+            3.142,
+            0
+          ]
+        }
+      ]
+    ],
+    "08-gift": [
+      [
+        {
+          "role": "her",
+          "up": 1,
+          "headY": 1.482,
+          "footY": 0.084,
+          "rotation": [
+            0,
+            3.205,
+            0
+          ]
+        },
+        {
+          "role": "him",
+          "up": 1,
+          "headY": 1.568,
+          "footY": 0.081,
+          "rotation": [
+            0,
+            3.142,
+            0
+          ]
+        }
+      ],
+      [
+        {
+          "role": "her",
+          "up": 1,
+          "headY": 1.482,
+          "footY": 0.084,
+          "rotation": [
+            0,
+            -3.078,
+            0
+          ]
+        },
+        {
+          "role": "him",
+          "up": 1,
+          "headY": 1.568,
+          "footY": 0.09,
+          "rotation": [
+            0,
+            3.142,
+            0
+          ]
+        }
+      ]
+    ],
+    "10-landed": [
+      [
+        {
+          "role": "her",
+          "up": -1,
+          "headY": -1.482,
+          "footY": -0.084,
+          "rotation": [
+            -3.142,
+            3.205,
+            0
+          ]
+        },
+        {
+          "role": "him",
+          "up": -1,
+          "headY": -1.571,
+          "footY": -0.084,
+          "rotation": [
+            -3.142,
+            3.142,
+            0
+          ]
+        }
+      ],
+      [
+        {
+          "role": "her",
+          "up": 1,
+          "headY": 1.482,
+          "footY": 0.084,
+          "rotation": [
+            0,
+            -3.078,
+            0
+          ]
+        },
+        {
+          "role": "him",
+          "up": 1,
+          "headY": 1.572,
+          "footY": 0.085,
+          "rotation": [
+            0,
+            3.142,
+            0
+          ]
+        }
+      ]
+    ],
+    "11-wardrobe": [
+      [
+        {
+          "role": "her",
+          "up": -1,
+          "headY": -1.482,
+          "footY": -0.084,
+          "rotation": [
+            -3.142,
+            3.142,
+            0
+          ]
+        },
+        {
+          "role": "him",
+          "up": -1,
+          "headY": -1.569,
+          "footY": -0.081,
+          "rotation": [
+            -3.142,
+            3.142,
+            0
+          ]
+        }
+      ],
+      [
+        {
+          "role": "her",
+          "up": 1,
+          "headY": 1.482,
+          "footY": 0.084,
+          "rotation": [
+            0,
+            3.142,
+            0
+          ]
+        },
+        {
+          "role": "him",
+          "up": 1,
+          "headY": 1.569,
+          "footY": 0.09,
+          "rotation": [
+            0,
+            3.142,
+            0
+          ]
+        }
+      ]
+    ],
+    "12-flight": [
+      [
+        {
+          "role": "her",
+          "up": -1,
+          "headY": 3.013,
+          "footY": 4.413,
+          "rotation": [
+            -3.142,
+            3.142,
+            0
+          ]
+        },
+        {
+          "role": "him",
+          "up": -1,
+          "headY": -1.568,
+          "footY": -0.081,
+          "rotation": [
+            -3.142,
+            3.142,
+            0
+          ]
+        }
+      ],
+      [
+        {
+          "role": "her",
+          "up": 1,
+          "headY": 5.498,
+          "footY": 4.101,
+          "rotation": [
+            0,
+            3.142,
+            0
+          ]
+        },
+        {
+          "role": "him",
+          "up": 1,
+          "headY": 1.568,
+          "footY": 0.09,
+          "rotation": [
+            0,
+            3.142,
+            0
+          ]
+        }
+      ]
+    ],
+    "13-landing": [
+      [
+        {
+          "role": "her",
+          "up": -1,
+          "headY": -1.336,
+          "footY": -0.066,
+          "rotation": [
+            -3.142,
+            3.142,
+            0
+          ]
+        },
+        {
+          "role": "him",
+          "up": -1,
+          "headY": -1.568,
+          "footY": -0.081,
+          "rotation": [
+            -3.142,
+            3.142,
+            0
+          ]
+        }
+      ],
+      [
+        {
+          "role": "her",
+          "up": 1,
+          "headY": 1.481,
+          "footY": 0.084,
+          "rotation": [
+            0,
+            3.142,
+            0
+          ]
+        },
+        {
+          "role": "him",
+          "up": 1,
+          "headY": 1.569,
+          "footY": 0.09,
+          "rotation": [
+            0,
+            3.142,
+            0
+          ]
+        }
+      ]
+    ],
+    "14-door": [
+      [
+        {
+          "role": "her",
+          "up": -1,
+          "headY": -1.479,
+          "footY": -0.082,
+          "rotation": [
+            -3.142,
+            3.131,
+            0
+          ]
+        },
+        {
+          "role": "him",
+          "up": -1,
+          "headY": -1.568,
+          "footY": -0.081,
+          "rotation": [
+            -3.142,
+            3.142,
+            0
+          ]
+        }
+      ],
+      [
+        {
+          "role": "her",
+          "up": 1,
+          "headY": 1.484,
+          "footY": 0.087,
+          "rotation": [
+            0,
+            3.131,
+            0
+          ]
+        },
+        {
+          "role": "him",
+          "up": 1,
+          "headY": 1.568,
+          "footY": 0.09,
+          "rotation": [
+            0,
+            3.142,
+            0
+          ]
+        }
+      ]
+    ],
+    "22-hands": [
+      [
+        {
+          "role": "her",
+          "up": -1,
+          "headY": -1.482,
+          "footY": -0.084,
+          "rotation": [
+            -3.142,
+            3.142,
+            0
+          ]
+        },
+        {
+          "role": "him",
+          "up": -1,
+          "headY": -1.568,
+          "footY": -0.081,
+          "rotation": [
+            -3.142,
+            3.142,
+            0
+          ]
+        }
+      ],
+      [
+        {
+          "role": "her",
+          "up": 1,
+          "headY": 1.482,
+          "footY": 0.084,
+          "rotation": [
+            0,
+            3.142,
+            0
+          ]
+        },
+        {
+          "role": "him",
+          "up": 1,
+          "headY": 1.568,
+          "footY": 0.081,
+          "rotation": [
+            0,
+            3.142,
+            0
+          ]
+        }
+      ]
+    ],
+    "22-hug": [
+      [
+        {
+          "role": "her",
+          "up": -1,
+          "headY": -1.482,
+          "footY": -0.084,
+          "rotation": [
+            -3.142,
+            1.571,
+            0
+          ]
+        },
+        {
+          "role": "him",
+          "up": -1,
+          "headY": -1.572,
+          "footY": -0.085,
+          "rotation": [
+            -3.142,
+            4.712,
+            0
+          ]
+        }
+      ],
+      [
+        {
+          "role": "her",
+          "up": 1,
+          "headY": 1.482,
+          "footY": 0.084,
+          "rotation": [
+            0,
+            1.571,
+            0
+          ]
+        },
+        {
+          "role": "him",
+          "up": 1,
+          "headY": 1.572,
+          "footY": 0.085,
+          "rotation": [
+            0,
+            4.712,
+            0
+          ]
+        }
+      ]
+    ],
+    "22-dance": [
+      [
+        {
+          "role": "her",
+          "up": -1,
+          "headY": -1.452,
+          "footY": -0.106,
+          "rotation": [
+            -3.142,
+            -0.631,
+            0
+          ]
+        },
+        {
+          "role": "him",
+          "up": -1,
+          "headY": -1.538,
+          "footY": -0.109,
+          "rotation": [
+            -3.142,
+            2.511,
+            0
+          ]
+        }
+      ],
+      [
+        {
+          "role": "her",
+          "up": 1,
+          "headY": 1.511,
+          "footY": 0.162,
+          "rotation": [
+            0,
+            -0.636,
+            0
+          ]
+        },
+        {
+          "role": "him",
+          "up": 1,
+          "headY": 1.597,
+          "footY": 0.165,
+          "rotation": [
+            0,
+            2.506,
+            0
+          ]
+        }
+      ]
+    ],
+    "26-back": [
+      [
+        {
+          "role": "her",
+          "up": 1,
+          "headY": 1.482,
+          "footY": 0.084,
+          "rotation": [
+            0,
+            3.142,
+            0
+          ]
+        },
+        {
+          "role": "him",
+          "up": 1,
+          "headY": 1.572,
+          "footY": 0.085,
+          "rotation": [
+            0,
+            3.142,
+            0
+          ]
+        }
+      ],
+      [
+        {
+          "role": "her",
+          "up": 1,
+          "headY": 1.481,
+          "footY": 0.084,
+          "rotation": [
+            0,
+            3.142,
+            0
+          ]
+        },
+        {
+          "role": "him",
+          "up": 1,
+          "headY": 1.572,
+          "footY": 0.085,
+          "rotation": [
+            0,
+            3.142,
+            0
+          ]
+        }
+      ]
+    ],
+    "27-home": [
+      [
+        {
+          "role": "her",
+          "up": 1,
+          "headY": 1.485,
+          "footY": 0.085,
+          "rotation": [
+            0,
+            3.142,
+            0
+          ]
+        },
+        {
+          "role": "him",
+          "up": 1,
+          "headY": 1.568,
+          "footY": 0.081,
+          "rotation": [
+            0,
+            3.142,
+            0
+          ]
+        }
+      ],
+      [
+        {
+          "role": "her",
+          "up": 1,
+          "headY": 1.485,
+          "footY": 0.085,
+          "rotation": [
+            0,
+            3.142,
+            0
+          ]
+        },
+        {
+          "role": "him",
+          "up": 1,
+          "headY": 1.568,
+          "footY": 0.09,
+          "rotation": [
+            0,
+            3.142,
+            0
+          ]
+        }
+      ]
+    ]
+  },
+  "market": {
+    "anchor": [
+      -16.543643199681778,
+      1.4821303999323219,
+      14.569055172526316
+    ],
+    "normal": [
+      0.7071067811865477,
+      0,
+      -0.7071067811865475
+    ]
+  },
+  "invited": false,
+  "rideSeconds": 76.08130000000429,
+  "sleigh": [
+    [
+      [
+        "net:send",
+        "start"
+      ],
+      [
+        "net:send",
+        "exit"
+      ]
+    ],
+    []
+  ],
+  "media": [
+    {
+      "x": 456,
+      "y": 108,
+      "index": 5,
+      "target": "attic-print-5",
+      "src": "m6.jpg"
+    },
+    {
+      "x": 594,
+      "y": 188,
+      "index": 3,
+      "target": "attic-cinema",
+      "src": "v1.mp4",
+      "video": [
+        {
+          "time": 0.1763,
+          "frames": 9,
+          "path": "/gift/v1.mp4",
+          "width": 720,
+          "height": 720
+        },
+        {
+          "time": 1.0881,
+          "frames": 36,
+          "path": "/gift/v1.mp4",
+          "width": 720,
+          "height": 720
+        }
+      ]
+    },
+    {
+      "x": 163,
+      "y": 148,
+      "index": 2,
+      "target": "market-print-2",
+      "src": "m3.jpg"
+    },
+    {
+      "x": 411,
+      "y": 253,
+      "index": 0,
+      "target": "memory-0",
+      "src": "m1.jpg"
+    }
+  ],
+  "returned": [
+    {
+      "group": true,
+      "actors": [
+        {
+          "role": "her",
+          "visible": true,
+          "center": [
+            -0.07168270459634868,
+            -0.1036810194199046,
+            0.9721431935155428
+          ]
+        },
+        {
+          "role": "him",
+          "visible": true,
+          "center": [
+            -0.3085941617735953,
+            -0.10810885858189946,
+            0.9716500352904726
+          ]
+        }
+      ],
+      "active": true,
+      "position": [
+        0,
+        0,
+        7
+      ]
+    },
+    {
+      "group": true,
+      "actors": [
+        {
+          "role": "her",
+          "visible": true,
+          "center": [
+            -0.07111802430038243,
+            -0.10336072438883445,
+            0.9721439086615802
+          ]
+        },
+        {
+          "role": "him",
+          "visible": true,
+          "center": [
+            -1.062529294130919,
+            -0.12185394759423517,
+            0.9700837232797994
+          ]
+        }
+      ],
+      "active": true,
+      "position": [
+        2.502986317792134,
+        0,
+        7
+      ]
+    },
+    {
+      "group": true,
+      "actors": [
+        {
+          "role": "her",
+          "visible": true,
+          "center": [
+            -0.07168270459634868,
+            -0.1036810194199046,
+            0.9721431935155428
+          ]
+        },
+        {
+          "role": "him",
+          "visible": true,
+          "center": [
+            -0.3085941617735953,
+            -0.10810885858189946,
+            0.9716500352904726
+          ]
+        }
+      ],
+      "active": true,
+      "position": [
+        0,
+        0,
+        7
+      ]
+    }
+  ],
+  "events": [
+    [
+      [
+        "story:letter-read",
+        null,
+        null
+      ],
+      [
+        "inventory:add",
+        "santa-moonlight",
+        null
+      ],
+      [
+        "net:send",
+        "start"
+      ],
+      [
+        "net:send",
+        "exit"
+      ],
+      [
+        "wings:open",
+        null,
+        null
+      ],
+      [
+        "wings:close",
+        null,
+        null
+      ],
+      [
+        "world:enter",
+        "house_06",
+        null
+      ],
+      [
+        "memory:open",
+        5,
+        null
+      ],
+      [
+        "memory:open",
+        3,
+        null
+      ],
+      [
+        "world:exit",
+        "house_06",
+        null
+      ],
+      [
+        "memory:open",
+        2,
+        null
+      ],
+      [
+        "memory:open",
+        0,
+        null
+      ],
+      [
+        "finale:heart",
+        null,
+        null
+      ]
+    ],
+    [
+      [
+        "story:letter-read",
+        null,
+        null
+      ]
+    ]
+  ],
+  "wire": [
+    {
+      "sent": 2125,
+      "received": 3351,
+      "sentRide": 0,
+      "receivedRide": 0,
+      "closed": 0
+    },
+    {
+      "sent": 3336,
+      "received": 2137,
+      "sentRide": 0,
+      "receivedRide": 0,
+      "closed": 0
+    }
+  ],
+  "warm": {
+    "files": [
+      280
+    ],
+    "worker": "/sw.js"
+  },
+  "offline": {
+    "online": false,
+    "memories": 6,
+    "probe": 0,
+    "before": [
+      0,
+      0,
+      7
+    ],
+    "after": [
+      1.737617729803376,
+      0,
+      7
+    ],
+    "fromCache": 151,
+    "errors": []
+  },
+  "completed": true
+}
