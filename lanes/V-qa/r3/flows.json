@@ -1,0 +1,1401 @@
+{
+  "844x390": {
+    "name": "844x390",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "mute, envelope, reveal",
+      "explore",
+      "3D tap, gallery, playback",
+      "move, run, jump, drag, pinch",
+      "back, letter, wish, finale, replay"
+    ],
+    "load": {
+      "readyMs": 4223,
+      "width": 844,
+      "height": 390,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "media": [
+      {
+        "index": 3,
+        "width": 720,
+        "height": 720,
+        "playback": 0.3453
+      },
+      {
+        "index": 4,
+        "width": 1024,
+        "height": 683
+      },
+      {
+        "index": 5,
+        "width": 1024,
+        "height": 683
+      },
+      {
+        "index": 0,
+        "width": 936,
+        "height": 1024
+      },
+      {
+        "index": 1,
+        "width": 1024,
+        "height": 683
+      },
+      {
+        "index": 2,
+        "width": 1024,
+        "height": 683
+      }
+    ],
+    "walk": 0.61,
+    "run": 2.42,
+    "dragRadians": 0.336,
+    "pinchDelta": -1.567,
+    "back": {
+      "display": "none",
+      "backVisible": true,
+      "nearbyVisible": false
+    },
+    "events": [
+      [
+        "sound:mute",
+        {
+          "muted": true
+        }
+      ],
+      [
+        "sound:mute",
+        {
+          "muted": false
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "reveal"
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "explore"
+        }
+      ],
+      [
+        "mode:change",
+        {
+          "mode": "walk"
+        }
+      ],
+      [
+        "sound:sfx",
+        {
+          "name": "jump"
+        }
+      ],
+      [
+        "mode:change",
+        {
+          "mode": "story"
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "letter"
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "finale"
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "intro"
+        }
+      ]
+    ],
+    "completed": true
+  },
+  "915x412": {
+    "name": "915x412",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "mute, envelope, reveal",
+      "fullscreen",
+      "3D tap, gallery, playback",
+      "move, run, jump, drag, pinch",
+      "back, letter, wish, finale, replay"
+    ],
+    "load": {
+      "readyMs": 4542,
+      "width": 915,
+      "height": 412,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "media": [
+      {
+        "index": 3,
+        "width": 720,
+        "height": 720,
+        "playback": 0.1626
+      },
+      {
+        "index": 4,
+        "width": 1024,
+        "height": 683
+      },
+      {
+        "index": 5,
+        "width": 1024,
+        "height": 683
+      },
+      {
+        "index": 0,
+        "width": 936,
+        "height": 1024
+      },
+      {
+        "index": 1,
+        "width": 1024,
+        "height": 683
+      },
+      {
+        "index": 2,
+        "width": 1024,
+        "height": 683
+      }
+    ],
+    "walk": 1.03,
+    "run": 4.34,
+    "dragRadians": 0.41,
+    "pinchDelta": -1.566,
+    "back": {
+      "display": "none",
+      "backVisible": true,
+      "nearbyVisible": false
+    },
+    "events": [
+      [
+        "sound:mute",
+        {
+          "muted": true
+        }
+      ],
+      [
+        "sound:mute",
+        {
+          "muted": false
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "reveal"
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "explore"
+        }
+      ],
+      [
+        "mode:change",
+        {
+          "mode": "walk"
+        }
+      ],
+      [
+        "sound:sfx",
+        {
+          "name": "jump"
+        }
+      ],
+      [
+        "mode:change",
+        {
+          "mode": "story"
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "letter"
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "finale"
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "intro"
+        }
+      ]
+    ],
+    "completed": true
+  },
+  "667x375": {
+    "name": "667x375",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "mute, envelope, reveal",
+      "explore",
+      "3D tap, gallery, playback",
+      "move, run, jump, drag, pinch",
+      "back, letter, wish, finale, replay"
+    ],
+    "load": {
+      "readyMs": 3912,
+      "width": 667,
+      "height": 375,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "media": [
+      {
+        "index": 3,
+        "width": 720,
+        "height": 720,
+        "playback": 0.1534
+      },
+      {
+        "index": 4,
+        "width": 1024,
+        "height": 683
+      },
+      {
+        "index": 5,
+        "width": 1024,
+        "height": 683
+      },
+      {
+        "index": 0,
+        "width": 936,
+        "height": 1024
+      },
+      {
+        "index": 1,
+        "width": 1024,
+        "height": 683
+      },
+      {
+        "index": 2,
+        "width": 1024,
+        "height": 683
+      }
+    ],
+    "walk": 0.74,
+    "run": 3.29,
+    "dragRadians": 0.506,
+    "pinchDelta": -1.568,
+    "back": {
+      "display": "none",
+      "backVisible": true,
+      "nearbyVisible": false
+    },
+    "events": [
+      [
+        "sound:mute",
+        {
+          "muted": true
+        }
+      ],
+      [
+        "sound:mute",
+        {
+          "muted": false
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "reveal"
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "explore"
+        }
+      ],
+      [
+        "mode:change",
+        {
+          "mode": "walk"
+        }
+      ],
+      [
+        "sound:sfx",
+        {
+          "name": "jump"
+        }
+      ],
+      [
+        "mode:change",
+        {
+          "mode": "story"
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "letter"
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "finale"
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "intro"
+        }
+      ]
+    ],
+    "completed": true
+  },
+  "390x844": {
+    "name": "390x844",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "portrait, rotate",
+      "mute, envelope, reveal",
+      "explore",
+      "3D tap, gallery, playback",
+      "move, run, jump, drag, pinch",
+      "back, letter, wish, finale, replay"
+    ],
+    "load": {
+      "readyMs": 2751,
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "media": [
+      {
+        "index": 3,
+        "width": 720,
+        "height": 720,
+        "playback": 0.175
+      },
+      {
+        "index": 4,
+        "width": 1024,
+        "height": 683
+      },
+      {
+        "index": 5,
+        "width": 1024,
+        "height": 683
+      },
+      {
+        "index": 0,
+        "width": 936,
+        "height": 1024
+      },
+      {
+        "index": 1,
+        "width": 1024,
+        "height": 683
+      },
+      {
+        "index": 2,
+        "width": 1024,
+        "height": 683
+      }
+    ],
+    "walk": 0.7,
+    "run": 2.15,
+    "dragRadians": 0.52,
+    "pinchDelta": -1.566,
+    "back": {
+      "display": "none",
+      "backVisible": true,
+      "nearbyVisible": false
+    },
+    "events": [
+      [
+        "sound:mute",
+        {
+          "muted": true
+        }
+      ],
+      [
+        "sound:mute",
+        {
+          "muted": false
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "reveal"
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "explore"
+        }
+      ],
+      [
+        "mode:change",
+        {
+          "mode": "walk"
+        }
+      ],
+      [
+        "sound:sfx",
+        {
+          "name": "jump"
+        }
+      ],
+      [
+        "mode:change",
+        {
+          "mode": "story"
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "letter"
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "finale"
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "intro"
+        }
+      ]
+    ],
+    "completed": true
+  },
+  "1366x768": {
+    "name": "1366x768",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "mute, envelope, reveal",
+      "explore",
+      "3D tap, gallery, playback",
+      "move, run, jump, drag, pinch",
+      "back, letter, wish, finale, replay"
+    ],
+    "load": {
+      "readyMs": 4498,
+      "width": 1366,
+      "height": 768,
+      "dpr": 1,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": false,
+      "memories": 6
+    },
+    "media": [
+      {
+        "index": 3,
+        "width": 720,
+        "height": 720,
+        "playback": 0.365
+      },
+      {
+        "index": 4,
+        "width": 1024,
+        "height": 683
+      },
+      {
+        "index": 5,
+        "width": 1024,
+        "height": 683
+      },
+      {
+        "index": 0,
+        "width": 936,
+        "height": 1024
+      },
+      {
+        "index": 1,
+        "width": 1024,
+        "height": 683
+      },
+      {
+        "index": 2,
+        "width": 1024,
+        "height": 683
+      }
+    ],
+    "walk": 1.08,
+    "run": 4.18,
+    "dragRadians": 0.507,
+    "pinchDelta": -1.567,
+    "back": {
+      "display": "none",
+      "backVisible": true,
+      "nearbyVisible": false
+    },
+    "events": [
+      [
+        "sound:mute",
+        {
+          "muted": true
+        }
+      ],
+      [
+        "sound:mute",
+        {
+          "muted": false
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "reveal"
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "explore"
+        }
+      ],
+      [
+        "mode:change",
+        {
+          "mode": "walk"
+        }
+      ],
+      [
+        "sound:sfx",
+        {
+          "name": "jump"
+        }
+      ],
+      [
+        "mode:change",
+        {
+          "mode": "story"
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "letter"
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "finale"
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "intro"
+        }
+      ]
+    ],
+    "completed": true
+  },
+  "1920x1080": {
+    "name": "1920x1080",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "mute, envelope, reveal",
+      "explore",
+      "3D tap, gallery, playback",
+      "move, run, jump, drag, pinch",
+      "back, letter, wish, finale, replay"
+    ],
+    "load": {
+      "readyMs": 2204,
+      "width": 1920,
+      "height": 1080,
+      "dpr": 1,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": false,
+      "memories": 6
+    },
+    "media": [
+      {
+        "index": 3,
+        "width": 720,
+        "height": 720,
+        "playback": 0.1647
+      },
+      {
+        "index": 4,
+        "width": 1024,
+        "height": 683
+      },
+      {
+        "index": 5,
+        "width": 1024,
+        "height": 683
+      },
+      {
+        "index": 0,
+        "width": 936,
+        "height": 1024
+      },
+      {
+        "index": 1,
+        "width": 1024,
+        "height": 683
+      },
+      {
+        "index": 2,
+        "width": 1024,
+        "height": 683
+      }
+    ],
+    "walk": 1.03,
+    "run": 4.3,
+    "dragRadians": 0.498,
+    "pinchDelta": -1.567,
+    "back": {
+      "display": "none",
+      "backVisible": true,
+      "nearbyVisible": false
+    },
+    "events": [
+      [
+        "sound:mute",
+        {
+          "muted": true
+        }
+      ],
+      [
+        "sound:mute",
+        {
+          "muted": false
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "reveal"
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "explore"
+        }
+      ],
+      [
+        "mode:change",
+        {
+          "mode": "walk"
+        }
+      ],
+      [
+        "sound:sfx",
+        {
+          "name": "jump"
+        }
+      ],
+      [
+        "mode:change",
+        {
+          "mode": "story"
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "letter"
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "finale"
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "intro"
+        }
+      ]
+    ],
+    "completed": true
+  },
+  "passcode": {
+    "name": "passcode",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "empty, wrong, correct",
+      "portrait texture, keyboard gallery, walk letter return",
+      "reload while walking: locked"
+    ],
+    "load": {
+      "readyMs": 2905,
+      "width": 667,
+      "height": 375,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "errors": [
+      "Nhập mật mã để mở quà nhé.",
+      "Chưa đúng rồi, thử lại nhé."
+    ],
+    "completed": true
+  },
+  "lifecycle": {
+    "name": "lifecycle",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "rotate mid-walk",
+      "CDP freeze/resume",
+      "GL loss, restore, jump"
+    ],
+    "warningMs": 13506,
+    "load": {
+      "readyMs": 4400,
+      "width": 844,
+      "height": 390,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "far": {
+      "ms": 20254,
+      "batches": {
+        "house_01/glb": 1,
+        "house_01/glb-lod": 1,
+        "house_02/glb": 0,
+        "house_02/glb-lod": 0,
+        "house_03/glb": 0,
+        "house_03/glb-lod": 0,
+        "house_05/glb": 1,
+        "house_05/glb-lod": 0,
+        "house_08/glb": 1,
+        "house_08/glb-lod": 0,
+        "house_07/glb": 1,
+        "house_07/glb-lod": 1,
+        "house_04/glb": 1,
+        "house_04/glb-lod": 0,
+        "house_06/glb": 1,
+        "house_06/glb-lod": 0
+      },
+      "downloads": [
+        {
+          "responseEnd": 1062.8999999985099,
+          "responseStatus": 200,
+          "decodedBodySize": 0
+        },
+        {
+          "responseEnd": 1080.7999999970198,
+          "responseStatus": 200,
+          "decodedBodySize": 1475652
+        }
+      ]
+    },
+    "near": {
+      "ms": 22098,
+      "batches": {
+        "house_01/glb": 1,
+        "house_01/glb-lod": 1,
+        "house_02/glb": 0,
+        "house_02/glb-lod": 1,
+        "house_03/glb": 0,
+        "house_03/glb-lod": 0,
+        "house_05/glb": 1,
+        "house_05/glb-lod": 0,
+        "house_08/glb": 1,
+        "house_08/glb-lod": 0,
+        "house_07/glb": 1,
+        "house_07/glb-lod": 1,
+        "house_04/glb": 1,
+        "house_04/glb-lod": 1,
+        "house_06/glb": 1,
+        "house_06/glb-lod": 0
+      },
+      "downloads": [
+        {
+          "responseEnd": 1062.8999999985099,
+          "responseStatus": 200,
+          "decodedBodySize": 0
+        },
+        {
+          "responseEnd": 1080.7999999970198,
+          "responseStatus": 200,
+          "decodedBodySize": 1475652
+        }
+      ]
+    },
+    "hiddenByTab": false,
+    "visibility": [],
+    "before": {
+      "time": 21.0290999999977,
+      "calls": 134,
+      "lost": false,
+      "active": true
+    },
+    "after": {
+      "time": 27.699899999998497,
+      "calls": 135,
+      "lost": false,
+      "active": true
+    },
+    "completed": true
+  },
+  "desktop": {
+    "name": "desktop",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "mouse, E, resize, Shift+D, Space, Escape, letter close"
+    ],
+    "load": {
+      "readyMs": 3971,
+      "width": 1366,
+      "height": 768,
+      "dpr": 1,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": false,
+      "memories": 6
+    },
+    "start": [
+      0,
+      0,
+      7
+    ],
+    "end": [
+      1.77521275067086,
+      0,
+      7
+    ],
+    "completed": true
+  },
+  "background": {
+    "name": "background",
+    "chromium": "Chrome/158.0.8127.18",
+    "checks": [
+      "hidden, visible, walk and jump"
+    ],
+    "visibility": [
+      {
+        "state": "hidden",
+        "ms": 27533,
+        "frame": 2552
+      },
+      {
+        "state": "visible",
+        "ms": 30098,
+        "frame": 2552
+      }
+    ],
+    "completed": true
+  },
+  "social": {
+    "name": "social",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "chat and mic on both pages",
+      "two players, wave",
+      "hug accepted and controls restored",
+      "chat in both directions",
+      "touch hold and quick phrase delivered",
+      "latest message visible and Enter delivered above simulated keyboard"
+    ],
+    "loads": [
+      {
+        "readyMs": 5454,
+        "width": 844,
+        "height": 390,
+        "dpr": 2,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "mobile": true,
+        "memories": 6
+      },
+      {
+        "readyMs": 5165,
+        "width": 915,
+        "height": 412,
+        "dpr": 2,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "mobile": true,
+        "memories": 6
+      }
+    ],
+    "chatButtons": [
+      1,
+      1
+    ],
+    "voiceButtons": [
+      1,
+      1
+    ],
+    "keyboardSim": {
+      "focused": true,
+      "viewportBottom": 168,
+      "formBottom": 153,
+      "historyBottom": 95,
+      "lastBottom": 87,
+      "latestVisible": true
+    },
+    "completed": true
+  },
+  "control": {
+    "name": "control",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "chat and mic on both pages",
+      "two players, wave",
+      "hug accepted and controls restored",
+      "chat in both directions",
+      "touch hold and quick phrase delivered",
+      "latest message visible and Enter delivered above simulated keyboard"
+    ],
+    "loads": [
+      {
+        "readyMs": 11015,
+        "width": 844,
+        "height": 390,
+        "dpr": 2,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "mobile": true,
+        "memories": 6
+      },
+      {
+        "readyMs": 11048,
+        "width": 915,
+        "height": 412,
+        "dpr": 2,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "mobile": true,
+        "memories": 6
+      }
+    ],
+    "chatButtons": [
+      1,
+      1
+    ],
+    "voiceButtons": [
+      1,
+      1
+    ],
+    "keyboardSim": {
+      "focused": true,
+      "viewportBottom": 168,
+      "formBottom": 153,
+      "historyBottom": 95,
+      "lastBottom": 87,
+      "latestVisible": true
+    },
+    "completed": true
+  },
+  "slow": {
+    "name": "slow",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "3G loading, skip, quick letter response",
+      "network recovery"
+    ],
+    "profile": {
+      "offline": false,
+      "latency": 400,
+      "downloadThroughput": 50000,
+      "uploadThroughput": 50000,
+      "connectionType": "cellular3g"
+    },
+    "atSkip": {
+      "ms": 43610,
+      "progress": 0
+    },
+    "recovery": {
+      "readyMs": 51304,
+      "width": 844,
+      "height": 390,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "letterStatus": "matched",
+    "completed": true
+  },
+  "offline": {
+    "name": "offline",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "SW and media cached",
+      "offline reload and reveal",
+      "offline video and seek"
+    ],
+    "load": {
+      "readyMs": 2589,
+      "width": 844,
+      "height": 390,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "cache": {
+      "names": [
+        "giang-sinh:/:index-BeW-tsVg.js"
+      ],
+      "count": 129,
+      "hasSocket": false,
+      "models": [
+        "/characters/her/face_lod1.glb",
+        "/models/lantern_star.glb",
+        "/models/train.glb",
+        "/characters/her/face.glb",
+        "/models/snowman.glb",
+        "/models/grotto.glb",
+        "/characters/her/her_lod1.glb",
+        "/characters/her/her.glb",
+        "/characters/him/face_lod1.glb",
+        "/characters/him/face.glb",
+        "/characters/him/him_lod1.glb",
+        "/characters/him/him.glb",
+        "/models/cabin.glb",
+        "/models/gifts.glb",
+        "/models/pine.glb",
+        "/models/santa/deer_lod1.glb",
+        "/models/santa/deer.glb",
+        "/models/santa/present.glb",
+        "/models/santa/santa.glb",
+        "/models/santa/santa_lod1.glb",
+        "/models/santa/sleigh.glb",
+        "/models/santa/sleigh_lod1.glb",
+        "/models/sleigh.glb",
+        "/models/village/church.glb",
+        "/models/village/houses.glb",
+        "/models/village/interior_01.glb",
+        "/models/village/interior_04.glb",
+        "/models/village/interior_07.glb",
+        "/models/village/market.glb",
+        "/models/village/plaza.glb"
+      ]
+    },
+    "online": {
+      "full": 6,
+      "reduced": 2,
+      "fallback": 0
+    },
+    "fromWorker": true,
+    "second": {
+      "readyMs": 2705,
+      "width": 844,
+      "height": 390,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "offline": {
+      "full": 0,
+      "reduced": 0,
+      "fallback": 8
+    },
+    "video": {
+      "before": 0.2628,
+      "target": 3.5999999999999996,
+      "after": 3.6467
+    },
+    "completed": true
+  },
+  "doors": {
+    "name": "doors",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "switch him and her",
+      "interior_01 in and out: E (occluded) / tap",
+      "interior_04 in and out: E (occluded) / E",
+      "interior_07 in and out: E (occluded) / tap",
+      "story restored after doors"
+    ],
+    "load": {
+      "readyMs": 4970,
+      "width": 667,
+      "height": 375,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "revealMs": 116,
+    "promptMs": 4583,
+    "walkUsableMs": 4871,
+    "houses": [
+      {
+        "name": "house_01/glb-lod",
+        "distance": 51.75,
+        "pixel": [
+          201,
+          195
+        ]
+      },
+      {
+        "name": "house_05/glb",
+        "distance": 36.97,
+        "pixel": [
+          562,
+          203
+        ]
+      },
+      {
+        "name": "house_08/glb",
+        "distance": 36.05,
+        "pixel": [
+          59,
+          204
+        ]
+      },
+      {
+        "name": "house_07/glb",
+        "distance": 39.31,
+        "pixel": [
+          214,
+          201
+        ]
+      },
+      {
+        "name": "house_07/glb-lod",
+        "distance": 52.18,
+        "pixel": [
+          420,
+          195
+        ]
+      },
+      {
+        "name": "house_06/glb",
+        "distance": 39.71,
+        "pixel": [
+          415,
+          200
+        ]
+      }
+    ],
+    "hud": {
+      "faces": 2,
+      "backHidden": false,
+      "backBoxes": 1,
+      "dockDisplay": "block",
+      "buttons": [
+        "Chơi Công Túa",
+        "Chơi Anh",
+        "Về gốc cây",
+        "Mở tủ đồ",
+        "Đọc thư",
+        "Vẫy tay",
+        "Nhảy"
+      ]
+    },
+    "visits": [
+      {
+        "id": "interior_01",
+        "label": "Vào nhà",
+        "input": "tap",
+        "entryButton": {
+          "x": 585,
+          "y": 223,
+          "width": 50,
+          "height": 50,
+          "reachable": false,
+          "target": "Ôm nhau"
+        },
+        "inside": {
+          "colliders": 13,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 888176,
+          "status": 200,
+          "mount": "spawn",
+          "loadMs": 4,
+          "cameraDistance": 3.5254640252818583
+        },
+        "exitKey": "w",
+        "exitButton": {
+          "x": 585,
+          "y": 223,
+          "width": 50,
+          "height": 50,
+          "reachable": true,
+          "target": "Ra quảng trường"
+        },
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_01"
+          ],
+          [
+            "world:exit",
+            "house_01"
+          ]
+        ],
+        "position": [
+          6.140215393061977,
+          0.0036673181101232522,
+          17.832480335803115
+        ]
+      },
+      {
+        "id": "interior_04",
+        "label": "Vào tiệm bánh",
+        "input": "E",
+        "entryButton": {
+          "x": 585,
+          "y": 223,
+          "width": 50,
+          "height": 50,
+          "reachable": false,
+          "target": "Ôm nhau"
+        },
+        "inside": {
+          "colliders": 14,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 1023152,
+          "status": 200,
+          "mount": "spawn",
+          "loadMs": 4,
+          "cameraDistance": 3.4651741429631295
+        },
+        "exitKey": "a",
+        "exitButton": {
+          "x": 585,
+          "y": 223,
+          "width": 50,
+          "height": 50,
+          "reachable": true,
+          "target": "Ra quảng trường"
+        },
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_04"
+          ],
+          [
+            "world:exit",
+            "house_04"
+          ]
+        ],
+        "position": [
+          18.068859979702946,
+          0.002029259970199805,
+          -6.221607431676265
+        ]
+      },
+      {
+        "id": "interior_07",
+        "label": "Vào nhà mình",
+        "input": "tap",
+        "entryButton": {
+          "x": 585,
+          "y": 223,
+          "width": 50,
+          "height": 50,
+          "reachable": false,
+          "target": "Ôm nhau"
+        },
+        "inside": {
+          "colliders": 13,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 881104,
+          "status": 200,
+          "mount": "spawn",
+          "loadMs": 5,
+          "cameraDistance": 1.49
+        },
+        "exitKey": "s",
+        "exitButton": {
+          "x": 585,
+          "y": 223,
+          "width": 50,
+          "height": 50,
+          "reachable": true,
+          "target": "Ra quảng trường"
+        },
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_07"
+          ],
+          [
+            "world:exit",
+            "house_07"
+          ]
+        ],
+        "position": [
+          -5.896039277219103,
+          0.14654730541478894,
+          -17.12334140410363
+        ]
+      }
+    ],
+    "homeStillWalking": true,
+    "back": {
+      "display": "none",
+      "backVisible": true,
+      "nearbyVisible": false
+    },
+    "far": 16.839209215838462,
+    "close": 6.463915317279273,
+    "completed": true
+  }
+}

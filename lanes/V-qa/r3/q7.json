@@ -1,0 +1,825 @@
+{
+  "commit": "2849f3c790af7309702ecb99f0f614ef679ff62c",
+  "doors": {
+    "name": "doors",
+    "chromium": "158.0.8127.18",
+    "console": [
+      {
+        "tab": 1,
+        "type": "warning",
+        "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+        "count": 1
+      },
+      {
+        "tab": 1,
+        "type": "warning",
+        "text": "[.WebGL-0x298400387e00] GL_INVALID_VALUE: glGetProgramiv: Program object expected.",
+        "count": 12
+      },
+      {
+        "tab": 1,
+        "type": "warning",
+        "text": "[gltf] timeout /models/village/church.glb",
+        "count": 1
+      },
+      {
+        "tab": 1,
+        "type": "warning",
+        "text": "[gltf] timeout /models/village/market.glb",
+        "count": 1
+      },
+      {
+        "tab": 1,
+        "type": "warning",
+        "text": "[gltf] timeout /models/village/plaza.glb",
+        "count": 1
+      },
+      {
+        "tab": 1,
+        "type": "warning",
+        "text": "[gltf] timeout /models/village/houses.glb",
+        "count": 1
+      },
+      {
+        "tab": 1,
+        "type": "warning",
+        "text": "[gltf] timeout /models/pine.glb",
+        "count": 1
+      },
+      {
+        "tab": 1,
+        "type": "warning",
+        "text": "[gltf] timeout /models/cabin.glb",
+        "count": 1
+      },
+      {
+        "tab": 1,
+        "type": "warning",
+        "text": "[gltf] timeout /models/gifts.glb",
+        "count": 1
+      },
+      {
+        "tab": 1,
+        "type": "warning",
+        "text": "[gltf] timeout /models/lantern_star.glb",
+        "count": 1
+      },
+      {
+        "tab": 1,
+        "type": "warning",
+        "text": "[gltf] timeout /models/train.glb",
+        "count": 1
+      },
+      {
+        "tab": 1,
+        "type": "warning",
+        "text": "[gltf] timeout /models/snowman.glb",
+        "count": 1
+      },
+      {
+        "tab": 1,
+        "type": "warning",
+        "text": "[gltf] timeout /models/grotto.glb",
+        "count": 1
+      },
+      {
+        "tab": 1,
+        "type": "warning",
+        "text": "[gltf] timeout /models/village/interior_01.glb",
+        "count": 1
+      },
+      {
+        "tab": 1,
+        "type": "warning",
+        "text": "[gltf] timeout /models/village/interior_04.glb",
+        "count": 1
+      },
+      {
+        "tab": 1,
+        "type": "warning",
+        "text": "[gltf] timeout /models/village/interior_07.glb",
+        "count": 1
+      }
+    ],
+    "checks": [
+      "switch him and her",
+      "interior_01 in and out: E (occluded) / tap",
+      "interior_04 in and out: E (occluded) / E",
+      "interior_07 in and out: E (occluded) / tap",
+      "story restored after doors"
+    ],
+    "load": {
+      "readyMs": 3348,
+      "width": 667,
+      "height": 375,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "revealMs": 24,
+    "promptMs": 4663,
+    "walkUsableMs": 4832,
+    "explore": {
+      "fps": 33.2,
+      "p50": 18.6,
+      "p95": 52.1,
+      "worst": 432.6,
+      "hitches50ms": 19,
+      "calls": 111,
+      "triangles": 575529,
+      "textures": 96,
+      "geometries": 104,
+      "tier": 1,
+      "scale": 1,
+      "dpr": 1.6,
+      "gpuMs": 5.13
+    },
+    "houses": [
+      {
+        "name": "house_01/glb-lod",
+        "distance": 51.75,
+        "pixel": [
+          201,
+          195
+        ]
+      },
+      {
+        "name": "house_05/glb",
+        "distance": 36.97,
+        "pixel": [
+          562,
+          203
+        ]
+      },
+      {
+        "name": "house_08/glb",
+        "distance": 36.05,
+        "pixel": [
+          59,
+          204
+        ]
+      },
+      {
+        "name": "house_07/glb",
+        "distance": 39.31,
+        "pixel": [
+          214,
+          201
+        ]
+      },
+      {
+        "name": "house_07/glb-lod",
+        "distance": 52.18,
+        "pixel": [
+          420,
+          195
+        ]
+      },
+      {
+        "name": "house_06/glb",
+        "distance": 39.71,
+        "pixel": [
+          415,
+          200
+        ]
+      }
+    ],
+    "village": {
+      "fps": 35.6,
+      "p50": 19.2,
+      "p95": 105.7,
+      "worst": 432.6,
+      "hitches50ms": 39,
+      "calls": 131,
+      "triangles": 651371,
+      "textures": 114,
+      "geometries": 125,
+      "tier": 1,
+      "scale": 1,
+      "dpr": 1.6,
+      "gpuMs": 182.41
+    },
+    "hud": {
+      "faces": 2,
+      "backHidden": false,
+      "backBoxes": 1,
+      "dockDisplay": "block",
+      "buttons": [
+        "Chơi Công Túa",
+        "Chơi Anh",
+        "Về gốc cây",
+        "Mở tủ đồ",
+        "Đọc thư",
+        "Vẫy tay",
+        "Nhảy"
+      ]
+    },
+    "visits": [
+      {
+        "id": "interior_01",
+        "label": "Vào nhà",
+        "input": "tap",
+        "entryButton": {
+          "x": 585,
+          "y": 223,
+          "width": 50,
+          "height": 50,
+          "reachable": false,
+          "target": "Cùng nhau, gợi ý: Ôm nhau"
+        },
+        "inside": {
+          "colliders": 13,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 888176,
+          "status": 200,
+          "mount": "spawn",
+          "loadMs": 4,
+          "cameraDistance": 3.5254640244449287
+        },
+        "exitKey": "w",
+        "exitButton": {
+          "x": 585,
+          "y": 223,
+          "width": 50,
+          "height": 50,
+          "reachable": true,
+          "target": "Ra quảng trường"
+        },
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_01"
+          ],
+          [
+            "world:exit",
+            "house_01"
+          ]
+        ],
+        "position": [
+          6.140215393061977,
+          0.0036673181101232522,
+          17.832480335803115
+        ]
+      },
+      {
+        "id": "interior_04",
+        "label": "Vào tiệm bánh",
+        "input": "E",
+        "entryButton": {
+          "x": 585,
+          "y": 223,
+          "width": 50,
+          "height": 50,
+          "reachable": false,
+          "target": "Cùng nhau, gợi ý: Ôm nhau"
+        },
+        "inside": {
+          "colliders": 14,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 1023152,
+          "status": 200,
+          "mount": "spawn",
+          "loadMs": 5,
+          "cameraDistance": 3.465174174725748
+        },
+        "exitKey": "a",
+        "exitButton": {
+          "x": 585,
+          "y": 223,
+          "width": 50,
+          "height": 50,
+          "reachable": true,
+          "target": "Ra quảng trường"
+        },
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_04"
+          ],
+          [
+            "world:exit",
+            "house_04"
+          ]
+        ],
+        "position": [
+          18.068859979702946,
+          0.002029259970199805,
+          -6.221607431676265
+        ]
+      },
+      {
+        "id": "interior_07",
+        "label": "Vào nhà mình",
+        "input": "tap",
+        "entryButton": {
+          "x": 585,
+          "y": 223,
+          "width": 50,
+          "height": 50,
+          "reachable": false,
+          "target": "Cùng nhau, gợi ý: Ôm nhau"
+        },
+        "inside": {
+          "colliders": 13,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 881104,
+          "status": 200,
+          "mount": "spawn",
+          "loadMs": 5,
+          "cameraDistance": 1.49
+        },
+        "exitKey": "s",
+        "exitButton": {
+          "x": 585,
+          "y": 223,
+          "width": 50,
+          "height": 50,
+          "reachable": true,
+          "target": "Ra quảng trường"
+        },
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_07"
+          ],
+          [
+            "world:exit",
+            "house_07"
+          ]
+        ],
+        "position": [
+          -5.896039277219103,
+          0.14654730541478894,
+          -17.12334140410363
+        ]
+      }
+    ],
+    "homeStillWalking": true,
+    "back": {
+      "display": "none",
+      "backVisible": true,
+      "nearbyVisible": false
+    },
+    "far": 16.839209215838462,
+    "close": 6.463915317279273,
+    "completed": true
+  },
+  "social": {
+    "name": "social",
+    "chromium": "158.0.8127.18",
+    "console": [
+      {
+        "tab": 2,
+        "type": "warning",
+        "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+        "count": 1
+      },
+      {
+        "tab": 1,
+        "type": "warning",
+        "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+        "count": 1
+      },
+      {
+        "tab": 2,
+        "type": "warning",
+        "text": "[gltf] timeout ./models/village/houses.glb",
+        "count": 1
+      },
+      {
+        "tab": 2,
+        "type": "warning",
+        "text": "[gltf] timeout ./models/village/church.glb",
+        "count": 1
+      },
+      {
+        "tab": 2,
+        "type": "warning",
+        "text": "[gltf] timeout ./models/village/market.glb",
+        "count": 1
+      },
+      {
+        "tab": 2,
+        "type": "warning",
+        "text": "[gltf] timeout ./models/village/plaza.glb",
+        "count": 1
+      },
+      {
+        "tab": 1,
+        "type": "warning",
+        "text": "[gltf] timeout ./models/village/houses.glb",
+        "count": 1
+      },
+      {
+        "tab": 1,
+        "type": "warning",
+        "text": "[gltf] timeout ./models/village/church.glb",
+        "count": 1
+      },
+      {
+        "tab": 1,
+        "type": "warning",
+        "text": "[gltf] timeout ./models/village/market.glb",
+        "count": 1
+      },
+      {
+        "tab": 1,
+        "type": "warning",
+        "text": "[gltf] timeout ./models/village/plaza.glb",
+        "count": 1
+      },
+      {
+        "tab": 1,
+        "type": "warning",
+        "text": "[gltf] timeout ./models/pine.glb",
+        "count": 1
+      },
+      {
+        "tab": 2,
+        "type": "warning",
+        "text": "[gltf] timeout ./models/pine.glb",
+        "count": 1
+      },
+      {
+        "tab": 2,
+        "type": "warning",
+        "text": "[gltf] timeout ./models/cabin.glb",
+        "count": 1
+      },
+      {
+        "tab": 2,
+        "type": "warning",
+        "text": "[gltf] timeout ./models/gifts.glb",
+        "count": 1
+      },
+      {
+        "tab": 1,
+        "type": "warning",
+        "text": "[gltf] timeout ./models/cabin.glb",
+        "count": 1
+      },
+      {
+        "tab": 1,
+        "type": "warning",
+        "text": "[gltf] timeout ./models/gifts.glb",
+        "count": 1
+      },
+      {
+        "tab": 2,
+        "type": "warning",
+        "text": "[gltf] timeout ./models/train.glb",
+        "count": 1
+      },
+      {
+        "tab": 2,
+        "type": "warning",
+        "text": "[gltf] timeout ./models/snowman.glb",
+        "count": 1
+      },
+      {
+        "tab": 2,
+        "type": "warning",
+        "text": "[gltf] timeout ./models/lantern_star.glb",
+        "count": 1
+      },
+      {
+        "tab": 2,
+        "type": "warning",
+        "text": "[gltf] timeout ./models/grotto.glb",
+        "count": 1
+      },
+      {
+        "tab": 1,
+        "type": "warning",
+        "text": "[gltf] timeout ./models/train.glb",
+        "count": 1
+      },
+      {
+        "tab": 1,
+        "type": "warning",
+        "text": "[gltf] timeout ./models/snowman.glb",
+        "count": 1
+      },
+      {
+        "tab": 1,
+        "type": "warning",
+        "text": "[gltf] timeout ./models/lantern_star.glb",
+        "count": 1
+      },
+      {
+        "tab": 1,
+        "type": "warning",
+        "text": "[gltf] timeout ./models/grotto.glb",
+        "count": 1
+      }
+    ],
+    "checks": [
+      "chat and mic on both pages",
+      "compact arc 844x390",
+      "compact arc 667x375",
+      "two players, wave",
+      "hug accepted and controls restored",
+      "chat in both directions",
+      "touch hold and quick phrase delivered",
+      "latest message visible and Enter delivered above simulated keyboard",
+      "bench suggestion, sit invite declined, controls restored",
+      "430 compact, 431 direct, 375 collapsed"
+    ],
+    "loads": [
+      {
+        "readyMs": 3851,
+        "width": 844,
+        "height": 390,
+        "dpr": 2,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "mobile": true,
+        "memories": 6
+      },
+      {
+        "readyMs": 3453,
+        "width": 915,
+        "height": 412,
+        "dpr": 2,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "mobile": true,
+        "memories": 6
+      }
+    ],
+    "chatButtons": [
+      1,
+      1
+    ],
+    "voiceButtons": [
+      1,
+      1
+    ],
+    "arc": [
+      {
+        "width": 844,
+        "height": 390,
+        "state": "near",
+        "boxes": [
+          {
+            "name": "Vẫy tay",
+            "x": 688,
+            "y": 304,
+            "width": 50,
+            "height": 50,
+            "medallion": true,
+            "reachable": true
+          },
+          {
+            "name": "Nhảy",
+            "x": 752,
+            "y": 296,
+            "width": 70,
+            "height": 70,
+            "medallion": true,
+            "reachable": true
+          },
+          {
+            "name": "Cùng nhau, gợi ý: Ôm nhau",
+            "x": 758,
+            "y": 224,
+            "width": 54,
+            "height": 54,
+            "medallion": true,
+            "reachable": true
+          }
+        ]
+      },
+      {
+        "width": 844,
+        "height": 390,
+        "state": "wheel",
+        "boxes": [
+          {
+            "name": "Cùng nhau, gợi ý: Ôm nhau",
+            "x": 758,
+            "y": 224,
+            "width": 54,
+            "height": 54,
+            "medallion": true,
+            "reachable": true
+          },
+          {
+            "name": "hug",
+            "x": 615.5,
+            "y": 172.5,
+            "width": 54,
+            "height": 54,
+            "medallion": false,
+            "reachable": true
+          },
+          {
+            "name": "hands",
+            "x": 673.515625,
+            "y": 206,
+            "width": 54,
+            "height": 54,
+            "medallion": false,
+            "reachable": true
+          },
+          {
+            "name": "dance",
+            "x": 673.515625,
+            "y": 273,
+            "width": 54,
+            "height": 54,
+            "medallion": false,
+            "reachable": true
+          },
+          {
+            "name": "sit",
+            "x": 615.5,
+            "y": 306.5,
+            "width": 54,
+            "height": 54,
+            "medallion": false,
+            "reachable": true
+          },
+          {
+            "name": "throw",
+            "x": 557.46875,
+            "y": 273,
+            "width": 54,
+            "height": 54,
+            "medallion": false,
+            "reachable": true
+          },
+          {
+            "name": "photo",
+            "x": 557.46875,
+            "y": 206,
+            "width": 54,
+            "height": 54,
+            "medallion": false,
+            "reachable": true
+          },
+          {
+            "name": "more",
+            "x": 615.5,
+            "y": 239.5,
+            "width": 54,
+            "height": 54,
+            "medallion": true,
+            "reachable": true
+          }
+        ]
+      },
+      {
+        "width": 667,
+        "height": 375,
+        "state": "near",
+        "boxes": [
+          {
+            "name": "Vẫy tay",
+            "x": 511,
+            "y": 289,
+            "width": 50,
+            "height": 50,
+            "medallion": true,
+            "reachable": true
+          },
+          {
+            "name": "Nhảy",
+            "x": 575,
+            "y": 281,
+            "width": 70,
+            "height": 70,
+            "medallion": true,
+            "reachable": true
+          },
+          {
+            "name": "Cùng nhau, gợi ý: Ôm nhau",
+            "x": 581,
+            "y": 209,
+            "width": 54,
+            "height": 54,
+            "medallion": true,
+            "reachable": true
+          }
+        ]
+      },
+      {
+        "width": 667,
+        "height": 375,
+        "state": "wheel",
+        "boxes": [
+          {
+            "name": "Cùng nhau, gợi ý: Ôm nhau",
+            "x": 581,
+            "y": 209,
+            "width": 54,
+            "height": 54,
+            "medallion": true,
+            "reachable": true
+          },
+          {
+            "name": "hug",
+            "x": 438.5,
+            "y": 157.5,
+            "width": 54,
+            "height": 54,
+            "medallion": false,
+            "reachable": true
+          },
+          {
+            "name": "hands",
+            "x": 496.515625,
+            "y": 191,
+            "width": 54,
+            "height": 54,
+            "medallion": false,
+            "reachable": true
+          },
+          {
+            "name": "dance",
+            "x": 496.515625,
+            "y": 258,
+            "width": 54,
+            "height": 54,
+            "medallion": false,
+            "reachable": true
+          },
+          {
+            "name": "sit",
+            "x": 438.5,
+            "y": 291.5,
+            "width": 54,
+            "height": 54,
+            "medallion": false,
+            "reachable": true
+          },
+          {
+            "name": "throw",
+            "x": 380.46875,
+            "y": 258,
+            "width": 54,
+            "height": 54,
+            "medallion": false,
+            "reachable": true
+          },
+          {
+            "name": "photo",
+            "x": 380.46875,
+            "y": 191,
+            "width": 54,
+            "height": 54,
+            "medallion": false,
+            "reachable": true
+          },
+          {
+            "name": "more",
+            "x": 438.5,
+            "y": 224.5,
+            "width": 54,
+            "height": 54,
+            "medallion": true,
+            "reachable": true
+          }
+        ]
+      }
+    ],
+    "keyboardSim": {
+      "focused": true,
+      "viewportBottom": 168,
+      "formBottom": 153,
+      "historyBottom": 95,
+      "lastBottom": 87,
+      "latestVisible": true
+    },
+    "completed": true
+  }
+}

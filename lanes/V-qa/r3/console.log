@@ -1,0 +1,184 @@
+warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.
+  844x390/1×1, 915x412/1×1, 667x375/1×1, 390x844/1×1, 1366x768/1×1, 1920x1080/1×1, passcode/1×2, lifecycle/1×1, desktop/1×1, social/2×1, social/1×1, control/1×1, control/2×1, slow/1×1, offline/1×2, doors/1×1
+warning: [.WebGL-0x1b3401eb6400] GL_INVALID_VALUE: glGetProgramiv: Program object expected.
+  844x390/1×12
+warning: [gltf] timeout /models/cabin.glb
+  844x390/1×2, 915x412/1×2, 667x375/1×2, 390x844/1×2, 1366x768/1×2, 1920x1080/1×2, passcode/1×2, lifecycle/1×2, desktop/1×2, doors/1×2
+warning: [gltf] timeout /models/village/market.glb
+  844x390/1×1, 915x412/1×1, 667x375/1×1, 390x844/1×1, 1366x768/1×1, 1920x1080/1×1, passcode/1×1, lifecycle/1×1, desktop/1×1, doors/1×1
+warning: [gltf] timeout /models/village/church.glb
+  844x390/1×1, 915x412/1×1, 667x375/1×1, 390x844/1×1, 1366x768/1×1, 1920x1080/1×1, passcode/1×1, lifecycle/1×1, desktop/1×1, doors/1×1
+warning: [gltf] timeout /models/village/plaza.glb
+  844x390/1×1, 915x412/1×1, 667x375/1×1, 390x844/1×1, 1366x768/1×1, 1920x1080/1×1, passcode/1×1, lifecycle/1×1, desktop/1×1, doors/1×1
+warning: [gltf] timeout /models/village/houses.glb
+  844x390/1×1, 915x412/1×1, 667x375/1×1, 390x844/1×1, 1366x768/1×1, 1920x1080/1×1, passcode/1×1, lifecycle/1×1, desktop/1×1, doors/1×1
+warning: [gltf] timeout /models/pine.glb
+  844x390/1×1, 915x412/1×1, 667x375/1×1, 390x844/1×1, 1366x768/1×1, 1920x1080/1×1, passcode/1×1, lifecycle/1×1, desktop/1×1, doors/1×1
+warning: [gltf] timeout /models/gifts.glb
+  844x390/1×1, 915x412/1×1, 667x375/1×1, 390x844/1×1, 1366x768/1×1, 1920x1080/1×1, passcode/1×1, lifecycle/1×1, desktop/1×1, doors/1×1
+warning: [gltf] timeout /models/lantern_star.glb
+  844x390/1×1, 915x412/1×1, 667x375/1×1, 390x844/1×1, 1366x768/1×1, 1920x1080/1×1, lifecycle/1×1, desktop/1×1, doors/1×1
+warning: [gltf] timeout /models/train.glb
+  844x390/1×1, 915x412/1×1, 667x375/1×1, 390x844/1×1, 1366x768/1×1, 1920x1080/1×1, lifecycle/1×1, desktop/1×1, doors/1×1
+warning: [gltf] timeout /models/snowman.glb
+  844x390/1×1, 915x412/1×1, 667x375/1×1, 390x844/1×1, 1366x768/1×1, 1920x1080/1×1, lifecycle/1×1, desktop/1×1, doors/1×1
+warning: [gltf] timeout /models/grotto.glb
+  844x390/1×1, 915x412/1×1, 667x375/1×1, 390x844/1×1, 1366x768/1×1, 1920x1080/1×1, lifecycle/1×1, desktop/1×1, doors/1×1
+warning: [gltf] timeout /models/sleigh.glb
+  1366x768/1×1, 1920x1080/1×1, desktop/1×1
+warning: [gl] context lost
+  lifecycle/1×1
+warning: [gl] context restored
+  lifecycle/1×1
+warn: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.
+  background/1×1
+warn: [.WebGL-0x4f3401c84800] GL_INVALID_VALUE: glGetProgramiv: Program object expected.
+  background/1×1, background/1×1, background/1×1, background/1×1, background/1×1, background/1×1, background/1×1, background/1×1, background/1×1, background/1×1, background/1×1, background/1×1
+warn: [gltf] timeout /models/cabin.glb
+  background/1×1, background/1×1
+warn: [gltf] timeout /models/village/church.glb
+  background/1×1
+warn: [gltf] timeout /models/village/market.glb
+  background/1×1
+warn: [gltf] timeout /models/village/plaza.glb
+  background/1×1
+warn: [gltf] timeout /models/village/houses.glb
+  background/1×1
+warn: [gltf] timeout /models/pine.glb
+  background/1×1
+warn: [gltf] timeout /models/gifts.glb
+  background/1×1
+warn: [gltf] timeout /models/snowman.glb
+  background/1×1
+warn: [gltf] timeout /models/train.glb
+  background/1×1
+warn: [gltf] timeout /models/lantern_star.glb
+  background/1×1
+warn: [gltf] timeout /models/grotto.glb
+  background/1×1
+warning: [gltf] timeout ./models/cabin.glb
+  social/2×2, social/1×2, control/1×2, control/2×2, slow/1×1, offline/1×2
+warning: [gltf] timeout ./models/village/church.glb
+  social/2×1, social/1×1, control/1×1, control/2×1, offline/1×1
+warning: [gltf] timeout ./models/village/market.glb
+  social/2×1, social/1×1, control/1×1, control/2×1, offline/1×1
+warning: [gltf] timeout ./models/village/plaza.glb
+  social/2×1, social/1×1, control/1×1, control/2×1, offline/1×1
+warning: [gltf] timeout ./models/village/houses.glb
+  social/2×1, social/1×1, control/1×1, control/2×1, offline/1×1
+warning: [gltf] timeout ./models/pine.glb
+  social/1×1, social/2×1, control/1×1, control/2×1, slow/1×1, offline/1×1
+warning: [gltf] timeout ./models/gifts.glb
+  social/1×1, social/2×1, control/1×1, control/2×1, slow/1×1, offline/1×1
+warning: [gltf] timeout ./models/train.glb
+  social/2×1, social/1×1, control/2×1, control/1×1, offline/1×1
+warning: [gltf] timeout ./models/snowman.glb
+  social/2×1, social/1×1, control/2×1, control/1×1, offline/1×1
+warning: [gltf] timeout ./models/lantern_star.glb
+  social/2×1, social/1×1, control/2×1, control/1×1, offline/1×1
+warning: [gltf] timeout ./models/grotto.glb
+  social/2×1, social/1×1, control/2×1, control/1×1, offline/1×1
+warning: [.WebGL-0x36cc003af200] GL_INVALID_VALUE: glGetProgramiv: Program object expected.
+  control/1×12
+warning: [.WebGL-0x341c003b2800] GL_INVALID_VALUE: glGetProgramiv: Program object expected.
+  control/2×12
+warning: Service Worker registration blocked by Playwright
+  slow/1×1
+http: 503 http://localhost:5191/ui/crests@2x.webp
+  offline/1×9
+error: Failed to load resource: the server responded with a status of 503 ()
+  offline/1×110
+http: 503 http://localhost:5191/ui/tokens@2x.webp
+  offline/1×15
+http: 503 http://localhost:5191/ui/signs@2x.webp
+  offline/1×7
+http: 503 http://localhost:5191/ui/globe@2x.webp
+  offline/1×2
+http: 503 http://localhost:5191/ui/rail@2x.webp
+  offline/1×5
+http: 503 http://localhost:5191/ui/plate@2x.webp
+  offline/1×5
+http: 503 http://localhost:5191/ui/garnet@2x.webp
+  offline/1×5
+http: 503 http://localhost:5191/ui/gilt@2x.webp
+  offline/1×7
+http: 503 http://localhost:5191/ui/rime@2x.webp
+  offline/1×5
+http: 503 http://localhost:5191/ui/snowcap@2x.webp
+  offline/1×5
+http: 503 http://localhost:5191/ui/frost@2x.webp
+  offline/1×5
+request: HEAD net::ERR_INTERNET_DISCONNECTED http://localhost:5191/models/pine.glb
+  offline/1×1
+error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+  offline/1×13
+warning: [gltf] failed ./models/pine.glb TypeError: Failed to fetch     at m (http://localhost:5191/assets/batch-DNSsV7JN.js:1:1250)     at ls (http://localhost:5191/assets/index-BeW-tsVg.js:535:262)     at http://localhost:5191/assets/index-BeW-tsVg.js:2868:6836
+  offline/1×1
+http: 503 http://localhost:5191/ui/notice@2x.webp
+  offline/1×9
+request: HEAD net::ERR_INTERNET_DISCONNECTED http://localhost:5191/models/cabin.glb
+  offline/1×2
+warning: [gltf] failed ./models/cabin.glb TypeError: Failed to fetch     at m (http://localhost:5191/assets/batch-DNSsV7JN.js:1:1250)     at cs (http://localhost:5191/assets/index-BeW-tsVg.js:535:57)     at ls (http://localhost:5191/assets/index-BeW-tsVg.js:535:292)     at http://localhost:5191/assets/index-BeW-tsVg.js:2868:6836
+  offline/1×1
+request: HEAD net::ERR_INTERNET_DISCONNECTED http://localhost:5191/models/gifts.glb
+  offline/1×1
+warning: [gltf] failed ./models/gifts.glb TypeError: Failed to fetch     at m (http://localhost:5191/assets/batch-DNSsV7JN.js:1:1250)     at cs (http://localhost:5191/assets/index-BeW-tsVg.js:535:57)     at ls (http://localhost:5191/assets/index-BeW-tsVg.js:535:316)     at http://localhost:5191/assets/index-BeW-tsVg.js:2868:6836
+  offline/1×1
+http: 503 http://localhost:5191/ui/holly@2x.webp
+  offline/1×8
+http: 503 http://localhost:5191/ui/chalet@2x.webp
+  offline/1×6
+http: 503 http://localhost:5191/ui/ruby@2x.webp
+  offline/1×5
+http: 503 http://localhost:5191/ui/enamel@2x.webp
+  offline/1×5
+http: 503 http://localhost:5191/ui/garland@2x.webp
+  offline/1×5
+request: HEAD net::ERR_INTERNET_DISCONNECTED http://localhost:5191/models/village/houses.glb
+  offline/1×1
+warning: [gltf] failed ./models/village/houses.glb TypeError: Failed to fetch     at m (http://localhost:5191/assets/batch-DNSsV7JN.js:1:1250)     at http://localhost:5191/assets/index-BeW-tsVg.js:1628:324     at Array.map (<anonymous>)     at fx (http://localhost:5191/assets/index-BeW-tsVg.js:1628:227)     at o5 (http://localhost:5191/assets/index-BeW-tsVg.js:1761:966)     at http://localhost:5191/assets/
+  offline/1×1
+request: HEAD net::ERR_INTERNET_DISCONNECTED http://localhost:5191/models/village/church.glb
+  offline/1×1
+warning: [gltf] failed ./models/village/church.glb TypeError: Failed to fetch     at m (http://localhost:5191/assets/batch-DNSsV7JN.js:1:1250)     at http://localhost:5191/assets/index-BeW-tsVg.js:1628:324     at Array.map (<anonymous>)     at fx (http://localhost:5191/assets/index-BeW-tsVg.js:1628:227)     at o5 (http://localhost:5191/assets/index-BeW-tsVg.js:1761:966)     at http://localhost:5191/assets/
+  offline/1×1
+request: HEAD net::ERR_INTERNET_DISCONNECTED http://localhost:5191/models/village/market.glb
+  offline/1×1
+warning: [gltf] failed ./models/village/market.glb TypeError: Failed to fetch     at m (http://localhost:5191/assets/batch-DNSsV7JN.js:1:1250)     at http://localhost:5191/assets/index-BeW-tsVg.js:1628:324     at Array.map (<anonymous>)     at fx (http://localhost:5191/assets/index-BeW-tsVg.js:1628:227)     at o5 (http://localhost:5191/assets/index-BeW-tsVg.js:1761:966)     at http://localhost:5191/assets/
+  offline/1×1
+request: HEAD net::ERR_INTERNET_DISCONNECTED http://localhost:5191/models/village/plaza.glb
+  offline/1×1
+warning: [gltf] failed ./models/village/plaza.glb TypeError: Failed to fetch     at m (http://localhost:5191/assets/batch-DNSsV7JN.js:1:1250)     at http://localhost:5191/assets/index-BeW-tsVg.js:1628:324     at Array.map (<anonymous>)     at fx (http://localhost:5191/assets/index-BeW-tsVg.js:1628:227)     at o5 (http://localhost:5191/assets/index-BeW-tsVg.js:1761:966)     at http://localhost:5191/assets/i
+  offline/1×1
+warning: [gltf] failed ./models/cabin.glb TypeError: Failed to fetch     at m (http://localhost:5191/assets/batch-DNSsV7JN.js:1:1250)     at http://localhost:5191/assets/index-BeW-tsVg.js:1628:324     at Array.map (<anonymous>)     at fx (http://localhost:5191/assets/index-BeW-tsVg.js:1628:227)     at o5 (http://localhost:5191/assets/index-BeW-tsVg.js:1761:966)     at http://localhost:5191/assets/index-BeW
+  offline/1×1
+request: HEAD net::ERR_INTERNET_DISCONNECTED http://localhost:5191/models/train.glb
+  offline/1×1
+warning: [gltf] failed ./models/train.glb TypeError: Failed to fetch     at m (http://localhost:5191/assets/batch-DNSsV7JN.js:1:1250)     at ob (http://localhost:5191/assets/index-BeW-tsVg.js:1493:1748)     at d8 (http://localhost:5191/assets/index-BeW-tsVg.js:1537:19853)     at http://localhost:5191/assets/index-BeW-tsVg.js:2868:6836
+  offline/1×1
+request: HEAD net::ERR_INTERNET_DISCONNECTED http://localhost:5191/models/snowman.glb
+  offline/1×1
+warning: [gltf] failed ./models/snowman.glb TypeError: Failed to fetch     at m (http://localhost:5191/assets/batch-DNSsV7JN.js:1:1250)     at ob (http://localhost:5191/assets/index-BeW-tsVg.js:1493:1748)     at d8 (http://localhost:5191/assets/index-BeW-tsVg.js:1537:19884)     at http://localhost:5191/assets/index-BeW-tsVg.js:2868:6836
+  offline/1×1
+request: HEAD net::ERR_INTERNET_DISCONNECTED http://localhost:5191/models/lantern_star.glb
+  offline/1×1
+warning: [gltf] failed ./models/lantern_star.glb TypeError: Failed to fetch     at m (http://localhost:5191/assets/batch-DNSsV7JN.js:1:1250)     at ob (http://localhost:5191/assets/index-BeW-tsVg.js:1493:1748)     at d8 (http://localhost:5191/assets/index-BeW-tsVg.js:1537:19916)     at http://localhost:5191/assets/index-BeW-tsVg.js:2868:6836
+  offline/1×1
+request: HEAD net::ERR_INTERNET_DISCONNECTED http://localhost:5191/models/grotto.glb
+  offline/1×1
+warning: [gltf] failed ./models/grotto.glb TypeError: Failed to fetch     at m (http://localhost:5191/assets/batch-DNSsV7JN.js:1:1250)     at ob (http://localhost:5191/assets/index-BeW-tsVg.js:1493:1748)     at d8 (http://localhost:5191/assets/index-BeW-tsVg.js:1537:19951)     at http://localhost:5191/assets/index-BeW-tsVg.js:2868:6836
+  offline/1×1
+http: 503 http://localhost:5191/characters/vrm/her.vrm
+  offline/1×1
+http: 503 http://localhost:5191/characters/vrm/him.vrm
+  offline/1×1
+request: GET net::ERR_INTERNET_DISCONNECTED https://fonts.gstatic.com/s/cormorantgaramond/v21/co3smX5slCNuHLi8bLeY9MK7whWMhyjYrGFEsdtdc62E6zd5LDf-htM8Efs.woff2
+  offline/1×1
+warning: [.WebGL-0x446c020b7e00] GL_INVALID_VALUE: glGetProgramiv: Program object expected.
+  doors/1×12
+warning: [gltf] timeout /models/village/interior_01.glb
+  doors/1×1
+warning: [gltf] timeout /models/village/interior_04.glb
+  doors/1×1
+warning: [gltf] timeout /models/village/interior_07.glb
+  doors/1×1
