@@ -38,7 +38,7 @@ export function mountStory() {
             <input type="password" placeholder="Mật mã" aria-label="Mật mã mở quà" aria-describedby="gs-error" autocomplete="off" enterkeyhint="go">
             <span id="gs-error" role="alert"></span>
           </div>
-          <button class="gs-start gs-action" disabled>Mở quà ${star}</button>
+          <button class="gs-start gs-action" disabled>${star}<span class="gs-label">Mở quà</span>${star}</button>
         </div>
       </form>
     </section>
