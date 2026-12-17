@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { Ctx, SceneModule } from '../types';
-import { buildings, library, square, triangles } from './architecture';
+import { buildings, library, placeCabin, square, triangles } from './architecture';
 import { doors } from './doors';
 import { festival } from './festival';
 import { footprints, landscape } from './landscape';
@@ -20,12 +20,13 @@ export async function createVillage(ctx: Ctx): Promise<SceneModule> {
   let available = [114000,198000,448000][tier];
   const entrances = doors(ctx,group,sites,assets.roots,maps,camera => architecture.refresh(available,camera));
   group.add(landscape(tier,sites,maps),footprints(tier),crowd.figures,crowd.reflections,
-    ...festival(tier,sites,architecture.anchors,maps));
+    ...festival(tier,assets.west ? sites.filter(site=>site.kind!=='cabin') : sites,architecture.anchors,maps));
   group.traverse(child => {
     if (child instanceof THREE.Mesh) available -= triangles(child) * (child instanceof THREE.InstancedMesh ? child.count : 1);
   });
   architecture.refresh(available);
   const unregister = register(ctx.world,sites,walls,assets.roots);
+  const restoreCabin = assets.west && placeCabin(assets.west,sites.find(site=>site.kind==='cabin')!);
   return {
     name: 'village', object: group,
     update(dt) {
@@ -35,6 +36,7 @@ export async function createVillage(ctx: Ctx): Promise<SceneModule> {
     },
     dispose() {
       entrances.dispose();
+      restoreCabin?.();
       unregister();
       group.removeFromParent();
       const textures = new Set<THREE.Texture>();

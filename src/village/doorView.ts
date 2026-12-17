@@ -1,33 +1,61 @@
 import * as THREE from 'three';
 import type { Ctx } from '../types';
 import type { Door } from './doors';
+import { groundHeight, pond } from './layout';
 
 export function clearApproaches(scene: THREE.Scene, doors: Door[]) {
   const restore: (() => void)[] = [];
   const local = new THREE.Vector3(), matrix = new THREE.Matrix4();
   const apron = doors.map(door => ({inverse:door.site.matrix.clone().invert(),depth:door.depth}));
-  function onPath(point: THREE.Vector3, width: number) {
+  function onPath(point: THREE.Vector3) {
+    const radius = Math.hypot(point.x,point.z);
+    if (radius > 14 && (Math.abs(radius-15.5)<1.6 || Math.min(Math.abs(point.x),Math.abs(point.z))<3.25)) return true;
+    if (Math.hypot((point.x-pond.x)/pond.z,(point.z-pond.y)/pond.w)<1.2) return true;
+    if (point.x < -9 && point.z > 9 && Math.abs(point.x+point.z)<5 && radius<34) return true;
     return apron.some(({inverse,depth}) => {
       local.copy(point).applyMatrix4(inverse);
       local.z -= depth;
-      return Math.abs(local.x)<width && local.z>-1.2 && local.z<6.2;
+      return Math.abs(local.x)<3.5 && local.z>-1.2 && local.z<6.2;
     });
   }
+  const roots = new Map<string,number>();
+  const key = () => `${matrix.elements[12].toFixed(2)}/${matrix.elements[14].toFixed(2)}`;
+  scene.traverse(node=>{
+    if (!(node instanceof THREE.InstancedMesh) || !/^Fir: .*bark/i.test(node.name)) return;
+    node.geometry.computeBoundingBox();
+    for (let index=0; index<node.count; index++) {
+      node.getMatrixAt(index,matrix);
+      roots.set(key(),node.geometry.boundingBox!.clone().applyMatrix4(matrix).min.y);
+    }
+  });
   scene.traverse(node => {
-    if (node instanceof THREE.Mesh && node.material.name === 'Windblown powder') {
+    const field = node instanceof THREE.Mesh && node.material.name === 'Windblown powder';
+    const glints = node instanceof THREE.Points && node.material.name === 'Diamond dust';
+    if (field || glints) {
       const position = node.geometry.attributes.position;
-      const changed = new Map<number,number>();
-      const point = new THREE.Vector3();
+      const heights = new Float32Array(position.count);
+      const {start,count} = node.geometry.drawRange;
+      let firstOuter = position.count;
       for (let index=0; index<position.count; index++) {
-        point.fromBufferAttribute(position,index);
-        if (point.y<-.08 || !onPath(point,4.6)) continue;
-        const strength = 1-THREE.MathUtils.smoothstep(Math.hypot(local.x,local.z-2),2.55,4.6);
-        changed.set(index,point.y);
-        position.setY(index,THREE.MathUtils.lerp(point.y,-.08,strength));
+        const radius = Math.hypot(position.getX(index),position.getZ(index));
+        heights[index] = position.getY(index);
+        if (glints) position.setY(index,.012);
+        else if (radius > 4.2) {
+          firstOuter = Math.min(index,firstOuter);
+          position.setY(index,-.08);
+        }
+        else if (Math.abs(heights[index]) < .08) position.setY(index,.003);
+      }
+      const indices = node.geometry.index;
+      if (field && indices) {
+        let end = 0;
+        while (end < indices.count && indices.getX(end)<firstOuter) end++;
+        node.geometry.setDrawRange(0,end-end%3);
       }
       position.needsUpdate = true;
       restore.push(() => {
-        for (const [index,height] of changed) position.setY(index,height);
+        node.geometry.setDrawRange(start,count);
+        for (let index=0; index<position.count; index++) position.setY(index,heights[index]);
         position.needsUpdate = true;
       });
     }
@@ -36,9 +64,13 @@ export function clearApproaches(scene: THREE.Scene, doors: Door[]) {
     for (let index=0; index<node.count; index++) {
       node.getMatrixAt(index,matrix);
       const trunk = new THREE.Vector3().setFromMatrixPosition(matrix);
-      if (!onPath(trunk,2.7)) continue;
+      const base = roots.get(key());
+      const blocked = onPath(trunk);
+      if (!blocked && base === undefined) continue;
       moved.set(index,matrix.clone());
-      trunk.setY(0).setLength(73);
+      const height = trunk.y;
+      if (blocked) trunk.setY(0).setLength(73);
+      trunk.y = groundHeight(trunk.x,trunk.z) + height - (base ?? height) - .12;
       node.setMatrixAt(index,matrix.setPosition(trunk));
     }
     if (!moved.size) return;
@@ -59,7 +91,7 @@ export function doorView(ctx: Ctx) {
   const direction = new THREE.Vector3();
   let close = false;
   let ceiling = Infinity;
-  let exterior: THREE.Object3D[] = [];
+  const exterior = new Map<THREE.Object3D,boolean>();
   let originalFov = 0;
   let porch = false;
   let actors: THREE.Object3D | undefined;
@@ -68,7 +100,7 @@ export function doorView(ctx: Ctx) {
     previous.apply(scene,args);
     const player = ctx.player as (Ctx['player'] & {character?: string}) | null;
     if (args[2] !== camera || !player?.active || (!porch && !originalFov)) return;
-    for (const node of exterior) node.visible = false;
+    for (const node of exterior.keys()) node.visible = false;
     const feet = player.position;
     camera.getWorldDirection(direction);
     const eye = camera.position;
@@ -92,16 +124,19 @@ export function doorView(ctx: Ctx) {
       camera.updateProjectionMatrix();
     }
     originalFov = 0;
-    for (const node of exterior) node.visible = true;
-    exterior = [];
+    for (const [node,visible] of exterior) node.visible = visible;
+    exterior.clear();
     ceiling = Infinity;
     close = porch = false;
   }
   return {
     approach(nearby: boolean) { porch = nearby; },
     enter(floor: number) {
-      exterior = scene.children.filter(node => node.visible && node.name !== 'character' && node !== camera);
-      for (const node of exterior) node.visible = false;
+      for (const node of scene.children) {
+        if (node.name === 'character' || node === camera) continue;
+        exterior.set(node,node.visible);
+        node.visible = false;
+      }
       ceiling = floor+2.28;
       originalFov = camera.fov;
       camera.fov = 60;
