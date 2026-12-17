@@ -97,6 +97,7 @@ export function lanterns(layers: Layers, passage: ReturnType<typeof moonFlight>[
       center += vec3(.28 * sin(wave), .085 * sin(wave * 1.4), .33 * cos(wave)) * uWind;
       opacity *= smoothstep(1., 3.5, distance(center, cameraPosition));
       float finaleAge = uTime - finaleAt;
+      opacity *= 1. - .93 * fade(finaleAge-29.,15.,2.);
       if (finaleAge >= 0. && finaleAge < 17.) {
         vec4 sight = projectionMatrix * viewMatrix * vec4(center,1.);
         opacity *= 1. - fade(finaleAge,17.,1.53) * smoothstep(.32,.6,sight.y/max(1.,sight.w));

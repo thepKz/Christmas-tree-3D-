@@ -5,6 +5,7 @@ import { ember, instances, type Layers } from './layers';
 const slots = 3;
 const climb = 1.2;
 const show = [0, 1, 3, 2];
+const hearts = [0, 2, 2, 2];
 
 export function heart(turn: number) {
   const angle = 2 * Math.PI * turn;
@@ -205,19 +206,19 @@ export function fireworks(ctx: Ctx, layers: Layers) {
   }
   function launch(now: number) {
     const slot = index % slots;
-    const kind = show[index % show.length];
+    const kind = finale ? hearts[index] : show[index % show.length];
     const narrow = ctx.camera.aspect < .8;
     const edge = finale ? 22.5 : 18.6;
     const side = (index % 2 ? 1 : -1) * Math.min(edge, ctx.camera.aspect * (finale ? 15.8 : 13.7));
-    const radius = finale ? 3.28 : 4.85;
+    const radius = finale ? 5.15 : 4.85;
     spread.value.setComponent(slot, narrow ? Math.min(2.84, Math.abs(side) * .5) : radius);
-    target.set(tower.x + side, (finale ? 17.74 : 18.87) + .33 * Math.sin(index * 2.4),
+    target.set(tower.x + side, (finale ? 21.7 : 18.87) + .33 * Math.sin(index * 2.4),
       tower.z - (finale ? 13 : 2) - 1.4 * Math.cos(index * 2.));
     bursts[slot].set(target.x, target.y, target.z, now + climb);
     kinds.setComponent(slot, kind);
     echoes[slot] = now + climb + target.distanceTo(ctx.camera.position) / 343;
     index++;
-    next = now + (finale ? (index < show.length ? 1.67 : Infinity) : 20 + 3 * Math.sin(index * 1.7));
+    next = now + (finale ? (index < hearts.length ? 1.25 : Infinity) : 20 + 3 * Math.sin(index * 1.7));
   }
   function update(now: number, enabled: boolean, wait: boolean) {
     if (!enabled) {
@@ -225,7 +226,9 @@ export function fireworks(ctx: Ctx, layers: Layers) {
       return;
     }
     if (wait && !finale) next = Math.max(next, now + 1.7);
-    if (now >= next) launch(now);
+    if (finale) {
+      while (now >= next) launch(next);
+    } else if (now >= next) launch(now);
     flashesOff();
     for (let slot = 0; slot < slots; slot++) {
       const age = now - bursts[slot].w;

@@ -150,8 +150,15 @@ export function moonFlight(ctx: Ctx, layers: Layers) {
     next = -1;
     departure.value = -100;
   }
-  function update(now: number, enabled: boolean, wait: boolean) {
+  function update(now: number, enabled: boolean, wait: boolean, crossing?: number) {
     if (!checked) adoptSleigh();
+    if (crossing !== undefined) {
+      departure.value = crossing;
+      const age = now - crossing;
+      team.visible = age >= 0 && age < 7.6;
+      ribbon.visible = age >= 0 && age < 9.64;
+      return ribbon.visible;
+    }
     if (next < 0 && ctx.uniforms.uReveal.value >= .999) next = now + (original ? 20.2 : 2.2);
     let approaching = false;
     if (enabled && !wait && next >= 0 && (original || portrait.ready.value)) {
