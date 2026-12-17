@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { registerHooks } from 'node:module';
-import { BoxGeometry, Mesh, Object3D, PerspectiveCamera, Scene, Texture, TextureLoader, Vector3 } from 'three';
+import { BoxGeometry, InstancedMesh, Matrix4, Mesh, Object3D, PerspectiveCamera, Scene, Texture, TextureLoader, Vector3 } from 'three';
 import { createSound, decode, NodeOfflineContext } from './offline.mjs';
+import { neighbourhood } from './villageProbe.mjs';
 import samples from './samples.json' with { type: 'json' };
 
 const pcm = decode();
@@ -16,6 +17,7 @@ const hooks = registerHooks({
   },
 });
 const { createSky } = await import('../sky/index.ts');
+const { villageAnchors } = await import('./village.ts');
 hooks.deregister();
 const names = new Set();
 for (const file of readdirSync('src', { recursive: true })) {
@@ -112,7 +114,8 @@ async function boot(check, tier = 1, defer = false, setup) {
 }
 
 for (const tier of [0, 1, 2]) test('tier ' + tier + ': every src emitter produces a voice, 0 calls / 0 triangles', async check => {
-  const { audio, capture, fire, nodes, emit } = await boot(check, tier);
+  const { audio, capture, fire, nodes, emit, ctx } = await boot(check, tier);
+  ctx.camera.position.set(-2, 1.35, -28);
   emit('story:phase', { phase: 'explore' });
   assert(names.size >= 13 && names.has('sleigh-bells') && names.has('sleigh'));
   for (const name of names) {
@@ -127,7 +130,7 @@ for (const tier of [0, 1, 2]) test('tier ' + tier + ': every src emitter produce
     assert.equal(capture(() => fire(name)).length, 0, name + ' duplicate');
   }
   assert.equal(capture(() => fire('unknown')).length, 0);
-  assert.equal(nodes('source').filter(source => source.loop).length, 3);
+  assert.deepEqual(nodes('source').filter(source => source.loop).map(source => source.loopStart), [samples.wind[0], samples.wind[0]]);
   assert.equal(nodes('compressor')[0].ratio.value, 20);
   assert(Math.max(...nodes('ceiling')[0].curve) < .88);
   assert.equal(nodes('reverb')[0].buffer.duration, [1.3, 1.55, 1.78][tier]);
@@ -152,7 +155,8 @@ test('real event order: single footfall, fireplace anchor, door, wood, flight, h
   ctx.scene.add(anchor);
   advance(.24);
   assert.equal(capture(() => { emit('world:enter', {}); fire('fire'); }).length, 4);
-  const walls = nodes('filter').at(-1);
+  const [, walls, street] = nodes('filter');
+  assert.equal(street.frequency.points.at(-1).target, 780);
   assert.equal(walls.frequency.points.at(-1).target, 1550);
   assert.deepEqual(nodes('spatial')[0].position, anchor.position.toArray());
   const wood = capture(stride);
@@ -162,6 +166,7 @@ test('real event order: single footfall, fireplace anchor, door, wood, flight, h
   advance(.77);
   assert.equal(capture(() => emit('world:exit', {})).length, 3);
   assert(walls.frequency.points.at(-1).target > 10000);
+  assert(street.frequency.points.at(-1).target > 10000);
   assert.equal(capture(() => emit('wings:open', {})).length, 3);
   assert.equal(capture(stride).length, 0);
   emit('wings:close', {});
@@ -214,7 +219,7 @@ test('deferred decode restores indoor mute, resumes, suspends and releases all l
   emit('world:enter', {});
   emit('sound:mute', { muted: true });
   await resolve();
-  assert.equal(nodes('filter').at(-1).frequency.points.at(-1).target, 1550);
+  assert.deepEqual(nodes('filter').slice(1).map(node => node.frequency.points.at(-1).target), [1550, 780]);
   const master = nodes('compressor')[0].inputs[0].gain;
   assert.equal(master.value, 0);
   const count = sources().length;
@@ -240,7 +245,7 @@ test('deferred decode restores indoor mute, resumes, suspends and releases all l
   assert.equal(audio.state, 'closed');
 });
 
-test('church: positioned phrase on the score, shared buffer, walls, mute and video', async check => {
+test('church: positioned eight-beat phrase in one voice, walls, mute and video', async check => {
   const { emit, capture, nodes, advance, ctx } = await boot(check);
   emit('story:phase', { phase: 'explore' });
   ctx.player = { active: true, position: new Vector3(-2, 0, -28) };
@@ -249,15 +254,21 @@ test('church: positioned phrase on the score, shared buffer, walls, mute and vid
   assert.equal(capture(() => emit('sound:sfx', { name: 'carol', position: { x: NaN } })).length, 0);
   const sing = () => emit('sound:sfx', { name: 'carol', position });
   const choir = capture(sing);
-  assert.equal(choir.length, 16);
-  assert.equal(new Set(choir.map(voice => voice.buffer)).size, 1);
+  assert.equal(choir.length, 1);
   assert.equal(choir[0].at, .585);
-  assert.equal(choir[0].playbackRate.value, 2 ** (7 / 12));
-  assert.deepEqual(nodes('spatial')[1].position, position.toArray());
+  const phrase = choir[0].buffer.getChannelData(0);
+  const rate = choir[0].buffer.sampleRate;
+  for (let beat = 0; beat < 8; beat++) {
+    const offset = beat * rate / 2;
+    assert(phrase.subarray(offset, offset + rate / 2).some(sample => Math.abs(sample) > .01));
+  }
+  assert.equal(choir[0].target.panningModel, 'HRTF');
+  assert.deepEqual(choir[0].target.position, position.toArray());
   assert.equal(capture(sing).length, 0);
   emit('world:enter', {});
-  const gate = nodes('gain').find(node => node.inputs.includes(nodes('spatial')[1]));
-  assert.equal(gate.gain.points.at(-1).target, 0);
+  const street = nodes('filter').at(-1);
+  assert.equal(choir[0].target.target.target, street);
+  assert.equal(street.frequency.points.at(-1).target, 780);
   advance(5);
   assert.equal(capture(sing).length, 0);
   emit('world:exit', {});
@@ -267,7 +278,134 @@ test('church: positioned phrase on the score, shared buffer, walls, mute and vid
   emit('sound:mute', { muted: true });
   assert.equal(capture(sing).length, 0);
   emit('sound:mute', { muted: false });
-  assert.equal(capture(sing).length, 16);
+  assert.equal(capture(sing).length, 1);
+});
+
+for (const tier of [0, 1, 2]) test('667x375: village walk, approach, turn, doors and mute, tier ' + tier, async check => {
+  const warnings = check.mock.method(console, 'warn');
+  const errors = check.mock.method(console, 'error');
+  const { ctx, emit, nodes, advance, audio, fire, capture } = await boot(check, tier);
+  ctx.canvas = { width: 667, height: 375 };
+  ctx.camera.aspect = ctx.canvas.width / ctx.canvas.height;
+  ctx.camera.updateProjectionMatrix();
+  const { village, room, spawn } = neighbourhood(tier);
+  ctx.scene.add(village);
+  const feet = new Vector3();
+  ctx.player = { active: true, position: feet };
+  ctx.uniforms.uTime = { value: 8.6 };
+  emit('story:phase', { phase: 'explore' });
+  emit('mode:change', { mode: 'walk' });
+  const live = () => nodes('source').filter(source => source.loop && source.loopStart === samples.fire[0] &&
+    (source.end ?? Infinity) > audio.currentTime);
+  advance(.2);
+  assert.equal(live().length, 0);
+  feet.set(36, .04, -17);
+  advance(.2);
+  const firePan = live()[0].target;
+  const gain = firePan.target.gain;
+  const far = gain.points.at(-1).target;
+  feet.set(31, .04, -17);
+  advance(.2);
+  assert(gain.points.at(-1).target > far * 2);
+  if (tier === 0) {
+    assert(firePan.pan.points.at(-1).target < 0);
+    ctx.camera.rotation.y = Math.PI;
+    advance(.2);
+    assert(firePan.pan.points.at(-1).target > 0);
+  } else {
+    assert.equal(firePan.panningModel, 'HRTF');
+    assert.deepEqual(firePan.position.map(value => value.toFixed(2)), ['30.00', '0.61', '-18.15']);
+    const blades = nodes('spatial').find(node => node.position[1] === .08);
+    const from = new Vector3(...blades.position);
+    ctx.uniforms.uTime.value += 1;
+    advance(1);
+    assert(from.distanceTo(new Vector3(...blades.position)) > 1);
+  }
+  for (const [east, south] of [[-2, -29], [26, 33], [4.5, 19]]) {
+    feet.set(east, 0, south);
+    advance(.2);
+    advance(.2);
+  }
+  feet.copy(spawn);
+  ctx.scene.add(room);
+  for (let pass = 0; pass < 3; pass++) {
+    emit('world:enter', {});
+    advance(.12);
+    advance(.12);
+    assert.equal(live().length, 1);
+    assert.notEqual(live()[0].target.target.target.kind, 'filter');
+    emit('world:exit', {});
+    advance(.12);
+    assert.equal(live().length, 0);
+  }
+  const air = nodes('source').filter(source => source.loop && Math.abs(source.buffer.duration - 4.4) < .001);
+  assert.equal(air.length, 1);
+  assert.deepEqual(air[0].target.gain.points.map(point => point.target), [.044, 0, .044, 0, .044, 0]);
+  room.removeFromParent();
+  emit('world:enter', {});
+  assert.equal(capture(() => fire('fire')).length, 0);
+  emit('world:exit', {});
+  emit('sound:mute', { muted: true });
+  advance(.2);
+  advance(.2);
+  assert.equal(nodes('compressor')[0].inputs[0].gain.points.at(-1).target, 0);
+  assert.equal(nodes('spatial').length, tier ? 6 : 0);
+  assert.equal(warnings.mock.callCount() + errors.mock.callCount(), 0);
+  check.diagnostic('667x375, tier ' + tier + ': ' + nodes('spatial').length + ' HRTF slots, 3 door cycles, 0 warnings/errors');
+});
+
+test('M9: follow live vectors without mutating them or doubling smoke, respect missing models', () => {
+  const { village } = neighbourhood(1);
+  const chimney = villageAnchors(village, 1).sources.filter(site => site.kind === 'chimney');
+  const rink = new Vector3(30, 0, -11), sled = new Vector3(26, .4, 33);
+  const live = [
+    { name: 'rink', position: rink }, { name: 'sledge', position: sled },
+    { name: 'chimney', position: chimney[0].point.clone() },
+  ];
+  const anchors = villageAnchors(village, 1, live);
+  assert.equal(anchors.sources.filter(site => site.kind === 'chimney').length, chimney.length);
+  assert.equal(anchors.singers, undefined);
+  assert(!anchors.sources.some(site => ['cat', 'bonfire'].includes(site.kind)));
+  rink.x -= 2.8;
+  sled.z -= 6.2;
+  anchors.move(1);
+  for (const [kind, point] of [['skates', rink], ['sled', sled]]) {
+    const positioned = anchors.sources.find(site => site.kind === kind).point;
+    assert.notEqual(positioned, point);
+    assert.deepEqual(positioned, point);
+  }
+});
+
+test('six nearest sources including releases, no overlapping replacements on teleport', async check => {
+  const { ctx, emit, nodes, advance, audio } = await boot(check);
+  const village = new Object3D();
+  village.name = 'village';
+  const smoke = new InstancedMesh(new BoxGeometry(), undefined, 18);
+  smoke.name = 'chimneys/steam';
+  for (let index = 0; index < 18; index++) {
+    const east = (index < 9 ? 0 : 60) + 9 - index % 9;
+    smoke.setMatrixAt(index, new Matrix4().makeScale(3.74, 0, 3.74).setPosition(east, 9, 60));
+  }
+  village.add(smoke);
+  ctx.scene.add(village);
+  ctx.player = { active: true, position: new Vector3(0, 7.65, 60) };
+  emit('story:phase', { phase: 'explore' });
+  const live = () => nodes('source').filter(source => source.target.kind === 'spatial' &&
+    (source.end ?? Infinity) > audio.currentTime);
+  advance(.2);
+  assert.deepEqual(live().map(source => source.target.position[0]), [1, 2, 3, 4, 5, 6]);
+  ctx.player.position.x = 60;
+  advance(.06);
+  assert.equal(live().length, 6);
+  assert(live().every(source => source.target.target.gain.points.at(-1).target === 0));
+  advance(.12);
+  assert.deepEqual(live().map(source => source.target.position[0]), [61, 62, 63, 64, 65, 66]);
+  assert.equal(nodes('spatial').length, 6);
+  assert.equal(new Set(live().map(source => source.buffer)).size, 1);
+  ctx.player.active = false;
+  advance(.1);
+  advance(.1);
+  assert.equal(live().length, 0);
 });
 
 function dispatch(type, target) {

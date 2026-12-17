@@ -68,7 +68,7 @@ export function mixer(audio: BaseAudioContext, bank: AudioBuffer, tier: Tier, mu
   chimes.connect(gain(reverb, 1.4));
 
   function voice(bus: AudioNode, buffer: AudioBuffer, offset: number, start: number, duration: number,
-    release: number, volume: number, pan: number | null, rate: number, attack = .002) {
+    release: number, volume: number, pan: number, rate: number, attack = .002) {
     const source = audio.createBufferSource();
     const envelope = audio.createGain();
     source.buffer = buffer;
@@ -78,12 +78,9 @@ export function mixer(audio: BaseAudioContext, bank: AudioBuffer, tier: Tier, mu
     envelope.gain.setValueAtTime(volume, start + duration - release);
     envelope.gain.linearRampToValueAtTime(0, start + duration);
     source.connect(envelope);
-    if (pan === null) envelope.connect(bus);
-    else {
-      const stereo = audio.createStereoPanner();
-      stereo.pan.value = pan;
-      envelope.connect(stereo).connect(bus);
-    }
+    const stereo = audio.createStereoPanner();
+    stereo.pan.value = pan;
+    envelope.connect(stereo).connect(bus);
     source.start(start, offset);
     source.stop(start + duration);
   }
@@ -110,8 +107,8 @@ export function mixer(audio: BaseAudioContext, bank: AudioBuffer, tier: Tier, mu
     voice(room, buffer, 0, audio.currentTime + delay, buffer.duration / rate, .028, volume, pan, rate);
   }
 
-  function bed(sample: 'fire' | 'wind', target: AudioNode, rate: number, shift: number) {
-    const [offset, length] = samples[sample];
+  function wind(target: AudioNode, rate: number, shift: number) {
+    const [offset, length] = samples.wind;
     const source = audio.createBufferSource();
     source.buffer = bank;
     source.loop = true;
@@ -124,35 +121,20 @@ export function mixer(audio: BaseAudioContext, bank: AudioBuffer, tier: Tier, mu
   }
 
   const outdoors = gain(ambience, 1);
-  const breeze = gain(outdoors, .083);
+  const street = audio.createBiquadFilter();
+  street.type = 'lowpass';
+  street.frequency.value = open;
+  street.Q.value = -4;
+  street.connect(outdoors);
+  const breeze = gain(street, .083);
   const winds = [-1, 1].map(side => {
     const stereo = audio.createStereoPanner();
     stereo.pan.value = side * .74;
     stereo.connect(breeze);
     const pitch = 1 + side * .053;
-    return { pitch, speed: bed('wind', stereo, pitch, side < 0 ? 0 : 4.4) };
+    return { pitch, speed: wind(stereo, pitch, side < 0 ? 0 : 4.4) };
   });
-  const cabin = audio.createPanner();
-  cabin.panningModel = 'equalpower';
-  cabin.distanceModel = 'inverse';
-  cabin.refDistance = 7;
-  cabin.rolloffFactor = .65;
-  const hearth = gain(ambience, .22);
-  cabin.connect(hearth);
-  bed('fire', cabin, 1, 0);
-
-  const choirLevel = gain(room, 1);
-  const choir = audio.createPanner();
-  choir.panningModel = 'equalpower';
-  choir.distanceModel = 'inverse';
-  choir.refDistance = 2.4;
-  choir.rolloffFactor = .95;
-  choir.connect(choirLevel);
-  function sing(midi: number, at: number, length: number, volume: number) {
-    const buffer = sampleFor('choir');
-    const rate = 2 ** ((midi - 62) / 12);
-    voice(choir, buffer, 0, at, Math.min(buffer.duration / rate, length), .146, volume, null, rate, .052);
-  }
+  let air: GainNode | undefined;
 
   let film: { source: AudioBufferSourceNode; shutter: GainNode } | undefined;
   function projector(playing: boolean) {
@@ -176,10 +158,7 @@ export function mixer(audio: BaseAudioContext, bank: AudioBuffer, tier: Tier, mu
   }
 
   return {
-    play, foley, music, room, chimes, cabin, breeze, ambience, choir, sing,
-    carol(active: boolean) {
-      choirLevel.gain.setTargetAtTime(active ? 1 : 0, audio.currentTime, .08);
-    },
+    play, foley, sampleFor, music, room, chimes, breeze, ambience, street,
     flight(speedFactor: number) {
       for (const { pitch, speed } of winds) {
         speed.setTargetAtTime(pitch * speedFactor, audio.currentTime, speedFactor > 1 ? .19 : .32);
@@ -189,11 +168,21 @@ export function mixer(audio: BaseAudioContext, bank: AudioBuffer, tier: Tier, mu
     focus(level: number) {
       focus.gain.setTargetAtTime(level, audio.currentTime, level < .7 ? .24 : .12);
     },
-    interior(inside: boolean, hasFire: boolean) {
-      walls.frequency.setTargetAtTime(inside ? 1550 : open, audio.currentTime, .086);
-      outdoors.gain.setTargetAtTime(inside ? .13 : 1, audio.currentTime, .16);
-      cabin.refDistance = inside ? 1.65 : 7;
-      hearth.gain.setTargetAtTime(inside ? (hasFire ? .36 : 0) : .22, audio.currentTime, .14);
+    interior(inside: boolean) {
+      const now = audio.currentTime;
+      walls.frequency.setTargetAtTime(inside ? 1550 : open, now, .086);
+      street.frequency.setTargetAtTime(inside ? 780 : open, now, .076);
+      outdoors.gain.setTargetAtTime(inside ? .18 : 1, now, .16);
+      if (inside && !air) {
+        air = gain(ambience, 0);
+        const source = audio.createBufferSource();
+        source.buffer = sampleFor('roomTone');
+        source.loop = true;
+        source.loopEnd = source.buffer.duration;
+        source.connect(air);
+        source.start(now);
+      }
+      air?.gain.setTargetAtTime(inside ? .044 : 0, now, .14);
     },
     mute(value: boolean) {
       master.gain.setTargetAtTime(value ? 0 : level, audio.currentTime, .018);

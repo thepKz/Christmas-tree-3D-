@@ -1,6 +1,9 @@
 const rate = 22050;
 const tau = Math.PI * 2;
-const durations = { santa: 1.32, door: .78, wood: .3, hoof: .23, train: .94, firework: 1.69, choir: 1.52, projector: 1 };
+const durations = {
+  santa: 1.32, door: .78, wood: .3, hoof: .23, train: .94, firework: 1.69, choir: 1.52, projector: 1,
+  cat: 3.8, skates: 2 * tau / 2.86, sled: 5.5, robins: 7.1, chimney: 4.7, roomTone: 4.4,
+};
 export type Foley = keyof typeof durations;
 
 function resonator(hz: number, width: number) {
@@ -113,7 +116,73 @@ function hoof() {
   };
 }
 
-const voices = { santa: laugh, door: hinge, wood: board, hoof, train: whistle, firework: burst, choir, projector };
+function purr() {
+  const chest = resonator(117, 48), nose = resonator(296, 93), fur = resonator(770, 290);
+  let pulse = 0;
+  return (time: number, noise: number) => {
+    const breath = Math.sin(tau * time / durations.cat);
+    pulse = (pulse + (25.6 + 2.4 * breath + .64 * noise) / rate) % 1;
+    const trill = Math.exp(-8 * pulse) * (1 + .48 * noise) * (.18 + Math.abs(breath));
+    return 4 * chest(trill) + nose(trill) + .32 * fur(trill * noise);
+  };
+}
+
+function blades() {
+  const edge = resonator(2640, 1180), grind = resonator(870, 330), steel = resonator(3670, 48);
+  return (time: number, noise: number) => {
+    const stride = time * 2.86 / Math.PI;
+    const age = stride % 1;
+    const cut = arch(age / .24);
+    const sweep = arch(age / .89) * (.67 + .23 * Math.sin(stride * 4.71));
+    return (cut + sweep) * grind(noise) + (.38 * cut + sweep) * edge(noise) + .58 * steel(cut * noise);
+  };
+}
+
+function runners() {
+  const snow = resonator(540, 410), vowel = resonator(935, 216), air = resonator(2210, 920);
+  let phase = 0;
+  return (time: number, noise: number) => {
+    const reply = time > 2.34;
+    const syllable = reply ? (time - 2.34) / .182 : (time - .87) / .217;
+    const age = syllable % 1;
+    const laugh = syllable > 0 && syllable < (reply ? 3 : 4) ? arch(age) * (1 - .12 * syllable) : 0;
+    phase += tau * (reply ? 495 : 408) * (1 + .18 * arch(age * 1.7) - .22 * age) / rate;
+    const voice = laugh * (Math.sin(phase) + .37 * Math.sin(phase * 2) + .21 * noise);
+    const slide = snow(noise) * (.36 + arch(time / 4.1)) * (.73 + .2 * Math.sin(time * 26));
+    return slide + .36 * voice + vowel(voice) + air(noise) * (.08 + .44 * laugh);
+  };
+}
+
+function birdsong() {
+  const air = resonator(3800, 1440);
+  let phase = 0;
+  return (time: number, noise: number) => {
+    const reply = time > 3.16;
+    const chirp = reply ? (time - 3.16) / .143 : (time - .23) / .204;
+    if (chirp <= 0 || chirp >= (reply ? 5 : 3)) return 0;
+    const age = chirp % 1;
+    phase += tau * (reply ? 3140 : 2580) * (1 + .26 * Math.sin(5.7 * age + Math.floor(chirp)) - .12 * age) / rate;
+    return arch(age / .82) * (1 - .15 * chirp) * (Math.sin(phase) + .11 * air(noise));
+  };
+}
+
+function flue() {
+  const pipe = resonator(327, 39), draught = resonator(671, 420), rim = resonator(1540, 164);
+  return (time: number, noise: number) => {
+    const gust = arch(time / 4) + .41 * arch((time - 2.24) / 1.83);
+    return (.27 + gust) * (pipe(noise) + .26 * draught(noise) + .17 * gust * rim(noise));
+  };
+}
+
+function roomTone() {
+  const floor = resonator(127, 90), rafters = resonator(271, 108), boards = resonator(743, 230);
+  return (time: number, noise: number) => floor(noise) + .35 * rafters(noise) + .12 * boards(noise) * arch(time / 4.4);
+}
+
+const voices = {
+  santa: laugh, door: hinge, wood: board, hoof, train: whistle, firework: burst, choir, projector,
+  cat: purr, skates: blades, sled: runners, robins: birdsong, chimney: flue, roomTone,
+};
 
 export function renderFoley(audio: BaseAudioContext, name: Foley) {
   const buffer = audio.createBuffer(1, Math.ceil(rate * durations[name]), rate);
