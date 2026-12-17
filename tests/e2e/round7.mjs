@@ -73,7 +73,7 @@ async function cameraYaw(page) {
 async function move(page, direction, until, relative = false) {
   const delta = { north: [0, -62], south: [0, 62], east: [62, 0], west: [-62, 0] }[direction];
   let drag = delta;
-  if (!relative && mode.startsWith('r8-')) {
+  if (!relative && !mode.startsWith('r7-')) {
     await page.waitForTimeout(850);
     const yaw = await cameraYaw(page);
     const [east, south] = delta;
@@ -130,12 +130,12 @@ async function visit(open, data, url, server) {
       console.log('posture', name, JSON.stringify(poses));
     }
     console.log(name, JSON.stringify(phones[0]));
-    if (mode !== 'r8-focus') await Promise.all([shot(her, name), peer && shot(him, name + '-him')]);
+    if (mode.endsWith('-journey')) await Promise.all([shot(her, name), peer && shot(him, name + '-him')]);
     data.steps.push({ name, phones, peer });
     assert(phones.every(phone => phone.net === 'connected'), 'Connection lost: ' + name);
   };
   await both(page => page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 }));
-  if (mode !== 'r8-focus') await shot(her, '01-link');
+  if (mode.endsWith('-journey')) await shot(her, '01-link');
   await both(async page => {
     await page.locator('html[data-ready="1"]').waitFor({ timeout: 90000 });
     await page.locator('.net-dot[data-state=connected]').waitFor({ state: 'attached' });
@@ -164,9 +164,14 @@ async function visit(open, data, url, server) {
   await both(pair);
   assert.equal(await her.evaluate(() => __ctx.player.character), 'her');
   await record('05-village', true);
-  if (mode === 'r8-focus') {
-    const { focus } = await import('./round8.mjs');
-    await focus({ her, him, both, home, hold, move, approach, data, tap });
+  if (mode.endsWith('-focus') || mode === 'r9-market') {
+    if (mode === 'r9-market') {
+      const { baubles } = await import('./round9.mjs');
+      await baubles({ her, him, both, home, move, hold, cameraYaw, data, shot });
+    } else {
+      const { focus } = await import('./round8.mjs');
+      await focus({ her, him, both, home, hold, move, approach, data, tap });
+    }
     data.wire = [first.wire, second.wire].map(counts => ({ ...counts }));
     return;
   }
@@ -174,12 +179,16 @@ async function visit(open, data, url, server) {
     const wall = __ctx.scene.getObjectByName('market-keepsakes');
     return { anchor: wall.position.toArray(), normal: wall.getWorldDirection(wall.position.clone()).toArray() };
   });
-  if (mode === 'r8-journey') {
+  if (mode === 'r9-journey') {
+    await both(home);
+    await record('05-together', true);
+    data.light = { first: await lighting(her) };
+  } else if (mode === 'r8-journey') {
     await home(him);
     await move(him, 'north', 4);
     await record('05-apart', true);
   }
-  await home(her);
+  if (mode !== 'r9-journey') await home(her);
   await move(her, 'west', -3.6);
   const santa = '.winter-prompt[data-kind=santa]';
   if (!await her.locator(santa).isVisible()) await move(her, 'north', santa);
@@ -245,7 +254,7 @@ async function visit(open, data, url, server) {
   await move(her, 'north', 12.4);
   const [east, , south] = await position(her);
   const [targetX, , targetZ] = data.market.anchor;
-  const sideView = 1.04;
+  const sideView = mode === 'r9-journey' ? -.84 : 1.04;
   await her.waitForTimeout(850);
   const turn = Math.atan2(targetX - east, targetZ - south) - sideView - await cameraYaw(her);
   const drag = Math.atan2(Math.sin(turn), Math.cos(turn)) / .0054;
@@ -309,7 +318,11 @@ async function visit(open, data, url, server) {
     return { group: group.visible, actors, active: __ctx.player.active, position: __ctx.player.position.toArray() };
   });
   data.returned = [await sample()];
-  if (mode === 'r8-journey') {
+  if (mode === 'r9-journey') {
+    await both(home);
+    await record('27-together', true);
+    data.light.stayed = await lighting(her);
+  } else if (mode === 'r8-journey') {
     await home(him);
     await move(him, 'north', 4);
     await home(her);
@@ -325,9 +338,10 @@ async function visit(open, data, url, server) {
   data.events = await both(page => page.evaluate(() => events7));
   data.checks.push('journey 6/6', 'stayed');
   data.wire = [first.wire, second.wire].map(counts => ({ ...counts }));
+  if (mode === 'r9-journey') await offline(her, data, url);
   assert(data.wire.every(counts => counts.sent > 0 && counts.received > 0 && counts.closed === 0));
   assert.equal(server.sockets, 2);
-  await offline(her, data, url);
+  if (mode !== 'r9-journey') await offline(her, data, url);
 }
 
 async function memory(page, data, record, source, name, video = false) {
@@ -412,6 +426,18 @@ async function attic(page, data, record) {
   await walking(page);
 }
 
+function lighting(page) {
+  return page.evaluate(() => {
+    const values = new Set();
+    __ctx.scene.traverse(object => {
+      const light = object.material?.uniforms?.uDawn;
+      if (light) values.add(light.value);
+    });
+    return { fog: __ctx.scene.fog.color.getHexString(), dawn: [...values],
+      at: __ctx.uniforms.uTime.value, eye: __ctx.camera.position.toArray() };
+  });
+}
+
 async function offline(page, data, url) {
   await page.waitForFunction(async () => !!navigator.serviceWorker.controller &&
     !!await caches.match('gift/config.json') && !!await caches.match('gift/v1.mp4'));
@@ -446,6 +472,15 @@ async function offline(page, data, url) {
   await tap(next, '.gs-start');
   await walking(next);
   await stars(next, 6);
+  if (data.light) {
+    await home(next);
+    await next.waitForTimeout(900);
+    data.light.returned = await lighting(next);
+    await shot(next, '29-dawn');
+    await next.waitForFunction(() => __ctx.uniforms.uTime.value >= 33, undefined, { timeout: 90000 });
+    data.light.late = await lighting(next);
+    await shot(next, '29-dawn-late');
+  }
   const before = await position(next);
   await move(next, 'east', before[0] + 1.75);
   await next.waitForTimeout(500);
@@ -461,11 +496,9 @@ async function offline(page, data, url) {
 }
 
 const mode = process.argv[2];
-assert(['r7-journey', 'r7-exit', 'r8-journey', 'r8-focus'].includes(mode), 'Choose r7-journey, r7-exit, r8-journey or r8-focus');
+assert(['r7-journey', 'r7-exit', 'r8-journey', 'r8-focus', 'r9-focus', 'r9-journey', 'r9-market'].includes(mode), 'Unknown production case');
 await production((url, args, stats) => run({
-  'r7-journey': (open, data) => visit(open, data, url, stats),
-  'r8-journey': (open, data) => visit(open, data, url, stats),
-  'r8-focus': (open, data) => visit(open, data, url, stats),
+  [mode]: (open, data) => visit(open, data, url, stats),
   'r7-exit': async (open, data) => {
     const link = new URL(url);
     link.searchParams.set('debug', 'perf');

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { shot } from './harness.mjs';
 
-function instrument() {
+function instrument(round9) {
   const { player, camera, world, scene, uniforms, bus } = __ctx;
   const round = value => +value.toFixed(3);
   const vector = point => point.toArray().map(round);
@@ -12,6 +12,11 @@ function instrument() {
     const joint = name => body.getObjectByName(name);
     const face = joint('Face'), eyes = joint('eye_over');
     const bones = ['head', 'leftFoot', 'rightFoot', 'leftHand', 'rightHand'].map(joint);
+    const arms = ['left', 'right'].map(side => ['UpperArm', 'LowerArm', 'Hand'].map(part => joint(side + part)));
+    const flex = arm => {
+      const [shoulder, elbow, wrist] = arm.map(bone => player.position.clone().setFromMatrixPosition(bone.matrixWorld));
+      return round(elbow.clone().sub(shoulder).angleTo(wrist.sub(elbow)) * 180 / Math.PI);
+    };
     const morph = name => face?.morphTargetInfluences?.[face.morphTargetDictionary?.[name]];
     const point = player.position.clone();
     return () => {
@@ -21,7 +26,7 @@ function instrument() {
       const center = vector(point);
       const screen = vector(point.project(camera));
       const direction = vector(point.setFromMatrixColumn(bones[0].matrixWorld, 2).normalize());
-      return { head, center, direction, handL, handR, screen, floor: round(floor),
+      return { head, center, direction, handL, handR, screen, flex: round9 ? arms.map(flex) : undefined, floor: round(floor),
         foot: round(Math.min(left[1], right[1]) - floor), up: round(body.matrixWorld.elements[5]),
         shown: cast.visible && body.visible, face: Boolean(face?.visible && face.material.uniforms.albedo.value?.image),
         eyes: Boolean(eyes?.visible), blink: morph('blinkLeft'), smile: morph('smile') };
@@ -74,7 +79,8 @@ function instrument() {
 }
 
 export async function focus({ her, him, both, home, hold, move, approach, data, tap }) {
-  await both(page => page.evaluate(instrument));
+  const round9 = data.name === 'r9-focus';
+  await both(page => page.evaluate(instrument, round9));
   const probe = async (name, act) => {
     const samples = [];
     await both(page => page.evaluate(() => qa8.begin()));
@@ -94,6 +100,23 @@ export async function focus({ her, him, both, home, hold, move, approach, data, 
     await her.waitForTimeout(650);
   };
   const reset = async () => { await both(home); await her.waitForTimeout(850); };
+  if (round9) {
+    for (const page of [her, him]) {
+      for (const speed of ['walk', 'sprint']) {
+        for (const sign of [-1, 1]) {
+          await reset();
+          const name = [page === her ? 'her' : 'him', speed, sign < 0 ? 'left' : 'right'].join('-');
+          const sprint = speed === 'sprint';
+          if ((await page.locator('.walk-sprint').getAttribute('aria-pressed') === 'true') !== sprint) await tap(page, '.walk-sprint');
+          await probe(name, snap => hold(page, '.walk-zone', [sign * (sprint ? 62 : 22), 0], async () => {
+            await snap(180);
+            await snap(850);
+          }));
+          if (sprint) await tap(page, '.walk-sprint');
+        }
+      }
+    }
+  }
   for (const kind of ['hug','kiss']) {
     await reset();
     await tap(her, '.qs-together');
@@ -106,7 +129,9 @@ export async function focus({ her, him, both, home, hold, move, approach, data, 
     await both(page => page.locator('.qs-stop').waitFor());
     const starts = await both(page => page.evaluate(() => qa8.snapshot().at));
     await probe(kind, async snap => {
-      for (const offset of [0, .8, 1.85, 2.75, 3.55, 4.4]) {
+      const offsets = [0, .8, 1.85, 2.75, 3.55, 4.4];
+      if (round9) offsets.push(kind === 'hug' ? 5.15 : 5.55);
+      for (const offset of offsets) {
         if (offset) await both(page => page.waitForFunction(target => qa8.snapshot().at >= target,
           starts[page === her ? 0 : 1] + offset));
         await snap();
@@ -118,7 +143,7 @@ export async function focus({ her, him, both, home, hold, move, approach, data, 
     for (const delay of times) await snap(delay);
   }));
   await reset();
-  await drag('shared', [-62,0], [250, 950, 1150]);
+  await drag('shared', [-62,0], [250, 950, round9 ? 1850 : 1150]);
   await reset();
   await drag('reverse', [0,62], [250, 800, 1050]);
   await reset();
@@ -144,9 +169,11 @@ export async function focus({ her, him, both, home, hold, move, approach, data, 
   await drag('sprint', [-62,0], [180, 580]);
   await home(her);
   await probe('jump', async snap => { await tap(her, '.walk-jump'); await snap(220); await snap(950); });
+  if (round9 && await her.locator('.walk-sprint').getAttribute('aria-pressed') === 'true') await tap(her, '.walk-sprint');
   await approach(her);
   await her.waitForTimeout(850);
   await probe('wall', async snap => {
+    if (round9) await move(her, 'north', '.winter-prompt[data-kind=door]');
     await hold(her, '.walk-zone', [0,-62], async () => {
       await her.locator('.winter-prompt[data-kind=door]').waitFor();
       await snap(840);

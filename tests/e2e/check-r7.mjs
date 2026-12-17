@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
+const round9 = process.argv.includes('--r9');
 const round8 = process.argv.includes('--r8');
-const round = round8 ? 'r8' : 'r7';
+const round = round9 ? 'r9' : round8 ? 'r8' : 'r7';
 const output = 'lanes/V-qa/' + round;
 const shots = 'lanes/V-qa/shots/' + round;
 const raw = 'assets-src/V-qa/' + round;
@@ -32,7 +33,7 @@ function verifyExit({ load, visit, series, console: messages }) {
 }
 
 const exitProof = process.argv.includes('--pack-exit');
-assert(!exitProof || !round8, 'Use --pack-exit only for V7');
+assert(!exitProof || round === 'r7', 'Use --pack-exit only for V7');
 if (exitProof) {
   const run = load(raw + '/r7-exit.json');
   assert(run.completed);
@@ -52,7 +53,7 @@ if (exitProof) {
 }
 
 const pack = process.argv.includes('--pack');
-if (!pack && !round8) verifyExit(load(output + '/exit.json'));
+if (!pack && round === 'r7') verifyExit(load(output + '/exit.json'));
 const data = load(pack ? raw + '/' + round + '-journey.json' : output + '/journey.json');
 const pair = name => [name, name + '-him'];
 const groups = {
@@ -69,6 +70,10 @@ const groups = {
   movement: [...pair('27-moved'), '27-home', '27-stars'],
 };
 if (round8) groups.landing = [...pair('05-apart'), ...pair('10-landed')];
+if (round9) {
+  groups.spawn = [...pair('05-together'), ...pair('27-together'), ...pair('27-moved')];
+  groups.dawn = ['05-together', '29-dawn', '27-home', '29-dawn-late'];
+}
 assert(data.completed && data.device.secure && data.device.touch > 0);
 assert.deepEqual([data.device.width, data.device.height], [667, 375]);
 assert.equal(new Set(data.pids).size, 2);
@@ -83,7 +88,7 @@ for (const step of data.steps) {
 }
 const at = name => data.steps.find(step => step.name === name).phones;
 const expected = new Set(Object.values(groups).flat().filter(name => !name.endsWith('-him') &&
-  name !== '01-link' && !name.includes('offline')));
+  name !== '01-link' && !name.includes('offline') && !name.startsWith('29-dawn')));
 assert.deepEqual(new Set(data.steps.map(step => step.name)), expected);
 for (const name of ['05-village', '22-hands', '22-hug', '22-dance', '26-back']) {
   assert.deepEqual(at(name).map(phone => [phone.role, phone.sees]), [['her', 'him'], ['him', 'her']]);
@@ -113,7 +118,7 @@ for (const name of ['05-village', ...(round8 ? ['05-apart'] : []), '08-gift', '1
 if (pack) {
   mkdirSync(output, { recursive: true });
   for (const [name, frames] of Object.entries(groups)) await montage(name, frames);
-  if (!round8) await montage('p1', [...pair('09-invite'), '11-wardrobe', '22-hug'],
+  if (round === 'r7') await montage('p1', [...pair('09-invite'), '11-wardrobe', '22-hug'],
     '<svg width="1336" height="752" fill="none" stroke="#ff6f60" stroke-width="3">' +
     '<ellipse cx="581" cy="36" rx="77" ry="29"/><ellipse cx="1002" cy="299" rx="288" ry="64"/>' +
     '<ellipse cx="134" cy="685" rx="74" ry="58"/><ellipse cx="998" cy="562" rx="155" ry="104"/></svg>');
@@ -130,7 +135,7 @@ if (inverted.length) {
   console.error('V20: inverted actors:', inverted.join(', '));
   process.exitCode = 1;
 }
-if (round8) {
+if (round8 || round9) {
   assert.deepEqual(data.sleigh[1], [['net:event', 'start'], ['net:event', 'exit']]);
   assert(data.wire[0].sentRide >= 2 && data.wire[1].receivedRide >= 2);
   for (const seconds of [8, 31, 58]) {
@@ -140,5 +145,21 @@ if (round8) {
   assert(data.returned.every(sample => sample.actors.every(actor => actor.visible)));
   if (!inverted.length) console.log('V20: upright on both screens at', Object.keys(data.posture).length, 'checkpoints');
   const { checkFocus } = await import('./check-r8.mjs');
-  await checkFocus({ pack, load, raw, output, montage });
+  await checkFocus({ pack, load, raw, output, montage, round9 });
+  if (round9) {
+    for (const [start, end, sign] of [['05-together', '06-santa', -1], ['27-together', '27-moved', 1]]) {
+      const [local, peer] = at(start);
+      assert([local, peer].every(({ pos }) => Math.abs(pos[0]) < 1 && pos[2] === 7));
+      assert((at(end)[0].pos[0] - local.pos[0]) * sign > 1);
+      assert.deepEqual(at(end)[1].pos, peer.pos);
+    }
+    for (const [key, dawn] of [['first', 0], ['stayed', 0], ['returned', 1], ['late', 1]]) {
+      assert.deepEqual(data.light[key].dawn, [dawn], key);
+      assert.equal(data.light[key].fog, dawn ? '7586a9' : '1b3762');
+    }
+    assert(data.light.late.at >= 33);
+    console.log('D8: night until reload, offline dawn at start and after 32s');
+    const { checkMarket } = await import('./round9.mjs');
+    await checkMarket({ pack, load, raw, output, montage });
+  }
 }
