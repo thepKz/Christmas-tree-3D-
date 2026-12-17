@@ -63,9 +63,16 @@ test('HUD events: NFC, IME, emoji, safe text, stacked bubbles, expiry, invite an
   const speech = () => body.tree.filter(node => node.className === 'qs-speech');
   update(.05);
   assert.equal(speech().length, 4);
-  assert.equal(speech()[0].textContent, '<i');
+  const [ink, rest] = speech()[0].firstChild.children;
+  assert.equal(ink.textContent, '<i');
+  assert.equal(ink.textContent + rest.textContent, message);
+  assert.deepEqual(body.tree.filter(node => node.className?.startsWith('qs-stack')).map(stack => stack.dataset.side), ['right', 'left']);
   update(1);
-  assert.equal(speech()[0].textContent, message);
+  assert.equal(ink.textContent, message);
+  assert.equal(rest.textContent, '');
+  ui.update(2, true, new Vector3(.1, 1, -4), new Vector3(-.1, 1, 4), 0);
+  assert.equal(speech()[0].parent.dataset.side, '');
+  assert.equal(speech().at(-1).parent.hidden, true);
   assert.equal(body.tree.some(node => node.tag === 'img'), false);
   update(6.5);
   assert.equal(speech().length, 0);
