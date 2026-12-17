@@ -105,7 +105,19 @@ function suit(ctx: Ctx, model: Model, who: Character, item: Item, look: Look, un
   }
   const partial = remaining(body,item,look.head);
   const changed = model.meshes.filter(mesh => mesh.geometry === base);
-  for (const mesh of changed) mesh.geometry = partial;
+  for (const mesh of changed) {
+    mesh.geometry = partial;
+    const silk = mesh.material;
+    if (silk instanceof THREE.ShaderMaterial && silk.defines.GLB && silk.uniforms.albedo) {
+      const source = silk.fragmentShader;
+      const start = 'void main() {';
+      silk.fragmentShader = source.replace(start, start+`
+        if (kind == 4 && texture2D(albedo,texCoord,-.55).a < .44) discard;
+      `);
+      silk.needsUpdate = true;
+      undo.push(() => { silk.fragmentShader = source; silk.needsUpdate = true; });
+    }
+  }
   const material = brocade(ctx,item,look.dye,false);
   const garment = new THREE.SkinnedMesh(geometry,material);
   garment.name = 'wardrobe:'+item.mesh.name;
