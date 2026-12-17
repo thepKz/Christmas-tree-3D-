@@ -7,3 +7,8 @@
 3. [p2] Intro is beautiful (r1-intro): add the wax seal cracking into pieces, the envelope flap opening, and a short card inside
    "Gửi Em" that slides out before the camera fly-in.
 4. [p2] Letter scene: add a subtle candlelight flicker on the paper and a pressed dried flower or a small photo clipped to it.
+
+## Art direction addendum (read lanes/ART-DIRECTION.md, it overrides realism)
+5. [p1] Bigger: the tree fills 75-85 % of the frame height in explore view on desktop and phone portrait (closer camera,
+   adjust FOV/limits); the reveal flight ends on that framing.
+6. [p2] UI transitions feel like a dream: soft glow, blur dissolves, floating motes behind text.

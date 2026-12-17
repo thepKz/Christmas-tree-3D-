@@ -9,3 +9,6 @@
 5. `public/models/grotto.glb`: a small nativity grotto (hang đá) made of rock/paper-rock with a warm light inside and a star on
    top, stylised, no detailed human figures (simple silhouettes are fine). ≤ 15k tris.
 Render previews like round 1 and look at them.
+
+## Art direction addendum (read lanes/ART-DIRECTION.md)
+6. Keep geometry detailed; give materials names so the web side can add glow (e.g. `*_glow`, `*_emissive`).

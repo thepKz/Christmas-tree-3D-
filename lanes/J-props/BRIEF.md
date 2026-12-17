@@ -11,3 +11,7 @@ Lane H is building in parallel: `public/models/{train,snowman,sleigh,lantern_sta
 - Rare events: Santa's sleigh silhouette crossing the moon once every ~90 s after reveal; a shooting star every ~45-70 s.
 - A wooden sign or mailbox "Gửi Em" with a heart near the path (text from ctx.config.herName).
 Budget: ≤ 120k tris tier 2, ≤ 60k tier 1, ≤ 18 calls. Text Vietnamese without `·` / `—`.
+
+## Art direction (read lanes/ART-DIRECTION.md, it overrides realism)
+Everything enchanted: lanterns glow strongly, the train puffs sparkling steam, the snowman's scarf has a faint glow,
+the grotto light is warm and magical, sleigh crossing the moon leaves a trail of golden sparkles.

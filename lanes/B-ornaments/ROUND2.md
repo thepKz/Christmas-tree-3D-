@@ -10,3 +10,8 @@
    a Vietnamese touch: a few small red paper-star lanterns (đèn ông sao) ornaments with tassels.
 6. [p2] Star topper: make it the jewel of the scene (filigree, faceted crystal core, slow light sweep).
 Budget: tier2 ≤ 170k tris, ≤ 16 calls; tier1 ≤ 80k.
+
+## Art direction addendum (read lanes/ART-DIRECTION.md, it overrides realism)
+7. [p1] Ornaments become jewels from a dream: opalescent/iridescent glass (thin-film hue shift), fresnel rim glow, inner
+   light in some baubles (soft emissive core), stronger glitter sparkles with HDR > 2 so bloom catches them.
+8. [p1] Star topper: radiant, with a cross-flare/glint shape (sprite or shader) and a slow rotating halo.

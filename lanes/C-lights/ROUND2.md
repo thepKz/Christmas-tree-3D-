@@ -9,3 +9,12 @@ Coordinator already cut your bulb triangles (commit 618491e "lights: cut bulb tr
 4. [p2] Post: check the grade on r1-wide: the scene is a bit washed-out blue-grey. Deepen blacks slightly, keep snow white,
    warm highlights; aim for "film still" contrast.
 Budget: lights ≤ 200k tris at tier 2, ≤ 6 calls.
+
+## Art direction addendum (read lanes/ART-DIRECTION.md, it overrides realism) — you own the LOOK
+5. [p1] Post: much more contrast (deep blacks, luminous subject), stronger layered bloom (tight core + wide haze, threshold
+   lower so emissives and sparkles glow, intensity up), star-glint / anamorphic streaks on the brightest points (tier 2; a
+   cheaper version on tier 1), light halation, dreamy grade (teal-violet shadows, gold/rose highlights), soft glow vignette.
+   Provide `?look=0` URL param to compare with the old grade. Report the GPU ms per tier from the timer (`?debug=perf`
+   overlay shows gpu ms; estimate in code if you cannot run a browser).
+6. [p1] Lights: bigger soft halos per bulb, a few light ribbons spiralling around the tree (luminous thin strips with flowing
+   gradient), more micro-lights; everything breathes.

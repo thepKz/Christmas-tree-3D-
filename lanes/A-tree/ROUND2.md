@@ -9,3 +9,8 @@ Issues (see r1-closeup, r1-wide):
 3. [p2] Warm bounce: needles near the garland get a warm rim from the fairy lights (use uReveal), cool moon rim on the other side.
 4. [p2] Tree base: a skirt (burgundy velvet tree skirt with gold trim, generated texture) or a woven basket with snow around it.
 Budget: keep tier2 ≤ 220k tris, tier1 ≤ 90k, ≤ 10 calls.
+
+## Art direction addendum (read lanes/ART-DIRECTION.md, it overrides realism)
+5. [p1] The tree glows from within: a warm inner light core (emissive gradient toward the trunk, breathing slowly with uTime),
+   frosted needle tips with iridescent glitter and a fresnel rim glow (gold on the lit side, violet/teal on the shadow side).
+6. [p1] Keep it lush and dark-green in the body so the glow and lights pop (contrast), not grey.
