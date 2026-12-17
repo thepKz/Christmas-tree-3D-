@@ -1,0 +1,29 @@
+# Áo choàng đêm đông | him
+
+Thân, trang phục, tóc và phụ kiện. Mặt và cổ riêng của lane T. Đơn vị mét, +Y lên, +Z trước, trái nhân vật là +X, A-pose 30° so với phương thẳng đứng. Chiều cao gồm tóc 1,809 m. Không scale riêng đầu.
+
+| Tệp | Tam giác thân | Byte | Kèm tam giác mặt T khi kiểm |
+| --- | ---: | ---: | ---: |
+| him.glb | 20200 | 1094852 | 24928 |
+| him_lod1.glb | 8324 | 776384 | 10340 |
+
+## Rig và nạp
+
+- Dùng GLTFLoader.setMeshoptDecoder(MeshoptDecoder). EXT_meshopt_compression + EXT_texture_webp. Một SkinnedMesh, một material, một draw cho thân trước outline. Ưu tiên LOD1 trên điện thoại. Không nạp cả hai cùng lúc.
+- skeleton.json: 66 joint, parent, head/tail và ma trận nghỉ column-major. hips > spine > chest > upperChest > neck > head > leftEye/rightEye/jaw; vai, tay, ngón, chân và bàn chân theo tên VRM. Chuỗi hair_left/right, scarf_back, coat_tail_left/right, ahoge. Tối đa hai trọng số mỗi đỉnh.
+- Ghép face.glb hoặc face_lod1.glb theo LOD. Trước khi phát clip, ánh xạ xương mặt theo tên và đúng thứ tự skin của mặt. Tạo Skeleton mới từ các xương thân lúc nghỉ để tính lại inverse bind, giữ bindMatrix của mesh mặt. Không sao chép quaternion nghỉ mắt/hàm từ rig Blender. Mẫu chạy: tools/blender/characters/verify.mjs:20.
+- Morph thân Shoulder.L, Shoulder.R, Knee.L, Knee.R có track weights. Dùng shader hỗ trợ morph trước skinning. Biểu cảm và SDF thuộc lane T.
+
+## Chuyển động
+
+Idle_01, Idle_Cold, Walk_Forward, Run_Forward, Jump_Start, Jump_Air, Jump_Land, Turn_L, Turn_R, Wave, Hug, Hold_Hands_Walk, Sit, Sit_Idle, Dance_Waltz, Throw_Snowball, Photo_Pose.
+
+Clip lấy mẫu 24 fps, tại chỗ. Controller xử lý dịch chuyển, hướng quay, độ cao nhảy, neo ghế và khoảng cách giữa hai người. Chuyển Sit sang Sit_Idle, không loop thao tác một lần. Không chồng animation thủ tục lên cùng khớp. Hơi lạnh là nhịp thở thân và động tác tay, không có hạt sương hay quả cầu tuyết trong GLB.
+
+## Chất liệu
+
+- Base color 1024² WebP sRGB nhúng GLB, nhân COLOR_0 tuyến tính đã có AO. UV glTF, không lật dọc khi dùng map GLTFLoader. _AO tuyến tính để kiểm tra, không nhân lần hai.
+- _SURFACE.xy = nhóm và độ dày nét: 0 vải, 1 da thuộc, 2 vàng, 4 tóc, 6 đá và sao, 7 len. _OUTLINE = pháp tuyến mượt không gian model. Three.js trả các thuộc tính phụ bằng chữ thường. Đá và sao dùng nhánh phát sáng của shader, không mặc định sáng HDR trong PBR.
+- mask.webp tuyến tính: R = ô atlas (0 dạ, 1/3 len, 2/3 tóc, 1 hạt mịn), G = độ nhám gợi ý. ramp.webp sRGB: 128 cột tối tới sáng, 8 hàng theo nhóm. Hai tệp rời tùy chọn, không tự động gắn vào PBR.
+
+Nguồn dựng: tools/blender/characters/. Quy trình và giới hạn: lanes/S-char-body/result.md.
