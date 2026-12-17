@@ -1,7 +1,9 @@
-# Midnight | Winter face 2
+# Midnight | Winter face 3
 
 `face_sdf.webp`: 1024×1024 lossless data. `NoColorSpace`, `flipY=false`, clamp, UV0 as exported; not the sRGB atlas. Front is +Z, up +Y, his left +X. Rotate the **direction to light** into the animated head frame, not the camera. Use the previous azimuth for a vertical light.
 
 * Facial skin: `uv.y < .63`, B = 32/255. **R is for light from -X**. For `L.x > 0` mirror `u = 1-u` before sampling. `p = abs(atan(L.x,L.z))/PI` (GLSL two-argument atan). `lit = smoothstep(-w,w,R-p)` with `w≈.012`. 0° lit, 90° split, 180° shade. Nine nested key masks spaced by 22.5°, not cosine. G is AO, not a second threshold. Atlas already includes gentle AO.
 * Other B IDs (bytes): 96 eye, 128 line, 160 brow/lower lash, 192 mouth. Do not apply the cheek shadow there. Embedded atlas is sRGB, normal is ellipsoid-transfer lighting only. For ink use `Face` COLOR_0.rg octahedral normal in [0,1] (unfold -Z), B width, or equivalently `_outline.xyz` = glTF rest direction × width. Skin it before projection. Do not multiply albedo by vertex colors.
 * `eye_over` is both mesh and material. Draw opaque with normal depth first, repeat only through this head's fringe mask, fade at grazing angles. `_glint` = 1 on the primary catchlight, 0 elsewhere. In head space add `vec2(.0013,.00085) * clamp(V.xy,-1.,1.) * _glint` to XY before skinning (V towards camera); keep the smaller reflection fixed. At full blink/laugh suppress this shift. Actual eye line is `faceGuide.eyeLine + .016065` m, rig pivots unchanged. Do not re-enlarge or squeeze this head.
+* R3: Slate-grey iris, cool pale skin and fine nose line. Keep the albedo neutral at distance. Avoid painting a second nose or recoloring the iris. Shadow ratio swatch: atlas row 1006, x 416..1023.
+* Export from the repository root: run the inspected sources through tools/blender/characters/face/bake.py, then Blender headless with tools/blender/characters/face/portraits.py -- export. Do not use face_build.py to export.
