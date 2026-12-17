@@ -1,6 +1,6 @@
 """Paired remiges, fire silk and a small family of winter jewels."""
 from math import sin, cos, pi, tau
-from tailor import Tailor, CLOTH, GOLD, GEM, BRASS, ROSE, FRONT
+from tailor import Tailor, CLOTH, KNIT, LEATHER, GOLD, GEM, BRASS, ROSE, FRONT
 
 
 def wing(style):
@@ -55,8 +55,54 @@ def wing(style):
     return model
 
 
+def spectacles(model):
+    metal, enamel = 'dbac76','392a37'
+    model.sweep('Bridge','head',metal,GOLD,[(.012*sin(step*pi/12),.098+.006*cos(step*pi/12),.123,.0022,.0022)
+                for step in range(-6,7)],6,axis=FRONT)
+    for sign in (-1,1):
+        def rim(angle,depth):
+            east = .045+.035*sin(angle)
+            return (sign*east,.096+.034*cos(angle),depth-.008*sin(angle))
+        for label,depth,size,tint in [('Round frames',.115,.0027,enamel),('Rim inlay',.117,.0013,metal)]:
+            model.sweep(label,'head',tint,GOLD,[(*rim(step*6.281/40,depth),size,size) for step in range(41)],6,axis=FRONT)
+        model.cord('Reflection','head','fff8ea',[rim(-1.22+step*.1,.119) for step in range(6)],.0009,4,LEATHER)
+        model.sweep('Temples','head',metal,GOLD,[(sign*east,height,depth,.0028,.0021) for east,height,depth in
+                    [(.079,.101,.107),(.092,.102,.1),(.101,.103,.076),(.112,.105,.013),(.111,.091,-.016)]],
+                    6,axis=(0,1,0))
+        model.stud('Hinge','head',metal,(sign*.086,.102,.104),.0042,sides=8)
+        model.stud('Pads','head','ffcfae',(sign*.014,.089,.119),.004,LEATHER,depth=.007)
+
+
+def rosebuds(model):
+    shell,thread,pink = 'ffb9ce','fff1dc','b44569'
+    model.sweep('Velvet band','head',shell,KNIT,
+                [(.168*cos(step*pi/32),.106+.214*sin(step*pi/32),0,.022,.013) for step in range(33)],10,axis=FRONT)
+    for sign in (-1,1):
+        model.sweep('Shearling','head',shell,KNIT,[(sign*east,.106,0,size,size,shade) for east,size,shade in
+                    [(.101,.048,.75),(.126,.079,.93),(.165,.09,1),(.198,.084,1),(.22,.065,.94),(.225,.052,.89)]],
+                    28,axis=FRONT,shape=lambda point,angle,progress,index:(point.x+.003*cos(14*angle),point.y,point.z))
+        model.sweep('Piping','head',thread,LEATHER,[(sign*east,.106,0,size,size) for east,size in
+                    [(.213,.071),(.22,.071),(.227,.064)]],24,axis=FRONT)
+        model.sweep('Resin','head','ff94b2',LEATHER,[(sign*east,.106,0,size,size) for east,size in
+                    [(.219,.067),(.228,.062),(.234,.053),(.237,.038)]],24,axis=FRONT)
+        for index in range(10):
+            angle = tau*index/10
+            model.sweep('Spots','head',pink,LEATHER,[(sign*east,.106+.047*sin(angle),.047*cos(angle),size,size)
+                        for east,size in [(.232,.006),(.237,.006),(.239,.003)]],6,axis=FRONT)
+        model.sweep('Gilt flower','head',BRASS,GOLD,[(sign*east,.106,0,size,size) for east,size in
+                    [(.235,.031),(.241,.034),(.244,.026)]],10,axis=FRONT,
+                    shape=lambda point,angle,progress,index:(point.x,.106+(point.y-.106)*(.7+.3*cos(5*angle)),point.z*(.7+.3*cos(5*angle))))
+        model.sweep('Pearl','head',thread,LEATHER,[(sign*east,.106,0,size,size) for east,size in
+                    [(.241,.012),(.25,.011),(.254,.007)]],10,axis=FRONT)
+
+
 def accessory(style):
     model = Tailor('her',True)
+    if style=='glasses':
+        spectacles(model)
+        return model
+    if style=='rose':
+        rosebuds(model)
     if style in ('berry','mist'):
         for level in range(2):
             model.sweep('Cloud','neck',ROSE if style=='berry' else 'b3ecff',CLOTH,
@@ -102,7 +148,7 @@ def accessory(style):
             model.star('Aster','head',position(angle,apex),.039 if index==0 else .027,BRASS)
             model.stud('Ice chips','head','7afcff',position(angle,.194),.018,GEM)
         model.star('Kiss','head',position(0,.162),.034,'ffebb9',GEM)
-    across,rise,depth = {'muffs':(.79,.79,.85),'crown':(.70,.79,.75),
+    across,rise,depth = {'muffs':(.79,.79,.85),'rose':(.79,.79,.85),'crown':(.70,.79,.75),
                         'halo':(.82,.87,.82),'berry':(.94,.91,.94),'mist':(.94,.91,.94)}[style]
     for piece in model.parts.values():
         for point in piece.points:
