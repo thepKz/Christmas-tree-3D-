@@ -6,7 +6,6 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { room, load, save, winter, readLook, options } from './style.ts';
-import { flight } from './flight.ts';
 import { locomotion } from '../character/physics.ts';
 import { World } from '../core/world.ts';
 
@@ -16,6 +15,7 @@ registerHooks({ resolve(specifier, context, resolve) {
   }
   return resolve(specifier,context);
 } });
+const { flight } = await import('./flight.ts');
 const { inspect, prepare } = await import('./rig.ts');
 const { framing } = await import('./turntable.ts');
 const { design } = await import('../character/design.ts');
@@ -305,7 +305,9 @@ test('glide through actual K physics: slower descent, no lift, paired events',()
     while(frames<140) {
       ctx.uniforms.uTime.value = frames/60;
       const step = motion.advance(1/60,1,0,frames===0);
-      wings.update({character:'her',active:true,position,velocity:motion.velocity,yaw:0,anim:step.grounded?'land':'air'},enabled,false);
+      const player = {character:'her',active:true,position,velocity:motion.velocity,yaw:0,anim:step.grounded?'land':'air'};
+      const open = wings.update(player,enabled,false);
+      wings.draw(open ? player : null,'gold',false);
       if (group.children[0].visible) moving++;
       apex = Math.max(apex,position.y);
       frames++;
@@ -320,6 +322,43 @@ test('glide through actual K physics: slower descent, no lift, paired events',()
   console.log('60Hz',plain,gliding);
   assert.equal(gliding.apex,plain.apex);
   assert(gliding.frames>plain.frames && gliding.frames<140);
+});
+
+test('church GLB: sustained approach lands on the spire, launch again and restore collision',async()=>{
+  const { layout, register } = await import('../village/layout.ts');
+  const { scene } = await parse('public/models/village/church.glb');
+  scene.updateMatrixWorld(true);
+  const source = scene.getObjectByName('church_body_1');
+  const positions = source.geometry.attributes.position;
+  const points = Array.from({length:positions.count},(_,index)=>
+    new THREE.Vector3().fromBufferAttribute(positions,index).applyMatrix4(source.matrixWorld));
+  const geo = new THREE.BufferGeometry().setFromPoints(points).setIndex(source.geometry.index);
+  const church = new THREE.Mesh(geo);
+  church.name = 'church/glb';
+  const ctx = {...context(1),world:new World()};
+  register(ctx.world,layout(1),[],new Map([['church',true]]));
+  ctx.scene.add(church);
+  const box = ctx.world.colliders.find(item=>item.tag==='church');
+  const height = box.top;
+  const position = new THREE.Vector3(), motor = locomotion(ctx.world,position);
+  const wings = flight(ctx,new THREE.Group());
+  const player = {active:true,character:'her',anim:'idle',yaw:Math.PI,position,velocity:motor.velocity};
+  motor.spawn(3.68,-15);
+  const dt = 1/60;
+  let peak = 0, landed = false;
+  for (let frame=0;frame<540;frame++) {
+    const state = motor.advance(dt,0,position.z> -33.26?-4.35:0,frame===0);
+    ctx.uniforms.uTime.value += dt;
+    peak = Math.max(peak,position.y);
+    player.anim = state.grounded?'land':'air';
+    wings.update(player,true,false,dt,peak<18.6);
+    if (state.grounded) { landed = true; break; }
+  }
+  assert(landed && position.y>17.6 && Math.abs(position.z+34.06)<.5);
+  assert.equal(wings.energy,1);
+  assert(motor.advance(dt,0,0,true).jumped);
+  wings.dispose();
+  assert.equal(box.top,height);
 });
 
 test('two local profiles, blocked storage, invalid input, partner event and disposal',()=>{
