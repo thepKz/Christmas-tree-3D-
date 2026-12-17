@@ -1,0 +1,57 @@
+.walk-controls {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  --walk-bottom: max(22px, env(safe-area-inset-bottom));
+}
+.walk-controls button, .walk-tools, .walk-stick {
+  pointer-events: auto;
+  touch-action: none;
+  border-radius: 60px;
+  color: var(--ivory);
+}
+.walk-tools, .walk-stick, .walk-jump {
+  position: absolute;
+  background: rgba(6, 15, 37, .76);
+  backdrop-filter: blur(12px);
+  border: 1px solid #ebc78369;
+  box-shadow: 0 6px 27px #05081a4d, inset 0 1px #fff2d722;
+}
+.walk-tools {
+  display: flex;
+  bottom: var(--walk-bottom);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px;
+  white-space: nowrap;
+}
+.walk-controls button {
+  cursor: pointer;
+  font: 500 13px var(--sans);
+  min-width: 46px;
+  min-height: 46px;
+  display: grid;
+  place-content: center;
+}
+.walk-tools button { background: none; border: none; padding: 0 12px; }
+.walk-controls button:hover { color: var(--champagne); }
+.walk-controls button[aria-pressed="true"], .walk-controls button:active {
+  background: linear-gradient(140deg, #fff2d7, #ebc783);
+  color: #482634;
+}
+.walk-controls button:focus-visible { outline: 2px solid var(--ivory); }
+.walk-controls svg { width: 21px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.walk-stick, .walk-controls .walk-jump { display: none; }
+@media (any-pointer: coarse) {
+  .walk-stick, .walk-controls .walk-jump { display: grid; place-items: center; bottom: var(--walk-bottom); }
+  .walk-stick { left: max(18px, env(safe-area-inset-left)); width: 116px; height: 116px; background: #0b19306b; }
+  .walk-stick span { width: 46px; height: 46px; background: #fff2d787; border: 1px solid #fff2d7cd; border-radius: 50%; }
+  .walk-jump { right: max(22px, env(safe-area-inset-right)); width: 68px; height: 68px; margin-bottom: 21px; }
+  .walk-jump svg { width: 28px; }
+}
+@media (any-pointer: coarse) and (max-width: 570px) {
+  .walk-tools { bottom: calc(var(--walk-bottom) + 132px); }
+}

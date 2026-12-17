@@ -1,4 +1,159 @@
-// STUB (lane K replaces): playable characters.
 import * as THREE from 'three';
-import type { Ctx, SceneModule } from '../types';
-export async function createCharacter(_ctx: Ctx): Promise<SceneModule> { return { name: 'character', object: new THREE.Group() }; }
+import type { Ctx, SceneModule, BusEvents } from '../types';
+import { animate, type Gait } from './animation';
+import { follow } from './camera';
+import { fallback } from './fallback';
+import { controls } from './input';
+import { locomotion } from './physics';
+import { fabrics } from './toon';
+import type { Character, ClipSlots, Rig } from './rig';
+
+export type { Character, ClipSlots } from './rig';
+
+function actor(ctx: Ctx, name: Character, fabricsShared: ReturnType<typeof fabrics>, signal: AbortSignal) {
+  const body = new THREE.Group();
+  body.name = name;
+  const clips: ClipSlots = {};
+  body.userData.clips = clips;
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(.81,.56),new THREE.ShaderMaterial({
+    transparent:true, depthWrite:false,
+    uniforms:{opacity:{value:.54}},
+    vertexShader:`varying vec2 point;
+      void main(){point=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:`varying vec2 point;uniform float opacity;
+      void main(){gl_FragColor=vec4(.009,.006,.022,opacity*(1.-smoothstep(.05,1.,dot(point,point))));}`,
+  }));
+  shadow.rotation.x = -Math.PI/2;
+  body.add(shadow);
+  function mount(rig: Rig) {
+    body.add(rig.root);
+    return animate(ctx,body,rig,clips,name === 'her' ? 0 : 1.81);
+  }
+  const original = fallback(ctx.quality.tier,name,fabricsShared);
+  let animator = mount(original);
+  const request = new AbortController();
+  const cancel = () => request.abort();
+  signal.addEventListener('abort',cancel,{once:true});
+  const timer = setTimeout(cancel,12000);
+  void import('./avatar').then(module => module.avatar(ctx.base,name,request.signal)).then(rig => {
+    if (!rig) return;
+    if (request.signal.aborted) { rig.dispose(); return; }
+    const replacement = mount(rig);
+    body.remove(original.root);
+    animator.dispose();
+    animator = replacement;
+  }).catch(() => {
+    if (!request.signal.aborted) console.warn(`Không tải được ${name}.vrm, dùng nhân vật có sẵn.`);
+  }).finally(() => {
+    clearTimeout(timer);
+    signal.removeEventListener('abort',cancel);
+  });
+  return { body,
+    update(dt: number, gait: Gait, target: THREE.Vector3, audible: boolean) {
+      const position = body.position;
+      const altitude = position.y - ctx.world.floorAt(position.x,position.z,position.y-.34,.1);
+      shadow.position.y = .014 - altitude;
+      shadow.material.uniforms.opacity.value = .54 / (1 + Math.max(0,altitude));
+      return animator.update(dt,gait,target,audible);
+    },
+    dispose() { animator.dispose(); shadow.geometry.dispose(); shadow.material.dispose(); },
+  };
+}
+
+export async function createCharacter(ctx: Ctx): Promise<SceneModule> {
+  const object = new THREE.Group();
+  object.name = 'character';
+  object.visible = false;
+  const { camera, world } = ctx;
+  const controller = new AbortController();
+  const shared = fabrics(ctx);
+  const actors = { her:actor(ctx,'her',shared,controller.signal), him:actor(ctx,'him',shared,controller.signal) };
+  object.add(actors.her.body,actors.him.body);
+  const position = new THREE.Vector3(), plaza = new THREE.Vector3(), tree = new THREE.Vector3();
+  const motion = locomotion(world,position), companion = locomotion(world,plaza);
+  const orbit = follow(ctx);
+  const player = { position, active:false, character:'her' as Character, yaw:Math.PI, velocity:motion.velocity,
+    anim:'idle', emote:null as Gait['emote'] };
+  const gait: Gait = { speed:0, vertical:0, turn:0, grounded:true, emote:null };
+  const idle: Gait = { ...gait };
+  const saved = { position:new THREE.Vector3(), quaternion:new THREE.Quaternion(), zoom:1, fov:40 };
+  let wavingUntil = 0;
+  function respawn() {
+    motion.spawn();
+    companion.spawn(camera.aspect < .85 ? .76 : 1.34,5.18);
+    player.yaw = Math.PI;
+    wavingUntil = 0;
+    orbit.reset();
+    orbit.update(0,position,player.yaw,false);
+  }
+  const input = controls(ctx.canvas,orbit,choice => { player.character = choice; },respawn,
+    () => { wavingUntil = ctx.uniforms.uTime.value + 1.72; });
+  function visible(active: boolean) {
+    if (active === player.active) return;
+    object.visible = player.active = active;
+    input.visible(active);
+    if (active) {
+      saved.position.copy(camera.position);
+      saved.quaternion.copy(camera.quaternion);
+      saved.zoom = camera.zoom;
+      saved.fov = camera.fov;
+      camera.zoom = 1;
+      camera.fov = 43;
+      shared.scan();
+      respawn();
+      ctx.player = player;
+    } else {
+      camera.position.copy(saved.position);
+      camera.quaternion.copy(saved.quaternion);
+      camera.zoom = saved.zoom;
+      camera.fov = saved.fov;
+      if (ctx.player === player) ctx.player = null;
+    }
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+  }
+  ctx.bus.addEventListener('mode:change',event => {
+    visible((event as CustomEvent<BusEvents['mode:change']>).detail.mode === 'walk');
+  },{signal:controller.signal});
+
+  function update(dt: number) {
+    if (!player.active) return;
+    const command = input.read();
+    const yaw = orbit.yaw();
+    const east = Math.sin(yaw)*command.forward - Math.cos(yaw)*command.right;
+    const north = Math.cos(yaw)*command.forward + Math.sin(yaw)*command.right;
+    const moving = Math.abs(east)+Math.abs(north) > .01;
+    const step = motion.advance(dt,east,north,command.jump);
+    if (step.jumped) ctx.emit('sound:sfx',{name:'jump'});
+    const difference = Math.atan2(east,north)-player.yaw;
+    const change = moving ? Math.atan2(Math.sin(difference),Math.cos(difference))*(1-Math.exp(-dt*14)) : command.turn*dt*2.7;
+    player.yaw += change;
+    gait.turn = change / Math.max(dt,.001);
+    gait.vertical = player.velocity.y;
+    gait.grounded = step.grounded;
+    gait.speed = step.speed;
+    if (moving || !step.grounded) wavingUntil = 0;
+    player.emote = gait.emote = ctx.uniforms.uTime.value < wavingUntil ? 'wave' : null;
+    const lead = actors[player.character], other = actors[player.character === 'her' ? 'him' : 'her'];
+    const distance = orbit.update(dt,position,player.yaw,moving);
+    lead.body.visible = distance > .33;
+    lead.body.position.copy(position);
+    lead.body.rotation.y = player.yaw;
+    const separation = plaza.distanceToSquared(position);
+    other.body.visible = separation > .39 && plaza.distanceToSquared(camera.position) > .42;
+    other.body.position.copy(plaza);
+    other.body.rotation.y = Math.atan2(position.x-plaza.x,position.z-plaza.z);
+    player.anim = lead.update(dt,gait,separation < 10 ? plaza : tree,true);
+    idle.emote = gait.emote && separation < 18 ? 'wave' : null;
+    if (other.body.visible) other.update(dt,idle,position,false);
+  }
+  return { name:'character',object,update,dispose() {
+    visible(false);
+    controller.abort();
+    input.dispose();
+    actors.her.dispose();
+    actors.him.dispose();
+    shared.dispose();
+    object.removeFromParent();
+  } };
+}
