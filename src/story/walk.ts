@@ -45,11 +45,12 @@ export function nearbyPhoto(ctx: Ctx) {
   return { nearest, open };
 }
 
-export function roomPresence(ctx: Ctx, label: HTMLElement, signal: AbortSignal) {
+export function roomPresence(ctx: Ctx, label: HTMLElement, signal: AbortSignal, onWrong: () => void) {
   const dot = document.querySelector<HTMLElement>('.net-presence .net-dot');
   if (!dot) return;
   let together = false;
   function update() {
+    if (dot?.dataset.state === 'wrong') onWrong();
     const connected = dot?.dataset.state === 'connected';
     if (!connected) together = false;
     label.hidden = !connected;

@@ -1,0 +1,79 @@
+<style>
+  :root { --parcel: url(data:image/webp;base64,%PARCEL%); }
+  #gs-postcard {
+    position: fixed; z-index: 100; inset: 0;
+    display: flex; align-items: center; justify-content: center; flex-direction: column;
+    gap: 3svh; text-align: center; color: #fff2d7; background: #071328; isolation: isolate;
+    font: 600 clamp(23px, min(5.5vw, 7.4svh), 54px)/1.26 Georgia, serif;
+    text-shadow: 0 3px 6px #020614, 0 1px 18px #f7bb6e70;
+  }
+  #gs-postcard::before {
+    content: ''; position: absolute; inset: -8px; z-index: -1;
+    background: url(data:image/webp;base64,%SNOW%) center / 100% 100%;
+    filter: blur(3px); opacity: .86;
+  }
+  #gs-postcard em { color: #f6d699; }
+  #gs-postcard figure {
+    position: relative; margin: 0; width: min(56vw,62svh,400px); aspect-ratio: 400/239;
+    background: var(--parcel) center / 100% 100%; transform: rotate(-4deg);
+    box-shadow: 1px 6px 8px -4px #080506db, 6px 28px 42px -6px #000b;
+  }
+  #gs-postcard figure svg { position: absolute; inset: 60% 43% auto; width: 14%; }
+  #gs-postcard [role=progressbar] {
+    position: relative; display: grid; place-items: center; width: clamp(68px,17svh,92px);
+    aspect-ratio: 1; border-radius: 50%; background: #06142e; color: #ebc783;
+    font: 500 14px/1.5 system-ui,sans-serif; font-variant-numeric: tabular-nums;
+  }
+  #gs-postcard [role=progressbar] svg { position: absolute; inset: 0; width: 100%; }
+  #gs-postcard small { display: none; }
+  @media (orientation:portrait) {
+    #gs-postcard { font-size: clamp(26px,9vw,48px); gap: 5svh; }
+    #gs-postcard em { display: block; }
+    #gs-postcard figure { width: min(80vw,54svh,400px); }
+    #gs-postcard small { display: block; font-size: 1.2rem; }
+    #gs-postcard::before { background-size: auto 100%; }
+  }
+</style>
+<section id="gs-postcard" aria-label="Đang mở thiệp">
+  <div>Giáng sinh <em>của hai ta</em></div>
+  <figure aria-label="Phong bì Giáng sinh">
+    <svg viewBox="0 0 40 40" fill="#f6d699" aria-hidden="true"><path d="M20 8Q21 19 30 20Q21 21 20 32Q19 21 10 20Q19 19 20 8"/></svg>
+  </figure>
+  <div role="progressbar" aria-label="Đang tải thiệp">
+    <svg viewBox="0 0 80 80" fill="none" stroke="currentColor" aria-hidden="true">
+      <circle cx="40" cy="40" r="38" stroke-dasharray="1 4"/>
+      <circle cx="40" cy="40" r="34" stroke-opacity=".3"/>
+      <circle cx="40" cy="40" r="34" stroke-width="2.5" stroke-linecap="round" pathLength="1" transform="rotate(-90 40 40)" stroke-dasharray="1" stroke-dashoffset="1"/>
+    </svg>
+    <span></span>
+  </div>
+  <small>Xoay ngang điện thoại</small>
+</section>
+<script>
+(() => {
+  const card = document.querySelector('#gs-postcard');
+  try {
+    const key = (%VISIT_KEY%)(new URL(location.href));
+    if (JSON.parse(localStorage.getItem(key))?.opened === true) card.firstElementChild.textContent = 'Chào mừng trở lại';
+  } catch {}
+  const paths = new Set(Array.from(document.querySelectorAll('script[src],link[rel=modulepreload],link[rel=stylesheet]'), el => el.src || el.href));
+  const total = paths.size + 1;
+  const meter = card.querySelector('[role=progressbar]');
+  meter.setAttribute('aria-valuemax', total);
+  function tick() {
+    const done = total - paths.size;
+    meter.setAttribute('aria-valuenow', done);
+    meter.querySelector('circle:last-child').style.strokeDashoffset = 1 - done / (total * 4);
+    meter.querySelector('span').textContent = done + '/' + total;
+  }
+  tick();
+  if ('PerformanceObserver' in window) {
+    const observer = new PerformanceObserver(list => {
+      for (const entry of list.getEntries()) if (!(entry.responseStatus >= 400)) paths.delete(entry.name);
+      tick();
+    });
+    card.addEventListener('handoff', () => observer.disconnect(), { once: true });
+    observer.observe({ type: 'resource', buffered: true });
+  }
+})();
+</script>

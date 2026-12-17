@@ -1,0 +1,29 @@
+Chrome "159.0.8154.107"
+cold-3g {"online":true,"html":1744,"dom":1747,"fcp":1836,"ttfb":1502,"story":0,"ready":0}
+early requests []
+3g-progress "2/15"
+after-unthrottle {"online":true,"html":1744,"dom":1747,"fcp":1836,"ttfb":1502,"story":3781,"ready":0,"bytes":"3361415","phase":"intro"}
+priorities [["index-CxHWJ2ft.js","High"],["index-C6l8TpaZ.css","High"],["config.json","High"],["config.json","High"],["seal.webp","High"],["envelope.webp","High"]]
+under-2s-from-navigation true
+safari {"online":true,"html":2,"dom":19,"fcp":64,"ttfb":2,"story":139,"ready":3497,"bytes":"17944620","status":"solo","phase":"intro"}
+welcome {"online":true,"html":9,"dom":82,"fcp":128,"ttfb":6,"story":194,"ready":2794,"bytes":"15482808","status":"solo","phase":"intro","sw":true,"assets":31,"fromWorker":31}
+offline probe "net::ERR_INTERNET_DISCONNECTED"
+offline {"online":false,"html":8,"dom":1776,"fcp":1796,"ttfb":5,"story":1886,"ready":5331,"bytes":"15482808","status":"solo","phase":"intro","sw":true,"assets":31,"fromWorker":31}
+cached return {"paths":276,"fonts":10}
+optional safari ["/characters/vrm/her.vrm:404","/characters/vrm/him.vrm:404","/characters/vrm/him.vrm:503","/characters/vrm/her.vrm:503"]
+messenger {"online":true,"html":3,"dom":17,"fcp":48,"ttfb":2,"story":130,"ready":2383,"bytes":"18072410","status":"solo","phase":"explore","completeLink":true,"manual":false}
+optional messenger ["/characters/vrm/her.vrm:404","/characters/vrm/him.vrm:404"]
+zalo {"online":true,"html":3,"dom":19,"fcp":60,"ttfb":2,"story":146,"ready":2116,"bytes":"15778352","status":"solo","screen":"fullscreen","phase":"explore","completeLink":true,"manual":false}
+optional zalo ["/characters/vrm/him.vrm:404","/characters/vrm/her.vrm:404"]
+instagram {"online":true,"html":2,"dom":24,"fcp":60,"ttfb":2,"story":164,"ready":1995,"bytes":"17944620","status":"solo","phase":"explore","completeLink":true,"manual":true}
+optional instagram ["/characters/vrm/her.vrm:404","/characters/vrm/him.vrm:404"]
+installed {"online":true,"html":3,"dom":35,"fcp":72,"ttfb":2,"story":130,"ready":1829,"bytes":"15778352","status":"solo","phase":"intro"}
+battery {"online":true,"html":150,"dom":241,"fcp":292,"ttfb":149,"story":387,"ready":2783,"bytes":"17944620","status":"solo","phase":"intro"}
+optional battery ["/characters/vrm/him.vrm:404","/characters/vrm/her.vrm:404"]
+wrong {"online":true,"html":3,"dom":52,"fcp":96,"ttfb":3,"story":178,"ready":7459,"bytes":"16167077","status":"wrong","phase":"intro"}
+optional wrong ["/characters/vrm/her.vrm:404","/characters/vrm/him.vrm:404"]
+expired {"online":true,"html":4,"dom":64,"fcp":104,"ttfb":4,"story":185,"ready":5603,"bytes":"16650389","status":"wrong","phase":"intro"}
+optional expired ["/characters/vrm/her.vrm:404","/characters/vrm/him.vrm:404"]
+desktop {"online":true,"html":4,"dom":63,"fcp":236,"ttfb":3,"story":150,"ready":4876,"bytes":"18086490","phase":"intro"}
+optional desktop ["/characters/vrm/her.vrm:404","/characters/vrm/him.vrm:404"]
+Proof OK

@@ -12,9 +12,21 @@ export function payload(entries: Resource[]) {
 }
 
 export function watchLoad(meter: HTMLElement) {
+  const postcard = document.querySelector('#gs-postcard');
+  const initial = postcard ? .25 : 0;
+  if (postcard) {
+    postcard.dispatchEvent(new Event('handoff'));
+    const sheet = document.querySelector<HTMLLinkElement>('link[rel="stylesheet"][media="print"]');
+    if (!sheet || sheet.sheet) postcard.remove();
+    else {
+      sheet.addEventListener('load', () => postcard.remove(), { once: true });
+      sheet.addEventListener('error', () => postcard.remove(), { once: true });
+    }
+  }
   let bytes = 0;
   const value = meter.querySelector('span')!;
   const arc = meter.querySelector<SVGCircleElement>('.gs-fill')!;
+  arc.style.strokeDashoffset = String(1 - initial);
   function count(entries: PerformanceEntry[]) {
     bytes += payload(entries as PerformanceResourceTiming[]);
     if (!bytes) return;
@@ -25,7 +37,7 @@ export function watchLoad(meter: HTMLElement) {
   function advance(event: Event) {
     const { done, total } = (event as CustomEvent<{ done: number; total: number }>).detail;
     if (!(total > 0)) return;
-    arc.style.strokeDashoffset = String(1 - done / (total + 1));
+    arc.style.strokeDashoffset = String((1 - initial) * (1 - done / (total + 1)));
     meter.setAttribute('aria-valuemax', String(total + 1));
     meter.setAttribute('aria-valuenow', String(done));
   }
