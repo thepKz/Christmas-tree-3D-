@@ -79,5 +79,5 @@ function pack(name) {
   writeFileSync('public/wardrobe/'+name+'.glb',glb);
   console.log(name,triangles,'tris',glb.length,'bytes');
 }
-for (const who of ['her','him']) for (const style of ['winter','snow','star','lantern']) pack(who+'-'+style);
-for (const name of ['ice','gold','silk','halo','crown','berry','mist','muffs']) pack(name);
+for (const who of ['her','him']) for (const style of ['winter','snow','star','lantern','wool']) pack(who+'-'+style);
+for (const name of ['ice','gold','silk','halo','crown','berry','mist','muffs','rose','glasses']) pack(name);

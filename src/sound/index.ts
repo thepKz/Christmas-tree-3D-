@@ -1,4 +1,4 @@
-import { Group } from 'three';
+import { Group, type Vector3 } from 'three';
 import type { BusEvents, Ctx, SceneModule } from '../types';
 import type { VfxCue } from '../vfx/cue';
 import { performanceFor, type Phase } from './performance';
@@ -18,6 +18,20 @@ export async function createSound(ctx: Ctx): Promise<SceneModule> {
   let inside = false, wings = false;
   let touch: BusEvents['tree:touch'] | undefined;
   let video: number | undefined;
+  let projecting = false;
+  let film: HTMLVideoElement | undefined;
+  let pocket: HTMLElement | null = null;
+
+  function playback() {
+    player?.video(video !== undefined && (!projecting || !!film), projecting);
+  }
+
+  function closeVideo() {
+    video = undefined;
+    film = undefined;
+    projecting = false;
+    playback();
+  }
 
   async function load() {
     const response = await fetch(`${ctx.base}sound/winter.mp3`, { signal });
@@ -34,7 +48,7 @@ export async function createSound(ctx: Ctx): Promise<SceneModule> {
       if (signal.aborted) return;
       player = performanceFor(ctx, context, bank, muted);
       timer = window.setInterval(player.schedule, 40);
-      player.video(video !== undefined);
+      playback();
       player.enter(phase);
       if (inside) player.interior(true);
       if (wings) player.glide(true);
@@ -68,9 +82,9 @@ export async function createSound(ctx: Ctx): Promise<SceneModule> {
     phase = next;
     if (phase === 'reveal') unlock();
     if (phase === 'intro') {
-      video = undefined;
+      closeVideo();
+      pocket = null;
       inside = wings = false;
-      player?.video(false);
     }
     player?.enter(phase);
   }
@@ -85,8 +99,8 @@ export async function createSound(ctx: Ctx): Promise<SceneModule> {
     } else unlock();
   }, { signal });
 
-  function on<Name extends keyof BusEvents>(name: Name, handle: (detail: BusEvents[Name]) => void) {
-    ctx.bus.addEventListener(name, event => handle((event as CustomEvent<BusEvents[Name]>).detail), { signal });
+  function on<Name extends keyof BusEvents>(name: Name, handle: (detail: BusEvents[Name], event: Event) => void) {
+    ctx.bus.addEventListener(name, event => handle((event as CustomEvent<BusEvents[Name]>).detail, event), { signal });
   }
   on('story:phase', detail => enter(detail.phase));
   on('finale:heart', () => enter('finale'));
@@ -102,25 +116,51 @@ export async function createSound(ctx: Ctx): Promise<SceneModule> {
     touch = undefined;
     player?.ornament(detail.object, detail.pitch);
   });
-  on('memory:open', ({ index }) => {
+  on('memory:open', ({ index, object }) => {
     video = ctx.config.memories[index]?.type === 'video' ? index : undefined;
-    player?.video(video !== undefined);
+    projecting = video !== undefined && object?.name === 'attic-cinema';
+    film = undefined;
+    playback();
   });
   on('memory:close', ({ index }) => {
-    if (video !== index) return;
-    video = undefined;
-    player?.video(false);
+    if (video === index) closeVideo();
   });
+  document.addEventListener('playing', event => {
+    const target = event.target;
+    if (!projecting || !(target instanceof HTMLVideoElement) || !target.closest('.memories-view[data-projecting]')) return;
+    film = target;
+    playback();
+  }, { capture: true, signal });
+  for (const type of ['waiting', 'seeking', 'pause', 'ended', 'error', 'emptied']) {
+    document.addEventListener(type, event => {
+      if (event.target !== film) return;
+      film = undefined;
+      playback();
+    }, { capture: true, signal });
+  }
   on('sound:mute', detail => {
     muted = detail.muted;
     if (!muted) unlock();
     player?.mute(muted);
   });
-  on('sound:sfx', ({ name }) => player?.cue(name));
+  on('sound:sfx', ({ name, position }: BusEvents['sound:sfx'] & { position?: Vector3 }, event) => {
+    if (name === 'santa') pocket = document.querySelector?.('.noel-pocket');
+    if (!player) return;
+    if (name === 'sleigh-bells') event.preventDefault();
+    if (name === 'carol' && position) player.carol(position);
+    else player.cue(name);
+  });
+  ctx.bus.addEventListener('inventory:add', event => {
+    if ((event as CustomEvent).detail?.id !== 'santa-moonlight') return;
+    pocket = null;
+    player?.cue('gift');
+  }, { signal });
 
   function doorway(value: boolean) {
     if (inside === value) return;
     inside = value;
+    pocket = null;
+    if (!inside && projecting) closeVideo();
     wings = false;
     player?.interior(inside);
     player?.cue('door');
@@ -137,6 +177,7 @@ export async function createSound(ctx: Ctx): Promise<SceneModule> {
   }, { signal });
   on('mode:change', ({ mode }) => {
     if (mode === 'walk') return;
+    pocket = null;
     wings = false;
     player?.glide(false);
     doorway(false);
@@ -147,7 +188,15 @@ export async function createSound(ctx: Ctx): Promise<SceneModule> {
     else if (cue.kind === 'door' || cue.kind === 'hug') player?.cue(cue.kind);
   }, { signal });
   ctx.bus.addEventListener('net:emote', event => {
-    if ((event as CustomEvent).detail.emote === 'hug') player?.cue('hug');
+    const { emote } = (event as CustomEvent).detail;
+    if (emote === 'hug' || emote === 'dance') player?.cue(emote);
+  }, { signal });
+  ctx.bus.addEventListener('social:pair', event => {
+    const pair = (event as CustomEvent).detail;
+    if (pair?.active && (pair.kind === 'dance' || pair.kind === 'hug')) player?.cue(pair.kind);
+  }, { signal });
+  document.addEventListener('click', event => {
+    if (event.target instanceof Element && event.target.closest('.noel-talk[open] .noel-next')) player?.cue('dialogue');
   }, { signal });
   document.addEventListener('click', event => {
     if (event.target instanceof Element && event.target.closest('.walk-controls button:not(.walk-jump), button.qs-icon, button.ui-tab')) {
@@ -157,7 +206,13 @@ export async function createSound(ctx: Ctx): Promise<SceneModule> {
 
   return {
     name: 'sound', object,
-    update: () => player?.update(),
+    update() {
+      if (pocket && !pocket.hidden) {
+        pocket = null;
+        player?.cue('gift');
+      }
+      player?.update();
+    },
     dispose() {
       controller.abort();
       clearInterval(timer);

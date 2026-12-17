@@ -27,15 +27,19 @@ export function stage(ctx: Ctx) {
   object.add(body, shadow, key);
   orbit.reset();
   let actor: ReturnType<typeof animate> | undefined;
-  let jump = false, spinning = false, close = false, faceHeight = 1.44;
+  let jump = false, spinning = false, close = false;
+  let stature = 1.7, faceHeight = 1.44, portraitFov = 12;
   const oldFov = camera.fov, oldZoom = camera.zoom, oldReveal = ctx.uniforms.uReveal.value;
   return {
     object, body,
     mount(rig: VrmRig) {
       actor?.dispose();
-      tuneMToon(rig.root);
+      tuneMToon(rig.root, rig.character);
       body.add(rig.root);
-      faceHeight = rig.bones.head.getWorldPosition(gaze).y - body.position.y + .085;
+      stature = rig.stature;
+      const head = rig.bones.head.getWorldPosition(gaze).y - body.position.y;
+      faceHeight = head + Math.min(.12, (stature - head) * .34);
+      portraitFov = Math.min(11.5, Math.max(10, (stature - faceHeight) * 46));
       actor = animate(ctx, body, rig, {}, 0);
       body.rotation.y = 0;
     },
@@ -54,10 +58,10 @@ export function stage(ctx: Ctx) {
       ctx.uniforms.uReveal.value = 1;
       pivot.copy(body.position).y += close ? .31 : -.12 - altitude * .55;
       orbit.update(dt, pivot, Math.PI, false);
-      pivot.y = body.position.y + (close ? faceHeight : .77 - altitude * .55);
+      pivot.y = body.position.y + (close ? faceHeight : stature * .5 - .045 - altitude * .55);
       camera.lookAt(pivot);
       camera.updateMatrixWorld();
-      const fov = (close ? 13 : 42) / Math.min(1, Math.max(.58, camera.aspect));
+      const fov = (close ? portraitFov : 45) / Math.min(1, Math.max(.58, camera.aspect));
       if (camera.fov !== fov || camera.zoom !== 1) {
         camera.fov = fov;
         camera.zoom = 1;

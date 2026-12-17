@@ -56,14 +56,16 @@ body > .wardrobe-trigger, body:has(.qs-bar:not([hidden])) .wardrobe-trigger {
 .wardrobe-scroll { padding: 13px 6px; margin: 0 -6px; overflow: auto; overscroll-behavior: contain; scrollbar-color: #ebc78380 transparent; }
 .wardrobe-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
 .wardrobe-grid + .wardrobe-grid { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--edge); }
-[data-category=head] .wardrobe-grid, [data-category=dye] .wardrobe-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
-[data-category=head] .wardrobe-grid:first-child { grid-template-columns: repeat(4,minmax(0,1fr)); }
+[data-category=outfit] .wardrobe-grid, [data-category=head] .wardrobe-grid, [data-category=dye] .wardrobe-grid {
+  grid-template-columns: repeat(3,minmax(0,1fr));
+}
 .wardrobe-grid button {
   padding: 8px 8px 13px;
   position: relative;
   font-size: .94rem;
   text-wrap: balance;
 }
+.wardrobe-grid .ui-card:enabled::before { right: 6px; top: 0; width: 26px; height: 26px; }
 .wardrobe-grid .ui-card[aria-pressed=true] { background: radial-gradient(ellipse at 50% 36%,#954358,#4b1028); }
 .wardrobe-grid .ui-card[aria-pressed=true]::after {
   content: '';
@@ -104,6 +106,10 @@ body > .wardrobe-trigger, body:has(.qs-bar:not([hidden])) .wardrobe-trigger {
   .wardrobe nav button:hover, .wardrobe header button:hover { color: white; }
   .wardrobe .wardrobe-apply:enabled:hover { color: var(--gold); box-shadow: var(--winter-glow); }
 }
+@media (min-height: 571px) and (min-width: 891px) {
+  .wardrobe-scroll[data-category=head] { padding-block: 9px; }
+  [data-category=head] :is(img,b) { height: clamp(54px,calc(29dvh - 139px),83px); }
+}
 @media (max-height: 570px) and (orientation:landscape), (max-width: 890px) {
   .wardrobe.ui-panel { width: 100vw; height: 100dvh; --edge-size: 18px; padding: 9px; }
   .wardrobe[open] { grid-template-columns: 40% 60%; }
@@ -113,13 +119,23 @@ body > .wardrobe-trigger, body:has(.qs-bar:not([hidden])) .wardrobe-trigger {
   .wardrobe .ui-tab { padding: 4px 11px; }
   .wardrobe button { font-size: .9rem; }
   .wardrobe-scroll { padding: 8px 6px; }
-  .wardrobe-grid { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; }
+  .wardrobe-grid { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 6px; }
+  [data-category=outfit] .wardrobe-grid { grid-template-columns: repeat(5,minmax(0,1fr)); }
+  [data-category=head] .wardrobe-grid:first-child { grid-template-columns: repeat(6,minmax(0,1fr)); }
+  .wardrobe-grid button.ui-card { font-size: .83rem; line-height: 1.36; }
+  .wardrobe-grid .ui-card[aria-pressed=true]::after { top: 9px; right: 8px; width: 8px; height: 5px; }
   .wardrobe-grid button { padding: 5px 3px 8px; border-image-width: 15px; }
   .wardrobe-grid img, .wardrobe-grid b { height: clamp(56px,27dvh,128px); }
-  [data-category=head] :is(img,b) { height: clamp(38px,calc(50dvh - 154px),95px); }
+  .wardrobe-scroll[data-category=head] { padding-block: 6px; }
+  [data-category=head] button.ui-card { padding-block: 4px 6px; }
+  [data-category=head] :is(img,b) { height: clamp(34px,calc(50dvh - 152px),95px); }
+  [data-category=head] b svg { width: 34px; }
   .wardrobe-grid + .wardrobe-grid { margin-top: 8px; padding-top: 0; border: 0; }
   .wardrobe-grid i { width: 34px; height: 34px; margin: 6px auto; }
   .wardrobe footer { padding-top: 6px; }
+}
+@media (max-width: 640px) and (orientation:landscape) {
+  [data-category=outfit] .wardrobe-grid, [data-category=head] .wardrobe-grid:first-child { grid-template-columns: repeat(3,minmax(0,1fr)); }
 }
 @media (orientation:portrait) and (max-width: 890px) {
   .wardrobe[open] { grid-template-columns: 100%; grid-template-rows: 40% 60%; }

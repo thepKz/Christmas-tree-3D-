@@ -1,9 +1,11 @@
 from pathlib import Path
+import sys
 from PIL import Image, ImageDraw, ImageFont
 
 lane = Path(__file__).parent
-source = lane.parents[1]/'assets-src/S-char-body/r7'
-output = lane/'renders/round7'
+revision = 8 if '--round8' in sys.argv else 7
+source = lane.parents[1]/f'assets-src/S-char-body/r{revision}'
+output = lane/f'renders/round{revision}'
 output.mkdir(exist_ok=True,parents=True)
 navy, foil, ink = '#18243a', '#f7d699', '#dde9fb'
 roles = {'her':'Em','him':'Anh'}
@@ -63,7 +65,11 @@ def comparison(who):
     ref = Image.open(lane.parent/'review'/f'ref-{who}.jpg').convert('RGB')
     sheet.paste(ref.resize((800,800),Image.Resampling.LANCZOS),(38,161))
     text(sheet,(438,1100),'Chân dung 0°',38,foil,True)
-    face = still(who,'face0').resize((800,800),Image.Resampling.LANCZOS)
+    face = still(who,'face0')
+    if revision == 8 and who == 'him':
+        inset = round(face.width*(1-.339/.39)/2)
+        face = face.crop((inset,inset,face.width-inset,face.height-inset))
+    face = face.resize((800,800),Image.Resampling.LANCZOS)
     sheet.paste(face,(38,1210),face)
     save(sheet,who+'-compare')
 
@@ -80,6 +86,22 @@ def poses():
 
 
 def closeups():
+    if revision == 8:
+        for who in roles:
+            sheet = Image.new('RGB',(3840,1640),'#d4dae6')
+            for index,angle in enumerate([0,30,90,-90,180]):
+                text(sheet,(384+768*index,45),str(angle)+'°',38,navy,True)
+                for row,prefix in enumerate(['','low-']):
+                    face = still(prefix+who,'face'+str(angle)).resize((768,768),Image.Resampling.LANCZOS)
+                    sheet.paste(face,(768*index,86+768*row),face)
+            save(sheet,who+'-turns')
+        sheet = Image.new('RGB',(2880,1250),'#d4dae6')
+        for index,(prefix,angle) in enumerate([('',0),('',180),('low-',0),('low-',180)]):
+            text(sheet,(360+720*index,45),('LOD1' if prefix else 'LOD0')+'   /   '+str(angle)+'°',36,navy,True)
+            ends = still(prefix+'her','ends'+str(angle))
+            sheet.paste(ends,(720*index,90),ends)
+        save(sheet,'her-ends')
+        return
     sheet = Image.new('RGB',(3200,2220),navy)
     for index,angle in enumerate([0,30,90]):
         text(sheet,(540+1060*index,60),str(angle)+'°',40,foil,True)

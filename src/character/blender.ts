@@ -59,6 +59,7 @@ function expressions(parts: THREE.SkinnedMesh[], value: THREE.Vector4) {
     for (const name of ['blinkLeft','blinkRight']) if (name in keys) weights[keys[name]] = value.z;
     if ('smile' in keys) weights[keys.smile] = .19+.39*value.w;
     if ('A' in keys) weights[keys.A] = .48*value.w;
+    if ('shy' in keys) weights[keys.shy] = .28*value.w*(1-value.z);
   }
 }
 
@@ -168,7 +169,7 @@ export async function blender(path: string, contract: Contract, shop: Shop, sign
       }
     }
     mounted = true;
-    return {root,bones,baked,expression:toon.expression,dispose,update() {
+    return {root,bones,baked,expression:toon.expression,parting:toon.fill.uniforms.parting,dispose,update() {
       const look = toon.expression;
       left.rotation.set(-look.y*.38,look.x*.47,0);
       right.rotation.copy(left.rotation);

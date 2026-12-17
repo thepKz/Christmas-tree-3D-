@@ -126,9 +126,9 @@ export function createCamera({ camera, canvas, uniforms }: Ctx, reduced: MediaQu
       shot = undefined;
       controls.enabled = false;
     },
-    finale() {
+    finale(journey: boolean) {
       const distance = Math.max(18, camera.position.distanceTo(center) + 2);
-      dolly(new Vector3(0, 5.7, distance), new Vector3(0, 3.5, 0), 5.6);
+      dolly(new Vector3(0, 5.7, distance), new Vector3(0, journey ? 5.6 : 3.5, 0), 5.6);
     },
     update(dt: number) {
       if (shot) shot();

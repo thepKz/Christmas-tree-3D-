@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { Ctx, SceneModule, BusEvents } from '../types';
 import { animate, type Gait } from './animation';
 import { follow } from './camera';
+import { moments } from './moments';
 import { fallback } from './fallback';
 import { controls } from './input';
 import { locomotion } from './physics';
@@ -27,7 +28,11 @@ function actor(ctx: Ctx, name: Character, fabricsShared: ReturnType<typeof fabri
   }));
   shadow.rotation.x = -Math.PI/2;
   body.add(shadow);
+  let current: Rig, eyeLine = 1.45;
   function mount(rig: Rig) {
+    current = rig;
+    const eye = rig.root.getObjectByName('leftEye');
+    if (eye) eyeLine = eye.getWorldPosition(new THREE.Vector3()).y;
     body.add(rig.root);
     return animate(ctx,body,rig,clips,name === 'her' ? 0 : 1.81);
   }
@@ -55,8 +60,13 @@ function actor(ctx: Ctx, name: Character, fabricsShared: ReturnType<typeof fabri
     clearTimeout(timer);
     signal.removeEventListener('abort',cancel);
   });
-  return { body,
+  return { body, get bones() { return current.bones; }, get eyeLine() { return eyeLine; },
+    relight(weight: number) {
+      if (current.parting) current.parting.value = weight;
+      if (current.baked) current.update(0);
+    },
     update(dt: number, gait: Gait, target: THREE.Vector3, audible: boolean) {
+      if (current.parting) current.parting.value = 0;
       const position = body.position;
       const altitude = position.y - ctx.world.floorAt(position.x,position.z,position.y-.34,.1);
       shadow.position.y = .014 - altitude;
@@ -85,6 +95,7 @@ export async function createCharacter(ctx: Ctx): Promise<SceneModule> {
   const attention = new THREE.Vector3();
   const motion = locomotion(world,position), companion = locomotion(world,plaza);
   const orbit = follow(ctx);
+  const director = moments(ctx,object,actors,controller.signal);
   const player = { position, active:false, character:'her' as Character, yaw:Math.PI, velocity:motion.velocity,
     anim:'idle', emote:null as Gait['emote'] };
   const gait: Gait = { speed:0, vertical:0, turn:0, grounded:true, emote:null };
@@ -96,6 +107,7 @@ export async function createCharacter(ctx: Ctx): Promise<SceneModule> {
     companion.spawn(camera.aspect < .85 ? .69 : .94,6.04);
     player.yaw = Math.PI;
     wavingUntil = 0;
+    director.reset();
     orbit.reset();
     orbit.update(0,position,player.yaw,false);
   }
@@ -116,6 +128,7 @@ export async function createCharacter(ctx: Ctx): Promise<SceneModule> {
       respawn();
       ctx.player = player;
     } else {
+      director.reset();
       camera.position.copy(saved.position);
       camera.quaternion.copy(saved.quaternion);
       camera.zoom = saved.zoom;
@@ -148,7 +161,8 @@ export async function createCharacter(ctx: Ctx): Promise<SceneModule> {
     if (moving || !step.grounded) wavingUntil = 0;
     player.emote = gait.emote = ctx.uniforms.uTime.value < wavingUntil ? 'wave' : null;
     const lead = actors[player.character], other = actors[player.character === 'her' ? 'him' : 'her'];
-    const distance = orbit.update(dt,position,player.yaw,moving);
+    const distance = orbit.update(dt,position,player.yaw,moving || !step.grounded || command.jump,lead.eyeLine,director.active());
+    director.stage(dt,player.character,distance,orbit.interrupted());
     lead.body.visible = distance > .33;
     lead.body.position.copy(position);
     lead.body.rotation.y = player.yaw;

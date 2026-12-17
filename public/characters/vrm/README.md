@@ -3,7 +3,7 @@
 ## Xem trước trên máy
 
 1. Mở trang với `?vrm`, hoặc chọn **Thử VRM** trong bảng `?debug=perf`. Nếu đường dẫn đã có `?`, thêm `&vrm` trước phần `#` và giữ nguyên phần còn lại.
-2. Kéo tệp `.vrm` vào cảnh hoặc bấm **Chọn tệp VRM**. Tệp chỉ được đọc trên thiết bị, không tải lên máy chủ. Có thể thả tệp mới để thay người đang xem. Tên `him.vrm` cho chiều cao 1,75 m, các tên khác là 1,60 m.
+2. Kéo tệp `.vrm` vào cảnh hoặc bấm **Chọn tệp VRM**. Tệp chỉ được đọc trên thiết bị, không tải lên máy chủ. Có thể thả tệp mới để thay người đang xem. Dùng tên `him.vrm` cho Anh (1,80 m), `her.vrm` cho Em (1,70 m). Phòng thử mặc định chọn Em.
 3. Chọn đứng, đi bộ hoặc chạy. Thử nút nhảy, chớp mắt và lần lượt chọn mỉm cười, ngạc nhiên, ngượng. Dùng nút xoay và cận mặt để xem tóc, vai, cổ áo và ánh mắt. Nút máy ảnh lưu khung cảnh PNG không kèm thanh công cụ. Bấm nút đóng để trở về món quà.
 4. Nếu thấy **Cần giảm tải**, bản thử vẫn mở nhưng bản chơi sẽ dùng nhân vật dự phòng. Kiểm tra lại số tam giác và lượt vẽ sau khi xuất.
 

@@ -4,8 +4,8 @@ Thân, trang phục, tóc và phụ kiện. Mặt và cổ riêng của lane T. 
 
 | Tệp | Tam giác thân | Byte | Kèm tam giác mặt T khi kiểm |
 | --- | ---: | ---: | ---: |
-| him.glb | 21176 | 1104196 | 25804 |
-| him_lod1.glb | 9896 | 827856 | 11844 |
+| him.glb | 21176 | 1108780 | 25804 |
+| him_lod1.glb | 9896 | 830140 | 11844 |
 
 ## Rig và nạp
 
@@ -26,8 +26,10 @@ Chạy Idle_01 ở trạng thái đứng yên để thả lỏng tay và dồn t
 - _SURFACE.xy = nhóm và độ dày nét: 0 vải, 1 da thuộc, 2 vàng, 4 tóc, 6 đá và sao, 7 len. _OUTLINE = pháp tuyến mượt không gian model. Three.js trả các thuộc tính phụ bằng chữ thường. Đá và sao dùng nhánh phát sáng của shader, không mặc định sáng HDR trong PBR.
 - mask.webp tuyến tính: R = ô atlas (0 dạ, 1/3 len, 2/3 tóc, 1 hạt mịn), G = độ nhám gợi ý. **B = mask phản sáng tóc** từ 0 đến 1 theo UV0 trong ô dưới trái, 0 ngoài ô. Dải quanh V cục bộ 0,32 đã có trong albedo. Không cộng dải lần hai. ramp.webp sRGB: 128 cột tối tới sáng, 8 hàng theo nhóm. Hai tệp rời tùy chọn, không tự động gắn vào PBR.
 
-## Tóc và khớp vòng 7
+## Tóc và khớp vòng 8
 
 Tóc đen ánh tím xám: 8916 tam giác, LOD1 có 3476. Hai chuỗi hair_side_left và hair_side_right độc lập với tóc sau, có sẵn chuyển động trong cả 17 clip. Thân, mặt và trang phục dùng chung toàn bộ khớp trong skeleton.json. Xuất lại cùng phiên bản để không lệch bind và đường cắt.
 
-Nguồn dựng: tools/blender/characters/. Quy trình và giới hạn: lanes/S-char-body/result7.md.
+Vòng 8 dùng mái lệch nhiều lớp, lọn hất ở đỉnh và hai bên, tóc mai phủ tai và gáy tỉa. Không đổi chiều cao hay đường cắt trang phục vòng 7.
+
+Nguồn dựng: tools/blender/characters/. Quy trình và giới hạn: lanes/S-char-body/result8.md.

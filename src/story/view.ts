@@ -103,7 +103,10 @@ export function mountStory() {
         </article>
       </div>
       <button class="gs-skip gs-secondary">Xem trọn lá thư</button>
-      <button class="gs-wish gs-action" hidden><span></span> ${star}</button>
+      <div class="gs-letter-actions" hidden>
+        <button class="gs-continue gs-secondary">Dạo làng</button>
+        <button class="gs-wish gs-action" hidden><span></span> ${star}</button>
+      </div>
     </section>
     <section class="gs-finale" inert>
       ${motes}

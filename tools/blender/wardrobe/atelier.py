@@ -97,7 +97,7 @@ def bake(name):
         who, texture = name.split('-')
         model = outfit(who,texture)
     else:
-        texture = 'plume' if pair or name in ('halo','crown') else 'winter'
+        texture = 'plume' if pair or name in ('halo','crown','glasses') else 'wool' if name=='rose' else 'winter'
         model = wing(name) if pair else accessory(name)
     count = sum(part.count for part in model.parts.values()) * (2 if pair else 1)
     assert count <= (4000 if pair else 12000), (name,count)
@@ -106,6 +106,9 @@ def bake(name):
         start = .5 if across >= .5 else 0
         top = .5 if vertical >= .5 else 0
         part.loops = [((east-start-.01)/.48,(down-top-.01)/.48) for east,down in part.loops]
+        if texture == 'wool':
+            offset,span = (.638,.35) if part.surface[0][0]==KNIT else (.012,.60)
+            part.loops = [(offset+span*east,down) for east,down in part.loops]
     data = assemble(model,armature(model),shader(texture))
     for label, part in model.parts.items():
         if name=='ice' and label=='Remiges':
@@ -121,7 +124,7 @@ def bake(name):
         data['cuts'] = dict(source_cut(who,low) for low in [True,False])
         if who == 'her':
             data['bareCuts'] = dict(source_cut(who,low,True) for low in [True,False])
-        if texture=='winter':
+        if texture in ('winter','wool'):
             offset = 0
             for label,part in model.parts.items():
                 if label=='Cable scarf':
@@ -135,8 +138,8 @@ def bake(name):
         photograph(name,pair)
 
 
-catalogue = [who+'-'+style for who in ('her','him') for style in ('winter','snow','star','lantern')]
-catalogue += ['ice','gold','silk','halo','crown','berry','mist','muffs']
+catalogue = [who+'-'+style for who in ('her','him') for style in ('winter','snow','star','lantern','wool')]
+catalogue += ['ice','gold','silk','halo','crown','berry','mist','muffs','rose','glasses']
 selected = set(sys.argv).intersection(catalogue)
 for item in catalogue:
     if not selected or item in selected:

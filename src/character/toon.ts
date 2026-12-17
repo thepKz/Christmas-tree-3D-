@@ -9,7 +9,7 @@ const vertexShader = `
     #ifdef INK
       attribute vec3 _outline;
     #endif
-    uniform float eyeLevel, female;
+    uniform float eyeLevel, female, parting;
     attribute vec2 _surface;
     uniform vec3 eyeView;
     #ifdef GLINT
@@ -39,6 +39,13 @@ const vertexShader = `
         tint = color.rgb;
         kind = int(_surface.x + .5);
         float pen = _surface.y;
+        if (kind == 4 && parting > 0.) {
+          float height = position.y-eyeLevel;
+          float fringe = smoothstep(.057,.09,position.z)*(1.-smoothstep(.066,.105,abs(position.x)));
+          float sweep = .032+.004*sin(216.*position.x)+.002*cos(381.*position.x);
+          float lift = clamp(sweep-height,0.,.086)*.82;
+          transformed.y += parting*fringe*lift*mix(.85,1.,female);
+        }
       #endif
     #else
       tint = color;
@@ -299,8 +306,8 @@ const fragmentShader = `
                 paint = mix(paint,vec3(.012,.009,.018),walk*max(pupil,lid)*.96);
                 #ifdef GLINT
                   vec2 offset = vec2(-.037+.011*eyeView.x,-.009*eyeView.y);
-                  vec2 wet = (point-vec2(.203,.765)-offset*vec2(sign(rest.x),1.))/span;
-                  float gleam = .94*exp(-3.45*dot(wet,wet))*catchlight*walk;
+                  vec2 wet = (point-vec2(.203,.765)-offset*vec2(sign(rest.x),1.))/max(span,vec2(.009,.014));
+                  float gleam = .94*exp(-mix(1.52,3.45,walk)*dot(wet,wet))*catchlight;
                   paint = mix(paint,vec3(.98,.993,1.),gleam);
                 #endif
               }
@@ -499,7 +506,7 @@ export function fabrics(ctx: Ctx) {
       const faceLight = new THREE.Vector2();
       const frameHeight = { value: 0 };
       const uniforms = { ...ctx.uniforms, portrait:{value:portrait}, textile:{value:textile}, ready, woven, expression:{value:expression},
-        palette:{value:palette}, distanceMap:{value:distanceMap}, female:{value:Number(character === 'her')}, silk:{value:silk}, strands,
+        palette:{value:palette}, parting:{value:0}, distanceMap:{value:distanceMap}, female:{value:Number(character === 'her')}, silk:{value:silk}, strands,
         headLight:{value:headLight}, faceLight:{value:faceLight}, frameHeight, eyeView:{value:eyeView}, glow:{value:glow}, lightDir:{value:lightDir}, warmDir:{value:warmDir} };
       const defines = ctx.quality.tier ? {} : { LOW:1 };
       const fill = new THREE.ShaderMaterial({vertexShader, fragmentShader, vertexColors:true, uniforms, defines});

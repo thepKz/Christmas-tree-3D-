@@ -78,6 +78,14 @@ const medley = [...opening, ...jingle, ...halls, ...letter, ...joy, ...jingle.sl
 export const BARS = medley.length;
 export const LETTER_BARS = letter.length;
 
+export function harmony(beat: number) {
+  const [chord, melody] = medley[Math.floor(beat / 4) % BARS];
+  const voices = voicings[chord];
+  const slot = (beat % 4) * 2;
+  const last = melody.slice(0, slot + 1).replace(/-+$/, '').at(-1);
+  return { voices, lead: pitches[last ?? ''] ?? voices[5] };
+}
+
 export function score(barNumber: number, reading: boolean, tier: Tier): Hit[] {
   const chart = reading ? letter : medley;
   const bar = barNumber % chart.length;

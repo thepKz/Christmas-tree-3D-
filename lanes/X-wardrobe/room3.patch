@@ -1,0 +1,14 @@
+diff --git a/server/room.mjs b/server/room.mjs
+--- a/server/room.mjs
++++ b/server/room.mjs
+@@ -175,8 +175,8 @@
+             const { character, look } = message;
+             if (!['her','him'].includes(character) || !look) return;
+             const { outfit, wings, head, scarf, dye } = look;
+-            if (!['winter','snow','star','lantern'].includes(outfit) || !['none','gold','silk','ice'].includes(wings) ||
+-                !['none','halo','muffs','crown'].includes(head) || !['none','berry','mist'].includes(scarf) ||
++            if (!['winter','snow','star','lantern','wool'].includes(outfit) || !['none','gold','silk','ice'].includes(wings) ||
++                !['none','halo','muffs','crown','rose','glasses'].includes(head) || !['none','berry','mist'].includes(scarf) ||
+                 !['original','honey','aqua','lilac','blush'].includes(dye)) return;
+             return send(other.socket, { type:'event', action, character, look:{ outfit, wings, head, scarf, dye }, self:false });
+           }
