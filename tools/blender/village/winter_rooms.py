@@ -2,6 +2,7 @@
 from math import cos, sin, pi
 
 from architecture import lantern, swag
+from room_tiles import INLAY, BASE
 from craft import (circle, paint, OAK, CHESTNUT, WALNUT, GOLD, BRASS, CREAM, IRON, FIR,
                    PINE, RED, RUBY, JADE, LAMP, WHITE)
 from rooms import (HONEY, PARCHMENT, BERRY, BLUE, SAGE, PLUM, MOCHA, SUGAR,
@@ -25,7 +26,7 @@ def bindings(room, pos, width, height):
         points = [(-width/2, -.002, 0), (width/2, -.002, 0), (width/2, -.002, height), (-width/2, -.002, height)]
         batch = room.batch('clay')
         batch.face([batch.point(point) for point in points], WHITE,
-                   [((512+index*28+across)/416, high/416) for across, high in [(1, 2), (27, 2), (27, 222), (1, 222)]])
+                   [((INLAY+index*28+across)/BASE, high/BASE) for across, high in [(1, 2), (27, 2), (27, 222), (1, 222)]])
         for high in (.046, height-.046):
             room.trim((0, -.004, high), (width*.95, .007, .009), BRASS)
 
@@ -386,7 +387,7 @@ def bakery(room):
 def glass(room, corners, size, uv):
     batch = room.batch('glass')
     batch.face([batch.point(point) for point in corners], WHITE,
-               [((512+2+across*(size-4))/416, (2+high*(size-4))/416) for across, high in uv])
+               [((INLAY+2+across*(size-4))/BASE, (2+high*(size-4))/BASE) for across, high in uv])
 
 
 def rooflight(room):
