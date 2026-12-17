@@ -1,11 +1,15 @@
 import * as THREE from 'three';
 import type { BusEvents, Ctx, SceneModule } from '../types';
+import type { VfxCue } from '../vfx/cue';
 import { radiusAt, STAR_Y } from '../tree/profile';
 import { skyLayers } from './layers';
 import { lanterns } from './lanterns';
 import { fireworks } from './fireworks';
 import { moonFlight } from './flight';
 import { starSigns } from './stars';
+import { aurora } from './aurora';
+import { wishCard } from './wish';
+import { snowLights } from './motes';
 
 function skyPoint(ctx: Ctx, event: PointerEvent) {
   const bounds = ctx.canvas.getBoundingClientRect();
@@ -42,7 +46,10 @@ export async function createSky(ctx: Ctx): Promise<SceneModule> {
   const flight = moonFlight(ctx, layers);
   const lantern = lanterns(layers, flight.passage);
   const display = fireworks(ctx, layers);
-  const signs = starSigns(ctx, layers);
+  const beat = aurora(layers, flight.passage);
+  const signs = starSigns(ctx, layers, flight.passage.moonDirection.value);
+  const wish = wishCard(ctx);
+  const motes = layers.tier ? snowLights(ctx, layers) : null;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const listeners = new AbortController();
   const options = { signal: listeners.signal, passive: true };
@@ -50,18 +57,25 @@ export async function createSky(ctx: Ctx): Promise<SceneModule> {
   let phase: BusEvents['story:phase']['phase'] = 'intro';
   let focused = false;
   let pressed: PointerEvent | undefined;
+  let onStar = false;
   let lastTap = -10;
 
   function on<Key extends keyof BusEvents>(key: Key, handle: (detail: BusEvents[Key]) => void) {
     ctx.bus.addEventListener(key, event => handle((event as CustomEvent<BusEvents[Key]>).detail), options);
   }
-  on('memory:open', () => { focused = true; });
+  on('sound:beat', detail => beat(uTime.value, detail.beat));
+  if (layers.tier) ctx.bus.addEventListener('vfx:cue', event => {
+    if (phase === 'explore' && !focused && (event as CustomEvent<VfxCue>).detail?.kind === 'hug') signs.hug(uTime.value);
+  }, options);
+  on('memory:open', () => { focused = true; pressed = undefined; wish.clear(); });
   on('memory:close', () => { focused = false; });
   on('story:phase', detail => {
     phase = detail.phase;
+    wish.clear();
     pressed = undefined;
     focused = false;
     if (phase === 'intro') {
+      lastTap = -10;
       lantern.clear();
       flight.reset();
     }
@@ -71,6 +85,7 @@ export async function createSky(ctx: Ctx): Promise<SceneModule> {
   });
   ctx.canvas.addEventListener('pointerdown', event => {
     pressed = event.isPrimary && event.button === 0 && phase === 'explore' && !focused ? event : undefined;
+    onStar = !!pressed && signs.hit(event);
   }, options);
   ctx.canvas.addEventListener('pointercancel', () => { pressed = undefined; }, options);
   const moved = (event: PointerEvent) => !pressed || event.pointerId !== pressed.pointerId ||
@@ -83,23 +98,28 @@ export async function createSky(ctx: Ctx): Promise<SceneModule> {
     const point = skyPoint(ctx, event);
     if (point) {
       lastTap = uTime.value;
-      lantern.release(point, lastTap);
+      if (onStar || signs.hit(event)) {
+        signs.catchStar();
+        wish.show();
+      } else lantern.release(point, lastTap);
     }
   }, options);
 
   return {
     name: 'sky', object: layers.group,
-    update() {
+    update(dt) {
       const now = uTime.value;
       layers.pixels.value = ctx.canvas.height;
       layers.still.value = motion.matches;
       const exploring = phase === 'explore' && !focused;
+      motes?.(now, dt, exploring);
       const reserved = flight.update(now, !motion.matches && exploring, display.active);
       display.update(now, !motion.matches && (exploring || phase === 'finale'), reserved);
       signs.update(now, exploring, reserved || display.active);
     },
     dispose() {
       listeners.abort();
+      wish.clear();
       flight.dispose();
       layers.dispose();
     },
