@@ -1,0 +1,17 @@
+{
+ "preamble": "Today is 2026-12-17. You are a deep-research lane. Do not ask questions: research, then report with sources and dates.\n\nPROJECT: 'Giáng sinh của hai ta', a Three.js r187 WebGL2 + TypeScript + Vite web gift hosted on the owner's VPS over HTTPS: a 3D Christmas village with a glowing tree, two playable anime-style characters (walk/run/jump, third-person camera, virtual joystick), two-player room over WebSocket, text + WebRTC voice chat, post-processing bloom. The couple will play it mainly ON PHONES, in LANDSCAPE and FULL SCREEN. Output in Markdown: findings with citations, then a concrete checklist the implementer can follow, with code snippets where useful. Prefer 2025-2026 sources; state browser versions.",
+ "lanes": [
+  {
+   "id": 16,
+   "slug": "mobile-fullscreen-landscape",
+   "title": "Phone full screen + landscape, every browser",
+   "task": "Exactly what works in late 2026 for forcing a game-like full-screen landscape experience on: iPhone Safari (iOS 18/19/26: is element Fullscreen API supported on iPhone now? webkitEnterFullscreen only for video?), iOS Chrome/Edge/Firefox (WebKit), Android Chrome, Samsung Internet, Zalo/Facebook/Messenger in-app browsers (very common in Vietnam: links sent via Zalo/Messenger open there!). Cover: Fullscreen API, screen.orientation.lock (needs fullscreen? which browsers), PWA manifest display fullscreen + orientation landscape + Add to Home Screen on iOS (apple-mobile-web-app-capable, status bar), minimal-ui, hiding the URL bar via scroll tricks (still possible?), detecting in-app browsers and prompting 'open in Safari/Chrome' (intent:// for Android), rotate-device overlay design, safe-area-inset (notch/Dynamic Island in landscape), 100dvh/svh/lvh vs innerHeight vs visualViewport, preventing pinch zoom / double-tap zoom / pull-to-refresh / swipe-back gesture / text selection / long-press callout (touch-action, overscroll-behavior, user-select, -webkit-touch-callout, gesturestart), keeping the screen awake (Wake Lock API support), handling the on-screen keyboard in landscape for chat (visualViewport resize), exit-fullscreen recovery, audio unlock after gesture on iOS (AudioContext resume, silent switch), mic permission for WebRTC in Safari/in-app browsers. Give a robust decision tree per browser."
+  },
+  {
+   "id": 17,
+   "slug": "mobile-webgl-perf-controls",
+   "title": "Phone WebGL performance + touch game controls",
+   "task": "Best practices 2025-2026 for a Three.js WebGL2 third-person game running smoothly on mid-range phones (e.g. Samsung A-series, iPhone 12-15, Xiaomi/Oppo common in Vietnam): GPU tiers and detection (detect-gpu, renderer string, benchmarks), DPR caps, adaptive resolution, thermal throttling over 10+ minutes and battery, post-processing cost on mobile GPUs (bloom mip chain, half-res), texture memory limits on iOS Safari (crash/reload when exceeding ~1-1.5 GB, how to stay safe), KTX2/Basis textures, draw call budgets, shader precision (mediump pitfalls), WebGL context loss on iOS when backgrounded, frame pacing at 60/120 Hz, requestAnimationFrame throttling in low power mode. Touch controls: virtual joystick designs that feel good (floating vs fixed, dead zone, size in landscape, thumb zones), camera drag on the right half, jump/run/interact buttons layout for landscape, multi-touch handling with Pointer Events, haptics (navigator.vibrate on Android, none on iOS), avoiding conflicts with browser gestures, accessibility. Cite real games/demos that do it well."
+  }
+ ]
+}
