@@ -15,6 +15,7 @@ export function atelier(ctx: Ctx, atlas: THREE.Texture, poses: THREE.DataTexture
       #ifdef USE_INSTANCING
         attribute vec4 skinIndex, skinWeight;
         uniform highp sampler2D poses;
+        uniform float uTime;
         mat4 joint(float index) {
           ivec2 offset = ivec2(int(index) * 4, gl_InstanceID);
           return mat4(texelFetch(poses,offset,0), texelFetch(poses,offset+ivec2(1,0),0),
@@ -35,7 +36,16 @@ export function atelier(ctx: Ctx, atlas: THREE.Texture, poses: THREE.DataTexture
         #ifdef USE_INSTANCING
           mat4 pose = joint(skinIndex.x)*skinWeight.x + joint(skinIndex.y)*skinWeight.y;
           mat4 worldPose = instanceMatrix * pose;
-          transformed = (worldPose * vec4(position,1.)).xyz;
+          if (uv.x > .5 && uv.y < .5 && abs(position.x) > .156 && position.y > 1.35 && position.z < .69) {
+            float side = sign(position.x);
+            float beat = mod(uTime+float(gl_InstanceID)*.83+side*.16,3.7);
+            float flick = side*.53*sin(beat*18.)*(1.-smoothstep(.06,.39,beat));
+            vec2 base = vec2(side*.155,1.40);
+            mat2 bend = mat2(cos(flick),sin(flick),-sin(flick),cos(flick));
+            transformed.xy = base + bend*(position.xy-base);
+            objectNormal.xy = bend*objectNormal.xy;
+          }
+          transformed = (worldPose * vec4(transformed,1.)).xyz;
           objectNormal = mat3(worldPose) * objectNormal;
           if (position.z > .92 && color.r > .5 && color.g < .045) {
             if (gl_InstanceID == 3) beacon = 1.;
@@ -79,7 +89,8 @@ export function atelier(ctx: Ctx, atlas: THREE.Texture, poses: THREE.DataTexture
         colour = mix(colour,vec3(.013,.008,.036)+.056*moon*edge,eclipse*.94);
         float jewel = float(weave.y > .75 && tint.g > .5 && tint.r < .32 && tint.b > .5);
         float pulse = .94 + .06*sin(uTime*3.8);
-        colour += (beacon*vec3(5.8,.046,.021) + jewel*vec3(.45,1.74,1.48))*pulse;
+        colour += beacon*vec3(7.4,.085,.03)*(.63+.37*sin(uTime*3.8));
+        colour += jewel*vec3(.45,1.74,1.48)*pulse;
         gl_FragColor = vec4(colour*(.22+.78*uReveal),1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

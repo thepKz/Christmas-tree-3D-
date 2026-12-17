@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { Ctx } from '../types';
+import { encounter, pocketTarget } from './encounter';
 import { atelier, glints, grounding } from './finish';
 import { performer, reindeer } from './formation';
 import { duration, heading, route } from './route';
@@ -59,7 +60,7 @@ export async function visit(ctx: Ctx) {
     local.y = ctx.world.groundHeight(world.x,world.z) - home.y;
     return local;
   };
-  const host = spot(-1.58,1.24), station = worldPoint(host);
+  const host = spot(-1.58,-.13), station = worldPoint(host);
   const facing = Math.atan2(-station.x,-station.z)-heading-2*Math.PI;
   const stalls = [spot(-.62,2.33),spot(.62,2.77),spot(-.62,4.45),spot(.62,4.89)];
   const team = reindeer(animals,stalls);
@@ -99,11 +100,14 @@ export async function visit(ctx: Ctx) {
       if (index >= 0) ctx.world.colliders.splice(index,1);
     }
   }
-  let start = -1, greeted = -1, handed = false, armed = true;
+  const screen = new THREE.Vector3();
+  let start = -1, greeted = -1, giving = -1, departureYaw = facing;
+  const meeting = encounter(ctx,() => { giving = ctx.uniforms.uTime.value; });
   let last = ctx.uniforms.uTime.value;
   function park() {
-    start = greeted = -1;
-    armed = true;
+    start = greeted = giving = -1;
+    meeting.reset();
+    object.visible = true;
     present.visible = sparkle.points.visible = sparkle.flight.value = sparkle.trail.value = false;
     sparkle.points.quaternion.identity();
     wagon.position.copy(home);
@@ -116,52 +120,76 @@ export async function visit(ctx: Ctx) {
     clear();
     ctx.world.colliders.push(...blockers);
   }
+  function leave() {
+    if (start < 0 || giving >= 0) park();
+  }
   function launch() {
     if (start >= 0) return;
+    if (giving < 0) meeting.reset();
+    else meeting.hide();
     start = ctx.uniforms.uTime.value;
     last = start;
+    departureYaw = Math.atan2(Math.sin(santa.root.rotation.y),Math.cos(santa.root.rotation.y));
     present.visible = false;
     sparkle.birth.value = start;
     sparkle.trail.value = false;
     sparkle.flight.value = true;
     clear();
+    const bells = new CustomEvent('sound:sfx',{detail:{name:'sleigh-bells'},cancelable:true});
+    if (ctx.bus.dispatchEvent(bells)) ctx.bus.dispatchEvent(new CustomEvent('sound:sfx',{detail:{name:'sleigh'}}));
   }
-  function greet(now: number, delta: number) {
-    const player = ctx.player;
-    const distance = player?.active ? player.position.distanceTo(station) : Infinity;
-    if (armed && distance < 2.75) {
-      greeted = now;
-      handed = armed = false;
-      sparkle.birth.value = now+3.68;
-    }
-    if (distance > 3.8 && (!handed || !player?.active || now-greeted > 9.5)) {
-      armed = true;
-      greeted = -1;
-    }
-    const age = greeted < 0 ? Infinity : now-greeted;
-    const yaw = player && distance < 7.5 ? Math.atan2(player.position.x-station.x,player.position.z-station.z)-heading : facing;
-    const turn = yaw - santa.root.rotation.y;
-    santa.root.rotation.y += Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-6*delta));
-    santa.play(age < 2 ? 'Wave' : age < 3.5 ? 'Laugh' : age < 5.5 ? 'Give_Gift' : 'Idle',delta);
-    present.visible = !!player && age >= 3.68 && age < 9.5;
-    sparkle.trail.value = !!player?.active && armed && distance < 13;
-    sparkle.points.visible = sparkle.trail.value || (present.visible && age < 6.25);
-    if (sparkle.trail.value) sparkle.points.position.setScalar(0);
-    if (!present.visible || !player) return;
-    if (!handed && age >= 4.4) {
-      handed = true;
-      ctx.emit('sound:sfx',{ name:'santa' });
-      ctx.emit('sound:sfx',{ name:'sparkle' });
-    }
-    const travel = smoothstep(age,4.4,5.16);
+  function deliver(player: Walker, age: number) {
+    present.visible = age >= .2 && age < 3.2;
+    if (age >= 3.2 && !meeting.inventory.length) meeting.receive();
+    if (!present.visible) return;
+    const travel = smoothstep(age,.92,1.68);
     glove.getWorldPosition(present.position);
     present.position.y += .14;
     present.position.lerp(hand(player),travel);
     present.position.y += .28*Math.sin(travel*Math.PI);
-    const actorYaw = (player as Walker).yaw ?? 0;
-    present.rotation.y = actorYaw + .27 + (1-travel)*2.36;
-    present.scale.setScalar(smoothstep(age,3.68,4.08)*(1-smoothstep(age,8.95,9.5)));
-    sparkle.points.position.copy(present.position);
+    const lift = smoothstep(age,2.2,3.2);
+    const arc = Math.sin(Math.PI*lift);
+    present.rotation.y = (player.yaw ?? 0) + .27 + (1-travel)*2.36 + lift*2*Math.PI;
+    present.rotation.z = -.25*arc;
+    screen.copy(present.position).project(ctx.camera);
+    let scale = smoothstep(age,.2,.58);
+    if (lift > 0) {
+      const depth = -present.position.applyMatrix4(ctx.camera.matrixWorldInverse).z;
+      const distance = THREE.MathUtils.lerp(depth,.72,lift);
+      screen.x = THREE.MathUtils.lerp(screen.x,pocketTarget.x,lift)-.09*arc;
+      screen.y = THREE.MathUtils.lerp(screen.y,pocketTarget.y,lift)+.32*arc;
+      const projection = ctx.camera.projectionMatrix.elements;
+      screen.z = -projection[10] + projection[14]/distance;
+      present.position.copy(screen).unproject(ctx.camera);
+      scale *= distance/Math.max(depth,.1)*(1+.38*arc)*(1-smoothstep(lift,.74,1));
+    }
+    present.scale.setScalar(scale);
+    meeting.sparkle(screen.x,screen.y,age >= 1.98);
+  }
+  function greet(now: number, delta: number) {
+    const player = ctx.player;
+    const distance = player?.active ? player.position.distanceTo(station) : Infinity;
+    if (giving < 0) {
+      if (greeted < 0 && distance < 2.75) greeted = now;
+      if (distance > 3.8) greeted = -1;
+      meeting.proximity(greeted >= 0);
+    }
+    const yaw = player && distance < 7.5 ? Math.atan2(player.position.x-station.x,player.position.z-station.z)-heading : facing;
+    const turn = yaw - santa.root.rotation.y;
+    santa.root.rotation.y += Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-6*delta));
+    sparkle.trail.value = !!player?.active && greeted < 0 && giving < 0 && distance < 13;
+    sparkle.points.visible = sparkle.trail.value;
+    if (sparkle.trail.value) sparkle.points.position.setScalar(0);
+    if (giving >= 0) {
+      if (!player?.active) return leave();
+      const age = now-giving;
+      santa.play(age < 2 ? 'Give_Gift' : age < 3.2 ? 'Idle' : 'Wave',delta);
+      deliver(player,age);
+      if (age >= 5.2) launch();
+    } else {
+      const age = greeted < 0 ? Infinity : now-greeted;
+      santa.play(age < 2 ? 'Wave' : age < 3.5 ? 'Laugh' : 'Idle',delta);
+    }
   }
   function update() {
     const now = ctx.uniforms.uTime.value;
@@ -170,14 +198,20 @@ export async function visit(ctx: Ctx) {
     const delta = now-last;
     if (start < 0 && far && !ctx.player?.active && !present.visible && delta < [1/12,1/20,1/30][tier]) return;
     last = now;
-    if (elapsed >= duration) park();
+    if (elapsed >= duration) {
+      if (giving >= 0) {
+        object.visible = false;
+        return;
+      }
+      park();
+    }
     if (start < 0) {
       greet(now,delta);
     } else {
       const board = smoothstep(elapsed,0,.89);
       santa.root.position.lerpVectors(host,seat,board);
       santa.root.position.y += Math.sin(board*Math.PI)*.87;
-      santa.root.rotation.y = (1-board)*facing;
+      santa.root.rotation.y = (1-board)*departureYaw;
       santa.play(elapsed < .6 ? 'Walk' : 'Ride',delta);
       fly(elapsed);
       shadow.visible = elapsed < .99;
@@ -189,8 +223,9 @@ export async function visit(ctx: Ctx) {
   }
   park();
   team.draw(0,last,-1);
-  return { object,update,launch,park,
+  return { object,update,launch,park,leave,inventory:meeting.inventory,
     dispose() {
+      meeting.dispose();
       clear();
       santa.dispose();
       team.dispose();

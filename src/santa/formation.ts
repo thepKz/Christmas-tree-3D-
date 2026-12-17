@@ -29,6 +29,12 @@ export function performer(root: THREE.Object3D, clips: THREE.AnimationClip[], ph
 
 export function reindeer(asset: GLTF, stalls: THREE.Vector3[]) {
   const team = stalls.map((_, index) => performer(index ? clone(asset.scene) : asset.scene,asset.animations,.69*index));
+  const necks = team.map(actor => actor.root.getObjectByName('neck')!);
+  const heads = team.map(actor => actor.root.getObjectByName('head')!);
+  const angle = (pitch: number, yaw: number) => new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch,yaw,0,'YXZ'));
+  const nuzzleNeck = [angle(.36,.21),angle(.26,-.49)];
+  const nuzzleHead = [angle(-.18,.53),angle(.24,-1.36)];
+  const neckRest = new THREE.Quaternion(), headRest = new THREE.Quaternion();
   const { geometry, skeleton } = team[0].skin;
   const width = skeleton.bones.length * 4;
   const palette = new Float32Array(width * 4 * team.length);
@@ -41,17 +47,31 @@ export function reindeer(asset: GLTF, stalls: THREE.Vector3[]) {
   const draw = (delta: number, now: number, departure: number) => {
     const airborne = THREE.MathUtils.smoothstep(departure,.88,1.9);
     team.forEach((actor,index) => {
-      const local = (now + 4.6*index) % 21;
-      const resting = local < 4 ? 'Graze' : local > 14 && local < 16 ? 'Head_Shake' : 'Idle';
+      const partner = index % 2;
+      const local = (now + (index < 2 ? 0 : 8)) % 18;
+      const rest = local - partner*4;
+      const resting = rest >= 6 && rest < 10 ? 'Graze' : rest >= 11 && rest < 13 ? 'Head_Shake' : 'Idle';
       actor.play(departure < .6 ? resting : departure < 1.82 ? 'Trot' : 'Fly',delta);
+      const idle = 1-THREE.MathUtils.smoothstep(departure,0,.6);
+      const lean = idle*THREE.MathUtils.smoothstep(local,.4,2.1)*(1-THREE.MathUtils.smoothstep(local,3.1,5));
+      const turn = idle*(1-lean)*Math.sin(1.35*now+index*2.4);
+      const side = partner ? -1 : 1;
+      const neck = necks[index], head = heads[index];
+      neckRest.copy(neck.quaternion);
+      headRest.copy(head.quaternion);
+      neck.rotateY(.13*turn).quaternion.slerp(nuzzleNeck[partner],lean);
+      head.rotateY(.22*turn).quaternion.slerp(nuzzleHead[partner],lean);
+      head.rotateX(side*.09*Math.sin(now*6)*lean);
       actor.root.updateMatrixWorld(true);
       actor.skin.skeleton.update();
       palette.set(actor.skin.skeleton.boneMatrices!, index*width*4);
+      neck.quaternion.copy(neckRest);
+      head.quaternion.copy(headRest);
       const position = stalls[index];
       const rise = index % 2 ? .61 : .03;
       const height = position.y*(1-airborne) + airborne*(rise+.075*Math.sin(now*5+index));
       const depth = position.z + (index % 2 ? .71 : .04)*airborne;
-      matrix.makeTranslation(position.x,height,depth);
+      matrix.makeRotationY(side*.19*lean).setPosition(position.x,height,depth);
       herd.setMatrixAt(index,matrix);
       drawbars.attach(index,height,depth);
     });

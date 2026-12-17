@@ -1,8 +1,29 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { writeFile } from 'node:fs/promises';
+
+async function studyTeam(page, directory, width) {
+  for (const [name,phase] of [['nuzzle',12.3],['nose',15.39]]) {
+    await page.waitForFunction(start => {
+      const time = window.__ctx.uniforms.uTime.value%18;
+      return time>=start && time<start+.34;
+    },phase,{timeout:65000});
+    const frame = await page.evaluate(() => {
+      const { scene,renderer,camera } = window.__ctx;
+      const study = camera.clone();
+      study.fov = 35;
+      study.updateProjectionMatrix();
+      study.position.set(-7.05,1.42,-3.03);
+      study.lookAt(-7.05,1.23,-.77);
+      renderer.render(scene.getObjectByName('santa'),study);
+      return renderer.domElement.toDataURL('image/jpeg',.96);
+    });
+    await writeFile(directory+'/'+width+'-'+name+'.jpg',Buffer.from(frame.split(',')[1],'base64'));
+  }
+}
 
 export async function capture(browser, url, tier, directory, baseline = false) {
-  const viewport = tier === 2 ? {width:1366,height:768} : {width:844,height:390};
+  const viewport = tier === 2 ? {width:1366,height:768} : {width:667,height:375};
   const page = await browser.newPage({viewport, isMobile:tier !== 2, hasTouch:tier !== 2});
   const errors = [], warnings = {}, requested = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -40,6 +61,7 @@ export async function capture(browser, url, tier, directory, baseline = false) {
     return {time:+uniforms.uTime.value.toFixed(3), player:vec(player?.position), camera:vec(camera.position),
       gift:gift?.visible ? vec(gift.position) : null, hand:hand && vec(hand.getWorldPosition(camera.position.clone())),
       coach:vec(coach?.position), birth:sparks?.material.uniforms.birth.value, trail:sparks?.material.uniforms.trail.value,
+      items:santa?.userData.inventory?.length,
       colliders:world.colliders.filter(item=>item.tag==='santa').length, gap, calls, triangles};
   });
   try {
@@ -74,36 +96,110 @@ export async function capture(browser, url, tier, directory, baseline = false) {
     } finally {
       await Promise.all([page.keyboard.up('w'),page.keyboard.up('a')]);
     }
-    const greet = (await state()).birth - 3.68;
-    const walkSeconds = +(greet-start).toFixed(3);
+    const meet = page.locator('.noel-meet');
+    const dialog = page.locator('.noel-talk');
+    await meet.waitFor({state:'visible'});
+    const walkSeconds = +((await clock())-start).toFixed(3);
     assert.ok(walkSeconds>0 && walkSeconds<10);
     const frames = {};
     async function record(name,target) {
-      await until(target-.02);
+      if (target) await until(target-.02);
       frames[name] = await state();
       await shot(name);
     }
-    await record('wave',greet+1.18);
-    await record('give',greet+4.22);
-    await record('gift',greet+5.77);
+    async function drag(horizontal,vertical) {
+      const left = Math.floor(viewport.width*.64), top = Math.floor(viewport.height*.42);
+      await page.mouse.move(left,top);
+      await page.mouse.down();
+      await page.mouse.move(left+horizontal,top+vertical,{steps:4});
+      await page.mouse.up();
+    }
+    await record('prompt',await clock()+.61);
+    const activate = async () => tier === 2 ? page.keyboard.press('g') : meet.tap();
+    await activate();
+    await dialog.waitFor({state:'visible'});
+    await page.keyboard.press('Escape');
+    await meet.waitFor({state:'visible'});
+    if (tier === 2) {
+      await drag(-59,0);
+      await page.mouse.wheel(0,-226);
+    }
+    await activate();
+    const lines = [];
+    const name = await page.evaluate(()=>window.__ctx.config.herName);
+    for (let line=1;line<=3;line++) {
+      await dialog.waitFor({state:'visible'});
+      await page.waitForTimeout(375);
+      const text = await dialog.locator('p').innerText();
+      assert.ok(text && !/[\u00b7\u2014]/u.test(text));
+      if (line === 1) assert.ok(text.includes(name));
+      assert.ok(await dialog.locator('img').evaluate(image=>image.naturalWidth>=140));
+      assert.ok(await dialog.evaluate(panel=>panel.scrollHeight<=panel.clientHeight && panel.scrollWidth<=panel.clientWidth));
+      lines.push(text);
+      await record('talk'+line);
+      const next = dialog.getByRole('button',{name:line === 3 ? 'Nhận quà' : 'Tiếp'});
+      if (tier === 2) await next.press('Enter');
+      else await next.tap();
+    }
+    assert.equal(new Set(lines).size,3);
+    await dialog.waitFor({state:'hidden'});
+    const accept = await clock();
+    await record('give',accept+.74);
+    await record('gift',accept+1.84);
     const {gift,hand} = frames.gift;
     assert.ok(gift && hand && Math.hypot(...gift.map((value,index)=>value-hand[index])) < .17);
+    await record('lift',accept+2.67);
+    await record('bag',accept+3.55);
+    assert.equal(frames.bag.items,1);
+    const overlaps = await page.locator('.noel-pocket').evaluate(pocket=>{
+      const regions = [...pocket.children].map(element=>element.getBoundingClientRect());
+      return [...document.querySelectorAll('button')].filter(control=>{
+        if (!control.checkVisibility({opacityProperty:true,visibilityProperty:true})) return false;
+        const button = control.getBoundingClientRect();
+        return regions.some(bounds=>button.right > bounds.left && button.left < bounds.right &&
+          button.bottom > bounds.top && button.top < bounds.bottom);
+      }).map(control=>[control.className,control.getBoundingClientRect().toJSON()]);
+    });
+    assert.deepEqual(overlaps,[],'inventory must not cover visible controls: '+JSON.stringify(overlaps));
+    assert.equal(await page.locator('.noel-pocket span').innerText(),'Đã cất vào túi quà');
+    await record('wave',accept+4.27);
+    if (tier === 2) await page.mouse.wheel(0,226);
+    await page.waitForFunction(()=>window.__ctx.scene.getObjectByName('santa').getObjectByName('Ánh sao').material.uniforms.flight.value);
+    const launch = (await state()).birth;
+    await drag(0,68);
+    await record('takeoff',launch+1.53);
+    await record('orbit',launch+2.18);
+    assert.equal(frames.orbit.colliders,0);
+    await until(launch+11.57);
+    await drag(40,-18);
+    await page.mouse.wheel(0,610);
+    await record('moon',launch+13.7);
+    assert.ok(frames.moon.gap<.6 && frames.orbit.coach[1]>4);
+    await until(launch+18.1);
+    const departed = await state();
+    assert.equal(departed.colliders,0);
+    assert.equal(departed.items,1);
+    assert.ok(!await meet.isVisible());
     await page.locator('.walk-icon[data-role="letter"]').click();
     await page.locator('.gs-skip').click();
     await page.locator('.gs-wish').click();
     await page.waitForFunction(()=>window.__ctx.scene.getObjectByName('santa').getObjectByName('Ánh sao').material.uniforms.flight.value);
-    const launch = (await state()).birth;
-    await record('orbit',launch+5.18);
-    await record('moon',launch+13.7);
-    assert.ok(frames.moon.gap<.6 && frames.orbit.coach[1]>4);
-    assert.equal(frames.moon.colliders,0);
-    await until(launch+18.1);
+    const finale = (await state()).birth;
+    assert.ok(finale>launch+18);
+    await record('finale',finale+13.7);
+    assert.ok(frames.finale.gap<.6);
+    await until(finale+18.1);
     const landed = await state();
     assert.deepEqual(landed.coach,spawn.coach);
     assert.equal(landed.colliders,spawn.colliders);
     assert.equal(requested.length,6);
+    await studyTeam(page,directory,viewport.width);
     assert.deepEqual(errors,[]);
     return {tier,viewport,assets,walkSeconds,spawn,frames,landed,errors,warnings};
+  } catch (error) {
+    console.error({tier,errors,warnings,requested,frame:await state().catch(()=>null)});
+    await shot('error');
+    throw error;
   } finally {
     await page.context().close();
   }
@@ -115,7 +211,7 @@ if (import.meta.main) {
   const browser = await chromium.launch({headless:true, executablePath:process.env.CHROMIUM_PATH, args:['--enable-gpu']});
   const server = await preview({preview:{host:'127.0.0.1',port:48927,strictPort:true}});
   try {
-    for (const tier of [1,2]) console.log(JSON.stringify(await capture(browser,'http://127.0.0.1:48927/',tier,'lanes/Y-santa/renders')));
+    for (const tier of [1,2]) console.log(JSON.stringify(await capture(browser,'http://127.0.0.1:48927/',tier,'lanes/Y-santa/renders/r3')));
   } finally {
     await browser.close();
     await server.close();
