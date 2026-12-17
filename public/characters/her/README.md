@@ -4,8 +4,8 @@ Thân, trang phục, tóc và phụ kiện. Mặt và cổ riêng của lane T. 
 
 | Tệp | Tam giác thân | Byte | Kèm tam giác mặt T khi kiểm |
 | --- | ---: | ---: | ---: |
-| her.glb | 24122 | 1255432 | 28986 |
-| her_lod1.glb | 8474 | 812076 | 10490 |
+| her.glb | 25054 | 1238924 | 29918 |
+| her_lod1.glb | 9846 | 838348 | 11862 |
 
 ## Rig và nạp
 
@@ -18,7 +18,7 @@ Thân, trang phục, tóc và phụ kiện. Mặt và cổ riêng của lane T. 
 
 Idle_01, Idle_Cold, Walk_Forward, Run_Forward, Jump_Start, Jump_Air, Jump_Land, Turn_L, Turn_R, Wave, Hug, Hold_Hands_Walk, Sit, Sit_Idle, Dance_Waltz, Throw_Snowball, Photo_Pose.
 
-Clip lấy mẫu 24 fps, tại chỗ. Controller xử lý dịch chuyển, hướng quay, độ cao nhảy, neo ghế và khoảng cách giữa hai người. Chuyển Sit sang Sit_Idle, không loop thao tác một lần. Không chồng animation thủ tục lên cùng khớp. Hơi lạnh là nhịp thở thân và động tác tay, không có hạt sương hay quả cầu tuyết trong GLB.
+Chạy Idle_01 ở trạng thái đứng yên để thả lỏng tay và dồn trọng tâm sang một chân. A-pose chỉ dùng để bind. Clip lấy mẫu 24 fps, tại chỗ. Controller xử lý dịch chuyển, hướng quay, độ cao nhảy, neo ghế và khoảng cách giữa hai người. Chuyển Sit sang Sit_Idle, không loop thao tác một lần. Không chồng animation thủ tục lên cùng khớp. Hơi lạnh là nhịp thở thân và động tác tay, không có hạt sương hay quả cầu tuyết trong GLB.
 
 ## Chất liệu
 
@@ -26,4 +26,4 @@ Clip lấy mẫu 24 fps, tại chỗ. Controller xử lý dịch chuyển, hư�
 - _SURFACE.xy = nhóm và độ dày nét: 0 vải, 1 da thuộc, 2 vàng, 4 tóc, 6 đá và sao, 7 len. _OUTLINE = pháp tuyến mượt không gian model. Three.js trả các thuộc tính phụ bằng chữ thường. Đá và sao dùng nhánh phát sáng của shader, không mặc định sáng HDR trong PBR.
 - mask.webp tuyến tính: R = ô atlas (0 dạ, 1/3 len, 2/3 tóc, 1 hạt mịn), G = độ nhám gợi ý. ramp.webp sRGB: 128 cột tối tới sáng, 8 hàng theo nhóm. Hai tệp rời tùy chọn, không tự động gắn vào PBR.
 
-Nguồn dựng: tools/blender/characters/. Quy trình và giới hạn: lanes/S-char-body/result.md.
+Nguồn dựng: tools/blender/characters/. Quy trình và giới hạn: lanes/S-char-body/result5.md.

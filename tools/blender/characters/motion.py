@@ -43,6 +43,10 @@ def pose(model, clip, time):
     walk = clip in ('Walk_Forward','Hold_Hands_Walk')
     turning = clip in ('Turn_L','Turn_R')
     waltz = clip=='Dance_Waltz'
+    idle = clip=='Idle_01'
+    support = (1 if model.her else -1) if idle else 0
+    tilt = 1.4*support
+    shift = .029*support
     cold = clip=='Idle_Cold'
     hug = clip=='Hug'
     wave = clip=='Wave'
@@ -60,7 +64,7 @@ def pose(model, clip, time):
     lean = 11*run+3*walk+20*squat+2*sit+3*enter*(cold+hug)
     head = (-7*wave+6*cold+3*hug-4*photo)*enter
     turn = -sway*stride*8+twist+15*sway*waltz
-    bones = {'hips':rotation(0,turn), 'spine':rotation(lean*.68, -turn*.55, -1.5*sway),
+    bones = {'hips':rotation(0,turn,tilt), 'spine':rotation(lean*.68, -turn*.55, -1.5*sway-2.6*tilt),
              'chest':rotation(lean*.32+.95*breath, -turn*.77),
              'head':rotation(-lean*.72+head+1.8*breath, 3*sway+twist*.47+8*enter*photo,
                              1.3*breath+enter*(7*wave+11*photo))}
@@ -75,20 +79,33 @@ def pose(model, clip, time):
         if run or walk or turning or waltz:
             thigh += stride*(39*pump+11+15*max(0,step))
             knee += stride*(8+(65 if run else 46)*max(0,step)**1.5)
+        free = idle and sign!=support
+        if free:
+            thigh, knee = 2.8,11.8
         ankle = thigh-knee+air*18
-        bones[side+'UpperLeg'] = rotation(-thigh,sign*(4+6*squat),sign*(1+6*squat+6*waltz*max(0,step)))
+        roll = sign*(1+6*squat+6*waltz*max(0,step))-tilt-72*shift
+        bones[side+'UpperLeg'] = rotation(-thigh,sign*(4+6*squat+6*free),roll)
         bones[side+'LowerLeg'] = rotation(knee)
-        bones[side+'Foot'] = rotation(ankle)
+        bones[side+'Foot'] = rotation(ankle,0,-roll-tilt if idle else 0)
         upper,lower = [model.bones[side+name] for name in ('UpperLeg','LowerLeg')]
         leg = bones[side+'UpperLeg']
         shin = leg @ bones[side+'LowerLeg']
         ankle_pos = leg @ (Vector(upper['tail'])-Vector(upper['head'])) + shin @ (Vector(lower['tail'])-Vector(lower['head']))
+        if idle:
+            pivot = Vector(upper['head'])-Vector(model.bones['hips']['head'])
+            ankle_pos = bones['hips'] @ (pivot+ankle_pos)
         level = max(level,.084-ankle_pos.y)
         morph[index+2] = clamp(knee/87)
         reach = 1-33*pump*stride+58*squat+22*sit+air*sign*44
-        spread = 11+1.4*breath
-        bend = 8+48*run+13*walk+18*sit+air*17
+        spread = (14.2 if model.her else 12.4) + .85*breath + 2.7*turning + 5*sit
+        if model.her:
+            spread += 10*clamp(-reach/23)+2.7*sit
+        bend = 8+48*run+13*walk+35*sit+air*17
         cross = 0
+        if idle:
+            spread = (14.6 if model.her else 12.6) + sign*(1.6*tilt+1.5*sway) + .35*breath
+            reach, bend = -4+3*sign*support, 12+2*sign*support
+            cross = -1.6
         if clip=='Arms':
             spread, bend = 153,12
         if cold:
@@ -119,18 +136,18 @@ def pose(model, clip, time):
             bend -= 8*enter
         bones[side+'UpperArm'] = rotation(-reach,0,sign*(spread-30))
         bones[side+'LowerArm'] = rotation(-bend,0,sign*cross)
-        bones[side+'Hand'] = rotation(-2,0,sign*(9*sin(phase*3)*wave*enter))
+        bones[side+'Hand'] = rotation(-2,sign*25 if idle else 0,sign*(9*sin(phase*3)*wave*enter-4*idle))
         morph[index] = clamp((max(spread,reach)-33)/70)
         bones['coat_tail_'+side+'_1'] = rotation(-68*sit-32*squat+5*stride*max(0,-pump))
         bones['coat_tail_'+side+'_2'] = rotation(4*stride*(1-step)-13*sit-9*squat)
-        bones['hair_'+side+'_1'] = rotation(-head*.42+stride*7+3*sway,0,2*breath)
+        bones['hair_'+side+'_1'] = rotation(-head*.42+stride*7+3*sway+7*air,0,2*breath)
         bones['hair_'+side+'_2'] = rotation(2*breath+stride*6,0,2*sway)
     bones['scarf_back_1'] = rotation(14*stride+3*breath,0,4*sway)
     bones['scarf_back_2'] = rotation(17*stride+2*sway,0,5*breath)
     bones['ahoge'] = rotation(4*breath,0,5*sway)
     if model.her:
-        bones['braid_right_1'] = rotation(-1-2*stride,0,2*breath)
-    offset = .053*sway*waltz+.016*sway*stride
+        bones['braid_right_1'] = rotation(-1-2*stride-5*enter*cold,0,2*breath+17*enter*cold)
+    offset = shift+.053*sway*waltz+.016*sway*stride
     root = Vector((offset,level if not air else model.hip, -.1*squat-.11*sit))
     return root,bones,morph
 

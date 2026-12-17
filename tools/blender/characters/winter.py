@@ -14,16 +14,16 @@ def embroidery(model,hem,pleat):
     for index in range(20):
         angle = tau*(index+.5)/20
         model.cord('Scallops',model.skirt,'c58953',[point(angle+delta,.045+.022*(delta/.157)**2,.005)
-                   for delta in (-.157,-.08,0,.08,.157)],.0019,4)
+                   for delta in (-.157,-.08,0,.08,.157)],.0019,3)
         if not model.low:
             model.cord('Buds',model.skirt,BRASS,[point(angle+delta,height,.006) for delta,height in
-                       [(-.004,.055),(-.035,.069),(0,.082),(.035,.069),(.004,.055)]],.0025,4)
+                       [(-.004,.055),(-.035,.069),(0,.082),(.035,.069),(.004,.055)]],.0025,3)
     if not model.low:
-        for index in range(68):
-            angle = tau*index/68
+        for index in range(52):
+            angle = tau*index/52
             rows = []
-            for vertical,size,shift in [(-.003,.007,0),(-.021,.012,0),(-.043+.007*sin(17*angle),.003,.015)]:
-                east,level,front = point(angle+shift,vertical,.006)
+            for vertical,size,shift in [(-.003,.007,0),(-.02,.014,0),(-.035+.004*sin(13*angle),.007,.01)]:
+                east,level,front = point(angle+shift,vertical,.004)
                 rows.append((east,level,front,size,size*.82))
             model.sweep('Tufts',model.skirt,'fff6df',CLOTH,rows,5,tile=3,ink=.19)
 
@@ -44,33 +44,34 @@ def coat(model):
                 (hem,.245 if her else .198,.159 if her else .139,.7)]
     def pleat(point,angle,progress,index):
         flare = clamp((hip+.04-point.y)/.235)
-        amount = 1 + flare*(.044*cos(angle*9)+.02*sin(angle*5)) + .009*cos(angle*6)
+        amount = 1 + flare*(.028*cos(angle*9)+.015*sin(angle*5)) + .009*cos(angle*6)
         point.x *= amount
         point.z *= amount
         point.y += flare*(.009*cos(angle*5)+.012*cos(angle))
         return point
     rows = [(0,height,0,east*width,depth*width,shade) for height,east,depth,shade in profiles]
-    model.sweep('Coat',model.skirt,model.jacket,CLOTH,rows,(40,20),along=(0,-1,0),shape=pleat)
+    model.sweep('Coat',model.skirt,model.jacket,CLOTH,rows,(52,28),along=(0,-1,0),shape=pleat)
     for label,color,level,radius in [('Binding',model.trim,.014,.012),('Hem braid',BRASS,.029,.003)]:
         model.sweep(label,model.skirt,color,LEATHER if label=='Binding' else GOLD,
                     [(0,hem+level+offset,0,((.251 if her else .205)-offset*.38)*width,
                       ((.165 if her else .145)-offset*.18)*width) for offset in [radius,-radius]],
-                    (40,20),shape=pleat,ink=.32)
+                    (52,28),shape=pleat,ink=.32)
     fasten = [(0,height,width*depth+.002,.026 if her else .032,.006) for height,east,depth,shade in profiles[2:-2]]
     model.sweep('Fly',model.skirt,'ffebce' if her else '213654',CLOTH,fasten,(8,6),along=(0,-1,0),shape=pleat)
     if her:
         embroidery(model,hem,pleat)
         def fur(point,angle,progress,index):
             point = pleat(point,angle,progress,index)
-            wave = .004*cos(29*angle)+.002*sin(19*angle)
+            wave = .0028*cos(13*angle)+.0016*sin(9*angle)
             point.y += wave
             point.z += wave*cos(angle)
             point.x += wave*sin(angle)
             return point
         model.sweep('Ermine',model.skirt,'fff8e7',CLOTH,
                     [(0,hem+offset,0,east,depth,shade) for offset,east,depth,shade in
-                     [(.004,.248,.159,.72),(-.009,.258,.17,1),(-.032,.259,.173,1),(-.044,.246,.154,.87)]],
-                    (96,32),tile=3,shape=fur)
+                     [(.004,.248,.159,.72),(-.005,.257,.168,.99),(-.018,.26,.174,1),
+                      (-.031,.257,.171,.97),(-.04,.25,.162,.9),(-.043,.241,.151,.83)]],
+                    (80,36),tile=3,shape=fur)
         model.sweep('Waist cinch',model.torso,PLUM,LEATHER,
                     [(0,waist+offset,0,east,depth) for offset,east,depth in
                      [(.026,.14,.108),(.02,.143,.11),(-.018,.145,.111),(-.026,.142,.108)]],(24,14))
@@ -150,28 +151,38 @@ def sleeve(model,side,sign):
         model.star('Sleeve pin',skin,arm(sign,.062,.09),.018)
         cut('Cuff belt','673d37',LEATHER,[(wrist-.048,.067,1),(wrist-.029,.066,1)],(18,10))
     hand = side+'Hand'
-    def glove(label,bone,rows):
-        model.sweep(label,bone,ROSE if model.her else '412734',KNIT if model.her else LEATHER,
+    def glove(label,bone,rows,sides):
+        model.sweep(label,bone,ROSE if model.her else '53323a',KNIT if model.her else LEATHER,
                     [(*arm(sign,wrist+length,front,offset),wide,deep) for length,front,offset,wide,deep in rows],
-                    (12,7) if label=='Gloves' else (7,5),uv=(.15,0,.44,.74))
-    palm = [(-.025,0,0,.033,.037),(.024,0,0,.03,.041),(.068,0,0,.032,.046)]
+                    sides,axis=(sign*.866,.5,0),uv=(.15,0,.44,.74))
+    palm = [(-.025,0,0,.033,.037),(.007,0,0,.029,.036),(.034,.003,0,.032,.043),(.068,0,0,.033,.046)]
     if model.her:
-        palm += [(.105,.003,-.003,.029,.042),(.139,.004,-.009,.024,.034),(.153,.005,-.015,.012,.019)]
+        palm += [(.105,.003,-.003,.03,.042),(.135,.004,-.009,.025,.035),
+                 (.15,.005,-.014,.016,.023),(.156,.006,-.017,.006,.009)]
     else:
-        palm.append((.087,0,-.003,.025,.043))
-    glove('Gloves',hand,palm)
+        palm += [(.084,0,-.003,.025,.043),(.091,0,-.004,.017,.037)]
+    glove('Gloves',hand,palm,(12,7))
     if model.her:
-        model.star('Glove embroidery',hand,arm(sign,wrist+.08,.025,.025),.014,PEARL,CLOTH)
-    glove('Thumb',side+'ThumbProximal',[(.033,.024,0,.02,.02),(.058,.052,-.003,.021,.019),
-                                      (.087,.064,-.012,.014,.015),(.096,.066,-.014,.009,.009)])
+        model.star('Glove embroidery',hand,arm(sign,wrist+.08,.022,.024),.014,PEARL,CLOTH)
+    def thumb(point,progress):
+        return blend(progress,[(0,hand),(.38,side+'ThumbProximal'),(.69,side+'ThumbIntermediate'),
+                               (.95,side+'ThumbDistal')])
+    glove('Thumb',thumb,[(.019,.018,.004,.016,.013),(.033,.037,.005,.023,.021),
+                         (.044,.054,.005,.022,.021),(.064,.069,.003,.019,.019),
+                         (.081,.076,-.004,.018,.017),(.094,.077,-.012,.014,.013),
+                         (.1,.076,-.018,.006,.006)],(11,7))
     if not model.her:
-        for name in ('Index','Middle','Ring','Little'):
+        for index,name in enumerate(('Index','Middle','Ring','Little')):
             finger = side+name
             end = model.bones[finger+'Distal']
             def digit(point,progress):
                 return blend(progress,[(.28,finger+'Proximal'),(.58,finger+'Intermediate'),(.9,finger+'Distal')])
-            model.sweep('Fingers',digit,'452833',LEATHER,[(*model.bones[finger+part]['head'],size,size) for part,size in
-                        [('Proximal',.011),('Intermediate',.0105),('Distal',.009)]]+[(*end['tail'],.007,.007)],(7,5))
+            rows = []
+            for fraction,size in [(0,.011),(.28,.011),(.52,.0105),(.77,.0098),(.93,.0085),(1,.004)]:
+                point = Vector(model.bones[finger+'Proximal']['head']).lerp(Vector(end['tail']),fraction)
+                point += Vector((sign*.866,.5,0))*(.012*fraction-(.02+index*.002)*fraction**2)
+                rows.append((*point,size,size))
+            model.sweep('Fingers',digit,'54333b',LEATHER,rows,(8,5))
 
 
 def footwear(model,side,sign):
