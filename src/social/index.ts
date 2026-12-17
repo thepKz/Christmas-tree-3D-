@@ -80,6 +80,7 @@ export async function createSocial(ctx: Ctx): Promise<SceneModule> {
     if (pair.kind === 'gift') present ??= parcel(ctx, object);
     if (pair.kind === 'stars' && !still) meteors ??= shower(ctx, object);
     if (pair.kind === 'hug') {
+      director.hugShot(visuals.maskHug);
       sound.effect(false);
       cueVfx(ctx, { kind:'hug', point:new Vector3(pair.x,ctx.world.groundHeight(pair.x,pair.z)+1.52,pair.z) });
     }

@@ -212,6 +212,60 @@ test('duets: render counts, shooting-star repeat, clean release and no orphan me
   }
 });
 
+test('hug masks both faces after the final camera move, including gem edges, then restores kiss hearts', context => {
+  context.mock.method(THREE.TextureLoader.prototype, 'load', () => new THREE.Texture());
+  for (const tier of [0, 1, 2]) {
+    const { ctx, director, cast, active, player, remote } = fixture(tier, tier ? 667/375 : 375/812);
+    const group = new THREE.Group();
+    const visuals = effects(ctx, group, tier === 0);
+    const pair = { ...active, kind: 'hug' };
+    const { camera, scene } = ctx;
+    const finalShot = () => {
+      camera.position.set(.2, 1.56, 9.04);
+      camera.lookAt(.43, 1.38, 7);
+      camera.updateMatrixWorld();
+    };
+    scene.onBeforeRender = finalShot;
+    director.hugShot(visuals.maskHug);
+    const stage = director.update(player, remote, pair, 1.96, 1/60, 1.96);
+    visuals.update(stage, [0,0], pair, 1.96);
+    const batches = group.children.filter(child => child.visible);
+    assert.equal(batches.length, 1);
+    const [hearts] = batches;
+    assert.equal(hearts.count, [6,11,17][tier]);
+    assert.equal(hearts.count * hearts.geometry.index.count / 3, [12,22,34][tier]);
+    const alpha = index => hearts.geometry.getAttribute('color').getW(index);
+    const [her, him] = cast.children.map(body => body.getObjectByName('head').localToWorld(new THREE.Vector3(0,.07,.085)));
+    finalShot();
+    const stamp = new THREE.Object3D();
+    function place(index, face, depth, rise, size) {
+      stamp.position.copy(face).applyMatrix4(camera.matrixWorldInverse);
+      stamp.position.y += rise;
+      stamp.position.multiplyScalar(depth).applyMatrix4(camera.matrixWorld);
+      stamp.scale.setScalar(size);
+      stamp.updateMatrix();
+      hearts.setMatrixAt(index, stamp.matrix);
+    }
+    place(0, her, .65, 0, .08);
+    place(1, him, 1.3, 0, .08);
+    place(2, her, .8, .19, .1);
+    place(3, her, .8, .19, .02);
+    place(4, him, 1, .55, .1);
+    camera.position.x += 2;
+    camera.updateMatrixWorld();
+    scene.onBeforeRender(null, scene, camera.clone());
+    assert.equal(alpha(0), 1);
+    scene.onBeforeRender(null, scene, camera);
+    assert.deepEqual([alpha(0), alpha(1), alpha(2), alpha(4)], [0,0,0,1]);
+    assert(alpha(3) > 0 && alpha(3) < 1);
+    director.release();
+    assert.equal(scene.onBeforeRender, finalShot);
+    visuals.update(stage, [0,0], { ...pair, kind: 'kiss' }, 2);
+    for (let index = 0; index < hearts.count; index++) assert.equal(alpha(index), 1);
+    visuals.dispose();
+  }
+});
+
 test('instancing counts with full splat, mic rings, five inscriptions and J snowman', context => {
   context.mock.method(THREE.TextureLoader.prototype, 'load', () => new THREE.Texture());
   const bytes = readFileSync(new URL('../../public/models/snowman.glb', import.meta.url));

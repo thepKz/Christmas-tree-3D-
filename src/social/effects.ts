@@ -153,8 +153,34 @@ export function effects(ctx: Ctx, group: THREE.Group, still: boolean) {
   }), dustCount);
   const heartCount = [6, 11, 17][tier];
   const hearts = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({
-    map: gem, transparent: true, depthWrite: false, alphaTest: .035, color: new THREE.Color(2.6, 1.82, 1.48),
+    map: gem, transparent: true, vertexColors: true, depthWrite: false, alphaTest: .035, color: new THREE.Color(2.6, 1.82, 1.48),
   }), heartCount);
+  const tint = new THREE.InstancedBufferAttribute(new Uint8Array(heartCount * 4).fill(255), 4, true);
+  hearts.geometry.setAttribute('color', tint.setUsage(THREE.DynamicDrawUsage));
+  const firstFace = new THREE.Vector3(), secondFace = new THREE.Vector3();
+  const heartView = new THREE.Vector3(), instance = new THREE.Matrix4();
+  function faceInView(head: THREE.Object3D | undefined, face: THREE.Vector3) {
+    if (!head) return face.set(0, 0, 0);
+    return face.set(0, .07, .085).applyMatrix4(head.matrixWorld).applyMatrix4(ctx.camera.matrixWorldInverse);
+  }
+  function opacityAtFace(face: THREE.Vector3, radius: number) {
+    if (face.z >= 0) return 1;
+    const toFacePlane = face.z / heartView.z;
+    const distance = Math.hypot(heartView.x * toFacePlane - face.x, heartView.y * toFacePlane - face.y);
+    return THREE.MathUtils.smoothstep(distance - radius * toFacePlane, .125, .225);
+  }
+  function maskHug(her?: THREE.Object3D, him?: THREE.Object3D) {
+    faceInView(her, firstFace);
+    faceInView(him, secondFace);
+    for (let index = 0; index < hearts.count; index++) {
+      hearts.getMatrixAt(index, instance);
+      heartView.setFromMatrixPosition(instance).applyMatrix4(ctx.camera.matrixWorldInverse);
+      const radius = instance.getMaxScaleOnAxis() * Math.SQRT1_2;
+      const opacity = heartView.z >= 0 ? 1 : Math.min(opacityAtFace(firstFace, radius), opacityAtFace(secondFace, radius));
+      tint.setW(index, opacity);
+    }
+    tint.needsUpdate = true;
+  }
   const rings = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({
     uniforms: { uTime: ctx.uniforms.uTime, uReveal: ctx.uniforms.uReveal },
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
@@ -318,7 +344,7 @@ export function effects(ctx: Ctx, group: THREE.Group, still: boolean) {
     oldest.set(point.x, point.y, point.z, ctx.uniforms.uTime.value);
     return true;
   }
-  return { update, snow, release, dispose() {
+  return { update, snow, release, maskHug, dispose() {
     marks.forEach(mark => mark.dispose());
     bed?.geometry.dispose();
     bed?.material.dispose();
