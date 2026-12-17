@@ -7,6 +7,7 @@ import {
 import type { Ctx, Tier } from '../types';
 import { facadeBatches } from './facades';
 import { refineMobileTier } from './mobileTier';
+import { plazaLink } from './plazaLink.ts';
 
 export interface Post { render(dt: number): void; setSize(w: number, h: number): void; }
 
@@ -141,14 +142,26 @@ export function createPost(ctx: Ctx): Post {
     if (!compact) bloom.mipmapBlurPass.setSize(extraction.width, extraction.height);
   };
   sizeBlur();
+  if (plazaLink() && typeof globalThis.window?.addEventListener === 'function') {
+    const compileForComposer = (event: Event) => {
+      const { done, total } = (event as CustomEvent).detail;
+      if (done !== total) return;
+      const previous = renderer.getRenderTarget();
+      renderer.setRenderTarget(composer.inputBuffer);
+      window.addEventListener('scene-ready', () => renderer.setRenderTarget(previous), { once:true });
+    };
+    window.addEventListener('boot-progress', compileForComposer);
+    window.addEventListener('scene-ready', () => window.removeEventListener('boot-progress', compileForComposer), { once:true });
+  }
   let batches: ReturnType<typeof facadeBatches> | undefined;
+  ctx.bus.addEventListener('plaza:detail', () => { batches = undefined; }, { once:true });
   return {
     render(dt) {
-      if (!batches) {
+      if (!batches && !scene.getObjectByName('village')?.userData.preview) {
         clipVillage(scene);
         batches = renderer.extensions.has('WEBGL_multi_draw') ? facadeBatches(scene) : [];
       }
-      for (const sync of batches) sync();
+      if (batches) for (const sync of batches) sync();
       composer.render(dt);
     },
     setSize(width, height) {

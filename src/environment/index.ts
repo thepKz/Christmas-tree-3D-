@@ -1,3 +1,4 @@
+import { afterOpening, openPlaza, plaza } from '../render/plaza.ts';
 import * as THREE from 'three';
 import { loadGLB } from '../core/gltf';
 import { enamel } from '../render/enamel';
@@ -68,20 +69,26 @@ function lightParcels(ctx: Ctx, presents: THREE.Group) {
   });
 }
 
-async function prop(ctx: Ctx, name: string, fallback: typeof logHouse, draws: number, triangles: number) {
-  const model = await loadGLB(`${ctx.base}models/${name}.glb`);
+async function detail(ctx: Ctx, name: string, draws: number, triangles: number) {
+  const model = await loadGLB(ctx.base + 'models/' + name + '.glb', plaza(ctx) ? 120000 : 12000);
   if (model) {
     const usage = cost(model.scene);
     if (usage.triangles > 0 && usage.triangles <= triangles && usage.draws <= draws) return model.scene;
     disposeWorld(model.scene, new Set());
   }
-  return fallback(ctx);
+}
+
+async function prop(ctx: Ctx, name: string, fallback: typeof logHouse, draws: number, triangles: number) {
+  return await detail(ctx, name, draws, triangles) ?? fallback(ctx);
 }
 
 export async function createEnvironment(ctx: Ctx): Promise<SceneModule> {
+  await openPlaza(ctx);
+  const quick = plaza(ctx);
   const [maps, pine, cabin, gifts, atlas] = await Promise.all([
-    landscape(ctx), loadGLB(`${ctx.base}models/pine.glb`),
-    prop(ctx, 'cabin', logHouse, 6, 15000), prop(ctx, 'gifts', parcels, 8, 30000),
+    landscape(ctx), quick ? null : loadGLB(`${ctx.base}models/pine.glb`),
+    quick ? logHouse(ctx) : prop(ctx, 'cabin', logHouse, 6, 15000),
+    quick ? parcels(ctx) : prop(ctx, 'gifts', parcels, 8, 30000),
     texture(ctx, 'pack', false, true).catch(() => null),
   ]);
   const group = new THREE.Group();
@@ -97,7 +104,7 @@ export async function createEnvironment(ctx: Ctx): Promise<SceneModule> {
   const shadow = parcelShadow(presents);
   const sites = pineSites(ctx.quality.tier, house.position);
   const plume = smoke(ctx, maps, chimneyOutlet(house));
-  for (const root of [gifts, cabin]) {
+  function batch(root: THREE.Group) {
     const parts: THREE.Mesh[] = [];
     root.traverseVisible(child => {
       if (child instanceof THREE.Mesh && child.geometry.index && child.material instanceof THREE.MeshStandardMaterial)
@@ -109,8 +116,10 @@ export async function createEnvironment(ctx: Ctx): Promise<SceneModule> {
       parts[0].parent!.add(packed);
     }
   }
+  batch(gifts);
+  batch(cabin);
   plume.scale.setScalar(THREE.MathUtils.lerp(.74, 1, framing));
-  if (key) cabin.traverseVisible(child => {
+  function applyDawn(child: THREE.Object3D) {
     if (!(child instanceof THREE.Mesh && child.material instanceof THREE.MeshStandardMaterial)) return;
     const paint = child.material;
     const compile = paint.onBeforeCompile;
@@ -122,10 +131,36 @@ export async function createEnvironment(ctx: Ctx): Promise<SceneModule> {
       shader.fragmentShader = 'uniform float uDawn;\n' + shader.fragmentShader.replace('#include <lights_fragment_begin>',
         'totalEmissiveRadiance *= 1. - .68*uDawn;\n#include <lights_fragment_begin>');
     };
-  });
+  }
+  if (key) cabin.traverseVisible(applyDawn);
   group.add(house, presents, plume, mist(exterior, maps, direction),
     snowfield(exterior, maps, sites, house, shadow));
   const updateForest = await forest(ctx, group, sites, pine?.scene);
+  let disposed = false;
+  if (quick) afterOpening(ctx, async () => {
+    for (const target of [presents, house]) {
+      if (disposed) return;
+      const lodge = target === house;
+      const model = lodge ? await detail(ctx, 'cabin', 6, 15000) : await detail(ctx, 'gifts', 8, 30000);
+      if (!model) continue;
+      if (disposed) { disposeWorld(model, new Set()); return; }
+      if (lodge) candlelight(exterior, model);
+      const next = lodge ? fit(model, THREE.MathUtils.lerp(4.7, 6.4, framing))
+        : fit(model, BASE_RADIUS * 1.84, TRUNK_HEIGHT - .024);
+      if (!lodge) lightParcels(ctx, next);
+      disposeWorld(target, new Set());
+      target.clear();
+      target.scale.copy(next.scale);
+      if (!lodge) {
+        target.position.copy(next.position);
+        target.rotation.copy(next.rotation);
+      }
+      target.add(model);
+      if (lodge) plume.position.copy(chimneyOutlet(target));
+      batch(model);
+      if (lodge && key) model.traverseVisible(applyDawn);
+    }
+  });
   const restoreStreets = dressStreets(ctx, atlas, key ? { amount: light.uDawn, pines: sites } : undefined);
   const cycle = weather(ctx, group, light);
 
@@ -164,6 +199,7 @@ export async function createEnvironment(ctx: Ctx): Promise<SceneModule> {
       updateForest();
     },
     dispose() {
+      disposed = true;
       disconnect();
       cycle.dispose();
       if (scene.fog === fog) scene.fog = previous.fog;

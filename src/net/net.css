@@ -1,8 +1,9 @@
-.gs-intro[aria-busy="true"] {
+.gs-intro[aria-busy="true"], :root:has(#plaza-pack) .gs-intro {
   --velvet: url('./midwinter.webp');
   --portrait: var(--velvet);
 }
-.gs-intro[aria-busy="true"]::before, .gs-intro[aria-busy="true"]::after {
+.gs-intro[aria-busy="true"]::before, .gs-intro[aria-busy="true"]::after,
+:root:has(#plaza-pack) .gs-intro::before, :root:has(#plaza-pack) .gs-intro::after {
   background-size: max(100%, 124svh) 100%;
 }
 .gs-intro[aria-busy="true"] .gs-invite {

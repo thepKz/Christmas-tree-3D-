@@ -1,3 +1,4 @@
+import { textures as plazaTextures } from '../render/plaza.ts';
 import * as THREE from 'three';
 import { BASE_RADIUS, TREE_HEIGHT, TRUNK_HEIGHT } from '../tree/profile';
 import type { Ctx } from '../types';
@@ -169,7 +170,7 @@ export function createSnow(ctx: Ctx, uniforms: Record<string, THREE.IUniform>) {
   const flurry = new THREE.Points(field, new THREE.ShaderMaterial({
     uniforms, transparent: true, depthWrite: false, vertexShader: grainVertex, fragmentShader: grainFragment,
   }));
-  const loader = new THREE.TextureLoader();
+  const loader = plazaTextures(ctx);
   const atlas = loader.load(`${ctx.base}textures/particles/crystals.webp`);
   const stellar = loader.load(`${ctx.base}textures/particles/stellar.webp`);
   for (const texture of [atlas, stellar]) {

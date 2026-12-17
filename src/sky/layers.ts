@@ -1,3 +1,4 @@
+import { textures as plazaTextures } from '../render/plaza.ts';
 import * as THREE from 'three';
 import type { Ctx } from '../types';
 
@@ -14,7 +15,7 @@ export function skyLayers(ctx: Ctx) {
   const still = { value: false };
   const pixels = { value: ctx.canvas.height };
   const textures: THREE.Texture[] = [];
-  const loader = new THREE.TextureLoader();
+  const loader = plazaTextures(ctx);
 
   function texture(name: string, srgb = true) {
     const ready = { value: false };

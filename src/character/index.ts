@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Ctx, SceneModule, BusEvents } from '../types';
+import { plazaLink, preloadFetch } from '../render/plazaLink.ts';
 import type { Partner } from '../net/sync';
 import { animate, type Gait } from './animation';
 import { follow } from './camera';
@@ -10,6 +11,7 @@ import { locomotion } from './physics';
 import { fabrics } from './toon';
 import { tuneMToon } from './mtoon';
 import { attachVrmDebug } from './vrm/debug';
+import { hasVrm } from './vrm-manifest.ts';
 import type { Character, ClipSlots, Rig } from './rig';
 
 export type { Character, ClipSlots } from './rig';
@@ -42,8 +44,15 @@ function actor(ctx: Ctx, name: Character, fabricsShared: ReturnType<typeof fabri
   const request = new AbortController();
   const cancel = () => request.abort();
   signal.addEventListener('abort',cancel,{once:true});
-  const timer = setTimeout(cancel,12000);
-  const preferred = import('./vrm').then(module => module.loadVrmCharacter(name,ctx,request.signal)).catch(() => null);
+  const packed = plazaLink();
+  const timer = setTimeout(cancel, packed ? 90000 : 12000);
+  const custom = hasVrm(name);
+  if (!custom && packed) {
+    preloadFetch(ctx.base+'characters/'+name+'/'+name+'_lod1.glb', 'low');
+  }
+  const preferred = custom
+    ? import('./vrm').then(module => module.loadVrmCharacter(name,ctx,request.signal)).catch(() => null)
+    : Promise.resolve(null);
   void preferred.then(rig => {
     if (rig || request.signal.aborted) return rig;
     return import('./avatar').then(module => module.avatar(ctx.base,name,request.signal,fabricsShared));

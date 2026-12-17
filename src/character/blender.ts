@@ -97,13 +97,12 @@ export async function blender(path: string, contract: Contract, shop: Shop, sign
   let mounted = false;
   try {
     signal.throwIfAborted();
-    let bodyData = await binary(path+character+'_lod1.glb',signal);
-    let suffix = bodyData ? '_lod1.glb' : '.glb';
-    let faceData = bodyData && await binary(path+'face'+suffix,signal);
-    if (!faceData) {
-      suffix = '.glb';
-      bodyData = await binary(path+character+suffix,signal);
-      if (bodyData) faceData = await binary(path+'face'+suffix,signal);
+    let [bodyData, faceData] = await Promise.all([
+      binary(path+character+'_lod1.glb',signal), binary(path+'face_lod1.glb',signal),
+    ]);
+    if (!bodyData || !faceData) {
+      bodyData = await binary(path+character+'.glb',signal);
+      if (bodyData) faceData = await binary(path+'face.glb',signal);
     }
     if (!bodyData || !faceData) return null;
     const {scene:root,animations} = await loader.parseAsync(bodyData,path);

@@ -1,0 +1,563 @@
+{
+  "browser": "158.0.8127.18",
+  "profile": {
+    "latency": 562.5,
+    "bytesPerSecond": 180000,
+    "cpu": 4
+  },
+  "natural": false,
+  "stills": false,
+  "marks": {
+    "fcp": {
+      "ms": 792,
+      "bytes": 11137,
+      "started": 7,
+      "complete": 1
+    },
+    "envelope": {
+      "ms": 728,
+      "bytes": 11137,
+      "started": 7,
+      "complete": 1
+    },
+    "enabled": {
+      "ms": 8489,
+      "bytes": 994878,
+      "started": 34,
+      "complete": 29
+    },
+    "seal": {
+      "ms": 9060,
+      "bytes": 1095310,
+      "started": 38,
+      "complete": 32
+    },
+    "walk": {
+      "ms": 10029,
+      "bytes": 1270053,
+      "started": 40,
+      "complete": 34
+    }
+  },
+  "data": {
+    "origin": 1797527487456,
+    "modules": [
+      [
+        1,
+        6385,
+        547
+      ],
+      [
+        2,
+        6641,
+        255
+      ],
+      [
+        3,
+        6666,
+        25
+      ],
+      [
+        4,
+        6859,
+        193
+      ],
+      [
+        5,
+        7095,
+        235
+      ],
+      [
+        6,
+        7345,
+        250
+      ],
+      [
+        7,
+        7435,
+        89
+      ],
+      [
+        8,
+        7436,
+        0
+      ],
+      [
+        9,
+        7464,
+        28
+      ],
+      [
+        10,
+        7582,
+        117
+      ],
+      [
+        11,
+        7657,
+        75
+      ],
+      [
+        12,
+        7779,
+        121
+      ],
+      [
+        13,
+        7791,
+        12
+      ],
+      [
+        14,
+        7792,
+        1
+      ],
+      [
+        15,
+        7798,
+        6
+      ],
+      [
+        16,
+        7800,
+        2
+      ],
+      [
+        17,
+        7823,
+        22
+      ],
+      [
+        18,
+        7825,
+        2
+      ],
+      [
+        19,
+        7829,
+        4
+      ]
+    ],
+    "stalls": [
+      [
+        5230,
+        271
+      ],
+      [
+        5521,
+        320
+      ],
+      [
+        6014,
+        359
+      ],
+      [
+        6397,
+        385
+      ],
+      [
+        6866,
+        277
+      ],
+      [
+        7393,
+        718
+      ],
+      [
+        8488,
+        426
+      ],
+      [
+        9464,
+        232
+      ]
+    ],
+    "envelope": 728.3999999985099,
+    "ready": 8467.5,
+    "enabled": 8488.5,
+    "walk": 10029.10000000149,
+    "firstWalk": {
+      "calls": 61,
+      "triangles": 171554,
+      "colliders": 331
+    },
+    "moved": 0.16558718865911537,
+    "fcp": 792,
+    "seal": 9060.10000000149,
+    "tier": 0,
+    "dock": 9521.80000000447,
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "position": [
+      2.990281246297099e-17,
+      0,
+      6.755825006166752
+    ],
+    "mobile": true,
+    "timing": 570.1000000014901,
+    "pack": true,
+    "calls": 62,
+    "triangles": 175150,
+    "groups": [
+      "",
+      "village",
+      "",
+      "",
+      "Đêm Giáng sinh",
+      "",
+      "",
+      "memories",
+      "",
+      "",
+      "",
+      "character",
+      "wardrobe",
+      "santa",
+      "vfx",
+      "net",
+      "Chuyện hai ta",
+      "",
+      ""
+    ]
+  },
+  "errors": [],
+  "waterfall": [
+    {
+      "file": "index.html",
+      "start": 3,
+      "size": 11137,
+      "bytes": 11137,
+      "end": 630,
+      "byWalk": 11137
+    },
+    {
+      "file": "assets/invitation-C99SENhc.js",
+      "start": 600,
+      "size": 37,
+      "bytes": 37,
+      "end": 1172,
+      "byWalk": 37
+    },
+    {
+      "file": "assets/index-R8aQ5_nx.js",
+      "start": 601,
+      "size": 317827,
+      "bytes": 317827,
+      "end": 5210,
+      "byWalk": 317827
+    },
+    {
+      "file": "assets/three.core-DbXhRA8X.js",
+      "start": 602,
+      "size": 90096,
+      "bytes": 90096,
+      "end": 2813,
+      "byWalk": 90096
+    },
+    {
+      "file": "assets/three.module-t0MyPJHQ.js",
+      "start": 602,
+      "size": 79843,
+      "bytes": 79843,
+      "end": 2686,
+      "byWalk": 79843
+    },
+    {
+      "file": "assets/batch-DTEx_CnC.js",
+      "start": 602,
+      "size": 1883,
+      "bytes": 1883,
+      "end": 1218,
+      "byWalk": 1883
+    },
+    {
+      "file": "assets/GLTFLoader-BYS_08L1.js",
+      "start": 632,
+      "size": 14046,
+      "bytes": 14046,
+      "end": 1514,
+      "byWalk": 14046
+    },
+    {
+      "file": "assets/meshopt_decoder.module-DJFPZKxS.js",
+      "start": 1173,
+      "size": 6844,
+      "bytes": 6844,
+      "end": 1891,
+      "byWalk": 6844
+    },
+    {
+      "file": "assets/gltf-Cz0fEhM8.js",
+      "start": 1219,
+      "size": 407,
+      "bytes": 407,
+      "end": 1783,
+      "byWalk": 407
+    },
+    {
+      "file": "assets/preload-helper-R788qrqa.js",
+      "start": 1515,
+      "size": 813,
+      "bytes": 813,
+      "end": 2095,
+      "byWalk": 813
+    },
+    {
+      "file": "assets/finale-BPr_yqPm.js",
+      "start": 1784,
+      "size": 2149,
+      "bytes": 2149,
+      "end": 2392,
+      "byWalk": 2149
+    },
+    {
+      "file": "assets/villagerMotion-Dqq4_UXI.js",
+      "start": 1892,
+      "size": 5609,
+      "bytes": 5609,
+      "end": 2579,
+      "byWalk": 5609
+    },
+    {
+      "file": "assets/camera-3LhD_Xuu.js",
+      "start": 2096,
+      "size": 2380,
+      "bytes": 2380,
+      "end": 2718,
+      "byWalk": 2380
+    },
+    {
+      "file": "assets/rig-Cs9HsSga.js",
+      "start": 2393,
+      "size": 497,
+      "bytes": 497,
+      "end": 2969,
+      "byWalk": 497
+    },
+    {
+      "file": "assets/mtoon-BRtS72jC.js",
+      "start": 2580,
+      "size": 4059,
+      "bytes": 4059,
+      "end": 3186,
+      "byWalk": 4059
+    },
+    {
+      "file": "assets/framing-uwSOQQma.js",
+      "start": 2687,
+      "size": 1700,
+      "bytes": 1700,
+      "end": 3280,
+      "byWalk": 1700
+    },
+    {
+      "file": "assets/invitation-CPm70gd0.js",
+      "start": 2719,
+      "size": 2351,
+      "bytes": 2351,
+      "end": 3312,
+      "byWalk": 2351
+    },
+    {
+      "file": "assets/index-B1wfM8--.css",
+      "start": 2814,
+      "size": 43469,
+      "bytes": 43469,
+      "end": 4052,
+      "byWalk": 43469
+    },
+    {
+      "file": "assets/plaza-C1lXTadk.json",
+      "start": 2971,
+      "size": 131847,
+      "bytes": 131847,
+      "end": 5256,
+      "byWalk": 131847
+    },
+    {
+      "file": "gift/config.json",
+      "start": 3318,
+      "size": 1583,
+      "bytes": 1583,
+      "end": 3925,
+      "byWalk": 1583
+    },
+    {
+      "file": "textures/story/fonts/bevietnampro-normal-400-latin.woff2",
+      "start": 4106,
+      "size": 21168,
+      "bytes": 21168,
+      "end": 5010,
+      "byWalk": 21168
+    },
+    {
+      "file": "assets/midwinter-DxdjCmSp.webp",
+      "start": 5422,
+      "size": 89390,
+      "bytes": 89390,
+      "end": 7222,
+      "byWalk": 89390
+    },
+    {
+      "file": "textures/story/fonts/greatvibes-normal-400-vietnamese.woff2",
+      "start": 5501,
+      "size": 11640,
+      "bytes": 11640,
+      "end": 6446,
+      "byWalk": 11640
+    },
+    {
+      "file": "textures/story/fonts/greatvibes-normal-400-latin.woff2",
+      "start": 5502,
+      "size": 42800,
+      "bytes": 42800,
+      "end": 6992,
+      "byWalk": 42800
+    },
+    {
+      "file": "textures/story/fonts/cormorantgaramond-normal-600-latin.woff2",
+      "start": 5502,
+      "size": 23396,
+      "bytes": 23396,
+      "end": 6775,
+      "byWalk": 23396
+    },
+    {
+      "file": "textures/story/fonts/cormorantgaramond-italic-600-latin.woff2",
+      "start": 5502,
+      "size": 23784,
+      "bytes": 23784,
+      "end": 6785,
+      "byWalk": 23784
+    },
+    {
+      "file": "textures/story/fonts/bevietnampro-normal-500-latin.woff2",
+      "start": 5502,
+      "size": 21892,
+      "bytes": 21892,
+      "end": 6743,
+      "byWalk": 21892
+    },
+    {
+      "file": "textures/story/fonts/cormorantgaramond-italic-600-vietnamese.woff2",
+      "start": 6447,
+      "size": 6888,
+      "bytes": 6888,
+      "end": 7085,
+      "byWalk": 6888
+    },
+    {
+      "file": "characters/her/her_lod1.glb",
+      "start": 7727,
+      "size": 852816,
+      "bytes": 178785,
+      "byWalk": 113907
+    },
+    {
+      "file": "characters/him/him_lod1.glb",
+      "start": 7762,
+      "size": 830140,
+      "bytes": 173208,
+      "byWalk": 108330
+    },
+    {
+      "file": "assets/avatar-DIfI6Z9g.js",
+      "start": 7776,
+      "size": 2894,
+      "bytes": 2894,
+      "end": 8393,
+      "byWalk": 2894
+    },
+    {
+      "file": "textures/story/fonts/bevietnampro-normal-500-vietnamese.woff2",
+      "start": 8128,
+      "size": 12172,
+      "bytes": 12172,
+      "end": 8893,
+      "byWalk": 12172
+    },
+    {
+      "file": "characters/her/skeleton.json",
+      "start": 8399,
+      "size": 2394,
+      "bytes": 2394,
+      "end": 9018,
+      "byWalk": 2394
+    },
+    {
+      "file": "characters/him/skeleton.json",
+      "start": 8399,
+      "size": 2236,
+      "bytes": 2236,
+      "end": 9018,
+      "byWalk": 2236
+    },
+    {
+      "file": "textures/story/starlight.webp",
+      "start": 8763,
+      "size": 63034,
+      "bytes": 63034,
+      "end": 10946,
+      "byWalk": 29345
+    },
+    {
+      "file": "textures/P-type/noel.webp",
+      "start": 8894,
+      "size": 62554,
+      "bytes": 62554,
+      "end": 11134,
+      "byWalk": 20912
+    },
+    {
+      "file": "textures/story/fonts/cormorantgaramond-normal-600-vietnamese.woff2",
+      "start": 9019,
+      "size": 6796,
+      "bytes": 6796,
+      "end": 9814,
+      "byWalk": 6796
+    },
+    {
+      "file": "textures/story/fonts/bevietnampro-normal-400-vietnamese.woff2",
+      "start": 9020,
+      "size": 11532,
+      "bytes": 11532,
+      "end": 9953,
+      "byWalk": 11532
+    },
+    {
+      "file": "ui/snowcap@2x.webp",
+      "start": 9815,
+      "size": 18088,
+      "bytes": 18088,
+      "end": 10962,
+      "byWalk": 0
+    },
+    {
+      "file": "textures/story/seal.webp",
+      "start": 9954,
+      "size": 50532,
+      "bytes": 44080,
+      "byWalk": 0
+    },
+    {
+      "file": "textures/story/winter-flower.webp",
+      "start": 10947,
+      "size": 52512,
+      "bytes": 1182,
+      "byWalk": 0
+    },
+    {
+      "file": "ui/holly@2x.webp",
+      "start": 10963,
+      "size": 18936,
+      "bytes": 0,
+      "byWalk": 0
+    },
+    {
+      "file": "ui/rime@2x.webp",
+      "start": 11135,
+      "size": 15146,
+      "bytes": 0,
+      "byWalk": 0
+    }
+  ]
+}

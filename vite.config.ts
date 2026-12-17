@@ -1,12 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
+import { phonePlaza } from './lanes/PF-perf/plaza.mjs';
 import { visitKey } from './src/story/visit.ts';
 
 export default defineConfig({
   base: './',
   server: { host: '127.0.0.1', port: 5174 },
   build: { target: 'es2022', assetsInlineLimit: 0, chunkSizeWarningLimit: 900 },
-  plugins: [{
+  plugins: [phonePlaza(), {
     name: 'story-postcard',
     apply: 'build',
     transformIndexHtml: {

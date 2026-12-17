@@ -63,7 +63,7 @@ export async function createSound(ctx: Ctx): Promise<SceneModule> {
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     return response.arrayBuffer();
   }
-  let preload: Promise<ArrayBuffer | null> | undefined = load().catch(() => null);
+  let preload: Promise<ArrayBuffer | null> | undefined = ctx.quality.isMobile ? undefined : load().catch(() => null);
 
   async function prepare(context: AudioContext) {
     preparing = true;

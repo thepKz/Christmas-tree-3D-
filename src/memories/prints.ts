@@ -1,3 +1,4 @@
+import { plaza } from '../render/plaza';
 import * as THREE from 'three';
 import type { Ctx, MemoryItem } from '../types';
 import { frameSize, ivoryCard, metalwork, plateRegion, printSurface } from './frame';
@@ -201,7 +202,7 @@ export async function makePrints(ctx: Ctx) {
   const loader = new THREE.ImageLoader();
   const load = (url: string) => {
     let timer: ReturnType<typeof setTimeout>;
-    const timeout = new Promise<null>(resolve => { timer = setTimeout(() => resolve(null), 10000); });
+    const timeout = new Promise<null>(resolve => { timer = setTimeout(() => resolve(null), plaza(ctx) ? 90000 : 10000); });
     return Promise.race([loader.loadAsync(ctx.base + url), timeout]).catch(() => null).finally(() => clearTimeout(timer));
   };
   const items = ctx.config.memories;

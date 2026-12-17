@@ -1,3 +1,4 @@
+import { plaza, mounts, afterOpening } from '../render/plaza.ts';
 import * as THREE from 'three';
 import type { Ctx, SceneModule } from '../types';
 import { buildings, library, placeCabin, square, triangles } from './architecture';
@@ -24,13 +25,18 @@ export function villageSoundAnchors(scene: THREE.Scene) {
 
 export async function createVillage(ctx: Ctx): Promise<SceneModule> {
   const { tier } = ctx.quality;
-  const [maps, assets, shapes] = await Promise.all([paints(ctx),library(ctx),villagers(ctx)]);
+  const pack = plaza(ctx);
+  const [maps, assets, shapes] = await Promise.all([
+    paints(ctx), library(ctx, !!pack), pack ? new Map<string,THREE.BufferGeometry>() : villagers(ctx),
+  ]);
   const group = new THREE.Group();
   group.name = 'village';
   const sites = layout(tier);
-  const walls = square(group,maps,assets.roots.get('plaza'));
-  const architecture = buildings(ctx,group,sites,maps,assets);
-  const crowd = people(ctx,maps,sites,shapes);
+  const walls = square(group,maps,assets.roots.get('plaza'),pack ? [...mounts(pack, 'plaza').values()] : []);
+  let architecture = buildings(ctx,group,sites,maps,assets);
+  const preview = pack && group.children.slice();
+  if (preview) group.userData.preview = true;
+  let crowd = people(ctx,maps,sites,shapes);
   const game = baubles(ctx);
   const market = marketLights(ctx,maps,game.state);
   const details = tier>0 ? night(ctx,maps,sites,assets.roots,crowd.meshes.length>0) : undefined;
@@ -65,6 +71,31 @@ export async function createVillage(ctx: Ctx): Promise<SceneModule> {
   const unregister = register(ctx.world,sites,walls,assets.roots);
   const restoreCabin = assets.west && placeCabin(assets.west,sites.find(site=>site.kind==='cabin')!);
   sources.set(ctx.scene,anchors);
+  let disposed = false;
+  if (preview) afterOpening(ctx, async () => {
+    if (disposed) return;
+    const [models, cast] = await Promise.all([library(ctx), villagers(ctx)]);
+    if (disposed) return;
+    for (const node of preview) {
+      if (!(node instanceof THREE.Mesh)) continue;
+      available += triangles(node) * (node instanceof THREE.InstancedMesh ? 0 : 1);
+      node.removeFromParent();
+      if (node instanceof THREE.InstancedMesh) node.dispose();
+      node.geometry.dispose();
+      node.material.dispose();
+    }
+    const start = group.children.length;
+    square(group,maps,models.roots.get('plaza'),walls);
+    for (const node of group.children.slice(start)) if (node instanceof THREE.Mesh) available -= triangles(node);
+    architecture = buildings(ctx,group,sites,maps,models);
+    crowd = people(ctx,maps,sites,cast);
+    if (crowd.choir) anchors.push({name:'carolers',position:crowd.choir});
+    if (crowd.skate) anchors.push({name:'rink',position:crowd.skate});
+    for (const mesh of crowd.meshes) group.add(mesh);
+    delete group.userData.preview;
+    ctx.bus.dispatchEvent(new Event('plaza:detail'));
+    refresh();
+  });
   return {
     name: 'village', object: group,
     update(dt) {
@@ -76,6 +107,7 @@ export async function createVillage(ctx: Ctx): Promise<SceneModule> {
       refresh();
     },
     dispose() {
+      disposed = true;
       if (sources.get(ctx.scene) === anchors) sources.delete(ctx.scene);
       crowd.dispose();
       game.dispose();

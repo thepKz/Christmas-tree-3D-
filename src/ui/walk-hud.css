@@ -26,13 +26,21 @@ html[data-walking] .walk-controls .walk-sprint {
   right: 228px;
   bottom: 10px;
   border: 0;
-  background: #0b1930 url('/textures/CT-control/sprint.webp') 0 0 / 200% 100% no-repeat;
+  background: #0b1930 var(--hud-sprint, url('/textures/CT-control/sprint.webp')) 0 0 / 200% 100% no-repeat;
 }
 html[data-walking] .walk-controls .walk-sprint[aria-pressed=true] {
   background-position: 100% 0;
   box-shadow: 0 0 0 2px var(--foil), 0 0 17px #ebc783a8;
 }
 html[data-winter-open] .walk-controls .walk-sprint { display: none; }
+@media (any-pointer: coarse) {
+  .walk-controls .winter-hint[data-step=jump] {
+    right: calc(var(--pad-r) + 92px);
+    bottom: calc(var(--pad-b) + 80px);
+    translate: none;
+  }
+  .walk-controls .winter-hint[data-step=jump]::after { bottom: -5px; }
+}
 @media (max-height: 430px), (max-width: 960px) and (any-pointer: coarse) {
   html[data-walking] .walk-controls .walk-sprint { right: 100px; bottom: 16px; }
 }

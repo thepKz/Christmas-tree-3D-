@@ -1,6 +1,7 @@
+import { textures as plazaTextures } from '../render/plaza.ts';
 import {
   AdditiveBlending, Color, DataTexture, DoubleSide, MeshPhysicalMaterial, MeshStandardMaterial,
-  RepeatWrapping, ShaderMaterial, SRGBColorSpace, TextureLoader,
+  RepeatWrapping, ShaderMaterial, SRGBColorSpace,
 } from 'three';
 import type { Ctx } from '../types';
 
@@ -164,7 +165,7 @@ function halo(ctx: Ctx) {
 }
 
 export async function finishes(ctx: Ctx, hooks: DataTexture) {
-  const loader = new TextureLoader();
+  const loader = plazaTextures(ctx);
   async function texture(name: string, fallback: number[]) {
     const map = await loader.loadAsync(`${ctx.base}textures/ornaments/${name}.webp`).catch(() => {
       const neutral = new DataTexture(new Uint8Array(fallback), 1, 1);
