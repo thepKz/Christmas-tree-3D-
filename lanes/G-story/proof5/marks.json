@@ -1,0 +1,350 @@
+{
+  "browser": "single browser 159.0.8154.107",
+  "unit": "ms from pointerdown",
+  "base": "c598fa9",
+  "build": "index-CuNzE-Qk.js",
+  "before": [
+    {
+      "width": 667,
+      "blockMs": 0,
+      "ms": {
+        "qa:down": 0,
+        "qa:tap": 2,
+        "qa:submit": 3,
+        "qa:seal": 43,
+        "qa:flap": 262,
+        "qa:rise": 682,
+        "qa:card": 1382,
+        "qa:fly": 1646,
+        "qa:explore": 6266,
+        "qa:dock": 6273,
+        "qa:offer": 6491,
+        "qa:hit": 6552,
+        "qa:choice": 6561,
+        "qa:end": 6794,
+        "qa:settled": 6798
+      },
+      "frames": 677,
+      "wall": 6789,
+      "time": 6787,
+      "maxGap": 25,
+      "positions": 461,
+      "programs": [
+        149,
+        150,
+        151
+      ],
+      "fetch": [
+        "tree-192.png"
+      ],
+      "newPrograms": [
+        [
+          7909,
+          [
+            ""
+          ]
+        ],
+        [
+          10300,
+          [
+            ""
+          ]
+        ]
+      ],
+      "tasks": [],
+      "down": 4341
+    },
+    {
+      "width": 667,
+      "blockMs": 2800,
+      "ms": {
+        "qa:down": 0,
+        "qa:tap": 14,
+        "qa:submit": 14,
+        "qa:seal": 59,
+        "qa:flap": 275,
+        "qa:rise": 695,
+        "qa:block": 1167,
+        "qa:resumed": 3967,
+        "qa:fly": 3970,
+        "qa:card": 3981,
+        "qa:explore": 8599,
+        "qa:dock": 8617,
+        "qa:offer": 8764,
+        "qa:hit": 8869,
+        "qa:choice": 8885,
+        "qa:end": 9134,
+        "qa:settled": 9137
+      },
+      "frames": 581,
+      "wall": 9115,
+      "time": 9114,
+      "maxGap": 2804,
+      "positions": 419,
+      "programs": [
+        149,
+        150,
+        151
+      ],
+      "fetch": [
+        "tree-192.png"
+      ],
+      "newPrograms": [
+        [
+          11216,
+          [
+            ""
+          ]
+        ],
+        [
+          13603,
+          [
+            ""
+          ]
+        ]
+      ],
+      "tasks": [
+        [
+          6487,
+          2800
+        ]
+      ],
+      "down": 5320
+    },
+    {
+      "width": 1366,
+      "blockMs": 0,
+      "ms": {
+        "qa:down": 0,
+        "qa:tap": 1,
+        "qa:submit": 2,
+        "qa:seal": 30,
+        "qa:flap": 247,
+        "qa:rise": 658,
+        "qa:card": 1357,
+        "qa:fly": 1653,
+        "qa:explore": 6272,
+        "qa:dock": 6305,
+        "qa:hit": 6326,
+        "qa:end": 6826,
+        "qa:settled": 6831
+      },
+      "frames": 474,
+      "wall": 6819,
+      "time": 6818,
+      "maxGap": 160,
+      "positions": 296,
+      "programs": [
+        152,
+        153,
+        154
+      ],
+      "fetch": [
+        "tree-192.png"
+      ],
+      "newPrograms": [
+        [
+          9612,
+          [
+            ""
+          ]
+        ],
+        [
+          11990,
+          [
+            ""
+          ]
+        ]
+      ],
+      "tasks": [
+        [
+          8031,
+          160
+        ],
+        [
+          8330,
+          120
+        ],
+        [
+          8630,
+          160
+        ],
+        [
+          9430,
+          111
+        ]
+      ],
+      "down": 5997
+    }
+  ],
+  "after": [
+    {
+      "width": 667,
+      "blockMs": 0,
+      "ms": {
+        "qa:down": 0,
+        "qa:tap": 2,
+        "qa:submit": 2,
+        "story:seal": 2,
+        "qa:seal": 43,
+        "qa:flap": 253,
+        "story:rise": 663,
+        "qa:rise": 663,
+        "story:card": 1373,
+        "qa:card": 1373,
+        "story:fly": 1593,
+        "qa:fly": 1595,
+        "story:dock": 4395,
+        "qa:explore": 4407,
+        "qa:dock": 4413,
+        "qa:offer": 4437,
+        "story:ready": 4476,
+        "qa:hit": 4489,
+        "qa:settled": 4489,
+        "qa:choice": 4493
+      },
+      "frames": 447,
+      "wall": 4481,
+      "time": 4480,
+      "maxGap": 23,
+      "positions": 282,
+      "programs": [
+        156
+      ],
+      "fetch": [
+        "tree-192.png"
+      ],
+      "newPrograms": [],
+      "tasks": [],
+      "down": 4258
+    },
+    {
+      "width": 667,
+      "blockMs": 2800,
+      "ms": {
+        "qa:down": 0,
+        "qa:tap": 2,
+        "qa:submit": 2,
+        "story:seal": 2,
+        "qa:seal": 35,
+        "qa:flap": 244,
+        "story:rise": 665,
+        "qa:rise": 665,
+        "qa:block": 1157,
+        "qa:resumed": 3957,
+        "story:fly": 3958,
+        "qa:fly": 3960,
+        "story:card": 3964,
+        "qa:card": 3964,
+        "story:dock": 4397,
+        "qa:explore": 4412,
+        "qa:dock": 4425,
+        "qa:offer": 4481,
+        "story:ready": 4538,
+        "qa:hit": 4551,
+        "qa:settled": 4551,
+        "qa:choice": 4557
+      },
+      "frames": 173,
+      "wall": 4543,
+      "time": 4542,
+      "maxGap": 2804,
+      "positions": 45,
+      "programs": [
+        156
+      ],
+      "fetch": [
+        "tree-192.png"
+      ],
+      "newPrograms": [],
+      "tasks": [
+        [
+          5828,
+          2800
+        ]
+      ],
+      "down": 4670
+    },
+    {
+      "width": 1366,
+      "blockMs": 0,
+      "ms": {
+        "qa:down": 0,
+        "qa:tap": 1,
+        "qa:submit": 1,
+        "story:seal": 1,
+        "qa:seal": 27,
+        "qa:flap": 247,
+        "story:rise": 668,
+        "qa:rise": 668,
+        "story:card": 1367,
+        "qa:card": 1367,
+        "story:fly": 1587,
+        "qa:fly": 1589,
+        "story:dock": 4389,
+        "qa:explore": 4396,
+        "qa:dock": 4407,
+        "qa:hit": 4431,
+        "qa:end": 4717,
+        "story:ready": 4717,
+        "qa:settled": 4721
+      },
+      "frames": 440,
+      "wall": 4714,
+      "time": 4712,
+      "maxGap": 81,
+      "positions": 254,
+      "programs": [
+        159
+      ],
+      "fetch": [
+        "tree-192.png"
+      ],
+      "newPrograms": [],
+      "tasks": [],
+      "down": 5158
+    }
+  ],
+  "fullMobileNoTapUntilSettled": [
+    {
+      "width": 667,
+      "blockMs": 0,
+      "ms": {
+        "qa:down": 0,
+        "qa:tap": 3,
+        "qa:submit": 3,
+        "story:seal": 3,
+        "qa:seal": 34,
+        "qa:flap": 244,
+        "story:rise": 664,
+        "qa:rise": 664,
+        "story:card": 1364,
+        "qa:card": 1364,
+        "story:fly": 1594,
+        "qa:fly": 1596,
+        "story:dock": 4397,
+        "qa:explore": 4413,
+        "qa:dock": 4425,
+        "qa:end": 4744,
+        "story:ready": 4744,
+        "qa:settled": 4747,
+        "qa:offer": 4754,
+        "qa:choice": 4809
+      },
+      "frames": 465,
+      "wall": 4737,
+      "time": 4736,
+      "maxGap": 50,
+      "positions": 276,
+      "programs": [
+        156
+      ],
+      "fetch": [
+        "tree-192.png"
+      ],
+      "newPrograms": [],
+      "tasks": [],
+      "down": 4522
+    }
+  ]
+}

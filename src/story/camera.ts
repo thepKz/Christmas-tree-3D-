@@ -62,7 +62,7 @@ export function createCamera({ camera, canvas, uniforms }: Ctx, reduced: MediaQu
     shot();
   }
 
-  function reveal(complete: () => void) {
+  function reveal() {
     const halfFov = MathUtils.degToRad(camera.getEffectiveFOV() / 2);
     const distance = STAR_TIP / (2 * Math.tan(halfFov) * 0.76);
     const path = new CatmullRomCurve3([
@@ -72,15 +72,14 @@ export function createCamera({ camera, canvas, uniforms }: Ctx, reduced: MediaQu
     const focus = new CatmullRomCurve3([
       center, new Vector3(0, 4.25, 0), new Vector3(0, 4.24, 0), center,
     ]);
-    animate(4.6, progress => {
-      const travel = fly(progress);
+    return (progress: number, light: number) => {
+      const travel = MathUtils.lerp(progress, fly(progress), .48);
       path.getPointAt(travel, camera.position);
       focus.getPointAt(travel, gaze);
-      uReveal.value = MathUtils.clamp((progress * 4.6 - 1.9) / 2.4, 0, 1);
-    }, () => {
-      orbit();
-      complete();
-    });
+      camera.lookAt(gaze);
+      uReveal.value = light;
+      if (progress === 1) orbit();
+    };
   }
 
   function dolly(position: THREE.Vector3, target: THREE.Vector3, duration: number, done?: () => void) {
