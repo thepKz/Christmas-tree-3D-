@@ -103,19 +103,23 @@ class Portrait:
         bridge = soft(across/7)*(6*soft((height+18)/17)+7.6*soft((height+31)/6.5))
         return plane+bridge*(1 if self.her else 1.22)+(2.7 if self.her else 1.7)*soft((abs(across)-46)/30)*soft((height+27)/13)
 
-    def cranium(self):
+    def cage(self):
         angles = ([0, .082, .175, .34, .505, .68, .86, 1.21] if self.low else
                   [0, .075, .145, .24, .34, .48, .61, .735, .86, 1.01, 1.17, 1.36])
         count = len(angles)
         angles.extend(pi/2+pi/2*index/(4 if self.low else 7) for index in range(5 if self.low else 8))
-        end = len(angles)-1
         levels = [-96, -92, -77, -55, -39, -31, -26, 0, 30, 45, 78, 104, 125, 139, 145]
         if not self.low:
             levels = sorted(levels+[-86, -66, -46, -35, -33, -18, -11, 14, 23, 63, 94, 134])
         socket = angles.index(.86)
         lip = angles.index(.34)
-        self.rims = {}
         patches = [(-lip, lip, -77, -55, -39), (1, socket, -26, 0, 30), (-socket, -1, -26, 0, 30)]
+        return angles, count, levels, patches
+
+    def cranium(self):
+        angles, count, levels, patches = self.cage()
+        end = len(angles)-1
+        self.rims = {}
         grid = {}
         columns = range(-end, end)
         for level, height in enumerate(levels):

@@ -1,11 +1,16 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { MeshoptDecoder, MeshoptSimplifier } from 'meshoptimizer';
 import { fingerprint } from './distance.mjs';
+import { brokenFans } from './topology.mjs';
 
 const raw = 'assets-src/MO-model', directory = 'lanes/MO-model/geometry';
+const farBudget = 5000, faceTargets = {Face:840, eye_over:400};
+const bodyTarget = farBudget-faceTargets.Face-faceTargets.eye_over;
+const HAIR = 4;
 const changes = JSON.parse(readFileSync(`${raw}/fit.json`, 'utf8'));
 mkdirSync(directory, {recursive:true});
 await Promise.all([MeshoptDecoder.ready,MeshoptSimplifier.ready]);
@@ -39,8 +44,7 @@ function corrections(positions, joints, rows, precision) {
   return Buffer.concat(patches);
 }
 
-function removeCollapsedShells(indices,positions) {
-  const vertex = MeshoptSimplifier.generatePositionRemap(positions,3);
+function removeCollapsedShells(indices,vertex) {
   const faces = new Map();
   for (let offset=0;offset<indices.length;offset+=3) {
     const triangle = Array.from(indices.subarray(offset,offset+3));
@@ -51,9 +55,50 @@ function removeCollapsedShells(indices,positions) {
   return Uint16Array.from([...faces.values()].flat());
 }
 
+function simplifyClosed(name, part, positions, indices, target) {
+  const source = Uint32Array.from(indices);
+  const vertex = MeshoptSimplifier.generatePositionRemap(positions,3);
+  assert.equal(brokenFans(source,vertex).size,0,`${name}: non-manifold LOD1 input`);
+  const lock = new Uint8Array(vertex.length);
+  const surface = part.getAttribute('_SURFACE');
+  const normals = surface ? part.getAttribute('NORMAL').getArray().slice() : new Float32Array();
+  const hairEmphasis = name.endsWith('himBody') ? 4 : 2;
+  for (let index=0; index<normals.length; index+=3) {
+    if (surface.getArray()[index/3*2]!==HAIR) continue;
+    for (let channel=0; channel<3; channel++) normals[index+channel] *= hairEmphasis;
+  }
+  const weights = normals.length ? [.125,.125,.125] : [];
+  for (let pass=1; pass<=8; pass++) {
+    const [reduced,error] = MeshoptSimplifier.simplifyWithAttributes(source,positions,3,
+      normals,weights.length,weights,lock,target*3,.009);
+    assert(reduced.every(index=>index<65536));
+    const far = removeCollapsedShells(reduced,vertex);
+    const broken = brokenFans(far,vertex);
+    console.log(name,'pass',pass,source.length/3,'->',far.length/3,'tris, error',error.toFixed(5),'broken fans',broken.size);
+    if (!broken.size && far.length) return far;
+
+    const ring = new Set();
+    for (let offset=0; offset<source.length; offset+=3) {
+      const triangle = source.subarray(offset,offset+3);
+      if (triangle.some(index=>broken.has(vertex[index]))) {
+        for (const index of triangle) ring.add(vertex[index]);
+      }
+    }
+    let added = 0;
+    vertex.forEach((point,index)=>{
+      if (!lock[index] && ring.has(point)) {
+        lock[index] = 1;
+        added++;
+      }
+    });
+    if (!added) break;
+  }
+  throw Error(`${name}: cannot make a closed LOD2 within the simplification constraints`);
+}
+
 for (const who of ['her','him']) {
-  const chunks = [], manifest = {};
-  let length = 0;
+  const chunks = [], manifest = {sources:{}};
+  let length = 0, farTriangles = 0;
   function append(bytes) {
     const start = length;
     chunks.push(bytes);
@@ -61,7 +106,10 @@ for (const who of ['her','him']) {
     return [start,bytes.length];
   }
   async function collect(key, file, low=false) {
-    const root = (await io.read(`public/${file}.glb`)).getRoot();
+    const path = `public/${file}.glb`;
+    const bytes = readFileSync(path);
+    manifest.sources[path] = createHash('sha256').update(bytes).digest('hex');
+    const root = (await io.readBinary(bytes)).getRoot();
     const joints = root.listSkins()[0].listJoints().map(joint=>joint.getName());
     for (const mesh of root.listMeshes()) {
       const [part] = mesh.listPrimitives();
@@ -74,12 +122,10 @@ for (const who of ['her','him']) {
         if (edits.length) row.edits = append(edits);
       }
       if (low) {
-        const target = {Face:840, eye_over:400, herBody:3720, himBody:3640}[mesh.getName()];
-        const [reduced,error] = MeshoptSimplifier.simplify(Uint32Array.from(indices),positions,3,target*3,.009);
-        assert(reduced.every(index=>index<65536));
-        const far = removeCollapsedShells(reduced,positions);
+        const target = faceTargets[mesh.getName()] ?? bodyTarget;
+        const far = simplifyClosed(`${who} ${name}`,part,positions,indices,target);
+        farTriangles += far.length/3;
         row.far = append(Buffer.from(far.buffer));
-        console.log(who,name,indices.length/3,'->',far.length/3,'tris, error',error.toFixed(5));
       }
     }
   }
@@ -89,6 +135,7 @@ for (const who of ['her','him']) {
   for (const name of Object.keys(changes).filter(key=>key.startsWith(`${who}-`) && !key.includes('-lod'))) {
     await collect(name.slice(4),`wardrobe/${name}`);
   }
+  assert(farTriangles<=farBudget,`${who}: LOD2 over budget: ${farTriangles} triangles`);
   const header = Buffer.from(JSON.stringify(manifest));
   const prefix = Buffer.alloc(4);
   prefix.writeUInt32LE(header.length);

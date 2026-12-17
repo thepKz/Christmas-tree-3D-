@@ -28,7 +28,7 @@ export function fitting(bytes) {
     const {position,skinIndex,skinWeight} = geometry.attributes;
     const names = mesh.skeleton.bones.map(bone=>bone.name);
     if (!data || data.hash!==fingerprint(position.array,geometry.index.array,names)) {
-      throw Error(`Stale model fitting: ${key}`);
+      throw Error(`Stale model fitting: ${key}; run npm run models:refit`);
     }
     return {
       edit() {
