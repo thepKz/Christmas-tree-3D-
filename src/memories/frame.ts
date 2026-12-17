@@ -38,7 +38,7 @@ export function plateRegion(row: number, rows: number) {
   return [.512, .25 - (row + .92) * stride, .476, stride * .84];
 }
 
-class Atelier {
+export class Atelier {
   parts: THREE.BufferGeometry[] = [];
 
   add(part: THREE.BufferGeometry, tint = '#ffffff', region: keyof typeof regions | number[] = 'gold', glow = 0) {

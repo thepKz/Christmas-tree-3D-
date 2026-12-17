@@ -5,6 +5,7 @@ import { createLightbox } from './lightbox';
 import { makePrints } from './prints';
 import { printBatches } from './batches';
 import { createSparkle } from './sparkle';
+import { hangMemories } from './attic';
 import './memories.css';
 
 export async function createMemories(ctx: Ctx): Promise<SceneModule> {
@@ -12,6 +13,11 @@ export async function createMemories(ctx: Ctx): Promise<SceneModule> {
   group.name = 'memories';
   if (!ctx.config.memories.length) return { name: group.name, object: group };
   const prints = await makePrints(ctx);
+  const available = prints.frames.filter(print => print.available);
+  if (!available.length) {
+    prints.dispose();
+    return { name: group.name, object: group };
+  }
   const targets = prints.frames.map(print => print.frame);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const viewer = createLightbox(ctx, prints.frames, reduced);
@@ -27,11 +33,12 @@ export async function createMemories(ctx: Ctx): Promise<SceneModule> {
     const hook = new THREE.Vector3(0, size.outerHeight / 2 + .097, -.115).multiplyScalar(MEMORY_SCALE);
     const anchor = hook.clone().applyQuaternion(frame.quaternion).add(frame.position);
     group.add(frame);
-    ctx.interactive.push(frame);
+    frame.visible = prints.frames[index].available;
+    if (frame.visible) ctx.interactive.push(frame);
     return { frame, anchor, hook, yaw, pitch, roll, phase: slot.angle, tiltX: 0, tiltY: 0 };
   });
 
-  const batches = printBatches(group, prints.frames);
+  const batches = printBatches(group, available);
   const sparkle = createSparkle(ctx, prints);
   group.add(sparkle.sprite);
   const controller = new AbortController();
@@ -45,10 +52,12 @@ export async function createMemories(ctx: Ctx): Promise<SceneModule> {
   let phase: BusEvents['story:phase']['phase'] | undefined;
   let press: PointerEvent | null = null;
   let hover = -1;
+  let indoors = false;
+  let attic: ReturnType<typeof hangMemories> | undefined;
   let towardX = 0;
   let towardY = 0;
   function exploring() {
-    return phase === 'explore' || ((!phase || phase === 'reveal') && uniforms.uReveal.value >= .999);
+    return (!indoors || !!attic) && (phase === 'explore' || ((!phase || phase === 'reveal') && uniforms.uReveal.value >= .999));
   }
   function clearHover() {
     if (hover < 0) return;
@@ -61,15 +70,32 @@ export async function createMemories(ctx: Ctx): Promise<SceneModule> {
     clearHover();
   }, { signal });
 
+  function leaveRoom() {
+    cancel();
+    viewer.close();
+    attic?.dispose();
+    attic = undefined;
+    indoors = false;
+  }
+  ctx.bus.addEventListener('world:enter', event => {
+    leaveRoom();
+    indoors = true;
+    if ((event as CustomEvent).detail?.house !== 'house_06') return;
+    const room = ctx.scene.getObjectByName('interior_06');
+    if (room?.getObjectByName('photo_ribbon_01')) attic = hangMemories(ctx, room, prints);
+  }, { signal });
+  ctx.bus.addEventListener('world:exit', leaveRoom, { signal });
+
   const ray = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   function pick(event: PointerEvent) {
     const bounds = canvas.getBoundingClientRect();
     pointer.set((event.clientX - bounds.left) * 2 / bounds.width - 1, 1 - (event.clientY - bounds.top) * 2 / bounds.height);
     ray.setFromCamera(pointer, camera);
-    const hit = ray.intersectObjects(ctx.interactive, false)[0];
+    const local = attic?.targets ?? targets;
+    const hit = ray.intersectObjects(attic?.targets ?? ctx.interactive, false).find(hit => hit.object.visible);
     if (hit) {
-      const index = targets.findIndex(frame => frame === hit.object);
+      const index = local.indexOf(hit.object);
       if (index < 0) return -1;
       towardX = (hit.uv!.x - .5) * .25;
       towardY = (hit.uv!.y - .5) * -.2;
@@ -77,8 +103,9 @@ export async function createMemories(ctx: Ctx): Promise<SceneModule> {
     }
     if (event.pointerType === 'mouse') return -1;
     let closest = -1;
-    let distance = 22;
-    targets.forEach((frame, index) => {
+    let distance = 23;
+    local.forEach((frame, index) => {
+      if (!frame.visible) return;
       const center = frame.getWorldPosition(new THREE.Vector3());
       const normal = frame.getWorldDirection(new THREE.Vector3());
       if (normal.dot(camera.position.clone().sub(center)) <= 0) return;
@@ -95,9 +122,12 @@ export async function createMemories(ctx: Ctx): Promise<SceneModule> {
   function open(index: number) {
     if (index < 0 || !exploring()) return;
     clearHover();
-    viewer.open(index);
+    if (attic) {
+      const target = attic.targets[index];
+      if (target?.visible) viewer.open(target.userData.memoryIndex, target, target === attic.screen?.frame ? attic.screen : undefined);
+    } else viewer.open(index);
   }
-  enter.onclick = () => open(0);
+  enter.onclick = () => open(attic ? attic.targets.findIndex(target => target.visible) : available[0].index);
   const dragged = (event: PointerEvent) => !press || event.pointerId !== press.pointerId ||
     Math.hypot(event.clientX - press.clientX, event.clientY - press.clientY) >= 8;
   canvas.addEventListener('pointerdown', event => {
@@ -129,6 +159,11 @@ export async function createMemories(ctx: Ctx): Promise<SceneModule> {
     update(dt) {
       const enabled = exploring();
       if (enter.disabled === enabled) enter.disabled = !enabled;
+      if (indoors) {
+        attic?.update(reduced.matches, attic.targets[hover]);
+        sparkle.update(dt, false, reduced.matches, -1);
+        return;
+      }
       const time = uniforms.uTime.value;
       const wind = reduced.matches ? 0 : uniforms.uWind.value;
       pendulums.forEach((swing, index) => {
@@ -149,7 +184,7 @@ export async function createMemories(ctx: Ctx): Promise<SceneModule> {
     },
     dispose() {
       controller.abort();
-      cancel();
+      leaveRoom();
       viewer.dispose();
       enter.remove();
       for (const frame of targets) {
