@@ -91,6 +91,7 @@ def photograph(name, pair):
 
 
 def bake(name):
+    RAW.mkdir(exist_ok=True,parents=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     pair = name in ('ice','gold','silk')
     if '-' in name:
@@ -101,7 +102,7 @@ def bake(name):
         model = wing(name) if pair else accessory(name)
     count = sum(part.count for part in model.parts.values()) * (2 if pair else 1)
     assert count <= (4000 if pair else 12000), (name,count)
-    for part in model.parts.values():
+    for label,part in model.parts.items():
         across,vertical = part.loops[0]
         start = .5 if across >= .5 else 0
         top = .5 if vertical >= .5 else 0
@@ -109,6 +110,19 @@ def bake(name):
         if texture == 'wool':
             offset,span = (.638,.35) if part.surface[0][0]==KNIT else (.012,.60)
             part.loops = [(offset+span*east,down) for east,down in part.loops]
+        elif texture in ('snow','lantern','star'):
+            if label in ('Ruff','Mantle') and texture!='star':
+                offset,span = 936,80
+                part.surface = [(CLOTH,ink) for _,ink in part.surface]
+            elif label in ('Lapels','Sash','Gauntlet','Mantle','Collar','Placket'):
+                offset,span = (809,110) if label in ('Sash','Mantle','Gauntlet') else (828,72)
+                part.surface = [(CLOTH,ink) for _,ink in part.surface]
+            else:
+                offset,span = 9,782
+            part.loops = [(east,(offset+span*down)/1024) for east,down in part.loops]
+        elif texture=='winter' and label in ('Cuffs','Ermine','Fly','Sleeves'):
+            width,height = {'Cuffs':(.5,.11),'Ermine':(2,.1),'Fly':(.15,1),'Sleeves':(.52,.78)}[label]
+            part.loops = [(east*width,down*height) for east,down in part.loops]
     data = assemble(model,armature(model),shader(texture))
     for label, part in model.parts.items():
         if name=='ice' and label=='Remiges':
@@ -121,6 +135,7 @@ def bake(name):
     data['texture'] = texture
     data['triangles'] = count
     if '-' in name:
+        data['wingDepth'] = model.wing_depth
         data['cuts'] = dict(source_cut(who,low) for low in [True,False])
         if who == 'her':
             data['bareCuts'] = dict(source_cut(who,low,True) for low in [True,False])
@@ -140,7 +155,8 @@ def bake(name):
 
 catalogue = [who+'-'+style for who in ('her','him') for style in ('winter','snow','star','lantern','wool')]
 catalogue += ['ice','gold','silk','halo','crown','berry','mist','muffs','rose','glasses']
-selected = set(sys.argv).intersection(catalogue)
-for item in catalogue:
-    if not selected or item in selected:
-        bake(item)
+if __name__ == '__main__':
+    selected = set(sys.argv).intersection(catalogue)
+    for item in catalogue:
+        if not selected or item in selected:
+            bake(item)

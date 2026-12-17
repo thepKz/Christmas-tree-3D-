@@ -1,6 +1,6 @@
 """Compress the inspected astra-local sources, then package the Blender photographs."""
 from pathlib import Path
-from PIL import Image, ImageFilter, ImageOps
+from PIL import Image, ImageDraw, ImageFilter, ImageOps
 import sys
 
 RAW = Path('assets-src/X-wardrobe')
@@ -14,11 +14,37 @@ def wool():
     atlas.paste(ImageOps.autocontrast(ribs,cutoff=1).point(lambda shade: 124+shade*.51),(640,0))
     atlas.convert('RGB').save(WEB/'wool.webp',quality=82,method=6)
 
-if 'wool' in sys.argv:
+def brocade(name):
+    source = Path('assets-src/S-char-body/r9')
+    pattern = RAW / f'{name}.png'
+    if not pattern.exists():
+        pattern = source / f'{name}.webp'
+    atlas = Image.new('RGB',(1024,1024))
+    cloth = ImageOps.fit(Image.open(pattern).convert('RGB'),(1024,1024),Image.Resampling.LANCZOS)
+    atlas.paste(cloth.resize((1024,800),Image.Resampling.LANCZOS))
+    velvet = ImageOps.autocontrast(Image.open(source/'velvet.png').convert('L'),cutoff=1)
+    ribbon = velvet.crop((0,380,1024,508)).point(lambda shade: 149+.41*shade)
+    draw = ImageDraw.Draw(ribbon)
+    for seam in (19,106):
+        for start in range(2,1024,16):
+            draw.line((start,seam+2,start+10,seam+2),fill=116,width=3)
+            draw.line((start,seam,start+10,seam),fill=254,width=2)
+    atlas.paste(ribbon,(0,800))
+    fur = ImageOps.autocontrast(Image.open(source/'ermine.png').convert('L'),cutoff=1)
+    atlas.paste(fur.crop((0,248,1024,440)).resize((1024,96)).point(lambda shade: 119+.54*shade),(0,928))
+    atlas.save(WEB/f'{name}.webp',quality=86,method=6)
+
+
+if 'trim' in sys.argv:
+    for style in ('snow','star','lantern'):
+        brocade(style)
+elif 'wool' in sys.argv:
     wool()
 elif 'proof' not in sys.argv:
     wool()
-    for name in ['winter', 'snow', 'star', 'lantern', 'plume']:
+    for style in ('snow','star','lantern'):
+        brocade(style)
+    for name in ['winter','plume']:
         image = Image.open(RAW / f'{name}.png').convert('RGB')
         image = ImageOps.fit(image, (1024, 1024), Image.Resampling.LANCZOS)
         image.save(WEB / f'{name}.webp', quality=83, method=6)
