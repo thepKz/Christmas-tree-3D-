@@ -233,8 +233,14 @@ function skinForRays(actor) {
   return {pose,parts:meshes.map(item=>item.mesh)};
 }
 
-for (const role of roles) test('V23: T8 hold, all four landmarks from '+role,async () => {
-  const {actors:{her,him},ctx,lens,pair} = await studio(1,role);
+for (const role of roles) {
+  test('V23: T8 hold, all four landmarks from '+role,()=>hugVisibility(role));
+  test('V23: S13 with wind, all four landmarks from '+role,()=>hugVisibility(role,.35));
+}
+
+async function hugVisibility(role,wind) {
+  const {actors:{her,him},ctx,lens,pair} = await studio(1,role,wind);
+  if (wind !== undefined) assert.ok(her.drape && him.drape);
   lens('hug');
   const female = skinForRays(her), male = skinForRays(him);
   const parts = [...female.parts,...male.parts];
@@ -274,12 +280,45 @@ for (const role of roles) test('V23: T8 hold, all four landmarks from '+role,asy
     low = Math.min(low,angle(him,'left'),angle(him,'right'));
     high = Math.max(high,angle(him,'left'),angle(him,'right'));
   }
-  console.log('V23',role,'L R nose mouth',...clear,'joint',together+'/'+total,'lids',closed.toFixed(3),'smile',smileMin.toFixed(3),'elbows',low.toFixed(2),high.toFixed(2));
+  console.log('V23',role,'wind',wind ?? 'off','L R nose mouth',...clear,'joint',together+'/'+total,'lids',closed.toFixed(3),'smile',smileMin.toFixed(3),'elbows',low.toFixed(2),high.toFixed(2));
   console.log('V23',role,'chin above beret mm',(chin*1000).toFixed(2),'wrist below shoulder mm',(back*1000).toFixed(2));
+  assert.equal(total,133);
   assert.ok(together/total >= .9);
   assert.ok(chin>0 && back>.025);
   assert.ok(closed>.98 && smileMin>.3);
   assert.ok(low>=80 && high<=100);
+}
+
+test('S13: hug clears hair colliders and releases both temples on interruption',async () => {
+  const {actors,lens,pair,director} = await studio(1,'her',.35);
+  lens('hug');
+  const sample = new Vector3(), relative = new Vector3(), radii = new Vector3();
+  let checks = 0, minimum = Infinity, peak = 0;
+  for (let frame=0;frame<=300;frame++) {
+    pair('hug',frame/300);
+    if (!frame) continue;
+    for (const role of roles) {
+      const {particles,colliders} = actors[role].drape.chains;
+      for (const {bone,rest,probe,radius} of particles) {
+        if (!/^(hair_|braid_)/.test(bone.name)) continue;
+        peak = Math.max(peak,bone.position.distanceTo(rest));
+        sample.copy(probe).applyMatrix4(bone.matrixWorld);
+        for (const collider of colliders) {
+          relative.copy(sample).applyMatrix4(collider.inverse).sub(collider.center);
+          minimum = Math.min(minimum,relative.divide(radii.copy(collider.radii).addScalar(radius)).length());
+          checks++;
+        }
+      }
+    }
+  }
+  console.log('S13 hug probes',checks,'minimum ratio',minimum.toFixed(6),'peak mm',(peak*1000).toFixed(2));
+  assert.ok(checks>0 && minimum>=.9999 && peak>0 && peak<.095);
+  const temples = ['left','right'].map(side=>actors.her.rig.bones['hair_side_'+side+'_1']);
+  assert.ok(temples.every(bone=>bone.quaternion.w===1));
+  pair('hug',.5);
+  assert.ok(temples.every(bone=>bone.quaternion.w<1));
+  director.release();
+  assert.ok(temples.every(bone=>bone.quaternion.w===1));
 });
 
 test('cheek: bent arm, loose far hand and shy recovery after contact', async () => {

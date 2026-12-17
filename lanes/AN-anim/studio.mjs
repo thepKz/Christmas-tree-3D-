@@ -2,6 +2,8 @@ import { registerHooks } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { Group, Scene, Vector3, Vector4, ShaderMaterial, Texture, PerspectiveCamera } from 'three';
 import { World } from '../../src/core/world.ts';
+import { winterMotion } from '../../src/wardrobe/winterMotion.ts';
+import { winter } from '../../src/wardrobe/style.ts';
 
 registerHooks({resolve(request,context,next) {
   if (request.startsWith('.') && !/\.[a-z]+$/.test(request)) return next(request+'.ts',context);
@@ -19,10 +21,10 @@ globalThis.fetch = async url => String(url).startsWith('public/characters/') ? n
 export const roles = ['her','him'];
 export const dt = 1/60;
 
-export async function studio(tier = 1, localRole = 'her') {
+export async function studio(tier = 1, localRole = 'her', wind) {
   const cast = new Group();
   const ctx = { scene:new Scene(), camera:new PerspectiveCamera(47,667/375,.04,100), world:new World(), quality:{tier},
-    uniforms:{uTime:{value:0}}, bus:new EventTarget(), emit(){} };
+    uniforms:{uTime:{value:0},uWind:{value:wind ?? 0}}, bus:new EventTarget(), emit(){} };
   ctx.scene.add(cast);
   ctx.world.groundHeight = () => 0;
   ctx.world.floorAt = () => 0;
@@ -45,7 +47,9 @@ export async function studio(tier = 1, localRole = 'her') {
     await animator.ready;
     const actor = performers.get(body);
     if (!actor) throw Error('Actor failed '+role);
-    actors[role] = Object.assign(actor,{animator});
+    const model = {root:rig.root,body:rig.root.getObjectByName(role+'Body')};
+    const drape = wind === undefined ? undefined : winterMotion(ctx,model,role,winter);
+    actors[role] = Object.assign(actor,{animator,drape});
   }
   const center = new Vector3();
   const player = {character:localRole,position:new Vector3(),velocity:new Vector3(),yaw:0,active:true};
@@ -63,7 +67,7 @@ export async function studio(tier = 1, localRole = 'her') {
     }
     shot = moments(ctx,cast,subjects,new AbortController().signal);
     const kind = take === 'cheek' ? 'kiss' : take;
-    const detail = {kind,lead:'her',active:true,yaw:take==='hug' ? Math.PI : 0};
+    const detail = {kind,lead:take==='cheek' ? localRole : 'her',active:true,yaw:take==='hug' ? Math.PI : 0};
     if (kind==='kiss') director.kissShot(detail);
     ctx.bus.dispatchEvent(new CustomEvent('social:pair',{detail}));
     orbit.reset();
@@ -73,7 +77,7 @@ export async function studio(tier = 1, localRole = 'her') {
     const paired = take==='hug' && !!shot;
     ctx.uniforms.uTime.value = paired ? hugStart+elapsed : elapsed;
     if (paired) player.position.set(localRole==='her' ? 0 : .88,0,7);
-    else player.position.set(take==='hands' ? -.42 : .33,0,take==='hands' ? elapsed*speed : 0);
+    else player.position.set(take==='hands' ? -.42 : localRole==='her' ? .33 : -.33,0,take==='hands' ? elapsed*speed : 0);
     player.yaw = paired ? Math.PI : 0;
     player.velocity.z = take==='hands' ? speed : 0;
     if (shot) {
@@ -82,10 +86,12 @@ export async function studio(tier = 1, localRole = 'her') {
     }
     if (take === 'hands' || take === 'hug' || take === 'cheek') {
       const kind = take === 'cheek' ? 'kiss' : take;
-      const scene = {kind,lead:'her',mine:localRole==='her',id:kind,active:true,
+      const lead = take==='cheek' ? localRole : 'her';
+      const scene = {kind,lead,mine:localRole===lead,id:kind,active:true,
         x:paired ? .44 : 0,z:paired ? 7 : 0,yaw:player.yaw};
       director.update(player,paired ? peer : null,scene,elapsed,dt,ctx.uniforms.uTime.value);
-    } else director.direct(take,actors.her.body,center,0,elapsed,dt);
+    } else director.direct(take,actors[localRole].body,center,0,elapsed,dt);
+    for (const role of roles) actors[role].drape?.update(dt,false,false);
     cast.updateMatrixWorld(true);
     if (shot) {
       ctx.scene.onBeforeRender(null,ctx.scene,ctx.camera);

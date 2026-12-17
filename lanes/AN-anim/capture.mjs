@@ -8,14 +8,16 @@ mkdirSync(folder,{recursive:true});
 const point = new Vector3(), up = new Vector3(0,1,0);
 const duet = new Set(['hands','hug','backHug','cheek','forehead','liftSpin','turnSmile']);
 const slow = new Set(['cold','idle','wave']);
-const chosen = process.argv.slice(2);
+const raw = process.argv.includes('--raw');
+const wind = process.argv.includes('--winter') ? .35 : undefined;
+const chosen = process.argv.slice(2).filter(name=>!name.startsWith('--'));
 const names = chosen.length ? chosen : [...Object.keys(catalog.her),'cam-hug','cam-cheek','cam-turnSmile','cam-hands'];
 const takes = {};
 
 function skin(mesh,index) {
   const {position,_surface:surface} = mesh.geometry.attributes;
   const {parting,eyeLevel} = mesh.material.uniforms;
-  if (!parting.value || !surface || Math.round(surface.getX(index))!==4) return mesh.getVertexPosition(index,point);
+  if (raw || !parting.value || !surface || Math.round(surface.getX(index))!==4) return mesh.getVertexPosition(index,point);
   const lateral = position.getX(index);
   const height = position.getY(index)-eyeLevel.value;
   const fringe = MathUtils.smoothstep(position.getZ(index),.057,.09)*(1-MathUtils.smoothstep(Math.abs(lateral),.066,.105));
@@ -29,11 +31,12 @@ function skin(mesh,index) {
 for (const name of names) {
   const camera = name.startsWith('cam-');
   const take = name.replace('cam-','').replace(/-him$/,'');
-  const {ctx,actors,cast,pair,lens} = await studio(1,name.endsWith('-him') ? 'him' : 'her');
+  const {ctx,actors,cast,pair,lens} = await studio(1,name.endsWith('-him') ? 'him' : 'her',wind);
   if (camera) lens(take);
   const count = duet.has(take) ? take==='cheek' || take==='forehead' ? 360 : 300 : 84;
   const moments = name==='cam-hug-him' ? [8,49,96,115,160,203,228,266] :
     name==='cam-hug' ? [8,48,96,116,160,196,228,266] :
+    name==='cam-turnSmile-him' ? [8,40,81,92,130,153,211,292] :
     Array.from({length:8},(_,index)=>Math.round((index+.2)*count/7.4));
   const meshes = [];
   for (const role of roles) actors[role].body.traverse(mesh=>{

@@ -119,7 +119,7 @@ export function company(ctx: Ctx, cast: Record<Character,Object3D>, actors: Weak
         spine.rotation.x += .256*touch;
         neck.rotation.set(.17*touch,-.45*touch,.56*touch);
         actor.locks.rotation.z -= .77*touch;
-        head.rotation.set(-1.015*touch,-.64*touch,.07*touch);
+        head.rotation.set(-1.14*touch,-.52*touch,.07*touch);
       } else {
         spine.rotation.z -= .088*touch;
         spine.rotation.x -= .024*touch;
@@ -278,7 +278,7 @@ export function company(ctx: Ctx, cast: Record<Character,Object3D>, actors: Weak
       wrap(him,her,1,take,touch,lift);
       wrap(him,her,-1,take,touch,lift);
     }
-    her.correct();
+    her.correct(take === 'hug' ? touch : 0);
     him.correct();
     her.rig.update(dt);
     him.rig.update(dt);
