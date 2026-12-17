@@ -1,3 +1,4 @@
+import { plaza } from '../render/plaza.ts';
 import * as THREE from 'three';
 import type { Ctx } from '../types';
 import { loadGLB } from '../core/gltf';
@@ -9,7 +10,7 @@ import { greeting } from './greeting';
 import { villagerToon } from './villagerToon';
 
 export async function villagers(ctx: Ctx) {
-  const gltf = await loadGLB(ctx.base+'textures/village/villagers.glb',8000);
+  const gltf = await loadGLB(ctx.base+'textures/village/villagers.glb',plaza(ctx) ? 120000 : 8000);
   const shapes = new Map<string,THREE.BufferGeometry>();
   gltf?.scene.traverse(node=>{
     if (node instanceof THREE.Mesh && node.geometry.attributes._dress) {

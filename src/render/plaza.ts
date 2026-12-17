@@ -1,0 +1,113 @@
+import { ImageLoader, TextureLoader, Vector3, type Texture } from 'three';
+import type { Ctx } from '../types';
+
+interface Pack {
+  images: Record<string, string>;
+  icons?: Record<string, string>;
+  mounts: Record<string, [string, [number, number, number]][]>;
+}
+
+const packs = new WeakMap<Ctx, Pack>();
+
+export async function openPlaza(ctx: Ctx) {
+  const link = document.querySelector<HTMLLinkElement>('#plaza-pack');
+  if (!link || !ctx.quality.isMobile || ctx.quality.tier !== 0) return;
+  try {
+    const response = await fetch(link.href, { signal:AbortSignal.timeout(5000) });
+    if (!response.ok) return;
+    const pack: Pack = await response.json();
+    if (!pack.images || !pack.mounts?.plaza) return;
+    packs.set(ctx, pack);
+    if (!pack.icons) return;
+    const style = document.documentElement.style;
+    for (const name of ['crests', 'tokens', 'garnet', 'sigils']) {
+      const icon = pack.icons?.[name];
+      if (!icon) continue;
+      const key = name === 'sigils' ? '--hud-sigils' : '--winter-' + name;
+      style.setProperty(key, icon);
+      afterOpening(ctx, () => {
+        const image = new Image();
+        image.onload = () => style.removeProperty(key);
+        image.src = ctx.base + 'ui/' + name + (devicePixelRatio >= 1.5 ? '@2x' : '') + '.webp';
+      });
+    }
+  } catch { return; }
+}
+
+export function plaza(ctx: Ctx) {
+  return packs.get(ctx);
+}
+
+export function mounts(pack: Pack, kind: string) {
+  const anchors = new Map<string, Vector3>();
+  for (const [name, point] of pack.mounts[kind] ?? []) {
+    const anchor = new Vector3(...point);
+    if (kind === 'plaza') anchor.y = /_(0|8)$/.test(name) ? 1.13 : anchor.y - .032;
+    anchors.set(name, anchor);
+  }
+  return anchors;
+}
+
+export function afterOpening(ctx: Ctx, task: () => void) {
+  const phase = (event: Event) => {
+    if (!['explore', 'letter', 'finale'].includes((event as CustomEvent).detail.phase)) return;
+    ctx.bus.removeEventListener('story:phase', phase);
+    setTimeout(() => { void Promise.resolve().then(task).catch(error => console.warn('[plaza]', error)); }, 1500);
+  };
+  ctx.bus.addEventListener('story:phase', phase);
+}
+
+export function textures(ctx: Ctx) {
+  const pack = packs.get(ctx);
+  if (!pack || upgrading.has(ctx)) return new TextureLoader();
+  const first = new TextureLoader();
+  class Preview extends TextureLoader {
+    override load(url: string, onLoad?: (map: Texture<HTMLImageElement>) => void,
+      onProgress?: (event: ProgressEvent) => void, onError?: (error: unknown) => void) {
+      const path = this.path + url;
+      const image = pack?.images[path.slice(ctx.base.length)];
+      if (!image || upgrading.has(ctx)) return super.load(url, onLoad, onProgress, onError);
+      const texture = first.load(image, onLoad, onProgress, onError);
+      upgrade(ctx, texture, path);
+      return texture;
+    }
+  }
+  return new Preview();
+}
+
+const queues = new WeakMap<Ctx, Array<() => Promise<void>>>();
+const upgrading = new WeakSet<Ctx>();
+function upgrade(ctx: Ctx, texture: Texture, path: string) {
+  let jobs = queues.get(ctx);
+  if (!jobs) {
+    const queue: Array<() => Promise<void>> = [];
+    jobs = queue;
+    queues.set(ctx, jobs);
+    afterOpening(ctx, async () => {
+      upgrading.add(ctx);
+      for (const run of queue) await run();
+      queues.delete(ctx);
+    });
+  }
+  let disposed = false;
+  const cancel = () => { disposed = true; };
+  texture.addEventListener('dispose', cancel);
+  jobs.push(async () => {
+    if (disposed) return;
+    const image = await new ImageLoader().loadAsync(path).catch(() => null);
+    texture.removeEventListener('dispose', cancel);
+    if (image && !disposed) {
+      const side = Math.max(image.width, image.height);
+      if (side > 1024) {
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(image.width * 1024 / side));
+        canvas.height = Math.max(1, Math.round(image.height * 1024 / side));
+        const paint = canvas.getContext('2d');
+        if (!paint) return;
+        paint.drawImage(image, 0, 0, canvas.width, canvas.height);
+        texture.image = canvas;
+      } else texture.image = image;
+      texture.needsUpdate = true;
+    }
+  });
+}

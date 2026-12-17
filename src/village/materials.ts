@@ -1,8 +1,9 @@
+import { textures as plazaTextures } from '../render/plaza.ts';
 import * as THREE from 'three';
 import type { Ctx } from '../types';
 
 export async function paints(ctx: Ctx) {
-  const loader = new THREE.TextureLoader();
+  const loader = plazaTextures(ctx);
   const textures: Record<string, THREE.IUniform<THREE.Texture>> = {};
   const colours = { cobbles: 0x918e8c, snow: 0xe5ebfa, timber: 0xb28463, window: 0xffad5e, wreath: 0x143628, ice: 0x284a66,
     'fir-rope': 0x123d32, 'lantern-silk': 0xffbf6d, knit: 0x945463,

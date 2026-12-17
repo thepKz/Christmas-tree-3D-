@@ -1,3 +1,4 @@
+import { plaza, mounts } from '../render/plaza.ts';
 import * as THREE from 'three';
 import { loadGLB } from '../core/gltf';
 import type { Ctx } from '../types';
@@ -33,14 +34,19 @@ export function placeCabin(cabin: THREE.Object3D, site: Site) {
   };
 }
 
-export async function library(ctx: Ctx) {
+export async function library(ctx: Ctx, preview = false) {
   const roots = new Map<string, THREE.Object3D>();
   const west = existingCabin(ctx.scene);
+  const pack = preview && plaza(ctx);
+  if (pack) {
+    for (const kind of Object.keys(pack.mounts)) roots.set(kind, new THREE.Group());
+    return { roots, west };
+  }
   const names = ['houses', 'church', 'market', 'plaza'];
   if (!west) names.push('cabin');
   await Promise.all(names.map(async name => {
     const url = `${ctx.base}models/${name === 'cabin' ? '' : 'village/'}${name}.glb`;
-    const model = await Promise.race([loadGLB(url, 8500), new Promise<null>(resolve => setTimeout(() => resolve(null), 9200))]);
+    const model = await loadGLB(url, plaza(ctx) ? 120000 : 8500);
     if (!model) return;
     model.scene.updateMatrixWorld(true);
     if (name === 'cabin') roots.set(name, model.scene);
@@ -75,9 +81,9 @@ function unpack(root: THREE.Object3D, maps: Paints, plaza = false) {
   return { geometry, material: facade(maps, false, surface, glass), anchors, surface, glass };
 }
 
-export function square(group: THREE.Group, maps: Paints, root?: THREE.Object3D) {
+export function square(group: THREE.Group, maps: Paints, root?: THREE.Object3D, points: THREE.Vector3[] = []) {
   const plaza = root && unpack(root, maps, true);
-  const parapets = walls(plaza ? [...plaza.anchors.values()] : []);
+  const parapets = walls(plaza ? [...plaza.anchors.values()] : points);
   if (plaza) group.add(new THREE.Mesh(plaza.geometry, plaza.material));
   else {
     const batch = new Batch();
@@ -116,6 +122,7 @@ function distantHouse(source: THREE.BufferGeometry) {
 
 export function buildings(ctx: Ctx, group: THREE.Group, sites: Site[], maps: Paints, assets: Awaited<ReturnType<typeof library>>) {
   const { tier } = ctx.quality;
+  const pack = plaza(ctx);
   const anchors = new Map<string, Anchors>();
   const batches: THREE.InstancedMesh[] = [];
   const close = facade(maps), distant = facade(maps,true);
@@ -127,6 +134,7 @@ export function buildings(ctx: Ctx, group: THREE.Group, sites: Site[], maps: Pai
     const model = assets.roots.get(kind);
     const detailed = model && unpack(model,maps);
     if (detailed) anchors.set(kind,detailed.anchors);
+    else if (pack) anchors.set(kind, mounts(pack, kind));
     const batch = (geometry: THREE.BufferGeometry, material: THREE.ShaderMaterial, suffix: string) => {
       const mesh = new THREE.InstancedMesh(geometry,material,copies.length);
       mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);

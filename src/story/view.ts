@@ -17,7 +17,7 @@ const motes = `<span class="gs-motes" aria-hidden="true">${star.repeat(8)}</span
 
 export function mountStory() {
   const visit = visitFor(new URL(location.href));
-  if (!visit.state.opened) preloadInvite();
+  if (!visit.state.opened && !document.getElementById('plaza-pack')) preloadInvite();
   const root = document.createElement('div');
   root.className = 'gift-story';
   root.dataset.tier = '0';

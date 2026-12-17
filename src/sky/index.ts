@@ -84,6 +84,7 @@ export async function createSky(ctx: Ctx): Promise<SceneModule> {
       flight.reset();
     }
     phase = detail.phase;
+    if (phase === 'letter') void film.prepare();
     wish.clear();
     pressed = undefined;
     focused = false;

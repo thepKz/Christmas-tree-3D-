@@ -1,3 +1,4 @@
+import { textures as plazaTextures } from '../render/plaza.ts';
 import * as THREE from 'three';
 import type { Ctx } from '../types';
 import type { Character } from './rig';
@@ -474,7 +475,7 @@ function faceSdf() {
 }
 
 export function fabrics(ctx: Ctx) {
-  const texture = new THREE.TextureLoader().setPath(`${ctx.base}textures/character/`);
+  const texture = plazaTextures(ctx).setPath(`${ctx.base}textures/character/`);
   const woven = { value: 0 };
   const textile = texture.load('wool.webp', () => { woven.value = 1; });
   textile.wrapS = textile.wrapT = THREE.RepeatWrapping;

@@ -1,3 +1,4 @@
+import { textures as plazaTextures } from '../render/plaza.ts';
 import * as THREE from 'three';
 import type { BusEvents, Ctx, SceneModule } from '../types';
 import { clipSurface } from '../render/ranges';
@@ -59,7 +60,7 @@ function registerSkirt(world: Ctx['world']) {
 
 export async function createTree(ctx: Ctx): Promise<SceneModule> {
   const tier = ctx.quality.tier;
-  const loader = new THREE.TextureLoader().setPath(`${ctx.base}textures/tree/`);
+  const loader = plazaTextures(ctx).setPath(`${ctx.base}textures/tree/`);
   const maps = ['bark.webp', 'bark-n.webp', 'fir.webp', 'balsam.webp', 'velvet.webp']
     .map(file => loader.loadAsync(file));
   const snowMap = loader.loadAsync('rime.webp').catch(() => null);

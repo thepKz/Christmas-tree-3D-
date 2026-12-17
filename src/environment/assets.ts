@@ -1,10 +1,9 @@
+import { textures as plazaTextures } from '../render/plaza.ts';
 import * as THREE from 'three';
 import type { Ctx } from '../types';
 
-const loader = new THREE.TextureLoader();
-
 export async function texture(ctx: Ctx, name: string, color = true, repeat = false) {
-  const map = await loader.loadAsync(`${ctx.base}textures/env/${name}.webp`);
+  const map = await plazaTextures(ctx).loadAsync(`${ctx.base}textures/env/${name}.webp`);
   map.name = name;
   if (color) map.colorSpace = THREE.SRGBColorSpace;
   if (repeat) map.wrapS = map.wrapT = THREE.RepeatWrapping;

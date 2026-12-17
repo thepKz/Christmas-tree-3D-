@@ -1,3 +1,4 @@
+import { textures as plazaTextures } from '../render/plaza.ts';
 import * as THREE from 'three';
 import type { Ctx } from '../types';
 import type { Filter, Keepsake, Pair } from '../../server/social-rules';
@@ -139,7 +140,7 @@ function snowBed(frost: THREE.Texture) {
 
 export function effects(ctx: Ctx, group: THREE.Group, still: boolean) {
   const { tier } = ctx.quality;
-  const loader = new THREE.TextureLoader();
+  const loader = plazaTextures(ctx);
   function texture(name: string) {
     const map = loader.load(`${ctx.base}textures/social/${name}.webp`);
     map.colorSpace = THREE.SRGBColorSpace;

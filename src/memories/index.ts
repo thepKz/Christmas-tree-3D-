@@ -1,3 +1,4 @@
+import { plaza, afterOpening } from '../render/plaza.ts';
 import * as THREE from 'three';
 import type { BusEvents, Ctx, SceneModule } from '../types';
 import { MEMORY_SCALE, memorySlots, TREE_SCALE } from '../tree/profile';
@@ -15,6 +16,24 @@ export async function createMemories(ctx: Ctx): Promise<SceneModule> {
   const group = new THREE.Group();
   group.name = 'memories';
   if (!ctx.config.memories.length) return { name: group.name, object: group };
+  if (!plaza(ctx)) return develop(ctx, group);
+  let active: SceneModule | undefined;
+  let disposed = false;
+  afterOpening(ctx, async () => {
+    if (disposed) return;
+    try {
+      active = await develop(ctx, group);
+      if (disposed) active.dispose?.();
+    } catch (error) { console.warn('[memories]', error); }
+  });
+  return {
+    name: group.name, object: group,
+    update(dt, now) { active?.update?.(dt, now); },
+    dispose() { disposed = true; active?.dispose?.(); },
+  };
+}
+
+async function develop(ctx: Ctx, group: THREE.Group): Promise<SceneModule> {
   const prints = await makePrints(ctx);
   const available = prints.frames.filter(print => print.available);
   if (!available.length) {
@@ -88,14 +107,17 @@ export async function createMemories(ctx: Ctx): Promise<SceneModule> {
     attic = undefined;
     indoors = false;
   }
-  ctx.bus.addEventListener('world:enter', event => {
+  function enterRoom(house: string) {
     leaveRoom();
     indoors = true;
-    if ((event as CustomEvent).detail?.house !== 'house_06') return;
+    if (house !== 'house_06') return;
     const room = ctx.scene.getObjectByName('interior_06');
     if (!room?.getObjectByName('photo_ribbon_01')) return;
     attic = hangMemories(ctx, room, prints);
-  }, { signal });
+  }
+  ctx.bus.addEventListener('world:enter', event => enterRoom((event as CustomEvent).detail?.house), { signal });
+  const current = plaza(ctx) && ctx.scene.children.find(node => /^interior_\d+$/.test(node.name) && node.visible);
+  if (current) enterRoom(current.name.replace('interior_', 'house_'));
   ctx.bus.addEventListener('world:exit', leaveRoom, { signal });
 
   const ray = new THREE.Raycaster();

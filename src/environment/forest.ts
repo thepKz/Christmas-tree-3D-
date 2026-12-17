@@ -1,3 +1,4 @@
+import { afterOpening, plaza, textures as plazaTextures } from '../render/plaza.ts';
 import * as THREE from 'three';
 import type { Ctx } from '../types';
 import type { PineSite } from './clearing';
@@ -17,7 +18,7 @@ export function cost(root: THREE.Object3D) {
 }
 
 export async function forest(ctx: Ctx, group: THREE.Group, sites: PineSite[], pine?: THREE.Group) {
-  const sprite = await new THREE.TextureLoader().loadAsync(`${ctx.base}textures/PF-perf/spruce.webp`).catch(() => null);
+  const sprite = await plazaTextures(ctx).loadAsync(`${ctx.base}textures/PF-perf/spruce.webp`).catch(() => null);
   if (sprite) sprite.colorSpace = THREE.SRGBColorSpace;
   const cards = new THREE.InstancedMesh(
     new THREE.PlaneGeometry(.482, 1).translate(0, .5, 0),
@@ -28,7 +29,7 @@ export async function forest(ctx: Ctx, group: THREE.Group, sites: PineSite[], pi
   group.add(cards);
   const limit = [3, 6, 12][ctx.quality.tier];
   const close: { mesh: THREE.InstancedMesh; offset: THREE.Matrix4 }[] = [];
-  if (pine) {
+  function install(pine: THREE.Group) {
     const bounds = new THREE.Box3().setFromObject(pine);
     const center = bounds.getCenter(new THREE.Vector3());
     const unit = 1 / (bounds.max.y - bounds.min.y);
@@ -56,7 +57,19 @@ export async function forest(ctx: Ctx, group: THREE.Group, sites: PineSite[], pi
   const camera = ctx.camera;
   const view = new THREE.Matrix4(), frustum = new THREE.Frustum();
   const pose = new THREE.Matrix4(), placed = new THREE.Matrix4(), scale = new THREE.Vector3();
+  if (pine) install(pine);
   const batches = [cards, ...close.map(part => part.mesh)];
+  if (!pine && plaza(ctx)) afterOpening(ctx, async () => {
+    if (!group.parent) return;
+    const { loadGLB } = await import('../core/gltf');
+    const tree = await loadGLB(ctx.base + 'models/pine.glb', 120000);
+    if (!tree || !group.parent) return;
+    install(tree.scene);
+    for (const part of close) {
+      part.mesh.setColorAt(0, choices[0].tint);
+      batches.push(part.mesh);
+    }
+  });
   for (const mesh of batches) mesh.setColorAt(0, choices[0].tint);
   const nearest = (first: typeof choices[number], second: typeof choices[number]) => first.range - second.range;
   return () => {

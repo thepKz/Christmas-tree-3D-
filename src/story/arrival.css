@@ -1,3 +1,6 @@
+:root[data-arriving] :is(.gs-letter, .gs-finale, .gs-explore)[inert],
+:root[data-arriving] .gs-card { display: none; }
+:root:has(#plaza-pack) .gift-story .gs-envelope { --paper: var(--parcel); }
 #ui .gs-intro[aria-busy=true] .gs-envelope {
   background: var(--parcel, url('./parcel.webp')) center / 100% 100%;
   transform: rotate(-4deg);

@@ -1,3 +1,4 @@
+import { textures as plazaTextures } from '../render/plaza.ts';
 import * as THREE from 'three';
 import type { Ctx, SceneModule, Tier } from '../types';
 import {
@@ -83,7 +84,7 @@ function spillLights(parent: THREE.Group, tier: Tier) {
 
 export async function createLights(ctx: Ctx): Promise<SceneModule> {
   const { tier, isMobile } = ctx.quality;
-  const loader = new THREE.TextureLoader().setPath(`${ctx.base}textures/lights/`);
+  const loader = plazaTextures(ctx).setPath(`${ctx.base}textures/lights/`);
   const load = (name: string) => loader.loadAsync(`${name}.webp`).catch(() => null);
   const [glass, braid, glint, dapple] = await Promise.all([load('glass'), load('braid'), load('glint'), load('dapple')]);
   const path = new Garland(ctx.config.memories.length);

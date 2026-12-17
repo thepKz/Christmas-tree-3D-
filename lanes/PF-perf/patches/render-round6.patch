@@ -1,0 +1,767 @@
+diff --git a/lanes/PF-perf/plaza.mjs b/lanes/PF-perf/plaza.mjs
+new file mode 100644
+index 0000000..a5eb648
+--- /dev/null
++++ b/lanes/PF-perf/plaza.mjs
+@@ -0,0 +1,78 @@
++import { readFileSync } from 'node:fs';
++import { fileURLToPath } from 'node:url';
++import sharp from 'sharp';
++
++const groups = {
++  env: 'moon dust wind snow-nrg treads ice afterglow horizon pack timber foil',
++  village: 'cobbles snow timber window wreath ice fir-rope lantern-silk knit',
++  tree: 'bark bark-n fir balsam velvet rime',
++  lights: 'glass braid glint dapple',
++  ornaments: 'gilt pile felt',
++  props: 'atelier',
++  particles: 'crystals stellar',
++  character: 'wool expressions',
++  'PF-perf': 'spruce',
++  sky: 'nocturne mulberry cirrus',
++  social: 'frost gem',
++  vfx: 'frost',
++};
++
++export async function plaza() {
++  const paths = Object.entries(groups).flatMap(([folder, names]) =>
++    names.split(' ').map(name => 'textures/' + folder + '/' + name + '.webp'));
++  const images = await Promise.all(paths.map(async path => {
++    const size = /expressions|fir\.|spruce/.test(path) ? 192 : /horizon|crystals|atelier|gilt/.test(path) ? 144 : 80;
++    const image = await sharp('public/' + path).resize(size, size, { fit:'inside', withoutEnlargement:true })
++      .webp({ quality:72, alphaQuality:80 }).toBuffer();
++    return [path, 'data:image/webp;base64,' + image.toString('base64')];
++  }));
++  const mounts = {};
++  for (const asset of ['houses','church','market','plaza']) {
++    const file = readFileSync('public/models/village/' + asset + '.glb');
++    const model = JSON.parse(file.toString('utf8', 20, 20 + file.readUInt32LE(12)));
++    for (const index of model.scenes[0].nodes) {
++      const parent = model.nodes[index];
++      mounts[parent.name] = (parent.children ?? []).map(child => model.nodes[child])
++        .filter(node => node.extras?.mount).map(node => [node.name, node.translation]);
++    }
++  }
++  const icons = {};
++  for (const name of ['crests', 'tokens', 'garnet', 'sigils']) {
++    const atlas = await sharp('public/ui/' + name + '.webp').resize(192).webp({ quality:80 }).toBuffer();
++    icons[name] = 'url(data:image/webp;base64,' + atlas.toString('base64') + ')';
++  }
++  return JSON.stringify({ images:Object.fromEntries(images), mounts, icons });
++}
++
++export function phonePlaza() {
++  const invitation = fileURLToPath(new URL('../../src/net/invitation.ts', import.meta.url));
++  return {
++    name: 'phone-plaza', apply:'build',
++    async buildStart() {
++      this.emitFile({ type:'chunk', id:invitation, name:'invitation' });
++      this.emitFile({ type:'asset', name:'plaza.json', source:await plaza() });
++    },
++    transformIndexHtml: {
++      order:'post',
++      handler(html, { bundle }) {
++        const pack = Object.values(bundle).find(item => item.type === 'asset' && item.names.includes('plaza.json'));
++        const entry = Object.values(bundle).find(item => item.type === 'chunk' && item.name === 'invitation');
++        const boot = `<script>
++          const timing = performance.getEntriesByType('navigation')[0];
++          if (matchMedia('(pointer:coarse)').matches && !['1','2'].includes(new URLSearchParams(location.search).get('tier')) &&
++              (timing?.responseStart - timing?.requestStart > 350 ||
++              ['slow-2g','2g','3g'].includes(navigator.connection?.effectiveType))) {
++            const link = document.createElement('link');
++            link.rel = 'preload'; link.as = 'fetch'; link.crossOrigin = 'anonymous';
++            link.fetchPriority = 'low'; link.id = 'plaza-pack'; link.href = './${pack.fileName}';
++            document.head.append(link);
++            document.documentElement.dataset.arriving = '';
++            addEventListener('scene-ready', () => { delete document.documentElement.dataset.arriving; }, {once:true});
++          }
++        </script>`;
++        return html.replace('<script type="module"', `<script type="module" crossorigin src="./${entry.fileName}"></script>\n  <script type="module"`)
++          .replace('</head>', boot + '</head>');
++      },
++    },
++  };
++}
+diff --git a/src/character/avatar.ts b/src/character/avatar.ts
+index ff57948..f76a2f0 100644
+--- a/src/character/avatar.ts
++++ b/src/character/avatar.ts
+@@ -2,0 +3 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
++import { blender } from './blender';
+@@ -17 +17,0 @@ export async function avatar(base: string, choice: Character, signal: AbortSigna
+-          const { blender } = await import('./blender');
+diff --git a/src/character/blender.ts b/src/character/blender.ts
+index 621fa43..37ac021 100644
+--- a/src/character/blender.ts
++++ b/src/character/blender.ts
+@@ -91,7 +91,6 @@ export async function blender(path: string, contract: Contract, shop: Shop, sign
+-    let bodyData = await binary(path+character+'_lod1.glb',signal);
+-    let suffix = bodyData ? '_lod1.glb' : '.glb';
+-    let faceData = bodyData && await binary(path+'face'+suffix,signal);
+-    if (!faceData) {
+-      suffix = '.glb';
+-      bodyData = await binary(path+character+suffix,signal);
+-      if (bodyData) faceData = await binary(path+'face'+suffix,signal);
++    let [bodyData, faceData] = await Promise.all([
++      binary(path+character+'_lod1.glb',signal), binary(path+'face_lod1.glb',signal),
++    ]);
++    if (!bodyData || !faceData) {
++      bodyData = await binary(path+character+'.glb',signal);
++      if (bodyData) faceData = await binary(path+'face.glb',signal);
+diff --git a/src/character/index.ts b/src/character/index.ts
+index f36a934..cdbb996 100644
+--- a/src/character/index.ts
++++ b/src/character/index.ts
+@@ -44,2 +44,15 @@ function actor(ctx: Ctx, name: Character, fabricsShared: ReturnType<typeof fabri
+-  const timer = setTimeout(cancel,12000);
+-  const preferred = import('./vrm').then(module => module.loadVrmCharacter(name,ctx,request.signal)).catch(() => null);
++  const timer = setTimeout(cancel, document.getElementById('plaza-pack') ? 90000 : 12000);
++  const external = import.meta.glob('/public/characters/vrm/*.vrm', { query: '?url' });
++  const custom = Object.hasOwn(external, '/public/characters/vrm/'+name+'.vrm');
++  if (!custom && document.getElementById('plaza-pack')) {
++    const body = document.createElement('link');
++    body.rel = 'preload';
++    body.as = 'fetch';
++    body.fetchPriority = 'low';
++    body.crossOrigin = 'anonymous';
++    body.href = ctx.base+'characters/'+name+'/'+name+'_lod1.glb';
++    document.head.append(body);
++  }
++  const preferred = custom
++    ? import('./vrm').then(module => module.loadVrmCharacter(name,ctx,request.signal)).catch(() => null)
++    : Promise.resolve(null);
+diff --git a/src/character/toon.ts b/src/character/toon.ts
+index 32b766f..0157018 100644
+--- a/src/character/toon.ts
++++ b/src/character/toon.ts
+@@ -0,0 +1 @@
++import { textures as plazaTextures } from '../render/plaza.ts';
+@@ -477 +478 @@ export function fabrics(ctx: Ctx) {
+-  const texture = new THREE.TextureLoader().setPath(`${ctx.base}textures/character/`);
++  const texture = plazaTextures(ctx).setPath(`${ctx.base}textures/character/`);
+diff --git a/src/environment/assets.ts b/src/environment/assets.ts
+index 9c8d06f..688cebe 100644
+--- a/src/environment/assets.ts
++++ b/src/environment/assets.ts
+@@ -0,0 +1 @@
++import { textures as plazaTextures } from '../render/plaza.ts';
+@@ -4,2 +4,0 @@ import type { Ctx } from '../types';
+-const loader = new THREE.TextureLoader();
+-
+@@ -7 +6 @@ export async function texture(ctx: Ctx, name: string, color = true, repeat = fal
+-  const map = await loader.loadAsync(`${ctx.base}textures/env/${name}.webp`);
++  const map = await plazaTextures(ctx).loadAsync(`${ctx.base}textures/env/${name}.webp`);
+diff --git a/src/environment/forest.ts b/src/environment/forest.ts
+index e3cb1d2..8685faa 100644
+--- a/src/environment/forest.ts
++++ b/src/environment/forest.ts
+@@ -0,0 +1 @@
++import { afterOpening, plaza, textures as plazaTextures } from '../render/plaza.ts';
+@@ -20 +21 @@ export async function forest(ctx: Ctx, group: THREE.Group, sites: PineSite[], pi
+-  const sprite = await new THREE.TextureLoader().loadAsync(`${ctx.base}textures/PF-perf/spruce.webp`).catch(() => null);
++  const sprite = await plazaTextures(ctx).loadAsync(`${ctx.base}textures/PF-perf/spruce.webp`).catch(() => null);
+@@ -31 +32 @@ export async function forest(ctx: Ctx, group: THREE.Group, sites: PineSite[], pi
+-  if (pine) {
++  function install(pine: THREE.Group) {
+@@ -58,0 +60 @@ export async function forest(ctx: Ctx, group: THREE.Group, sites: PineSite[], pi
++  if (pine) install(pine);
+@@ -59,0 +62,11 @@ export async function forest(ctx: Ctx, group: THREE.Group, sites: PineSite[], pi
++  if (!pine && plaza(ctx)) afterOpening(ctx, async () => {
++    if (!group.parent) return;
++    const { loadGLB } = await import('../core/gltf');
++    const tree = await loadGLB(ctx.base + 'models/pine.glb', 120000);
++    if (!tree || !group.parent) return;
++    install(tree.scene);
++    for (const part of close) {
++      part.mesh.setColorAt(0, choices[0].tint);
++      batches.push(part.mesh);
++    }
++  });
+diff --git a/src/environment/index.ts b/src/environment/index.ts
+index 53221a8..1493480 100644
+--- a/src/environment/index.ts
++++ b/src/environment/index.ts
+@@ -0,0 +1 @@
++import { afterOpening, openPlaza, plaza } from '../render/plaza.ts';
+@@ -68,2 +69,2 @@ function lightParcels(ctx: Ctx, presents: THREE.Group) {
+-async function prop(ctx: Ctx, name: string, fallback: typeof logHouse, draws: number, triangles: number) {
+-  const model = await loadGLB(`${ctx.base}models/${name}.glb`);
++async function detail(ctx: Ctx, name: string, draws: number, triangles: number) {
++  const model = await loadGLB(ctx.base + 'models/' + name + '.glb', plaza(ctx) ? 120000 : 12000);
+@@ -75 +76,4 @@ async function prop(ctx: Ctx, name: string, fallback: typeof logHouse, draws: nu
+-  return fallback(ctx);
++}
++
++async function prop(ctx: Ctx, name: string, fallback: typeof logHouse, draws: number, triangles: number) {
++  return await detail(ctx, name, draws, triangles) ?? fallback(ctx);
+@@ -78,0 +83,2 @@ export async function createEnvironment(ctx: Ctx): Promise<SceneModule> {
++  await openPlaza(ctx);
++  const quick = plaza(ctx);
+@@ -80,2 +86,3 @@ export async function createEnvironment(ctx: Ctx): Promise<SceneModule> {
+-    landscape(ctx), loadGLB(`${ctx.base}models/pine.glb`),
+-    prop(ctx, 'cabin', logHouse, 6, 15000), prop(ctx, 'gifts', parcels, 8, 30000),
++    landscape(ctx), quick ? null : loadGLB(`${ctx.base}models/pine.glb`),
++    quick ? logHouse(ctx) : prop(ctx, 'cabin', logHouse, 6, 15000),
++    quick ? parcels(ctx) : prop(ctx, 'gifts', parcels, 8, 30000),
+@@ -96 +103 @@ export async function createEnvironment(ctx: Ctx): Promise<SceneModule> {
+-  for (const root of [gifts, cabin]) {
++  function batch(root: THREE.Group) {
+@@ -107,0 +115,2 @@ export async function createEnvironment(ctx: Ctx): Promise<SceneModule> {
++  batch(gifts);
++  batch(cabin);
+@@ -111,0 +121,24 @@ export async function createEnvironment(ctx: Ctx): Promise<SceneModule> {
++  let disposed = false;
++  if (quick) afterOpening(ctx, async () => {
++    for (const target of [presents, house]) {
++      if (disposed) return;
++      const lodge = target === house;
++      const model = lodge ? await detail(ctx, 'cabin', 6, 15000) : await detail(ctx, 'gifts', 8, 30000);
++      if (!model) continue;
++      if (disposed) { disposeWorld(model, new Set()); return; }
++      if (lodge) candlelight(ctx, model);
++      const next = lodge ? fit(model, THREE.MathUtils.lerp(4.7, 6.4, framing))
++        : fit(model, BASE_RADIUS * 1.84, TRUNK_HEIGHT - .024);
++      if (!lodge) lightParcels(ctx, next);
++      disposeWorld(target, new Set());
++      target.clear();
++      target.scale.copy(next.scale);
++      if (!lodge) {
++        target.position.copy(next.position);
++        target.rotation.copy(next.rotation);
++      }
++      target.add(model);
++      if (lodge) plume.position.copy(chimneyOutlet(target));
++      batch(model);
++    }
++  });
+@@ -127,0 +161 @@ export async function createEnvironment(ctx: Ctx): Promise<SceneModule> {
++      disposed = true;
+diff --git a/src/lights/index.ts b/src/lights/index.ts
+index 7bab149..e7c0374 100644
+--- a/src/lights/index.ts
++++ b/src/lights/index.ts
+@@ -0,0 +1 @@
++import { textures as plazaTextures } from '../render/plaza.ts';
+@@ -86 +87 @@ export async function createLights(ctx: Ctx): Promise<SceneModule> {
+-  const loader = new THREE.TextureLoader().setPath(`${ctx.base}textures/lights/`);
++  const loader = plazaTextures(ctx).setPath(`${ctx.base}textures/lights/`);
+diff --git a/src/memories/index.ts b/src/memories/index.ts
+index c4fb557..89b0611 100644
+--- a/src/memories/index.ts
++++ b/src/memories/index.ts
+@@ -0,0 +1 @@
++import { plaza, afterOpening } from '../render/plaza.ts';
+@@ -17,0 +19,18 @@ export async function createMemories(ctx: Ctx): Promise<SceneModule> {
++  if (!plaza(ctx)) return develop(ctx, group);
++  let active: SceneModule | undefined;
++  let disposed = false;
++  afterOpening(ctx, async () => {
++    if (disposed) return;
++    try {
++      active = await develop(ctx, group);
++      if (disposed) active.dispose?.();
++    } catch (error) { console.warn('[memories]', error); }
++  });
++  return {
++    name: group.name, object: group,
++    update(dt, now) { active?.update?.(dt, now); },
++    dispose() { disposed = true; active?.dispose?.(); },
++  };
++}
++
++async function develop(ctx: Ctx, group: THREE.Group): Promise<SceneModule> {
+@@ -91 +110 @@ export async function createMemories(ctx: Ctx): Promise<SceneModule> {
+-  ctx.bus.addEventListener('world:enter', event => {
++  function enterRoom(house: string) {
+@@ -94 +113 @@ export async function createMemories(ctx: Ctx): Promise<SceneModule> {
+-    if ((event as CustomEvent).detail?.house !== 'house_06') return;
++    if (house !== 'house_06') return;
+@@ -98 +117,4 @@ export async function createMemories(ctx: Ctx): Promise<SceneModule> {
+-  }, { signal });
++  }
++  ctx.bus.addEventListener('world:enter', event => enterRoom((event as CustomEvent).detail?.house), { signal });
++  const current = plaza(ctx) && ctx.scene.children.find(node => /^interior_\d+$/.test(node.name) && node.visible);
++  if (current) enterRoom(current.name.replace('interior_', 'house_'));
+diff --git a/src/memories/prints.ts b/src/memories/prints.ts
+index 9f45376..a3d4a05 100644
+--- a/src/memories/prints.ts
++++ b/src/memories/prints.ts
+@@ -0,0 +1 @@
++import { plaza } from '../render/plaza';
+@@ -204 +205 @@ export async function makePrints(ctx: Ctx) {
+-    const timeout = new Promise<null>(resolve => { timer = setTimeout(() => resolve(null), 10000); });
++    const timeout = new Promise<null>(resolve => { timer = setTimeout(() => resolve(null), plaza(ctx) ? 90000 : 10000); });
+diff --git a/src/net/boot.ts b/src/net/boot.ts
+index a1426c5..5063dd1 100644
+--- a/src/net/boot.ts
++++ b/src/net/boot.ts
+@@ -2 +2 @@ import type { GiftConfig } from '../types';
+-import { giftGrant, invitation } from './sync';
++import './invitation';
+@@ -124,7 +123,0 @@ function loading() {
+-if (import.meta.env.PROD && location.protocol === 'https:') {
+-  try {
+-    const grant = await giftGrant(invitation(new URL(location.href)));
+-    document.cookie = `ct_gift=${grant}; Path=${base.pathname}gift/; Secure; SameSite=Strict${grant ? '' : '; Max-Age=0'}`;
+-  } catch {}
+-}
+-letterRequest = fetchLetter();
+@@ -132 +125,4 @@ loading();
+-void offline().catch(() => {});
++window.addEventListener('scene-ready', () => {
++  const delay = document.getElementById('plaza-pack') ? 10000 : 0;
++  setTimeout(() => { void offline().catch(() => {}); }, delay);
++}, { once:true });
+diff --git a/src/net/invitation.ts b/src/net/invitation.ts
+new file mode 100644
+index 0000000..72760b2
+--- /dev/null
++++ b/src/net/invitation.ts
+@@ -0,0 +1,17 @@
++import { giftGrant, invitation } from './sync';
++
++const base = new URL(import.meta.env.BASE_URL, document.baseURI);
++if (import.meta.env.PROD && location.protocol === 'https:') {
++  try {
++    const grant = await giftGrant(invitation(new URL(location.href)));
++    document.cookie = `ct_gift=${grant}; Path=${base.pathname}gift/; Secure; SameSite=Strict${grant ? '' : '; Max-Age=0'}`;
++  } catch {}
++}
++if (document.getElementById('plaza-pack')) {
++  const config = document.createElement('link');
++  config.rel = 'preload';
++  config.as = 'fetch';
++  config.crossOrigin = 'anonymous';
++  config.href = new URL('gift/config.json', base).href;
++  document.head.append(config);
++}
+diff --git a/src/net/net.css b/src/net/net.css
+index 0b077ae..6edec33 100644
+--- a/src/net/net.css
++++ b/src/net/net.css
+@@ -1 +1 @@
+-.gs-intro[aria-busy="true"] {
++.gs-intro[aria-busy="true"], :root:has(#plaza-pack) .gs-intro {
+@@ -5 +5,2 @@
+-.gs-intro[aria-busy="true"]::before, .gs-intro[aria-busy="true"]::after {
++.gs-intro[aria-busy="true"]::before, .gs-intro[aria-busy="true"]::after,
++:root:has(#plaza-pack) .gs-intro::before, :root:has(#plaza-pack) .gs-intro::after {
+diff --git a/src/ornaments/finishes.ts b/src/ornaments/finishes.ts
+index 8567a2f..7887839 100644
+--- a/src/ornaments/finishes.ts
++++ b/src/ornaments/finishes.ts
+@@ -0,0 +1 @@
++import { textures as plazaTextures } from '../render/plaza.ts';
+@@ -3 +4 @@ import {
+-  RepeatWrapping, ShaderMaterial, SRGBColorSpace, TextureLoader,
++  RepeatWrapping, ShaderMaterial, SRGBColorSpace,
+@@ -167 +168 @@ export async function finishes(ctx: Ctx, hooks: DataTexture) {
+-  const loader = new TextureLoader();
++  const loader = plazaTextures(ctx);
+diff --git a/src/particles/snow.ts b/src/particles/snow.ts
+index 7c7c68e..148028a 100644
+--- a/src/particles/snow.ts
++++ b/src/particles/snow.ts
+@@ -0,0 +1 @@
++import { textures as plazaTextures } from '../render/plaza.ts';
+@@ -172 +173 @@ export function createSnow(ctx: Ctx, uniforms: Record<string, THREE.IUniform>) {
+-  const loader = new THREE.TextureLoader();
++  const loader = plazaTextures(ctx);
+diff --git a/src/props/craft.ts b/src/props/craft.ts
+index badbd65..5782497 100644
+--- a/src/props/craft.ts
++++ b/src/props/craft.ts
+@@ -0,0 +1 @@
++import { textures as plazaTextures } from '../render/plaza.ts';
+@@ -45 +46 @@ export async function createFinish(ctx: Ctx) {
+-  const loader = new THREE.TextureLoader().setPath(`${ctx.base}textures/props/`);
++  const loader = plazaTextures(ctx).setPath(`${ctx.base}textures/props/`);
+diff --git a/src/render/mobileTier.ts b/src/render/mobileTier.ts
+index aeb5b99..1baba08 100644
+--- a/src/render/mobileTier.ts
++++ b/src/render/mobileTier.ts
+@@ -11,0 +12 @@ export function refineMobileTier(quality: Quality, query: URLSearchParams, sampl
++  if (globalThis.document?.getElementById('plaza-pack')) { quality.tier = 0; return; }
+diff --git a/src/render/plaza.ts b/src/render/plaza.ts
+new file mode 100644
+index 0000000..74ba43a
+--- /dev/null
++++ b/src/render/plaza.ts
+@@ -0,0 +1,113 @@
++import { ImageLoader, TextureLoader, Vector3, type Texture } from 'three';
++import type { Ctx } from '../types';
++
++interface Pack {
++  images: Record<string, string>;
++  icons?: Record<string, string>;
++  mounts: Record<string, [string, [number, number, number]][]>;
++}
++
++const packs = new WeakMap<Ctx, Pack>();
++
++export async function openPlaza(ctx: Ctx) {
++  const link = document.querySelector<HTMLLinkElement>('#plaza-pack');
++  if (!link || !ctx.quality.isMobile || ctx.quality.tier !== 0) return;
++  try {
++    const response = await fetch(link.href, { signal:AbortSignal.timeout(5000) });
++    if (!response.ok) return;
++    const pack: Pack = await response.json();
++    if (!pack.images || !pack.mounts?.plaza) return;
++    packs.set(ctx, pack);
++    if (!pack.icons) return;
++    const style = document.documentElement.style;
++    for (const name of ['crests', 'tokens', 'garnet', 'sigils']) {
++      const icon = pack.icons?.[name];
++      if (!icon) continue;
++      const key = name === 'sigils' ? '--hud-sigils' : '--winter-' + name;
++      style.setProperty(key, icon);
++      afterOpening(ctx, () => {
++        const image = new Image();
++        image.onload = () => style.removeProperty(key);
++        image.src = ctx.base + 'ui/' + name + (devicePixelRatio >= 1.5 ? '@2x' : '') + '.webp';
++      });
++    }
++  } catch { return; }
++}
++
++export function plaza(ctx: Ctx) {
++  return packs.get(ctx);
++}
++
++export function mounts(pack: Pack, kind: string) {
++  const anchors = new Map<string, Vector3>();
++  for (const [name, point] of pack.mounts[kind] ?? []) {
++    const anchor = new Vector3(...point);
++    if (kind === 'plaza') anchor.y = /_(0|8)$/.test(name) ? 1.13 : anchor.y - .032;
++    anchors.set(name, anchor);
++  }
++  return anchors;
++}
++
++export function afterOpening(ctx: Ctx, task: () => void) {
++  const phase = (event: Event) => {
++    if (!['explore', 'letter', 'finale'].includes((event as CustomEvent).detail.phase)) return;
++    ctx.bus.removeEventListener('story:phase', phase);
++    setTimeout(() => { void Promise.resolve().then(task).catch(error => console.warn('[plaza]', error)); }, 1500);
++  };
++  ctx.bus.addEventListener('story:phase', phase);
++}
++
++export function textures(ctx: Ctx) {
++  const pack = packs.get(ctx);
++  if (!pack || upgrading.has(ctx)) return new TextureLoader();
++  const first = new TextureLoader();
++  class Preview extends TextureLoader {
++    override load(url: string, onLoad?: (map: Texture<HTMLImageElement>) => void,
++      onProgress?: (event: ProgressEvent) => void, onError?: (error: unknown) => void) {
++      const path = this.path + url;
++      const image = pack?.images[path.slice(ctx.base.length)];
++      if (!image || upgrading.has(ctx)) return super.load(url, onLoad, onProgress, onError);
++      const texture = first.load(image, onLoad, onProgress, onError);
++      upgrade(ctx, texture, path);
++      return texture;
++    }
++  }
++  return new Preview();
++}
++
++const queues = new WeakMap<Ctx, Array<() => Promise<void>>>();
++const upgrading = new WeakSet<Ctx>();
++function upgrade(ctx: Ctx, texture: Texture, path: string) {
++  let jobs = queues.get(ctx);
++  if (!jobs) {
++    const queue: Array<() => Promise<void>> = [];
++    jobs = queue;
++    queues.set(ctx, jobs);
++    afterOpening(ctx, async () => {
++      upgrading.add(ctx);
++      for (const run of queue) await run();
++      queues.delete(ctx);
++    });
++  }
++  let disposed = false;
++  const cancel = () => { disposed = true; };
++  texture.addEventListener('dispose', cancel);
++  jobs.push(async () => {
++    if (disposed) return;
++    const image = await new ImageLoader().loadAsync(path).catch(() => null);
++    texture.removeEventListener('dispose', cancel);
++    if (image && !disposed) {
++      const side = Math.max(image.width, image.height);
++      if (side > 1024) {
++        const canvas = document.createElement('canvas');
++        canvas.width = Math.max(1, Math.round(image.width * 1024 / side));
++        canvas.height = Math.max(1, Math.round(image.height * 1024 / side));
++        const paint = canvas.getContext('2d');
++        if (!paint) return;
++        paint.drawImage(image, 0, 0, canvas.width, canvas.height);
++        texture.image = canvas;
++      } else texture.image = image;
++      texture.needsUpdate = true;
++    }
++  });
++}
+diff --git a/src/render/post.ts b/src/render/post.ts
+index 9b87034..d7c7638 100644
+--- a/src/render/post.ts
++++ b/src/render/post.ts
+@@ -143,0 +144,11 @@ export function createPost(ctx: Ctx): Post {
++  if (document.getElementById('plaza-pack')) {
++    const compileForComposer = (event: Event) => {
++      const { done, total } = (event as CustomEvent).detail;
++      if (done !== total) return;
++      const previous = renderer.getRenderTarget();
++      renderer.setRenderTarget(composer.inputBuffer);
++      window.addEventListener('scene-ready', () => renderer.setRenderTarget(previous), { once:true });
++    };
++    window.addEventListener('boot-progress', compileForComposer);
++    window.addEventListener('scene-ready', () => window.removeEventListener('boot-progress', compileForComposer), { once:true });
++  }
+@@ -144,0 +156 @@ export function createPost(ctx: Ctx): Post {
++  ctx.bus.addEventListener('plaza:detail', () => { batches = undefined; }, { once:true });
+@@ -147 +159 @@ export function createPost(ctx: Ctx): Post {
+-      if (!batches) {
++      if (!batches && !scene.getObjectByName('village')?.userData.preview) {
+@@ -151 +163 @@ export function createPost(ctx: Ctx): Post {
+-      for (const sync of batches) sync();
++      if (batches) for (const sync of batches) sync();
+diff --git a/src/sky/finale.ts b/src/sky/finale.ts
+index faa4904..dbe49dd 100644
+--- a/src/sky/finale.ts
++++ b/src/sky/finale.ts
+@@ -14,2 +14,10 @@ export async function cinematic(ctx: Ctx, moon: Vector3, radius: { value: number
+-  const [cast, screen] = typeof document !== 'undefined' && typeof document.createElement === 'function'
+-    ? await Promise.all([import('./couple'), import('./closing')]) : [];
++  let cast: typeof import('./couple') | undefined;
++  let screen: typeof import('./closing') | undefined;
++  let loading: Promise<void> | undefined;
++  let revision = 0;
++  function prepare() {
++    if (typeof document === 'undefined' || typeof document.createElement !== 'function') return;
++    return loading ??= Promise.all([import('./couple'), import('./closing')]).then(assets => {
++      [cast, screen] = assets;
++    }).catch(() => { loading = undefined; });
++  }
+@@ -21,0 +30 @@ export async function cinematic(ctx: Ctx, moon: Vector3, radius: { value: number
++    revision++;
+@@ -43,0 +53,8 @@ export async function cinematic(ctx: Ctx, moon: Vector3, radius: { value: number
++    const current = ++revision;
++    finished = false;
++    start = clock.value;
++    const pending = !screen && prepare();
++    if (!pending) launch();
++    else void pending.then(() => { if (current === revision) launch(); });
++  }
++  function launch() {
+@@ -76 +93 @@ export async function cinematic(ctx: Ctx, moon: Vector3, radius: { value: number
+-  return { begin, update, end, get reduced() { return reduced; }, get finished() { return finished; },
++  return { prepare, begin, update, end, get reduced() { return reduced; }, get finished() { return finished; },
+diff --git a/src/sky/index.ts b/src/sky/index.ts
+index c9b0cf8..6266ea4 100644
+--- a/src/sky/index.ts
++++ b/src/sky/index.ts
+@@ -86,0 +87 @@ export async function createSky(ctx: Ctx): Promise<SceneModule> {
++    if (phase === 'letter') void film.prepare();
+diff --git a/src/sky/layers.ts b/src/sky/layers.ts
+index cc59f07..deceb78 100644
+--- a/src/sky/layers.ts
++++ b/src/sky/layers.ts
+@@ -0,0 +1 @@
++import { textures as plazaTextures } from '../render/plaza.ts';
+@@ -17 +18 @@ export function skyLayers(ctx: Ctx) {
+-  const loader = new THREE.TextureLoader();
++  const loader = plazaTextures(ctx);
+diff --git a/src/social/effects.ts b/src/social/effects.ts
+index cfb748f..819354b 100644
+--- a/src/social/effects.ts
++++ b/src/social/effects.ts
+@@ -0,0 +1 @@
++import { textures as plazaTextures } from '../render/plaza.ts';
+@@ -142 +143 @@ export function effects(ctx: Ctx, group: THREE.Group, still: boolean) {
+-  const loader = new THREE.TextureLoader();
++  const loader = plazaTextures(ctx);
+diff --git a/src/sound/index.ts b/src/sound/index.ts
+index b8bb5ff..54a1655 100644
+--- a/src/sound/index.ts
++++ b/src/sound/index.ts
+@@ -58 +58 @@ export async function createSound(ctx: Ctx): Promise<SceneModule> {
+-  let preload: Promise<ArrayBuffer | null> | undefined = load().catch(() => null);
++  let preload: Promise<ArrayBuffer | null> | undefined = ctx.quality.isMobile ? undefined : load().catch(() => null);
+diff --git a/src/story/arrival.css b/src/story/arrival.css
+index cba9c08..0db6d58 100644
+--- a/src/story/arrival.css
++++ b/src/story/arrival.css
+@@ -0,0 +1,3 @@
++:root[data-arriving] :is(.gs-letter, .gs-finale, .gs-explore)[inert],
++:root[data-arriving] .gs-card { display: none; }
++:root:has(#plaza-pack) .gift-story .gs-envelope { --paper: var(--parcel); }
+diff --git a/src/story/index.ts b/src/story/index.ts
+index 3155492..e9e6fdd 100644
+--- a/src/story/index.ts
++++ b/src/story/index.ts
+@@ -50 +50 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
+-  let warmPending = true;
++  let warmPending = !document.getElementById('plaza-pack');
+diff --git a/src/story/view.ts b/src/story/view.ts
+index 25de4d3..16f8b0c 100644
+--- a/src/story/view.ts
++++ b/src/story/view.ts
+@@ -20 +20 @@ export function mountStory() {
+-  if (!visit.state.opened) preloadInvite();
++  if (!visit.state.opened && !document.getElementById('plaza-pack')) preloadInvite();
+diff --git a/src/tree/index.ts b/src/tree/index.ts
+index c698e23..0277372 100644
+--- a/src/tree/index.ts
++++ b/src/tree/index.ts
+@@ -0,0 +1 @@
++import { textures as plazaTextures } from '../render/plaza.ts';
+@@ -62 +63 @@ export async function createTree(ctx: Ctx): Promise<SceneModule> {
+-  const loader = new THREE.TextureLoader().setPath(`${ctx.base}textures/tree/`);
++  const loader = plazaTextures(ctx).setPath(`${ctx.base}textures/tree/`);
+diff --git a/src/ui/winter.css b/src/ui/winter.css
+index 567af0a..4d3f23a 100644
+--- a/src/ui/winter.css
++++ b/src/ui/winter.css
+@@ -2,0 +3,23 @@
++:root[data-arriving] {
++  --winter-crests: none;
++  --winter-rime: none;
++  --winter-garnet: none;
++  --winter-notice: none;
++  --winter-frost: none;
++  --winter-rail: none;
++  --winter-holly: none;
++  --winter-chalet: none;
++  --winter-ruby: none;
++  --winter-snowcap: none;
++  --winter-speech: none;
++  --winter-enamel: none;
++  --winter-gilt: none;
++  --winter-tile: none;
++  --winter-globe: none;
++  --winter-compass: none;
++  --winter-north: none;
++  --winter-plate: none;
++  --winter-garland: none;
++  --winter-tokens: none;
++}
++
+diff --git a/src/vfx/batch.ts b/src/vfx/batch.ts
+index 35cd05f..0d2a80f 100644
+--- a/src/vfx/batch.ts
++++ b/src/vfx/batch.ts
+@@ -0,0 +1 @@
++import { textures as plazaTextures } from '../render/plaza.ts';
+@@ -20 +21 @@ export function batch(ctx: Ctx) {
+-  const atlas = new THREE.TextureLoader().load(`${ctx.base}textures/vfx/frost.webp`, () => { ready.value = true; });
++  const atlas = plazaTextures(ctx).load(`${ctx.base}textures/vfx/frost.webp`, () => { ready.value = true; });
+diff --git a/src/village/architecture.ts b/src/village/architecture.ts
+index 30f6ff3..340f363 100644
+--- a/src/village/architecture.ts
++++ b/src/village/architecture.ts
+@@ -0,0 +1 @@
++import { plaza, mounts } from '../render/plaza.ts';
+@@ -36 +37 @@ export function placeCabin(cabin: THREE.Object3D, site: Site) {
+-export async function library(ctx: Ctx) {
++export async function library(ctx: Ctx, preview = false) {
+@@ -38,0 +40,5 @@ export async function library(ctx: Ctx) {
++  const pack = preview && plaza(ctx);
++  if (pack) {
++    for (const kind of Object.keys(pack.mounts)) roots.set(kind, new THREE.Group());
++    return { roots, west };
++  }
+@@ -43 +49 @@ export async function library(ctx: Ctx) {
+-    const model = await Promise.race([loadGLB(url, 8500), new Promise<null>(resolve => setTimeout(() => resolve(null), 9200))]);
++    const model = await loadGLB(url, plaza(ctx) ? 120000 : 8500);
+@@ -78 +84 @@ function unpack(root: THREE.Object3D, maps: Paints, plaza = false) {
+-export function square(group: THREE.Group, maps: Paints, root?: THREE.Object3D) {
++export function square(group: THREE.Group, maps: Paints, root?: THREE.Object3D, points: THREE.Vector3[] = []) {
+@@ -80 +86 @@ export function square(group: THREE.Group, maps: Paints, root?: THREE.Object3D)
+-  const parapets = walls(plaza ? [...plaza.anchors.values()] : []);
++  const parapets = walls(plaza ? [...plaza.anchors.values()] : points);
+@@ -118,0 +125 @@ export function buildings(ctx: Ctx, group: THREE.Group, sites: Site[], maps: Pai
++  const pack = plaza(ctx);
+@@ -129,0 +137 @@ export function buildings(ctx: Ctx, group: THREE.Group, sites: Site[], maps: Pai
++    else if (pack) anchors.set(kind, mounts(pack, kind));
+diff --git a/src/village/index.ts b/src/village/index.ts
+index a6a21e4..62d0b26 100644
+--- a/src/village/index.ts
++++ b/src/village/index.ts
+@@ -0,0 +1 @@
++import { plaza, mounts, afterOpening } from '../render/plaza.ts';
+@@ -25 +26,4 @@ export async function createVillage(ctx: Ctx): Promise<SceneModule> {
+-  const [maps, assets, shapes] = await Promise.all([paints(ctx),library(ctx),villagers(ctx)]);
++  const pack = plaza(ctx);
++  const [maps, assets, shapes] = await Promise.all([
++    paints(ctx), library(ctx, !!pack), pack ? new Map<string,THREE.BufferGeometry>() : villagers(ctx),
++  ]);
+@@ -29,3 +33,5 @@ export async function createVillage(ctx: Ctx): Promise<SceneModule> {
+-  const walls = square(group,maps,assets.roots.get('plaza'));
+-  const architecture = buildings(ctx,group,sites,maps,assets);
+-  const crowd = people(ctx,maps,sites,shapes);
++  const walls = square(group,maps,assets.roots.get('plaza'),pack ? [...mounts(pack, 'plaza').values()] : []);
++  let architecture = buildings(ctx,group,sites,maps,assets);
++  const preview = pack && group.children.slice();
++  if (preview) group.userData.preview = true;
++  let crowd = people(ctx,maps,sites,shapes);
+@@ -62,0 +69,25 @@ export async function createVillage(ctx: Ctx): Promise<SceneModule> {
++  let disposed = false;
++  if (preview) afterOpening(ctx, async () => {
++    if (disposed) return;
++    const [models, cast] = await Promise.all([library(ctx), villagers(ctx)]);
++    if (disposed) return;
++    for (const node of preview) {
++      if (!(node instanceof THREE.Mesh)) continue;
++      available += triangles(node) * (node instanceof THREE.InstancedMesh ? 0 : 1);
++      node.removeFromParent();
++      if (node instanceof THREE.InstancedMesh) node.dispose();
++      node.geometry.dispose();
++      node.material.dispose();
++    }
++    const start = group.children.length;
++    square(group,maps,models.roots.get('plaza'),walls);
++    for (const node of group.children.slice(start)) if (node instanceof THREE.Mesh) available -= triangles(node);
++    architecture = buildings(ctx,group,sites,maps,models);
++    crowd = people(ctx,maps,sites,cast);
++    if (crowd.choir) anchors.push({name:'carolers',position:crowd.choir});
++    if (crowd.skate) anchors.push({name:'rink',position:crowd.skate});
++    for (const mesh of crowd.meshes) group.add(mesh);
++    delete group.userData.preview;
++    ctx.bus.dispatchEvent(new Event('plaza:detail'));
++    refresh();
++  });
+@@ -71,0 +103 @@ export async function createVillage(ctx: Ctx): Promise<SceneModule> {
++      disposed = true;
+diff --git a/src/village/materials.ts b/src/village/materials.ts
+index db14d9d..b7c8696 100644
+--- a/src/village/materials.ts
++++ b/src/village/materials.ts
+@@ -0,0 +1 @@
++import { textures as plazaTextures } from '../render/plaza.ts';
+@@ -5 +6 @@ export async function paints(ctx: Ctx) {
+-  const loader = new THREE.TextureLoader();
++  const loader = plazaTextures(ctx);
+diff --git a/src/village/people.ts b/src/village/people.ts
+index ff0d45f..0c93175 100644
+--- a/src/village/people.ts
++++ b/src/village/people.ts
+@@ -0,0 +1 @@
++import { plaza } from '../render/plaza.ts';
+@@ -12 +13 @@ export async function villagers(ctx: Ctx) {
+-  const gltf = await loadGLB(ctx.base+'textures/village/villagers.glb',8000);
++  const gltf = await loadGLB(ctx.base+'textures/village/villagers.glb',plaza(ctx) ? 120000 : 8000);
+diff --git a/tsconfig.json b/tsconfig.json
+index 2aa0edd..91f95ed 100644
+--- a/tsconfig.json
++++ b/tsconfig.json
+@@ -4,0 +5 @@
++    "allowImportingTsExtensions": true,
+diff --git a/vite.config.ts b/vite.config.ts
+index a77cd2c..737b849 100644
+--- a/vite.config.ts
++++ b/vite.config.ts
+@@ -2,0 +3 @@ import { defineConfig } from 'vite';
++import { phonePlaza } from './lanes/PF-perf/plaza.mjs';
+@@ -9 +10 @@ export default defineConfig({
+-  plugins: [{
++  plugins: [phonePlaza(), {

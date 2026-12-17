@@ -1,5 +1,28 @@
 @import './walk-hud.css';
 
+:root[data-arriving] {
+  --winter-crests: none;
+  --winter-rime: none;
+  --winter-garnet: none;
+  --winter-notice: none;
+  --winter-frost: none;
+  --winter-rail: none;
+  --winter-holly: none;
+  --winter-chalet: none;
+  --winter-ruby: none;
+  --winter-snowcap: none;
+  --winter-speech: none;
+  --winter-enamel: none;
+  --winter-gilt: none;
+  --winter-tile: none;
+  --winter-globe: none;
+  --winter-compass: none;
+  --winter-north: none;
+  --winter-plate: none;
+  --winter-garland: none;
+  --winter-tokens: none;
+}
+
 :root {
   --winter-crests: url('/ui/crests.webp');
   --winter-signs: url('./hud-masks.webp?inline');

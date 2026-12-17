@@ -1,3 +1,4 @@
+import { textures as plazaTextures } from '../render/plaza.ts';
 import * as THREE from 'three';
 import type { Ctx } from '../types';
 import { shape, vertexShader, fragmentShader } from './shaders';
@@ -17,7 +18,7 @@ export function batch(ctx: Ctx) {
   }
   geometry.instanceCount = 0;
   const ready = { value: false };
-  const atlas = new THREE.TextureLoader().load(`${ctx.base}textures/vfx/frost.webp`, () => { ready.value = true; });
+  const atlas = plazaTextures(ctx).load(`${ctx.base}textures/vfx/frost.webp`, () => { ready.value = true; });
   atlas.colorSpace = THREE.SRGBColorSpace;
   const material = new THREE.ShaderMaterial({
     uniforms: { ...ctx.uniforms, atlas: { value: atlas }, ready }, defines: shape,

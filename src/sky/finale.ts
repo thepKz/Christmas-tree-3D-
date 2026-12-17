@@ -11,14 +11,23 @@ export const firstStar = 8.2;
 
 export async function cinematic(ctx: Ctx, moon: Vector3, radius: { value: number }, motion: MediaQueryList,
   restart: () => void) {
-  const [cast, screen] = typeof document !== 'undefined' && typeof document.createElement === 'function'
-    ? await Promise.all([import('./couple'), import('./closing')]) : [];
+  let cast: typeof import('./couple') | undefined;
+  let screen: typeof import('./closing') | undefined;
+  let loading: Promise<void> | undefined;
+  let revision = 0;
+  function prepare() {
+    if (typeof document === 'undefined' || typeof document.createElement !== 'function') return;
+    return loading ??= Promise.all([import('./couple'), import('./closing')]).then(assets => {
+      [cast, screen] = assets;
+    }).catch(() => { loading = undefined; });
+  }
   const clock = ctx.uniforms.uTime;
   let shot: ReturnType<typeof stage> | undefined;
   let view: ReturnType<typeof closingCard> | undefined;
   let start = 0, finished = false, reduced = false;
 
   function end() {
+    revision++;
     shot?.dispose();
     shot = undefined;
     view?.dispose();
@@ -41,6 +50,14 @@ export async function cinematic(ctx: Ctx, moon: Vector3, radius: { value: number
     view?.show();
   }
   function begin() {
+    const current = ++revision;
+    finished = false;
+    start = clock.value;
+    const pending = !screen && prepare();
+    if (!pending) launch();
+    else void pending.then(() => { if (current === revision) launch(); });
+  }
+  function launch() {
     if (screen && document.querySelector('.gs-finale')) {
       view = screen.closingCard(ctx, moon, radius, {
         skip() { if (clock.value - start >= 3) finish(); },
@@ -73,6 +90,6 @@ export async function cinematic(ctx: Ctx, moon: Vector3, radius: { value: number
     const fade = reduced ? smoothstep(elapsed, 13, 14) : smoothstep(time, 51, duration);
     view?.update(time, elapsed >= 3, veil, fade, reduced);
   }
-  return { begin, update, end, get reduced() { return reduced; }, get finished() { return finished; },
+  return { prepare, begin, update, end, get reduced() { return reduced; }, get finished() { return finished; },
     get start() { return start; } };
 }

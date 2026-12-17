@@ -1,3 +1,4 @@
+import { textures as plazaTextures } from '../render/plaza.ts';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -42,7 +43,7 @@ const reflect = `
 `;
 
 export async function createFinish(ctx: Ctx) {
-  const loader = new THREE.TextureLoader().setPath(`${ctx.base}textures/props/`);
+  const loader = plazaTextures(ctx).setPath(`${ctx.base}textures/props/`);
   const [map, normalMap] = await Promise.all([
     loader.loadAsync('atelier.webp'), ctx.quality.tier ? loader.loadAsync('relief.webp') : null,
   ]);

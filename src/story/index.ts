@@ -47,7 +47,7 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
   const onward = get('.gs-continue');
   const finale = get('.gs-finale');
   let opening: ReturnType<typeof playOpening> | undefined;
-  let warmPending = true;
+  let warmPending = !document.getElementById('plaza-pack');
   let docking = false;
   let type: ReturnType<typeof writeLetter> | undefined;
   let letterStart = 0;

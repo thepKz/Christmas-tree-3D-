@@ -141,14 +141,26 @@ export function createPost(ctx: Ctx): Post {
     if (!compact) bloom.mipmapBlurPass.setSize(extraction.width, extraction.height);
   };
   sizeBlur();
+  if (document.getElementById('plaza-pack')) {
+    const compileForComposer = (event: Event) => {
+      const { done, total } = (event as CustomEvent).detail;
+      if (done !== total) return;
+      const previous = renderer.getRenderTarget();
+      renderer.setRenderTarget(composer.inputBuffer);
+      window.addEventListener('scene-ready', () => renderer.setRenderTarget(previous), { once:true });
+    };
+    window.addEventListener('boot-progress', compileForComposer);
+    window.addEventListener('scene-ready', () => window.removeEventListener('boot-progress', compileForComposer), { once:true });
+  }
   let batches: ReturnType<typeof facadeBatches> | undefined;
+  ctx.bus.addEventListener('plaza:detail', () => { batches = undefined; }, { once:true });
   return {
     render(dt) {
-      if (!batches) {
+      if (!batches && !scene.getObjectByName('village')?.userData.preview) {
         clipVillage(scene);
         batches = renderer.extensions.has('WEBGL_multi_draw') ? facadeBatches(scene) : [];
       }
-      for (const sync of batches) sync();
+      if (batches) for (const sync of batches) sync();
       composer.render(dt);
     },
     setSize(width, height) {

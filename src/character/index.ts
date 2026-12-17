@@ -41,8 +41,21 @@ function actor(ctx: Ctx, name: Character, fabricsShared: ReturnType<typeof fabri
   const request = new AbortController();
   const cancel = () => request.abort();
   signal.addEventListener('abort',cancel,{once:true});
-  const timer = setTimeout(cancel,12000);
-  const preferred = import('./vrm').then(module => module.loadVrmCharacter(name,ctx,request.signal)).catch(() => null);
+  const timer = setTimeout(cancel, document.getElementById('plaza-pack') ? 90000 : 12000);
+  const external = import.meta.glob('/public/characters/vrm/*.vrm', { query: '?url' });
+  const custom = Object.hasOwn(external, '/public/characters/vrm/'+name+'.vrm');
+  if (!custom && document.getElementById('plaza-pack')) {
+    const body = document.createElement('link');
+    body.rel = 'preload';
+    body.as = 'fetch';
+    body.fetchPriority = 'low';
+    body.crossOrigin = 'anonymous';
+    body.href = ctx.base+'characters/'+name+'/'+name+'_lod1.glb';
+    document.head.append(body);
+  }
+  const preferred = custom
+    ? import('./vrm').then(module => module.loadVrmCharacter(name,ctx,request.signal)).catch(() => null)
+    : Promise.resolve(null);
   void preferred.then(rig => {
     if (rig || request.signal.aborted) return rig;
     return import('./avatar').then(module => module.avatar(ctx.base,name,request.signal,fabricsShared));

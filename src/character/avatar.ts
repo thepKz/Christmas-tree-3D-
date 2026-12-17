@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { blender } from './blender';
 import { joints, type Rig, type Bones, type Character } from './rig';
 import type { fabrics } from './toon';
 import type { Avatar } from './vendor/three-vrm-3.6.1/lib/three-vrm.module.min.js';
@@ -14,7 +15,6 @@ export async function avatar(base: string, choice: Character, signal: AbortSigna
       if (response.ok) {
         const contract = await response.json();
         if (contract?.character === choice && joints.every(joint => contract.bones?.[joint])) {
-          const { blender } = await import('./blender');
           const rig = await blender(directory,contract,shop,signal);
           if (rig) return rig;
         }
