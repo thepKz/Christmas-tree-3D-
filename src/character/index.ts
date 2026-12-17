@@ -35,7 +35,7 @@ function actor(ctx: Ctx, name: Character, fabricsShared: ReturnType<typeof fabri
   const cancel = () => request.abort();
   signal.addEventListener('abort',cancel,{once:true});
   const timer = setTimeout(cancel,12000);
-  void import('./avatar').then(module => module.avatar(ctx.base,name,request.signal)).then(rig => {
+  void import('./avatar').then(module => module.avatar(ctx.base,name,request.signal,fabricsShared)).then(rig => {
     if (!rig) return;
     if (request.signal.aborted) { rig.dispose(); return; }
     const replacement = mount(rig);
@@ -70,6 +70,7 @@ export async function createCharacter(ctx: Ctx): Promise<SceneModule> {
   const actors = { her:actor(ctx,'her',shared,controller.signal), him:actor(ctx,'him',shared,controller.signal) };
   object.add(actors.her.body,actors.him.body);
   const position = new THREE.Vector3(), plaza = new THREE.Vector3(), tree = new THREE.Vector3();
+  const attention = new THREE.Vector3();
   const motion = locomotion(world,position), companion = locomotion(world,plaza);
   const orbit = follow(ctx);
   const player = { position, active:false, character:'her' as Character, yaw:Math.PI, velocity:motion.velocity,
@@ -80,7 +81,7 @@ export async function createCharacter(ctx: Ctx): Promise<SceneModule> {
   let wavingUntil = 0;
   function respawn() {
     motion.spawn();
-    companion.spawn(camera.aspect < .85 ? .76 : 1.34,5.18);
+    companion.spawn(camera.aspect < .85 ? .69 : .94,6.04);
     player.yaw = Math.PI;
     wavingUntil = 0;
     orbit.reset();
@@ -98,7 +99,7 @@ export async function createCharacter(ctx: Ctx): Promise<SceneModule> {
       saved.zoom = camera.zoom;
       saved.fov = camera.fov;
       camera.zoom = 1;
-      camera.fov = 43;
+
       shared.scan();
       respawn();
       ctx.player = player;
@@ -142,10 +143,14 @@ export async function createCharacter(ctx: Ctx): Promise<SceneModule> {
     const separation = plaza.distanceToSquared(position);
     other.body.visible = separation > .39 && plaza.distanceToSquared(camera.position) > .42;
     other.body.position.copy(plaza);
-    other.body.rotation.y = Math.atan2(position.x-plaza.x,position.z-plaza.z);
+    attention.subVectors(camera.position,position);
+    const toward = attention.x*(position.x-plaza.x) + attention.z*(position.z-plaza.z);
+    const near = 1-THREE.MathUtils.smoothstep(separation,2.5,8);
+    attention.multiplyScalar(.46*near*THREE.MathUtils.smoothstep(toward,0,2)).add(position);
+    other.body.rotation.y = Math.atan2(attention.x-plaza.x,attention.z-plaza.z);
     player.anim = lead.update(dt,gait,separation < 10 ? plaza : tree,true);
     idle.emote = gait.emote && separation < 18 ? 'wave' : null;
-    if (other.body.visible) other.update(dt,idle,position,false);
+    if (other.body.visible) other.update(dt,idle,attention,false);
   }
   return { name:'character',object,update,dispose() {
     visible(false);

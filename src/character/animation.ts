@@ -51,8 +51,8 @@ export function animate(ctx: Ctx, body: THREE.Group, rig: Rig, clips: ClipSlots,
     landing = Math.max(0,landing - dt * 5);
     state = !grounded ? vertical > 3 ? 'start' : 'air' : landing > .1 ? 'land' : emote ??
       (speed > 2.55 ? 'run' : speed > .06 ? 'walk' : Math.abs(turn) > .22 ? 'turn' : 'idle');
-    const desired = clips[state];
-    resting = state==='idle' && !desired ? resting+dt : 0;
+    const { baked } = rig;
+    resting = state==='idle' && !clips.idle ? resting+dt : 0;
     const still = THREE.MathUtils.smoothstep(resting,.6,1.3);
     const warmTime = (time+phaseOffset*3)%15;
     const warm = 1-THREE.MathUtils.smoothstep(Math.abs(warmTime-9),1.04,1.96);
@@ -60,9 +60,17 @@ export function animate(ctx: Ctx, body: THREE.Group, rig: Rig, clips: ClipSlots,
     const rub = warmth*Math.sin(time*14.3);
     const watch = Math.sin(time*.89)+.43*Math.sin(time*2.3);
     glance = damp(glance,watch*.22*still*(1-warmth),4,dt);
+    const motion = state === 'turn' && turn < 0 ? 'turnRight' : state === 'idle' && still*warm > .5 ? 'cold' : state;
+    const desired = clips[state] ?? baked?.[motion];
     if (desired !== action?.getClip()) {
       action?.fadeOut(.17);
-      action = desired ? mixer.clipAction(desired).reset().fadeIn(.17).play() : null;
+      const fade = action !== null || !baked;
+      action = desired ? mixer.clipAction(desired).reset().play() : null;
+      if (action && fade) action.fadeIn(.17);
+      if (action && baked && (state === 'start' || state === 'land' || state === 'wave' || state === 'hug')) {
+        action.setLoop(THREE.LoopOnce,1);
+        action.clampWhenFinished = true;
+      }
     }
     movement = damp(movement, Math.min(1, speed * 1.5), 13, dt);
     run = damp(run, clamp((speed-1.9)/2.35,0,1), 10, dt);
@@ -82,19 +90,25 @@ export function animate(ctx: Ctx, body: THREE.Group, rig: Rig, clips: ClipSlots,
     const crouch = Math.sin(Math.PI * landing) * .105;
     const angle = clamp(turn, -2, 2);
     const attention = (1 - movement*.8) * (Math.abs(delta) < 2.06 ? 1 : 0);
+    if (rig.expression) {
+      const cycle = time % 17.7;
+      const blink = Math.min(Math.abs(cycle-2.2), Math.abs(cycle-6.1), Math.abs(cycle-11.7), Math.abs(cycle-15.2));
+      const gaze = attention*clamp(delta-(baked ? 0 : bones.head.rotation.y),-.62,.62)*(1-warmth)+glance;
+      const smile = Math.max(salute, hug*.68, air*.84, warmth*.28);
+      rig.expression.set(damp(rig.expression.x,gaze*.37,11,dt), .049*attention+.02*breathing-.2*warmth,
+        1-THREE.MathUtils.smoothstep(blink,.044,.14), smile);
+    }
+    if (baked) {
+      mixer.update(dt);
+      rig.update(dt);
+      return state;
+    }
     const previousYaw = bones.head.rotation.y;
     bones.spine.rotation.set(.045*movement+.132*run + crouch + .008*breathing, -.135*swing + .059*angle, -.038*angle);
     bones.head.rotation.set(damp(bones.head.rotation.x,-.026-.095*run-attention*.059+breathing*.022+.275*warmth-.15*glance,6,dt),
       damp(bones.head.rotation.y,(1-warmth)*attention*clamp(delta,-.36,.36)+angle*.12+glance,6,dt),.035*Math.sin(time*1.65)+salute*.084);
     bones.hips.rotation.y = swing * .094;
-    if (rig.expression) {
-      const cycle = time % 17.7;
-      const blink = Math.min(Math.abs(cycle-2.2), Math.abs(cycle-6.1), Math.abs(cycle-11.7), Math.abs(cycle-15.2));
-      const gaze = attention*clamp(delta-bones.head.rotation.y,-.62,.62)*(1-warmth)+glance;
-      const smile = Math.max(salute, hug*.68, air*.84, warmth*.28);
-      rig.expression.set(damp(rig.expression.x,gaze*.37,11,dt), .049*attention+.02*breathing-.2*warmth,
-        1-THREE.MathUtils.smoothstep(blink,.017,.115), smile);
-    }
+
     const settle = .003*breathing + bounce - .005 - crouch;
     bones.hips.position.y = hips + settle / rig.root.scale.y;
     for (const [index,side] of sides.entries()) {
