@@ -8,8 +8,12 @@ type Visit = {
   moments?: Moment[]; hideGuide?: boolean;
 };
 
+export function visitKey(url: URL) {
+  return 'gift:visit:1:' + url.pathname + '?r=' + encodeURIComponent(url.searchParams.get('r') || '');
+}
+
 export function visitFor(url: URL) {
-  const key = 'gift:visit:1:' + url.pathname + '?r=' + encodeURIComponent(url.searchParams.get('r') || '');
+  const key = visitKey(url);
   const state: Visit = { opened: false, muted: false, character: 'her' };
   try {
     const saved = JSON.parse(localStorage.getItem(key) || 'null');

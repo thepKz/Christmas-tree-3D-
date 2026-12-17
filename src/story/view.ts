@@ -1,5 +1,6 @@
 import { visitFor } from './visit';
 import { watchLoad } from './load';
+import { offerCopy, preloadInvite } from './arrival';
 
 const star = `<svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
   <path d="M20 0Q21 18 35 20Q21 22 20 40Q19 22 5 20Q19 18 20 0Z"/>
@@ -16,6 +17,7 @@ const motes = `<span class="gs-motes" aria-hidden="true">${star.repeat(8)}</span
 
 export function mountStory() {
   const visit = visitFor(new URL(location.href));
+  if (!visit.state.opened) preloadInvite();
   const root = document.createElement('div');
   root.className = 'gift-story';
   root.dataset.tier = '0';
@@ -29,12 +31,19 @@ export function mountStory() {
     </button>
     <section class="gs-intro" aria-busy="true">
       ${motes}
+      <span class="gs-power"><svg aria-hidden="true" viewBox="0 0 26 16" fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="1" y="2" width="21" height="12" rx="3"/><path d="M25 6v4"/><rect x="4" y="5" width="6" height="6" rx="1" fill="currentColor"/>
+      </svg>Tiết kiệm pin</span>
       <form class="gs-invite">
         <h1>Giáng sinh <em>của hai ta</em></h1>
         <h1 class="gs-welcome" hidden>
           <span class="gs-keepsake" aria-hidden="true"></span>
-          Chào mừng trở lại, <span class="gs-recipient"></span>
+          Chào mừng trở lại<span class="gs-comma">,</span> <span class="gs-recipient"></span>
         </h1>
+        <div class="gs-alone" role="status" hidden>
+          <span class="gs-keepsake" aria-hidden="true"></span>
+          <p>Lời mời này không còn mở được phòng.<br>Em vẫn có thể dạo làng nhé.</p>
+        </div>
         <button class="gs-envelope" aria-label="Mở phong bì" disabled>
           <span class="gs-flap"><span class="gs-name"></span></span>
           <span class="gs-card" aria-hidden="true">${crest}<span class="gs-dedication"></span></span>
@@ -61,6 +70,13 @@ export function mountStory() {
             <button class="gs-reread gs-secondary" type="submit" hidden>Đọc lại thư</button>
           </div>
         </div>
+        <aside class="gs-rotate">
+          <svg aria-hidden="true" viewBox="0 0 64 56" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 24Q12 5 33 5l-6-4m6 4-6 6M54 32Q52 51 31 51l6-6m-6 6 6 4"/>
+            <rect x="12" y="16" width="40" height="24" rx="4"/><path d="M47 25v6"/>
+          </svg>
+          <span>Xoay ngang điện thoại</span>
+        </aside>
       </form>
     </section>
     <button class="gs-advance gs-secondary" type="button" aria-keyshortcuts="Escape" hidden>Chạm để bỏ qua</button>
@@ -143,6 +159,7 @@ export function mountStory() {
   }
   welcome(visit.state.opened);
   document.querySelector('#ui')!.append(root);
+  offerCopy(root);
   return { root, get, sound, muted, visit, welcome, stopLoad: watchLoad(get('.gs-meter')) };
 }
 

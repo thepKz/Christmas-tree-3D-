@@ -1,6 +1,7 @@
 import { Group } from 'three';
 import type { BusEvents, Ctx, SceneModule } from '../types';
 import { createCamera } from './camera';
+import { preparePhone } from './arrival';
 import { guide } from './guide';
 import { characterNames, nameplates } from './names';
 import { playOpening, warmReveal } from './opening';
@@ -8,6 +9,7 @@ import { mountStory, trackRing, writeLetter } from './view';
 import { nearbyPhoto, roomPresence } from './walk';
 import './lettering.css';
 import './story.css';
+import './arrival.css';
 
 void document.fonts?.load('400 24px "Great Vibes"', 'Gửi').catch(() => {});
 let loadingView: ReturnType<typeof mountStory> | undefined = mountStory();
@@ -52,6 +54,7 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
   let inMemory = false;
   let walking = false;
   let returning = visit.state.opened;
+  let alone = false;
   let restoreSpot = returning;
   let nextCheck = 0;
   let hud: HTMLElement | null = null;
@@ -61,6 +64,7 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
   });
 
   root.dataset.tier = String(quality.tier);
+  if (quality.isMobile) preparePhone(root, quality.tier, signal);
   const greeting = 'Gửi ' + names.her;
   get('.gs-read span').textContent = 'Thư gửi ' + names.her;
   letter.setAttribute('aria-label', 'Thư gửi ' + names.her);
@@ -111,14 +115,37 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
       const role = (event.target as Element).closest('button')?.dataset.role;
       if (role === 'her' || role === 'him') visit.save({ character: role });
     }, { signal });
-    roomPresence(ctx, get('.gs-room'), signal);
+    roomPresence(ctx, get('.gs-room'), signal, () => {
+      if (alone) return;
+      alone = true;
+      root.setAttribute('data-alone', '');
+      restoreSpot = false;
+      if (intro.inert) {
+        const notice = get('.gs-alone');
+        const dismiss = document.createElement('button');
+        dismiss.type = 'button';
+        dismiss.className = 'gs-secondary';
+        dismiss.textContent = 'Chơi một mình';
+        dismiss.onclick = () => notice.remove();
+        notice.append(dismiss);
+        notice.classList.add('gs-late');
+        notice.hidden = false;
+        root.append(notice);
+        return;
+      }
+      returning = false;
+      welcome(false);
+      envelope.hidden = true;
+      get('.gs-alone').hidden = false;
+      get('.gs-label').textContent = 'Chơi một mình';
+    });
     intro.setAttribute('aria-busy', 'false');
     envelope.disabled = start.disabled = false;
   }
   if (document.documentElement.dataset.ready === '1') ready();
   else window.addEventListener('scene-ready', ready, { once: true, signal });
   enter('intro');
-  const remember = () => visit.remember(ctx.player);
+  const remember = () => { if (!alone) visit.remember(ctx.player); };
   window.addEventListener('pagehide', remember, { signal });
   document.addEventListener('visibilitychange', () => { if (document.hidden) remember(); }, { signal });
 
@@ -171,8 +198,9 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
     input.blur();
     if (muted()) ctx.emit('sound:mute', { muted: true });
     const letterOnly = returning && event.submitter === reread;
+    const direct = returning || (alone && envelope.hidden);
     const release = uniforms.uTime.value;
-    performance.mark(returning ? letterOnly ? 'story:reread' : 'story:direct' : 'story:seal');
+    performance.mark(direct ? letterOnly ? 'story:reread' : 'story:direct' : 'story:seal');
     root.setAttribute('data-opening', '');
     enter('reveal');
     opening = playOpening(release, {
@@ -189,8 +217,8 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
         performance.mark('story:dock');
         enter('explore');
         if (instant) settleDock(true);
-        visit.save({ opened: true });
-        if (returning) {
+        if (!alone) visit.save({ opened: true });
+        if (direct) {
           document.querySelector<HTMLButtonElement>('.gs-mobile[open] [data-step="fullscreen"]:not([hidden]) [data-act="skip"]')?.click();
           if (letterOnly) { read.click(); return; }
           setWalk(true);
@@ -198,8 +226,8 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
         if (!walking) (walk.hidden ? read : walk).focus({ preventScroll: true });
       },
     });
-    if (!returning) sfx('seal');
-    if (returning || reduced.matches) opening.finish();
+    if (!direct) sfx('seal');
+    if (direct || reduced.matches) opening.finish();
     else {
       advance.hidden = false;
       advance.focus({ preventScroll: true });
@@ -374,6 +402,8 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
     root.removeAttribute('data-cut');
     returning = false;
     welcome(false);
+    const notice = intro.querySelector<HTMLElement>('.gs-alone');
+    if (notice) notice.hidden = true;
     hint.hidden = !config.memories.length;
     enter('intro');
     start.focus({ preventScroll: true });
