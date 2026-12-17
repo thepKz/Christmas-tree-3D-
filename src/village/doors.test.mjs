@@ -51,11 +51,12 @@ function fixture(run, tier=1, real=false) {
   run.mock.method(globalThis,'fetch',async (request,options) => {
     const url = request.url ?? String(request);
     if (url.startsWith('blob:')) return native(request,options);
-    if (options?.method === 'HEAD') requests.push(url);
+    const method = options?.method ?? request.method ?? 'GET';
+    requests.push({method,url});
     if (!real) return new Response(null,{status:404});
     const path = url.endsWith('/cabin.glb') ? 'public/models/cabin.glb' : folder+'/'+url.split('/').at(-1);
     if (!existsSync(path)) return new Response(null,{status:404});
-    return new Response(options?.method==='HEAD' ? null : readFileSync(path),{headers:{'content-type':'model/gltf-binary'}});
+    return new Response(method==='HEAD' ? null : readFileSync(path),{headers:{'content-type':'model/gltf-binary'}});
   });
   const world = new World(), position = new THREE.Vector3(), motion = locomotion(world,position);
   const maps = {uTime:{value:0},uWind:{value:.2},uReveal:{value:1},timber:{value:new THREE.Texture()},wreath:{value:new THREE.Texture()}};
@@ -123,6 +124,7 @@ for (const tier of [0,1,2]) test(`ring doors, touch, E, cache, escape and restor
     assert.equal(veil['aria-busy'],'true');
     assert.ok(!veil.hidden && group.visible);
     await settle();
+    assert.deepEqual(requests[index],{method:'GET',url:`${ctx.base}models/village/interior_${door.house.slice(-2)}.glb`});
     const room = scene.children.find(child=>child.name.startsWith('interior_'));
     assert.ok(room.getObjectByName('handmade'));
     assert.ok(room.getObjectByName('memory-print'));
@@ -145,6 +147,7 @@ for (const tier of [0,1,2]) test(`ring doors, touch, E, cache, escape and restor
     press();
     await settle();
     assert.ok(room.parent===scene);
+    assert.equal(requests.length,index+1);
     position.setScalar(index===0 ? NaN : 70);
     frame();
     outside(door);
@@ -247,7 +250,7 @@ test('reuse the clearing cabin and chimney without duplicating its GLB or coveri
   clearing.add(snow,cabin,plume);
   ctx.scene.add(clearing);
   const village = await createVillage({...ctx,player:null,world:new World()});
-  assert.ok(!requests.some(url=>url.endsWith('cabin.glb')));
+  assert.ok(!requests.some(({url})=>url.endsWith('cabin.glb')));
   assert.equal(snow.geometry.drawRange.count,3);
   assert.ok(cabin.position.distanceTo(new THREE.Vector3(-58,0,0))<.001);
   assert.ok(plume.position.distanceTo(new THREE.Vector3(-56,5,0))<.001);
@@ -272,7 +275,7 @@ test('return to story during load cannot re-enter; a failed snapshot leaves a sa
   controls.dispose();
 });
 
-test('timeout includes HEAD, no active player cannot enter',async run => {
+test('stalled GET falls back, no active player cannot enter',async run => {
   const {ctx,entries,aim,press,button,controls,maps} = fixture(run);
   ctx.player.active = false;
   aim(entries[0],1.35);

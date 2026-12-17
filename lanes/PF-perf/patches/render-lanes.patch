@@ -1,0 +1,791 @@
+diff --git a/src/environment/forest.ts b/src/environment/forest.ts
+index c4ceda4..862f600 100644
+--- a/src/environment/forest.ts
++++ b/src/environment/forest.ts
+@@ -2,2 +2 @@ import * as THREE from 'three';
+-import type { Ctx, Tier } from '../types';
+-import { disposeWorld, randomSequence, texture } from './assets';
++import type { Ctx } from '../types';
+@@ -20,71 +18,0 @@ export function cost(root: THREE.Object3D) {
+-function boughs(tier: Tier) {
+-  const random = randomSequence(123);
+-  const levels = [7, 9, 12][tier];
+-  const branches = [7, 8, 9][tier];
+-  const segments = [1, 2, 2][tier];
+-  const positions = [];
+-  const coords = [];
+-  const colors = [];
+-  const indices = [];
+-  for (let layer = 0; layer < levels; layer++) {
+-    const progress = layer / levels;
+-    for (let branch = 0; branch < branches; branch++) {
+-      const angle = layer * 2.4 + (branch + random() * .45) * Math.PI * 2 / branches;
+-      const length = (.217 - .211 * progress) * (.86 + random() * .28);
+-      const base = .175 + progress * .77 + random() * .041;
+-      const droop = .127 - .272 * progress;
+-      const tint = .61 + .34 * random();
+-      const start = positions.length / 3;
+-      for (let row = 0; row <= segments; row++) {
+-        const reach = row / segments;
+-        const radius = length * reach;
+-        for (let rib = -1; rib <= 1; rib++) {
+-          const spread = rib * length * .61;
+-          const height = base - droop * reach + .034 * Math.sin(reach * 3.8) - Math.abs(spread) * .65;
+-          positions.push(radius * Math.cos(angle) - spread * Math.sin(angle), height,
+-            radius * Math.sin(angle) + spread * Math.cos(angle));
+-          coords.push(.5 + .5 * rib, reach);
+-          const brightness = tint * (.47 + .53 * reach);
+-          colors.push(brightness * .76, brightness * .9, brightness);
+-          if (row === 0 || rib === -1) continue;
+-          const corner = start + row * 3 + rib + 1;
+-          indices.push(corner - 4, corner - 3, corner, corner - 4, corner, corner - 1);
+-        }
+-      }
+-    }
+-  }
+-  const geometry = new THREE.BufferGeometry();
+-  geometry.setIndex(indices);
+-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+-  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(coords, 2));
+-  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+-  geometry.computeVertexNormals();
+-  return geometry;
+-}
+-
+-function populate(group: THREE.Group, source: THREE.Object3D, sites: PineSite[]) {
+-  if (!sites.length) return;
+-  const bounds = new THREE.Box3().setFromObject(source);
+-  const height = bounds.max.y - bounds.min.y;
+-  const center = bounds.getCenter(new THREE.Vector3());
+-  const origin = new THREE.Matrix4().makeTranslation(-center.x, -bounds.min.y, -center.z);
+-  source.traverseVisible(child => {
+-    if (!(child instanceof THREE.Mesh)) return;
+-    const forest = new THREE.InstancedMesh(child.geometry, child.material, sites.length);
+-    const placement = new THREE.Matrix4();
+-    const transform = origin.clone().multiply(child.matrixWorld);
+-    const scale = new THREE.Vector3();
+-    const tint = new THREE.Color();
+-    for (const [index, site] of sites.entries()) {
+-      scale.set(site.width, 1, site.width).multiplyScalar(site.height / height);
+-      placement.makeRotationY(site.angle).scale(scale).setPosition(site.position).multiply(transform);
+-      forest.setMatrixAt(index, placement);
+-      const distance = THREE.MathUtils.smoothstep(site.position.length(), 17, 34);
+-      tint.setRGB(.62, .79, 1).multiplyScalar((.74 + .17 * Math.sin(site.angle)) * (1 - .62 * distance));
+-      forest.setColorAt(index, tint);
+-    }
+-    forest.name = `Fir: ${child.material.name || child.name}`;
+-    group.add(forest);
+-  });
+-}
+-
+@@ -92,7 +20,24 @@ export async function forest(ctx: Ctx, group: THREE.Group, sites: PineSite[], pi
+-  const tier = ctx.quality.tier;
+-  const budget = [57000, 84000, 159000][tier];
+-  const used = cost(group);
+-  const model = pine && cost(pine);
+-  if (pine && model?.triangles && used.draws + model.draws <= 25 && used.triangles + model.triangles * sites.length <= budget) {
+-    populate(group, pine, sites);
+-    return;
++  const sprite = await new THREE.TextureLoader().loadAsync(`${ctx.base}textures/PF-perf/spruce.webp`).catch(() => null);
++  if (sprite) sprite.colorSpace = THREE.SRGBColorSpace;
++  const cards = new THREE.InstancedMesh(
++    new THREE.PlaneGeometry(.482, 1).translate(0, .5, 0),
++    new THREE.MeshBasicMaterial({ map: sprite, alphaTest: .39, side: THREE.DoubleSide }), sites.length,
++  );
++  cards.name = 'Fir: skyline';
++  cards.frustumCulled = false;
++  group.add(cards);
++  const close: { mesh: THREE.InstancedMesh; offset: THREE.Matrix4 }[] = [];
++  if (pine) {
++    const bounds = new THREE.Box3().setFromObject(pine);
++    const center = bounds.getCenter(new THREE.Vector3());
++    const unit = 1 / (bounds.max.y - bounds.min.y);
++    pine.traverseVisible(child => {
++      if (!(child instanceof THREE.Mesh)) return;
++      const mesh = new THREE.InstancedMesh(child.geometry, child.material, sites.length);
++      mesh.name = `Fir: ${child.material.name || child.name}`;
++      mesh.frustumCulled = false;
++      group.add(mesh);
++      const offset = new THREE.Matrix4().makeScale(unit,unit,unit)
++        .multiply(new THREE.Matrix4().makeTranslation(-center.x, -bounds.min.y, -center.z)).multiply(child.matrixWorld);
++      close.push({ mesh, offset });
++    });
+@@ -100,6 +45,7 @@ export async function forest(ctx: Ctx, group: THREE.Group, sites: PineSite[], pi
+-  const map = await texture(ctx, 'bough');
+-  const far = new THREE.Group();
+-  const stem = new THREE.CylinderGeometry(.003, .018, .91, 5).translate(0, .455, 0);
+-  far.add(new THREE.Mesh(stem, new THREE.MeshLambertMaterial({ name: 'Bark', color: '#533f3c' })));
+-  const material = new THREE.MeshLambertMaterial({
+-    name: 'Frosted shoots', map, vertexColors: true, side: THREE.DoubleSide, alphaTest: .32,
++  const choices = sites.map((site, index) => {
++    cards.setMatrixAt(index, new THREE.Matrix4().makeTranslation(site.position));
++    return { ...site, position: site.position.clone(), range: 0,
++      sphere: new THREE.Sphere(new THREE.Vector3(), site.height * .59),
++      tint: new THREE.Color(.62, .79, 1).multiplyScalar((.74 + .17 * Math.sin(site.angle)) *
++        (1 - .62 * THREE.MathUtils.smoothstep(site.position.length(), 17, 34))),
++    };
+@@ -107,8 +53,15 @@ export async function forest(ctx: Ctx, group: THREE.Group, sites: PineSite[], pi
+-  far.add(new THREE.Mesh(boughs(tier), material));
+-  let nearCount = 0;
+-  if (pine && model) {
+-    const fallback = cost(far);
+-    const premium = model.triangles - fallback.triangles;
+-    const available = budget - used.triangles - sites.length * fallback.triangles;
+-    if (premium > 0 && used.draws + model.draws + fallback.draws <= 25) {
+-      nearCount = Math.max(0, Math.floor(available / premium));
++  let initial = true;
++  const camera = ctx.camera;
++  const view = new THREE.Matrix4(), frustum = new THREE.Frustum();
++  const pose = new THREE.Matrix4(), placed = new THREE.Matrix4(), scale = new THREE.Vector3();
++  const batches = [cards, ...close.map(part => part.mesh)];
++  for (const mesh of batches) mesh.setColorAt(0, choices[0].tint);
++  const limit = [3, 6, 12][ctx.quality.tier];
++  return () => {
++    if (initial) {
++      choices.forEach((item, index) => {
++        cards.getMatrixAt(index, pose);
++        item.position.setFromMatrixPosition(pose);
++        item.sphere.center.copy(item.position).y += item.height / 2;
++      });
++      initial = false;
+@@ -116,4 +69,27 @@ export async function forest(ctx: Ctx, group: THREE.Group, sites: PineSite[], pi
+-    if (nearCount) populate(group, pine, sites.slice(0, nearCount));
+-    else disposeWorld(pine, new Set());
+-  }
+-  populate(group, far, sites.slice(nearCount));
++    camera.updateMatrixWorld();
++    frustum.setFromProjectionMatrix(view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
++    for (const mesh of batches) mesh.count = 0;
++    for (const item of choices) item.range = camera.position.distanceTo(item.sphere.center);
++    choices.sort((first, second) => first.range - second.range);
++    for (const {position, width, height, angle, sphere, range, tint} of choices) {
++      if (range > 55 || !frustum.intersectsSphere(sphere)) continue;
++      scale.set(width, 1, width).multiplyScalar(height);
++      if (close.length && (!sprite || (range < 14 && close[0].mesh.count < limit))) {
++        pose.makeRotationY(angle).scale(scale).setPosition(position);
++        for (const {mesh, offset} of close) {
++          mesh.setMatrixAt(mesh.count, placed.multiplyMatrices(pose, offset));
++          mesh.setColorAt(mesh.count++, tint);
++        }
++      } else if (sprite) {
++        const yaw = Math.atan2(camera.position.x - position.x, camera.position.z - position.z);
++        cards.setMatrixAt(cards.count, pose.makeRotationY(yaw).scale(scale).setPosition(position));
++        cards.setColorAt(cards.count++, tint);
++      }
++    }
++    for (const mesh of batches) {
++      mesh.visible = mesh.count > 0;
++      if (!mesh.count) continue;
++      mesh.instanceMatrix.needsUpdate = true;
++      mesh.instanceColor!.needsUpdate = true;
++    }
++  };
+diff --git a/src/environment/index.ts b/src/environment/index.ts
+index a2e5a52..7a75f02 100644
+--- a/src/environment/index.ts
++++ b/src/environment/index.ts
+@@ -2,0 +3 @@ import { loadGLB } from '../core/gltf';
++import { enamel } from '../render/enamel';
+@@ -91,0 +93,12 @@ export async function createEnvironment(ctx: Ctx): Promise<SceneModule> {
++  for (const root of [gifts, cabin]) {
++    const parts: THREE.Mesh[] = [];
++    root.traverseVisible(child => {
++      if (child instanceof THREE.Mesh && child.geometry.index && child.material instanceof THREE.MeshStandardMaterial)
++        parts.push(child);
++    });
++    if (parts.length > 1 && parts.every(part => part.parent === parts[0].parent)) {
++      const packed = enamel(parts);
++      packed.frustumCulled = true;
++      parts[0].parent!.add(packed);
++    }
++  }
+@@ -95 +108 @@ export async function createEnvironment(ctx: Ctx): Promise<SceneModule> {
+-  await forest(ctx, group, sites, pine?.scene);
++  const updateForest = await forest(ctx, group, sites, pine?.scene);
+@@ -104 +117 @@ export async function createEnvironment(ctx: Ctx): Promise<SceneModule> {
+-    name: 'environment', object: group,
++    name: 'environment', object: group, update: updateForest,
+diff --git a/src/lights/bulbs.ts b/src/lights/bulbs.ts
+index 601e35b..9e66c7e 100644
+--- a/src/lights/bulbs.ts
++++ b/src/lights/bulbs.ts
+@@ -120 +120 @@ export function bulbMaterial(ctx: Ctx, motion: LightUniforms, glass: THREE.Textu
+-export function haloMaterial(ctx: Ctx, motion: LightUniforms, glint: THREE.Texture | null) {
++export function haloMaterial(ctx: Ctx, motion: LightUniforms, glint: THREE.Texture | null, diameter: number) {
+@@ -122 +122 @@ export function haloMaterial(ctx: Ctx, motion: LightUniforms, glint: THREE.Textu
+-    uniforms: { ...ctx.uniforms, ...motion, glint: { value: glint } },
++    uniforms: { ...ctx.uniforms, ...motion, glint: { value: glint }, impostor: { value: 1 } },
+@@ -125,2 +125,3 @@ export function haloMaterial(ctx: Ctx, motion: LightUniforms, glint: THREE.Textu
+-      varying vec2 vUv;
+-      void main() {
++      varying vec2 vUv;
++      varying vec3 vAxis;
++      void main() {
+@@ -131,0 +133 @@ export function haloMaterial(ctx: Ctx, motion: LightUniforms, glint: THREE.Textu
++        vAxis = vec3(frame[1].xy / size, seed ? .74 : 1.);
+@@ -138 +140,3 @@ export function haloMaterial(ctx: Ctx, motion: LightUniforms, glint: THREE.Textu
+-      uniform sampler2D glint;
++      uniform sampler2D glint;
++      uniform float impostor;
++      varying vec3 vAxis;
+@@ -146 +150,7 @@ export function haloMaterial(ctx: Ctx, motion: LightUniforms, glint: THREE.Textu
+-        gl_FragColor = vec4(vPower * halo * gain * (1.0 - smoothstep(0.64, 1.0, radiusSq)), 1.0);
++        vec2 offset = lens * ${diameter / 2}.0;
++        float along = clamp(dot(offset, vAxis.xy) / max(.001, dot(vAxis.xy, vAxis.xy)), -6., 7.);
++        float width = 10. * vAxis.z;
++        float filterSize = max(width, .55 * fwidth(offset.x));
++        float radius = length(offset - vAxis.xy * along) / filterSize;
++        float core = .8 * impostor * pow(width / filterSize, 2.) * (1. - smoothstep(.22, 1.22, radius));
++        gl_FragColor = vec4(vPower * (core + halo * gain * (1.0 - smoothstep(0.64, 1.0, radiusSq))), 1.0);
+diff --git a/src/lights/index.ts b/src/lights/index.ts
+index bd53be2..618e17e 100644
+--- a/src/lights/index.ts
++++ b/src/lights/index.ts
+@@ -101 +101 @@ export async function createLights(ctx: Ctx): Promise<SceneModule> {
+-    new THREE.TubeGeometry(path, 2 * (main - 1), 0.0026 * TREE_SCALE, [4, 5, 7][tier], false),
++    new THREE.TubeGeometry(path, main - 1, 0.0026 * TREE_SCALE, [3, 3, 6][tier], false),
+@@ -110 +109,0 @@ export async function createLights(ctx: Ctx): Promise<SceneModule> {
+-  const halo = haloMaterial(ctx, motion.uniforms, glint);
+@@ -111,0 +111 @@ export async function createLights(ctx: Ctx): Promise<SceneModule> {
++  const halo = haloMaterial(ctx, motion.uniforms, glint, size);
+@@ -126,0 +127 @@ export async function createLights(ctx: Ctx): Promise<SceneModule> {
++  const bulbs: THREE.InstancedMesh[] = [];
+@@ -158,0 +160 @@ export async function createLights(ctx: Ctx): Promise<SceneModule> {
++    bulbs.push(lamps);
+@@ -161,0 +164,4 @@ export async function createLights(ctx: Ctx): Promise<SceneModule> {
++    const radius = Math.hypot(ctx.camera.position.x, ctx.camera.position.z);
++    const fade = THREE.MathUtils.smoothstep(radius, 3.8, 5.4);
++    halo.uniforms.impostor.value = fade;
++    for (const lamps of bulbs) lamps.visible = fade < 1;
+diff --git a/src/memories/batches.ts b/src/memories/batches.ts
+new file mode 100644
+index 0000000..ce870e8
+--- /dev/null
++++ b/src/memories/batches.ts
+@@ -0,0 +1,69 @@
++import * as THREE from 'three';
++import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
++import type { Print } from './prints';
++
++type Part = THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
++
++function combine(parts: Part[], channel?: 'map' | 'emissiveMap') {
++  const matrices = parts.map(part => part.parent!.matrix);
++  const geometry = mergeGeometries(parts.map((part, index) => {
++    const source = part.geometry;
++    const shape = new THREE.BufferGeometry();
++    shape.setIndex(source.index);
++    for (const [key, attribute] of Object.entries(source.attributes)) shape.setAttribute(key, attribute);
++    shape.setAttribute('slot', new THREE.BufferAttribute(new Uint8Array(source.attributes.position.count).fill(index), 1));
++    return shape;
++  }));
++  const first = parts[0].material;
++  const material = first.clone();
++  material.customProgramCacheKey = () => `prints-${channel}-${parts.length}`;
++  material.onBeforeCompile = (shader, renderer) => {
++    first.onBeforeCompile(shader, renderer);
++    shader.uniforms.frames = { value: matrices };
++    shader.vertexShader = `attribute float slot; uniform mat4 frames[${parts.length}]; varying float vSlot;\n` +
++      shader.vertexShader.replace('#include <uv_vertex>', `#include <uv_vertex>
++        mat4 pivot = frames[int(slot)];
++        mat4 frameView = modelViewMatrix * pivot;
++        vSlot = slot;`)
++        .replaceAll('modelViewMatrix[', 'frameView[')
++        .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n objectNormal = mat3(pivot) * objectNormal;')
++        .replace('#include <begin_vertex>', 'vec3 transformed = (pivot * vec4(position,1.)).xyz;');
++    if (!channel) return;
++    shader.uniforms.sheets = { value: parts.map(part => part.material[channel]) };
++    const sample = parts.slice(1).map((_, index) =>
++      `if (vSlot > ${index + .5}) ink = texture2D(sheets[${index + 1}], coords);`).join('\n');
++    shader.fragmentShader = `varying float vSlot; uniform sampler2D sheets[${parts.length}];
++      vec4 printAt(vec2 coords) { vec4 ink = texture2D(sheets[0], coords); ${sample} return ink; }\n` +
++      shader.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= printAt(vEmissiveMapUv).rgb;');
++    if (channel === 'map') shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>',
++      'diffuseColor *= printAt(vMapUv);');
++  };
++  const batch = new THREE.Mesh(geometry, material);
++  batch.frustumCulled = false;
++  return batch;
++}
++
++export function printBatches(group: THREE.Group, frames: Print[]) {
++  const batches = new THREE.Group();
++  const parts = frames.flatMap(({frame}) => frame.children);
++  for (let start = 0; start < frames.length; start += 8) {
++    const pack = frames.slice(start, start + 8);
++    const metal = pack.map(print => print.hardware);
++    const cards = pack.flatMap(print => print.card ? [print.card] : []);
++    batches.add(combine(metal), combine(pack.map(print => print.photo), 'emissiveMap'));
++    if (cards.length) batches.add(combine(cards, 'map'));
++  }
++  group.add(batches);
++  return {
++    update(viewing: boolean) {
++      batches.visible = !viewing;
++      for (const part of parts) part.visible = viewing;
++    },
++    dispose() {
++      for (const batch of batches.children) if (batch instanceof THREE.Mesh) {
++        batch.geometry.dispose();
++        batch.material.dispose();
++      }
++    },
++  };
++}
+diff --git a/src/memories/index.ts b/src/memories/index.ts
+index 51cc541..54627d7 100644
+--- a/src/memories/index.ts
++++ b/src/memories/index.ts
+@@ -5,0 +6 @@ import { makePrints } from './prints';
++import { printBatches } from './batches';
+@@ -32,0 +34 @@ export async function createMemories(ctx: Ctx): Promise<SceneModule> {
++  const batches = printBatches(group, prints.frames);
+@@ -144,0 +147 @@ export async function createMemories(ctx: Ctx): Promise<SceneModule> {
++      batches.update(viewer.active >= 0);
+@@ -158,0 +162 @@ export async function createMemories(ctx: Ctx): Promise<SceneModule> {
++      batches.dispose();
+diff --git a/src/memories/prints.ts b/src/memories/prints.ts
+index 762df86..a37a0fd 100644
+--- a/src/memories/prints.ts
++++ b/src/memories/prints.ts
+@@ -218 +218 @@ export async function makePrints(ctx: Ctx) {
+-    const hardware = new THREE.Mesh(metalwork(size, tier, video, label), metal);
++    const hardware = new THREE.Mesh(metalwork(size, tier === 2 ? 2 : 0, video, label), metal);
+@@ -226 +226 @@ export async function makePrints(ctx: Ctx) {
+-      frame, size, aspect, photo, poster,
++      frame, size, aspect, photo, poster, hardware, card,
+diff --git a/src/ornaments/finishes.ts b/src/ornaments/finishes.ts
+index ae69b7f..c8f52b5 100644
+--- a/src/ornaments/finishes.ts
++++ b/src/ornaments/finishes.ts
+@@ -3 +3 @@ import {
+-  RepeatWrapping, ShaderMaterial, SRGBColorSpace, TextureLoader, type Matrix4,
++  RepeatWrapping, ShaderMaterial, SRGBColorSpace, TextureLoader,
+@@ -151 +151 @@ function halo(ctx: Ctx) {
+-export async function finishes(ctx: Ctx, hooks: Matrix4[]) {
++export async function finishes(ctx: Ctx, hooks: DataTexture) {
+@@ -173 +172,0 @@ export async function finishes(ctx: Ctx, hooks: Matrix4[]) {
+-    bell: new MeshStandardMaterial({ ...base, metalness: 1, roughness: 0.21 }),
+@@ -175,4 +173,0 @@ export async function finishes(ctx: Ctx, hooks: Matrix4[]) {
+-    mint: new MeshPhysicalMaterial({ ...base, roughness: 0.26, clearcoat: 0.65, clearcoatRoughness: 0.13 }),
+-    felt: new MeshPhysicalMaterial({ ...base, ...nap, bumpMap: wool, bumpScale: 0.21,
+-      roughness: 1, sheenRoughness: 0.68, sheenColor: 0xff9192 }),
+-    velvet: new MeshPhysicalMaterial({ ...base, ...nap, roughness: 0.94, sheenColor: 0xe34e60, side: DoubleSide }),
+@@ -186 +181 @@ export async function finishes(ctx: Ctx, hooks: Matrix4[]) {
+-    material.customProgramCacheKey = () => material === materials.keepsakes ? name + hooks.length : name;
++    material.customProgramCacheKey = () => name;
+@@ -189 +184 @@ export async function finishes(ctx: Ctx, hooks: Matrix4[]) {
+-      shader.vertexShader = `varying vec4 vDetail;\nuniform float uTime, uWind;\n${glass ? 'attribute vec2 finishBand;' : ''}\n` +
++      shader.vertexShader = `varying vec4 vDetail;\nuniform float uTime, uWind;\n` +
+@@ -191,2 +186,2 @@ export async function finishes(ctx: Ctx, hooks: Matrix4[]) {
+-          vDetail = vec4(uv, ${glass ? 'finishBand' : 'position.xy'});`);
+-      if (material === materials.keepsakes) {
++          vDetail = vec4(uv, ${glass ? 'mount.yz' : 'position.xy'});`);
++      if (glass || material === materials.keepsakes) {
+@@ -195 +190 @@ export async function finishes(ctx: Ctx, hooks: Matrix4[]) {
+-          uniform mat4 uHooks[${hooks.length}];
++          uniform highp sampler2D uHooks;
+@@ -198 +193,3 @@ export async function finishes(ctx: Ctx, hooks: Matrix4[]) {
+-            mat4 pivot = uHooks[int(mount.x)];
++            int row = int(mount.x);
++            mat4 pivot = mat4(texelFetch(uHooks, ivec2(0,row),0), texelFetch(uHooks, ivec2(1,row),0),
++                              texelFetch(uHooks, ivec2(2,row),0), texelFetch(uHooks, ivec2(3,row),0));
+@@ -215,4 +212 @@ export async function finishes(ctx: Ctx, hooks: Matrix4[]) {
+-  detail(materials.keepsakes, 'keepsakes', keepsakes);
+-  detail(materials.bell, 'engraved', engraving);
+-  detail(materials.mint, 'peppermint', peppermint);
+-  detail(materials.felt, 'felt', `
++  const embroidery = `
+@@ -230,0 +225,9 @@ export async function finishes(ctx: Ctx, hooks: Matrix4[]) {
++  `;
++  detail(materials.keepsakes, 'keepsakes', `
++    metalnessFactor = vCoat.x;
++    roughnessFactor = vCoat.y;
++    if (vCoat.z < 2.5) { ${keepsakes} }
++    else if (vCoat.z < 3.5) { ${peppermint} }
++    else if (vCoat.z < 4.5) { ${engraving} }
++    else if (vCoat.z < 5.5) { ${embroidery} }
++    else { ${selvage} }
+@@ -232 +234,0 @@ export async function finishes(ctx: Ctx, hooks: Matrix4[]) {
+-  detail(materials.velvet, 'selvage', selvage);
+diff --git a/src/ornaments/index.ts b/src/ornaments/index.ts
+index 93eb5ae..f758a56 100644
+--- a/src/ornaments/index.ts
++++ b/src/ornaments/index.ts
+@@ -27 +27,3 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
+-  const hooks: THREE.Matrix4[] = [], pieces: THREE.BufferGeometry[] = [];
++  const pieces: THREE.BufferGeometry[] = [], blown: THREE.BufferGeometry[] = [];
++  const poses = new Float32Array(count * 16);
++  const hooks = new THREE.DataTexture(poses, 4, count, THREE.RGBAFormat, THREE.FloatType);
+@@ -48,10 +50,4 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
+-  const meshes: THREE.InstancedMesh[] = [];
+-  function batch(name: string, geometry: THREE.BufferGeometry, material: THREE.Material, amount: number) {
+-    const mesh = new THREE.InstancedMesh(geometry, material, amount);
+-    mesh.name = name;
+-    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+-    meshes.push(mesh);
+-    group.add(mesh);
+-    return mesh;
+-  }
+-  const caps = batch('hanger', hanger(tier), materials.gold, count);
++  const caps = new THREE.InstancedMesh(hanger(tier), materials.gold, count);
++  caps.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
++  caps.name = 'hanger';
++  group.add(caps);
+@@ -59 +55 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
+-    material: THREE.Material | [metal: number, roughness: number, glow: number]) {
++    coat?: [metal: number, roughness: number, finish: number]) {
+@@ -66,22 +62,17 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
+-    const amount = order.filter(item => item === name).length;
+-    if (material === materials.glass) {
+-      const band = new THREE.InstancedBufferAttribute(new Float32Array(amount * 2), 2);
+-      for (let index = 0; index < amount; index++) {
+-        const vintage = name === 'round' && index % 11 === 4;
+-        const motif = vintage ? 3 : (index + 1) % 3;
+-        const glowing = index % 4 === 1;
+-        band.setXY(index, motif + (glowing ? 4 : 0), name === 'drop' ? 0.65 : name === 'onion' ? 0.37 : 0.5);
+-      }
+-      geometry.setAttribute('finishBand', band);
+-    }
+-    const firstHook = hooks.length;
+-    if (Array.isArray(material)) {
+-      const [metal, roughness, glow] = material;
+-      for (let instance = 0; instance < amount; instance++) {
+-        const piece = geometry.clone();
+-        const count = piece.getAttribute('position').count;
+-        const mount = new THREE.Float32BufferAttribute(new Float32Array(count * 4), 4);
+-        for (let vertex = 0; vertex < count; vertex++) mount.setXYZW(vertex, hooks.length, metal, roughness, glow);
+-        piece.setAttribute('mount', mount);
+-        pieces.push(piece);
+-        hooks.push(new THREE.Matrix4());
++    let instance = 0;
++    order.forEach((kind, index) => {
++      if (kind !== name) return;
++      const piece = geometry.clone();
++      const vertices = piece.attributes.position.count;
++      const mount = new THREE.BufferAttribute(new Float32Array(vertices * 4), 4);
++      const motif = name === 'round' && instance % 11 === 4 ? 3 : (instance + 1) % 3;
++      const band = motif + (instance % 4 === 1 ? 4 : 0);
++      const offset = name === 'drop' ? .65 : name === 'onion' ? .37 : .5;
++      const tint = new THREE.Color(colors[(instance * 3 + index + 1) % colors.length]);
++      const color = piece.attributes.color;
++      for (let vertex = 0; vertex < vertices; vertex++) {
++        if (coat) mount.setXYZW(vertex, index, ...coat);
++        else {
++          mount.setXYZW(vertex, index, band, offset, 0);
++          color.setXYZ(vertex, color.getX(vertex)*tint.r, color.getY(vertex)*tint.g, color.getZ(vertex)*tint.b);
++        }
+@@ -89,3 +80,5 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
+-    }
+-    const mesh = Array.isArray(material) ? null : batch(name, geometry, material, amount);
+-    return { name, mesh, size, center, firstHook, next: 0 };
++      piece.setAttribute('mount', mount);
++      (coat ? pieces : blown).push(piece);
++      instance++;
++    });
++    return { name, size, center, next: 0 };
+@@ -94,4 +87,4 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
+-    round: body('round', bauble('round', tier), materials.glass),
+-    drop: body('drop', bauble('drop', tier), materials.glass),
+-    onion: body('onion', bauble('onion', tier), materials.glass),
+-    fluted: body('fluted', bauble('fluted', tier), materials.glass),
++    round: body('round', bauble('round', tier)),
++    drop: body('drop', bauble('drop', tier)),
++    onion: body('onion', bauble('onion', tier)),
++    fluted: body('fluted', bauble('fluted', tier)),
+@@ -106,4 +99,4 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
+-    candy: body('candy', candy(tier), materials.mint),
+-    bell: body('bell', bell(tier), materials.bell),
+-    heart: body('heart', heart(tier), materials.felt),
+-    bow: body('bow', bow(tier), materials.velvet),
++    candy: body('candy', candy(tier), [0, .26, 3]),
++    bell: body('bell', bell(tier), [1, .21, 4]),
++    heart: body('heart', heart(tier), [0, .84, 5]),
++    bow: body('bow', bow(tier), [0, .89, 6]),
+@@ -110,0 +104,4 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
++  const glass = new THREE.Mesh(mergeGeometries(blown), materials.glass);
++  glass.name = 'mercury';
++  glass.frustumCulled = false;
++  group.add(glass);
+@@ -123,3 +119,0 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
+-    if (shape.mesh?.material === materials.glass) {
+-      shape.mesh.setColorAt(instance, new THREE.Color(colors[(instance * 3 + index + 1) % colors.length]));
+-    }
+@@ -130 +124 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
+-    return { shape, instance, target, pivot, normal, yaw, scale, pitch: pitches[index % 5],
++    return { shape, target, pivot, normal, yaw, scale, pitch: pitches[index % 5],
+@@ -138 +132 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
+-      const { pivot, yaw, scale, phase, strike, amplitude, shape, instance, target } = chimes[index];
++      const { pivot, yaw, scale, phase, strike, amplitude, shape, target } = chimes[index];
+@@ -147,2 +141 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
+-      if (shape.mesh) shape.mesh.setMatrixAt(instance, mount.matrix);
+-      else hooks[shape.firstHook + instance].copy(mount.matrix);
++      mount.matrix.toArray(poses, index * 16);
+@@ -152 +145,2 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
+-    for (const mesh of meshes) mesh.instanceMatrix.needsUpdate = true;
++    caps.instanceMatrix.needsUpdate = true;
++    hooks.needsUpdate = true;
+@@ -159,4 +153,4 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
+-      for (const mesh of meshes) {
+-        mesh.geometry.dispose();
+-        mesh.dispose();
+-      }
++      caps.geometry.dispose();
++      caps.dispose();
++      glass.geometry.dispose();
++      hooks.dispose();
+diff --git a/src/ornaments/pendants.ts b/src/ornaments/pendants.ts
+index b0c048c..ed1770a 100644
+--- a/src/ornaments/pendants.ts
++++ b/src/ornaments/pendants.ts
+@@ -7 +7 @@ export function hanger(tier: Tier) {
+-  const crimps = tier === 2 ? 8 : 7;
++  const crimps = [3, 4, 6][tier];
+@@ -17 +17 @@ export function hanger(tier: Tier) {
+-  const sides = tier === 2 ? 4 : 3;
++  const sides = 3;
+@@ -20 +20 @@ export function hanger(tier: Tier) {
+-    point(0, -0.45, 0.68), point(0, -0.63, -0.29), point(0, -0.1, -0.56)], 0.126, tier === 2 ? 9 : 8, sides, gold);
++    point(0, -0.45, 0.68), point(0, -0.63, -0.29), point(0, -0.1, -0.56)], 0.126, tier === 2 ? 7 : 4, sides, gold);
+@@ -23 +23 @@ export function hanger(tier: Tier) {
+-    point(0.67, -4, 0), point(0.8, -4.9, 0)], 0.12, 6, sides, pale);
++    point(0.67, -4, 0), point(0.8, -4.9, 0)], 0.12, tier === 2 ? 5 : 3, sides, pale);
+@@ -31 +31 @@ export function bauble(shape: Glass, tier: Tier) {
+-  const sides = [16, 18, 22][tier];
++  const sides = [10, 12, 18][tier];
+@@ -45,2 +45,2 @@ export function bauble(shape: Glass, tier: Tier) {
+-    const ribs = [6, 7, 9][tier];
+-    const rings = [10, 11, 13][tier];
++    const ribs = [4, 5, 7][tier];
++    const rings = [7, 8, 11][tier];
+diff --git a/src/props/path.ts b/src/props/path.ts
+index 16329d0..d76644f 100644
+--- a/src/props/path.ts
++++ b/src/props/path.ts
+@@ -1,0 +2 @@ import * as THREE from 'three';
++import { enamel } from '../render/enamel';
+@@ -146,0 +148,4 @@ export function path(ctx: Ctx, material: THREE.Material, figure?: THREE.Group, p
++  if (figure) {
++    const packed = enamel([friend]);
++    group.add(packed);
++  }
+@@ -158 +163,6 @@ export function path(ctx: Ctx, material: THREE.Material, figure?: THREE.Group, p
+-  const procession = new THREE.InstancedMesh(pole,template.material,route.length);
++  const packed = paper ? enamel([template]) : template;
++  if (paper) {
++    group.add(template);
++    template.visible = false;
++  }
++  const procession = new THREE.InstancedMesh(packed.geometry,packed.material,route.length);
+diff --git a/src/props/railway.ts b/src/props/railway.ts
+index 5750602..56176c1 100644
+--- a/src/props/railway.ts
++++ b/src/props/railway.ts
+@@ -1,0 +2 @@ import * as THREE from 'three';
++import { enamel as packTrain } from '../render/enamel';
+@@ -174,0 +176 @@ export function railway(ctx: Ctx, material: THREE.Material, asset?: THREE.Group)
++  if (imported) group.add(packTrain([rails, ...cars]));
+diff --git a/src/render/enamel.ts b/src/render/enamel.ts
+new file mode 100644
+index 0000000..1bb4eaf
+--- /dev/null
++++ b/src/render/enamel.ts
+@@ -0,0 +1,66 @@
++import * as THREE from 'three';
++import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
++
++type Coating = THREE.MeshStandardMaterial;
++
++export function enamel(parts: THREE.Mesh[]) {
++  const textures: THREE.Texture[] = [];
++  const matrices = parts.map(mesh => mesh.matrix);
++  const surfaces = parts.map(({ geometry, material }, index) => {
++    const source = geometry as THREE.BufferGeometry;
++    const { position, normal, uv, color, sway } = source.attributes;
++    const shape = new THREE.BufferGeometry();
++    const coordinates = new THREE.BufferAttribute(new Float32Array(position.count * 2), 2);
++    const shade = new THREE.BufferAttribute(new Float32Array(position.count * 3), 3);
++    const glow = new THREE.BufferAttribute(new Float32Array(position.count * 3), 3);
++    const finish = new THREE.BufferAttribute(new Float32Array(position.count * 4), 4);
++    const indices = source.index!;
++    const groups = Array.isArray(material) ? source.groups : [{ start: 0, count: indices.count, materialIndex: 0 }];
++    for (const group of groups) {
++      const paint = (Array.isArray(material) ? material[group.materialIndex!] : material) as Coating;
++      if (paint.map && !textures.includes(paint.map)) textures.push(paint.map);
++      const tile = paint.map ? textures.indexOf(paint.map) : -1;
++      const tint = paint.color;
++      const light = paint.emissive.clone().multiplyScalar(paint.emissiveIntensity);
++      for (let corner = group.start; corner < group.start + group.count; corner++) {
++        const vertex = indices.getX(corner);
++        if (uv) coordinates.setXY(vertex, uv.getX(vertex), uv.getY(vertex));
++        shade.setXYZ(vertex, tint.r * (color?.getX(vertex) ?? 1), tint.g * (color?.getY(vertex) ?? 1),
++          tint.b * (color?.getZ(vertex) ?? 1));
++        finish.setXYZW(vertex, paint.roughness, paint.metalness, tile, index);
++        glow.setXYZ(vertex, light.r, light.g, light.b);
++      }
++    }
++    return shape.setIndex(indices).setAttribute('position', position).setAttribute('normal', normal)
++      .setAttribute('uv', coordinates).setAttribute('color', shade).setAttribute('finish', finish)
++      .setAttribute('glow', glow).setAttribute('sway', sway ?? new THREE.BufferAttribute(new Float32Array(position.count), 1));
++  });
++  const first = [parts[0].material].flat()[0] as Coating;
++  const material = new THREE.MeshStandardMaterial({ name: first.name, vertexColors: true, side: first.side });
++  material.customProgramCacheKey = () => `${first.name}-${textures.length}-${parts.length}`;
++  material.onBeforeCompile = (shader, renderer) => {
++    first.onBeforeCompile(shader, renderer);
++    shader.uniforms.poses = { value: matrices };
++    shader.uniforms.tiles = { value: textures };
++    shader.vertexShader = `uniform mat4 poses[${parts.length}]; attribute vec4 finish; attribute vec3 glow;
++      varying vec2 coords; varying vec3 coat, lightColor;\n` + shader.vertexShader
++      .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
++        mat4 pose = poses[int(finish.w)];
++        objectNormal = mat3(pose) * objectNormal;
++        coords = uv; coat = finish.xyz; lightColor = glow;`)
++      .replace('#include <project_vertex>', 'transformed = (pose * vec4(transformed, 1.)).xyz;\n#include <project_vertex>');
++    const tiles = textures.map((_, index) =>
++      `if (abs(coat.z - ${index}.0) < .5) ink = texture2D(tiles[${index}], coords).rgb;`).join('\n');
++    shader.fragmentShader = `varying vec2 coords; varying vec3 coat, lightColor;
++      uniform sampler2D tiles[${Math.max(1, textures.length)}];\n` + shader.fragmentShader
++      .replace('#include <map_fragment>', `vec3 ink = vec3(1.);\n${tiles}\n diffuseColor.rgb *= ink;`)
++      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance = lightColor * ink;')
++      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = coat.x;')
++      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = coat.y;');
++  };
++  const merged = new THREE.Mesh(mergeGeometries(surfaces), material);
++  merged.name = first.name;
++  merged.frustumCulled = false;
++  for (const part of parts) part.visible = false;
++  return merged;
++}
+diff --git a/src/render/facades.ts b/src/render/facades.ts
+new file mode 100644
+index 0000000..fa976f9
+--- /dev/null
++++ b/src/render/facades.ts
+@@ -0,0 +1,67 @@
++import * as THREE from 'three';
++
++type Facade = THREE.InstancedMesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
++
++function matches(left: THREE.ShaderMaterial, right: THREE.ShaderMaterial) {
++  return left.vertexShader === right.vertexShader && left.fragmentShader === right.fragmentShader &&
++    JSON.stringify(left.defines) === JSON.stringify(right.defines) &&
++    Object.entries(left.uniforms).every(([key, uniform]) => uniform.value === right.uniforms[key]?.value);
++}
++
++function combine(sources: Facade[]) {
++  const original = sources[0].material;
++  const material = new THREE.ShaderMaterial({
++    defines: original.defines, uniforms: original.uniforms, fragmentShader: original.fragmentShader,
++    vertexShader: '#include <batching_pars_vertex>\n' + original.vertexShader.replace('mat4 frame = modelMatrix;',
++      '#include <batching_vertex>\n mat4 frame = modelMatrix * batchingMatrix;'),
++  });
++  const batch = new THREE.BatchedMesh(
++    sources.reduce((total, mesh) => total + mesh.instanceMatrix.count, 0),
++    sources.reduce((total, mesh) => total + mesh.geometry.attributes.position.count, 0),
++    sources.reduce((total, mesh) => total + mesh.geometry.index!.count, 0), material,
++  );
++  batch.frustumCulled = batch.sortObjects = false;
++  const matrix = new THREE.Matrix4();
++  const entries = sources.map(mesh => {
++    const geometry = batch.addGeometry(mesh.geometry);
++    const ids = Array.from({ length: mesh.instanceMatrix.count }, () => batch.addInstance(geometry));
++    mesh.layers.disable(0);
++    return { mesh, ids, version: -1, count: -1 };
++  });
++  sources[0].parent!.add(batch);
++  original.addEventListener('dispose', () => {
++    batch.removeFromParent();
++    batch.dispose();
++    material.dispose();
++    for (const mesh of sources) mesh.layers.enable(0);
++  });
++  return () => {
++    for (const entry of entries) {
++      const { mesh, ids } = entry;
++      const count = mesh.visible ? mesh.count : 0;
++      if (entry.count === count && entry.version === mesh.instanceMatrix.version) continue;
++      entry.count = count;
++      entry.version = mesh.instanceMatrix.version;
++      for (let index = 0; index < ids.length; index++) {
++        batch.setVisibleAt(ids[index], index < count);
++        if (index < count) {
++          mesh.getMatrixAt(index, matrix);
++          batch.setMatrixAt(ids[index], matrix);
++        }
++      }
++    }
++  };
++}
++
++export function facadeBatches(scene: THREE.Scene) {
++  const sets: Facade[][] = [];
++  for (const mesh of scene.getObjectByName('village')?.children ?? []) {
++    if (!(mesh instanceof THREE.InstancedMesh) || !(mesh.material instanceof THREE.ShaderMaterial) ||
++      mesh.material.transparent || !mesh.geometry.index || !mesh.geometry.attributes.paint || mesh.instanceColor ||
++      !mesh.material.vertexShader.includes('mat4 frame = modelMatrix;') || !mesh.matrix.equals(new THREE.Matrix4())) continue;
++    const set = sets.find(group => matches(group[0].material, mesh.material));
++    if (set) set.push(mesh as Facade);
++    else sets.push([mesh as Facade]);
++  }
++  return sets.filter(group => group.length > 1).map(combine);
++}
+diff --git a/src/render/post.ts b/src/render/post.ts
+index f7cc0b5..ba96c16 100644
+--- a/src/render/post.ts
++++ b/src/render/post.ts
+@@ -6,0 +7 @@ import type { Ctx, Tier } from '../types';
++import { facadeBatches } from './facades';
+@@ -109 +110 @@ export function createPost(ctx: Ctx): Post {
+-    levels: [3, 4, 6][quality.tier],
++    levels: [2, 2, 4][quality.tier],
+@@ -114 +115 @@ export function createPost(ctx: Ctx): Post {
+-  extraction.scale = desktop ? 1 : 0.5;
++  extraction.scale = desktop ? .75 : .375;
+@@ -125,0 +127 @@ export function createPost(ctx: Ctx): Post {
++  let batches: ReturnType<typeof facadeBatches> | undefined;
+@@ -127 +129,5 @@ export function createPost(ctx: Ctx): Post {
+-    render: (dt) => composer.render(dt),
++    render(dt) {
++      batches ??= renderer.extensions.has('WEBGL_multi_draw') ? facadeBatches(scene) : [];
++      for (const sync of batches) sync();
++      composer.render(dt);
++    },
+diff --git a/src/sky/lanterns.ts b/src/sky/lanterns.ts
+index 1e56c34..fc8762f 100644
+--- a/src/sky/lanterns.ts
++++ b/src/sky/lanterns.ts
+@@ -23,4 +23,3 @@ function paperLamp(sides: number) {
+-  lathe([[0, .206], [.052, .245], [.21, .293], [.56, .32], [.72, .312], [.79, .292],
+-    [.835, .24], [.86, .146], [.867, .006]], 0);
+-  lathe([[.018, .191], [-.009, .192], [-.016, .211], [.014, .217], [.02, .202]], 1);
+-  lathe([[-.068, 0], [-.043, .057], [.025, .063], [.044, .036, .013], [.161, 0, -.018]], 2, 8);
++  lathe([[0, .206], [.21, .293], [.56, .32], [.79, .292], [.867, .006]], 0);
++  lathe([[-.016, .211], [.02, .202]], 1);
++  lathe([[-.068, 0], [.025, .063], [.161, 0, -.018]], 2, 4);
+@@ -111 +110 @@ export function lanterns(layers: Layers, passage: ReturnType<typeof moonFlight>[
+-  layers.add('Đèn trời', instances(count, paperLamp([10, 14, 20][layers.tier])), -.75, {
++  layers.add('Đèn trời', instances(count, paperLamp([6, 8, 12][layers.tier])), -.75, {
+diff --git a/src/tree/foliage.ts b/src/tree/foliage.ts
+index 7ded1ac..a7f4e21 100644
+--- a/src/tree/foliage.ts
++++ b/src/tree/foliage.ts
+@@ -74 +74 @@ export function needles(tier: Tier) {
+-  const count = [9, 14, 30][tier];
++  const count = [6, 9, 26][tier];
+diff --git a/src/tree/growth.ts b/src/tree/growth.ts
+index d551af7..a7f666c 100644
+--- a/src/tree/growth.ts
++++ b/src/tree/growth.ts
+@@ -156,2 +156,3 @@ export function grow(tier: Tier, memories: number) {
+-    for (let step = 1; step <= tier; step++) {
+-      const fraction = step / (tier + 1);
++    const joints = tier === 2 ? 1 : 0;
++    for (let step = 1; step <= joints; step++) {
++      const fraction = step / (joints + 1);
+@@ -163 +164 @@ export function grow(tier: Tier, memories: number) {
+-    sweep(wood, twig, tier === 2 ? 4 : 3, 0.005 + reach * 0.006, 'limb');
++    if (tier === 2 || reach > .31) sweep(wood, twig, 3, 0.005 + reach * 0.006, 'limb');
+@@ -203 +204 @@ export function grow(tier: Tier, memories: number) {
+-      sweep(wood, path, [4, 5, 6][tier], 0.007 + reach * 0.012, 'limb');
++      sweep(wood, path, [3, 3, 6][tier], 0.007 + reach * 0.012, 'limb');

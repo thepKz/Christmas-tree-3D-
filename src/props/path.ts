@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { enamel } from '../render/enamel';
 import { BASE_RADIUS } from '../tree/profile';
 import type { Ctx, Tier } from '../types';
 import { amber, baked, Batch, berry, brass, cedar, snow, tau, type Paint, type Point } from './craft';
@@ -144,6 +145,23 @@ export function path(ctx: Ctx, material: THREE.Material, figure?: THREE.Group, p
   grotto.position.y -= .091;
   grotto.rotation.y = .692;
   group.add(friend,greeting,grotto);
+  const fixtures = [friend,greeting,grotto].filter(mesh => mesh.material === material);
+  if (fixtures.length > 1 && ctx.renderer.extensions.has('WEBGL_multi_draw')) {
+    const batch = new THREE.BatchedMesh(fixtures.length,
+      fixtures.reduce((total, mesh) => total + mesh.geometry.attributes.position.count, 0),
+      fixtures.reduce((total, mesh) => total + mesh.geometry.index!.count, 0), material);
+    batch.sortObjects = false;
+    for (const mesh of fixtures) {
+      mesh.updateMatrix();
+      batch.setMatrixAt(batch.addInstance(batch.addGeometry(mesh.geometry)),mesh.matrix);
+      mesh.layers.disable(0);
+    }
+    group.add(batch);
+  }
+  if (figure) {
+    const packed = enamel([friend]);
+    group.add(packed);
+  }
   const template = paper ? baked(paper,ctx) : new THREE.Mesh(lantern(tier),material);
   const pole = template.geometry;
   if (paper) {
@@ -155,7 +173,12 @@ export function path(ctx: Ctx, material: THREE.Material, figure?: THREE.Group, p
   const stops = [2.38,-.77,-3.86,-7.26,-11.48,-16.33];
   const route = [[0,2,5],[0,1,3,5],[0,1,2,3,4,5]][tier].map(index =>
     index === 0 ? site(BASE_RADIUS+2.45,stops[index]) : roadside(stops[index]));
-  const procession = new THREE.InstancedMesh(pole,template.material,route.length);
+  const packed = paper ? enamel([template]) : template;
+  if (paper) {
+    group.add(template);
+    template.visible = false;
+  }
+  const procession = new THREE.InstancedMesh(packed.geometry,packed.material,route.length);
   procession.name = 'Đường đèn ông sao';
   const frame = new THREE.Object3D();
   const candles = route.map((stop,index) => {

@@ -71,7 +71,7 @@ export function foldedSprig(tier: Tier, narrow: boolean) {
 export function needles(tier: Tier) {
   const tuft = new Surface();
   const random = seeded(613);
-  const count = [9, 14, 30][tier];
+  const count = [6, 9, 26][tier];
   for (let needle = 0; needle < count; needle++) {
     const along = needle / count;
     const angle = needle * 2.39996 + random() * 0.5;

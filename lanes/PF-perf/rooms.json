@@ -1,0 +1,276 @@
+{
+  "baseFinal": {
+    "completed": true,
+    "checks": [
+      "switch him and her",
+      "interior_01 in and out (tap)",
+      "interior_04 in and out (E)",
+      "interior_07 in and out (tap)",
+      "story restored after doors"
+    ],
+    "visits": [
+      {
+        "id": "interior_01",
+        "label": "Vào nhà",
+        "input": "tap",
+        "inside": {
+          "colliders": 13,
+          "visible": false,
+          "walking": true
+        },
+        "model": {
+          "bytes": 888176,
+          "status": 200,
+          "mount": "spawn",
+          "cameraDistance": 3.525464025094283
+        },
+        "exitKey": "w",
+        "outside": {
+          "colliders": 338,
+          "visible": true,
+          "walking": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_01"
+          ],
+          [
+            "world:exit",
+            "house_01"
+          ]
+        ],
+        "position": [
+          6.140215393061977,
+          0.0036673181101232522,
+          17.832480335803115
+        ]
+      },
+      {
+        "id": "interior_04",
+        "label": "Vào tiệm bánh",
+        "input": "E",
+        "inside": {
+          "colliders": 14,
+          "visible": false,
+          "walking": true
+        },
+        "model": {
+          "bytes": 1023152,
+          "status": 200,
+          "mount": "spawn",
+          "cameraDistance": 3.4651741741937525
+        },
+        "exitKey": "a",
+        "outside": {
+          "colliders": 338,
+          "visible": true,
+          "walking": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_04"
+          ],
+          [
+            "world:exit",
+            "house_04"
+          ]
+        ],
+        "position": [
+          18.068859979702946,
+          0.002029259970199805,
+          -6.221607431676265
+        ]
+      },
+      {
+        "id": "interior_07",
+        "label": "Vào nhà mình",
+        "input": "tap",
+        "inside": {
+          "colliders": 13,
+          "visible": false,
+          "walking": true
+        },
+        "model": {
+          "bytes": 881104,
+          "status": 200,
+          "mount": "spawn",
+          "cameraDistance": 1.49
+        },
+        "exitKey": "s",
+        "outside": {
+          "colliders": 338,
+          "visible": true,
+          "walking": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_07"
+          ],
+          [
+            "world:exit",
+            "house_07"
+          ]
+        ],
+        "position": [
+          -5.896039277219103,
+          0.14654730541478894,
+          -17.12334140410363
+        ]
+      }
+    ],
+    "warning": [
+      "[gltf] timeout /models/village/interior_01.glb",
+      "[gltf] timeout /models/village/interior_04.glb",
+      "[gltf] timeout /models/village/interior_07.glb"
+    ]
+  },
+  "finalDoors": {
+    "completed": true,
+    "checks": [
+      "switch him and her",
+      "interior_01 in and out (tap)",
+      "interior_04 in and out (E)",
+      "interior_07 in and out (tap)",
+      "story restored after doors"
+    ],
+    "visits": [
+      {
+        "id": "interior_01",
+        "label": "Vào nhà",
+        "input": "tap",
+        "inside": {
+          "colliders": 13,
+          "visible": false,
+          "walking": true
+        },
+        "model": {
+          "bytes": 888176,
+          "status": 200,
+          "mount": "spawn",
+          "cameraDistance": 3.525464025217166
+        },
+        "exitKey": "w",
+        "outside": {
+          "colliders": 338,
+          "visible": true,
+          "walking": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_01"
+          ],
+          [
+            "world:exit",
+            "house_01"
+          ]
+        ],
+        "position": [
+          6.140215393061977,
+          0.0036673181101232522,
+          17.832480335803115
+        ]
+      },
+      {
+        "id": "interior_04",
+        "label": "Vào tiệm bánh",
+        "input": "E",
+        "inside": {
+          "colliders": 14,
+          "visible": false,
+          "walking": true
+        },
+        "model": {
+          "bytes": 1023152,
+          "status": 200,
+          "mount": "spawn",
+          "cameraDistance": 3.465174174780256
+        },
+        "exitKey": "a",
+        "outside": {
+          "colliders": 338,
+          "visible": true,
+          "walking": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_04"
+          ],
+          [
+            "world:exit",
+            "house_04"
+          ]
+        ],
+        "position": [
+          18.068859979702946,
+          0.002029259970199805,
+          -6.221607431676265
+        ]
+      },
+      {
+        "id": "interior_07",
+        "label": "Vào nhà mình",
+        "input": "tap",
+        "inside": {
+          "colliders": 13,
+          "visible": false,
+          "walking": true
+        },
+        "model": {
+          "bytes": 881104,
+          "status": 200,
+          "mount": "spawn",
+          "cameraDistance": 1.49
+        },
+        "exitKey": "s",
+        "outside": {
+          "colliders": 338,
+          "visible": true,
+          "walking": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_07"
+          ],
+          [
+            "world:exit",
+            "house_07"
+          ]
+        ],
+        "position": [
+          -5.896039277219103,
+          0.14654730541478894,
+          -17.12334140410363
+        ]
+      }
+    ],
+    "warning": []
+  },
+  "stall": {
+    "completed": true,
+    "room": {
+      "model": "handmade",
+      "exit": true,
+      "spawn": true
+    },
+    "requests": [
+      {
+        "tab": 1,
+        "type": "warning",
+        "text": "[gltf] timeout /models/village/interior_01.glb",
+        "count": 1
+      },
+      {
+        "tab": 1,
+        "type": "request",
+        "text": "GET net::ERR_ABORTED http://127.0.0.1:5286/models/village/interior_01.glb",
+        "count": 1
+      }
+    ]
+  }
+}
