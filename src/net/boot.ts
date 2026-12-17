@@ -3,6 +3,26 @@ import { giftGrant, invitation } from './sync';
 import './net.css';
 
 const base = new URL(import.meta.env.BASE_URL, document.baseURI);
+let letterRequest: Promise<GiftConfig | undefined> | undefined;
+
+async function fetchLetter() {
+  for (const delay of [0, 600, 1200]) {
+    if (delay) await new Promise(resolve => setTimeout(resolve, delay));
+    try {
+      const response = await fetch(new URL('gift/config.json', base), {
+        priority: 'high', cache: delay ? 'reload' : 'default', signal: AbortSignal.timeout(9000),
+      });
+      if (response.status === 401 || response.status === 403) break;
+      if (!response.ok) continue;
+      const config: GiftConfig = await response.json();
+      if (Array.isArray(config.letter) && config.letter.length && config.letter.every(line => typeof line === 'string') &&
+          typeof config.fromName === 'string' && (config.passcode === undefined || typeof config.passcode === 'string')) {
+        return config;
+      }
+    } catch {}
+  }
+  letterRequest = undefined;
+}
 
 async function offline() {
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
@@ -12,14 +32,16 @@ async function offline() {
   if (bundle) worker.searchParams.set('build', bundle);
   await navigator.serviceWorker.register(worker, { updateViaCache: 'none' });
   const registration = await navigator.serviceWorker.ready;
-  const paths = Object.keys(import.meta.glob('/public/{models,textures,sound,characters,gift}/**/*'))
-    .filter(path => !path.endsWith('.md')).map(path => path.slice('/public/'.length).split('/').map(encodeURIComponent).join('/'));
+  const paths = Object.keys(import.meta.glob('/public/{models,textures,sound,characters,gift,ui,icons}/**/*'))
+    .filter(path => !path.endsWith('.md'))
+    .map(path => path.slice('/public/'.length).split('/').map(encodeURIComponent).join('/').replaceAll('%40', '@'));
+  paths.push('manifest.webmanifest');
   const images = import.meta.glob<string>('./*.webp', { eager: true, query: '?url', import: 'default' });
   for (const image of Object.values(images)) paths.push(new URL(image, base).pathname.slice(base.pathname.length));
   registration.active?.postMessage({ type: 'warm', paths });
 }
 
-async function quickLetter() {
+function quickLetter() {
   const dialog = document.createElement('dialog');
   dialog.className = 'net-letter';
   dialog.setAttribute('aria-label', 'Thư Giáng sinh');
@@ -27,8 +49,10 @@ async function quickLetter() {
     <p role="status">Đang mở thư…</p>
     <form hidden><input type="password" aria-label="Mật mã" placeholder="Mật mã" autocomplete="off" required>
       <button type="submit">Đọc thư</button></form>
+    <button hidden>Thử lại</button>
     <button type="button">Trở lại</button></article>`;
   const back = dialog.querySelector<HTMLButtonElement>('[type=button]')!;
+  const retry = dialog.querySelector<HTMLButtonElement>('article > button[hidden]')!;
   const form = dialog.querySelector('form')!;
   const text = dialog.querySelector('p')!;
   const input = dialog.querySelector('input')!;
@@ -41,13 +65,21 @@ async function quickLetter() {
   back.onclick = () => dialog.close();
   document.body.append(dialog);
   dialog.showModal();
-  try {
-    const response = await fetch(new URL('gift/config.json', base), { signal: AbortSignal.timeout(5500) });
-    if (!response.ok) throw new Error();
-    const config: GiftConfig = await response.json();
+  async function open() {
+    retry.hidden = true;
+    text.textContent = 'Đang mở thư…';
+    const config = await (letterRequest ??= fetchLetter());
+    if (!dialog.open) return;
+    if (!config) {
+      text.textContent = 'Chưa nhận được thư. Kiểm tra kết nối rồi thử lại nhé.';
+      retry.hidden = false;
+      retry.focus();
+      return;
+    }
     const reveal = () => {
       form.hidden = true;
       text.textContent = [...config.letter, config.fromName].join('\n\n').replace(/[\u00b7\u2014]/g, ' ');
+      dialog.scrollTop = 0;
     };
     if (!config.passcode) return reveal();
     text.textContent = 'Nhập mật mã để đọc thư.';
@@ -59,9 +91,9 @@ async function quickLetter() {
       if (input.value === config.passcode) reveal();
       else text.textContent = 'Mật mã chưa đúng. Thử lại nhé.';
     };
-  } catch {
-    text.textContent = 'Chưa tải được thư. Hãy kiểm tra kết nối và thử lại nhé.';
   }
+  retry.onclick = open;
+  void open();
 }
 
 function loading() {
@@ -80,7 +112,7 @@ function loading() {
   window.addEventListener('boot-progress', update);
   const timer = window.setTimeout(() => { skip.hidden = false; }, 20000);
   skip.onclick = () => {
-    if (window.dispatchEvent(new Event('boot-skip', { cancelable: true }))) void quickLetter();
+    if (window.dispatchEvent(new Event('boot-skip', { cancelable: true }))) quickLetter();
   };
   window.addEventListener('scene-ready', () => {
     window.clearTimeout(timer);
@@ -89,11 +121,12 @@ function loading() {
   }, { once: true });
 }
 
-loading();
 if (import.meta.env.PROD && location.protocol === 'https:') {
   try {
     const grant = await giftGrant(invitation(new URL(location.href)));
     document.cookie = `ct_gift=${grant}; Path=${base.pathname}gift/; Secure; SameSite=Strict${grant ? '' : '; Max-Age=0'}`;
   } catch {}
 }
+letterRequest = fetchLetter();
+loading();
 void offline().catch(() => {});

@@ -9,7 +9,7 @@ const source = await readFile(new URL('../public/sw.js', import.meta.url), 'utf8
 const paths = (await readdir(root, { recursive: true, withFileTypes: true }))
   .filter(file => file.isFile() && !file.name.endsWith('.md'))
   .map(file => join(file.parentPath, file.name).slice(root.length).replaceAll('\\', '/'))
-  .filter(path => /^(assets|models|textures|sound|characters|gift)\//.test(path)).sort();
+  .filter(path => /^(?:(assets|models|textures|sound|characters|gift|ui|icons)\/|manifest\.webmanifest$)/.test(path)).sort();
 if (!paths.some(path => path.startsWith('assets/'))) throw new Error('Build dist/ first');
 const hash = createHash('sha256').update(source);
 for (const path of ['index.html', ...paths]) {
@@ -17,6 +17,6 @@ for (const path of ['index.html', ...paths]) {
   for await (const chunk of createReadStream(join(root, path))) hash.update(chunk);
 }
 const id = hash.digest('hex').slice(0, 20);
-const release = JSON.stringify({ id, paths: paths.map(path => path.split('/').map(encodeURIComponent).join('/')) });
+const release = JSON.stringify({ id, paths: paths.map(path => path.split('/').map(encodeURIComponent).join('/').replaceAll('%40', '@')) });
 await writeFile(join(root, 'sw.js'), source.replace('const release = null;', () => `const release = ${release};`));
 console.log(`sw ${id}: index.html + ${paths.length} resources`);

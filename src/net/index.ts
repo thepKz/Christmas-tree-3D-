@@ -30,7 +30,22 @@ function movement(ctx: Ctx, wave: () => void) {
   };
 }
 
+function addressLetter(recipient: string) {
+  const name = recipient.replace(/[\u00b7\u2014\s]+/gu, ' ').trim();
+  if (!name) return;
+  const title = `Thư gửi ${name}`;
+  const read = document.querySelector('.gs-explore .gs-read');
+  const icon = read?.querySelector('svg');
+  if (read && icon) {
+    const label = document.createElement('span');
+    label.textContent = title;
+    read.replaceChildren(icon, label);
+  }
+  document.querySelector('.gs-letter')?.setAttribute('aria-label', title);
+}
+
 export async function createNet(ctx: Ctx): Promise<SceneModule> {
+  addressLetter(ctx.config.herName);
   const object = new Group();
   object.name = 'net';
   const link = invitation(new URL(location.href));
