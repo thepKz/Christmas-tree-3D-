@@ -20,6 +20,8 @@ Skin nạp một lần qua `src/mobile/mobile.css`. Dùng tên lớp trực ti�
 - `.ui-tab`: nút lọc. Nhóm nút bật/tắt dùng aria-pressed như trên. Nếu triển khai tab thực, dùng role=tablist, role=tab, aria-controls, aria-selected, tabpanel và điều hướng phím mũi tên do X quản lý. Không ghép cả hai kiểu trạng thái trên một nút.
 - Dùng disabled gốc trên button. CSS chỉ vẽ trạng thái, không tự xử lý hành vi. Giữ vùng bấm tối thiểu 46px, không bọc nút bằng overflow:hidden để tránh cắt viền focus và tia sáng. Giảm chuyển động tắt hiệu ứng nhấn, lấp lánh và nhịp sáng.
 
-## Ghép rung (điều phối viên)
+## Ghép HUD và rung (điều phối viên)
 
-Ở entry ứng dụng, nạp một lần `import './ui/feedback';`. Đây là module độc lập, không phải phần của CSS. Chỉ click người dùng có số lần bấm trên nút đang bật mới yêu cầu rung 8 ms nếu trình duyệt hỗ trợ. Phím Enter, click tổng hợp, giảm chuyển động hoặc thiếu API không rung. Không đăng ký lại ở từng panel.
+Ở `src/main.ts`, dùng `import { createWalkHud } from './ui';` và thêm `createWalkHud` cuối `factories`, sau `createSocial`. Không nạp lại `feedback`: module HUD đã import. Rung 8 ms khi nhấn nút đang bật bằng con trỏ thật, bỏ qua phím, sự kiện tổng hợp, giảm chuyển động và trình duyệt thiếu API. CSS được nạp qua mobile ngay cả khi không có factory. Không sửa `src/social` để áp dụng skin.
+
+`node tests/e2e/walk-hud.mjs --wire` mô phỏng điểm nối trong bộ nhớ trước khi ghép. Dùng `--css` để thử khi chỉ CSS được nạp, `--before` để so với skin trên `5fd9fbb`. Sau khi ghép chạy không cờ. `node tests/e2e/hud-offline.mjs` dùng `dist` sau `npx vite build`, localhost và hai profile Chromium sạch. Hai test dùng Playwright có sẵn như lane V, hỗ trợ `QA_CHROME`.

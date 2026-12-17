@@ -1,0 +1,245 @@
+html[data-walking] {
+  --hud-left: calc(12px + var(--safe-left, env(safe-area-inset-left, 0px)));
+  --hud-right: calc(12px + var(--safe-right, env(safe-area-inset-right, 0px)));
+  --hud-top: calc(12px + var(--safe-top, env(safe-area-inset-top, 0px)));
+  --hud-bottom: calc(18px + var(--safe-bottom, env(safe-area-inset-bottom, 0px)));
+  --hud-first: var(--hud-left);
+  --hud-crew: var(--hud-first);
+  --hud-sigils: image-set(url('/ui/sigils.webp') 1x, url('/ui/sigils@2x.webp') 2x);
+  --hud-calls: image-set(url('/ui/calls.webp') 1x, url('/ui/calls@2x.webp') 2x);
+}
+html[data-walking]:has(.gs-expand:not([hidden])) { --hud-crew: calc(var(--hud-first) + 58px); }
+html[data-walking]:not(:has(.gs-expand:not([hidden]))) { --hud-crew: calc(var(--hud-first) + 32px); }
+html[data-walking] .walk-controls { --pad-r: var(--hud-right); --pad-b: var(--hud-bottom); }
+html[data-walking] .walk-top-left { left: var(--hud-crew); top: var(--hud-top); gap: 12px; }
+html[data-walking] .walk-switch { border: 0; padding: 0; gap: 12px; background: none; box-shadow: none; }
+html[data-walking] :is(.walk-top-left button, .walk-icon, .gs-expand, .gift-story .gs-round, .qs-bar .qs-icon) {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+}
+html[data-walking] .gs-expand { top: var(--hud-top); left: var(--hud-first); }
+html[data-walking] .gift-story[data-walk] .gs-back { top: var(--hud-top); left: calc(var(--hud-crew) + 174px); }
+html[data-walking] .gift-story[data-walk] .gs-sound { top: var(--hud-top); right: var(--hud-right); }
+html[data-walking] .walk-top-right { top: var(--hud-top); right: calc(var(--hud-right) + 116px); }
+html[data-walking] .qs .qs-bar { top: var(--hud-top); right: calc(var(--hud-right) + 174px); gap: 12px; }
+html[data-walking] .qs .qs-bar button:first-child {
+  position: fixed;
+  top: var(--hud-top);
+  right: calc(var(--hud-right) + 58px);
+}
+html[data-walking] body .wardrobe-trigger.walk-icon {
+  position: fixed;
+  top: var(--hud-top);
+  left: calc(var(--hud-crew) + 232px);
+  right: auto;
+}
+html[data-walking] .wardrobe-trigger.walk-icon > svg {
+  width: 26px;
+  height: 26px;
+  background: currentColor;
+  mask: var(--hud-sigils) 33.333% 0 / 400% 100% no-repeat;
+}
+html[data-walking] .wardrobe-trigger svg path { display: none; }
+html[data-walking] .net-dot { top: var(--hud-top); left: var(--hud-left); pointer-events: none; }
+html[data-walking] .qs .qs-unread::after { top: 1px; right: 0; }
+html[data-walking] .qs .qs-bar .qs-icon[data-call] svg { --sign: 75% 25%; }
+html[data-walking] .qs .qs-bar button:nth-child(3) { --call: 0%; color: #a7ffea; }
+html[data-walking] .qs .qs-bar button:nth-child(4) { --call: 50%; color: #ffa99a; }
+html[data-walking] .qs .qs-bar .qs-icon:is(button:nth-child(n+3), .qs-download) svg {
+  background: currentColor;
+  mask: var(--hud-calls) var(--call, 100%) 0 / 300% 100% no-repeat;
+}
+html[data-walking] .memories-enter:focus-visible { top: calc(var(--hud-top) + 84px); left: var(--hud-left); }
+html[data-walking] .walk-controls .winter-menu { display: none; }
+.winter-name {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 4px);
+  translate: -50% 0;
+  width: max-content;
+  max-width: 74px;
+  padding: 2px 4px;
+  border-radius: 8px;
+  background: #06112bef;
+  color: var(--ivory);
+  box-shadow: inset 0 0 0 1px #e9ca814d, 0 2px 4px #05081a77;
+  font: 500 .75rem/var(--leading-ui) var(--sans);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+html[data-walking] .walk-switch button .gs-ribbon {
+  top: calc(100% + 9px);
+  left: calc(50% + 13px);
+  right: auto;
+  translate: -50% 0;
+  width: max-content;
+  max-width: 80px;
+  border-radius: 7px;
+  padding: 4px 12px;
+  box-shadow: var(--winter-depth);
+}
+html[data-walking] .walk-switch [data-role=her] .gs-ribbon { left: calc(50% - 13px); }
+html[data-walking] .gs-nameplate { padding: 4px 14px; }
+html[data-winter-open] .gs-nameplate { visibility: hidden; }
+.winter-menu .winter-name { left: 0; translate: none; max-width: 135px; padding-inline: 8px; }
+.winter-menu .winter-name {
+  background: #541529f5;
+  color: #fff2d7;
+  box-shadow: inset 0 0 0 1px #ebc783a8, var(--winter-depth);
+}
+
+html[data-walking] :is(.village-door, .winter-prompt):not([hidden]) {
+  position: fixed;
+  z-index: 15;
+  inset: auto auto var(--hud-bottom) calc((100% + var(--hud-left) - var(--hud-right)) / 2);
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: max-content;
+  height: auto;
+  min-height: 46px;
+  padding: 8px 23px;
+  font: 500 .9375rem/var(--leading-ui) var(--sans);
+  color: var(--ivory);
+  border: 0;
+  border-image: var(--winter-notice) 42% 16% fill / 20px 30px;
+  border-radius: 28px;
+  background: #091730ed;
+  box-shadow: var(--winter-depth), 0 0 14px #ffd1853b;
+  cursor: pointer;
+}
+html[data-walking] .village-door svg { display: none; }
+html[data-walking] .village-door::after { content: attr(aria-label); }
+html[data-walking] :is(.village-door, .winter-prompt)::before {
+  content: '';
+  width: 24px;
+  height: 24px;
+  background: var(--foil);
+  mask: var(--hud-sigils) 100% 0 / 400% 100% no-repeat;
+}
+html[data-walking] .winter-prompt[data-kind=santa]::before { mask-position: 66.667% 0; }
+html[data-walking] .winter-prompt[data-kind=bench]::before { mask: var(--winter-signs) 25% 50% / 500% 500% no-repeat; }
+html[data-walking] :is(.village-door,.winter-prompt):not([hidden]):active { scale: .96; filter: brightness(.84); }
+html[data-walking] :is(.village-door,.winter-prompt):focus-visible { outline: 2px solid var(--ivory); outline-offset: 3px; }
+body:has(:is(.village-door,.winter-prompt):not([hidden])) .walk-keys,
+body:has(.village-door:not([hidden])) .winter-prompt,
+body:has(.winter-prompt[data-kind=bench]:not([hidden])) .qs-together[hidden] + .qs-arc [data-action=sit],
+html[data-winter-open] :is(.winter-prompt,.village-door),
+body:has(.qs-together[aria-expanded=true], .qs:is(.qs-lock,.qs-dialog,.qs-photo):not([hidden]),
+  .walk-controls:is([hidden],[inert]), dialog[open], .village-curtain:not([hidden])) :is(.village-door,.winter-prompt) {
+  display: none !important;
+}
+html[data-walking] body:has(.qs-dialog:not([hidden])) :is(.walk-controls, .gift-story .gs-sound) { display: none; }
+html[data-walking] .qs-dialog:has(.qs-log:not([hidden])) .qs-bar button:first-child { display: none; }
+html[data-walking] .wardrobe header .gs-round { font-size: 0; }
+html[data-walking] .wardrobe header .gs-round::after {
+  content: '';
+  display: block;
+  margin: auto;
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  mask: var(--winter-signs) 0 75% / 500% 500% no-repeat;
+}
+
+@media (max-height: 430px), (max-width: 960px) and (any-pointer: coarse) {
+  html[data-walking][data-winter-hud] {
+    --hud-first: calc(var(--hud-left) + 58px);
+    --dial-x: calc(var(--hud-left) + 113px);
+    --dial-y: calc((100dvh + var(--hud-top) - var(--hud-bottom) + 82px) / 2);
+  }
+  html[data-winter-hud] .walk-controls button.winter-menu {
+    display: grid;
+    position: absolute;
+    top: var(--hud-top);
+    left: var(--hud-left);
+    --bezel: 0% 100%;
+  }
+  html[data-winter-hud] .walk-controls button.winter-menu[data-character=him] { --bezel: 33.333% 100%; }
+  html[data-winter-hud] .winter-menu[aria-expanded=false]::after {
+    content: '';
+    position: absolute;
+    right: -8px;
+    bottom: -1px;
+    width: 22px;
+    height: 22px;
+    border: 1px solid var(--foil);
+    border-radius: 50%;
+    background: #0b1930 var(--hud-sigils) 4px center / 64px 16px no-repeat;
+    box-shadow: var(--winter-depth);
+  }
+  html[data-winter-hud] .walk-controls button.winter-menu[aria-expanded=true] { --bezel: 33.333% 0%; }
+  .winter-menu[aria-expanded=true] .winter-name { display: none; }
+  .winter-menu[aria-expanded=true]::after {
+    content: '';
+    width: 19px;
+    height: 19px;
+    background: var(--ivory);
+    mask: var(--winter-signs) 0 75% / 500% 500% no-repeat;
+  }
+  html[data-walking][data-winter-hud]:not([data-winter-open]) :is(.walk-top-left,.walk-top-right,.wardrobe-trigger,
+    .walk-wave,.gs-expand,.gift-story[data-phase=explore] .gs-back,.gift-story[data-phase=explore] .gs-sound,
+    .qs-bar button:nth-child(2):is([data-call=off],:not([data-call]))) { display: none; }
+  html[data-winter-hud]:not([data-winter-open]) .qs .qs-bar { right: calc(var(--hud-right) + 58px); }
+  html[data-winter-hud]:not([data-winter-open]) .qs .qs-bar button:first-child { right: var(--hud-right); }
+  html[data-walking] .qs .qs-bar:has(button:nth-child(4):not([hidden])) {
+    right: var(--hud-right);
+    top: calc(var(--hud-top) + 58px);
+  }
+  html[data-walking] .qs .qs-bar .qs-download { position: static; }
+  html[data-winter-open] :is(.walk-zone, .walk-jump, .qs-together, .qs-arc, .walk-keys, .qs-stack) { display: none !important; }
+  html[data-winter-open] .walk-controls::before {
+    content: '';
+    position: fixed;
+    left: var(--dial-x);
+    top: var(--dial-y);
+    translate: -50% -50%;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: var(--winter-compass) center / contain no-repeat, #06112bef;
+    box-shadow: var(--winter-depth), 0 0 25px #ffcb7055;
+  }
+  html[data-winter-open] .walk-controls .walk-actions { display: block; }
+  html[data-walking][data-winter-open] body :is(.wardrobe-trigger.walk-icon,.walk-wave,.gift-story[data-walk] .gs-back) {
+    position: fixed;
+    inset: calc(var(--dial-y) + 27px) auto auto calc(var(--dial-x) + var(--dial-offset, -62px));
+    translate: -50% -50%;
+    width: 50px;
+    height: 50px;
+    z-index: 2;
+    --bezel: 33.333% 0%;
+  }
+  html[data-walking][data-winter-open] body .walk-controls .wardrobe-trigger.walk-icon {
+    top: calc(var(--dial-y) - 70px);
+    left: var(--dial-x);
+  }
+  .walk-wave { --dial-offset: 62px; }
+  html[data-winter-open] :is(.wardrobe-trigger, .walk-wave, .gs-back)::after {
+    content: 'Ngắm cây';
+    position: absolute;
+    top: calc(100% + 2px);
+    left: 50%;
+    translate: -50% 0;
+    padding: 1px 6px;
+    background: #07122bf5;
+    border-radius: 8px;
+    color: var(--ivory);
+    white-space: nowrap;
+    font: 500 .8125rem/var(--leading-ui) var(--sans);
+  }
+  html[data-winter-open] .walk-controls .walk-wave::after { content: 'Vẫy tay'; }
+  html[data-winter-open] .walk-controls .wardrobe-trigger::after { content: 'Tủ đồ'; }
+}
+
+@media (max-width: 560px) {
+  html[data-winter-open] .walk-top-right,
+  html[data-winter-open] .qs .qs-bar,
+  html[data-winter-open] .qs .qs-bar button:first-child,
+  html[data-winter-open] .gift-story[data-walk] .gs-sound { top: calc(var(--hud-top) + 80px); }
+}
