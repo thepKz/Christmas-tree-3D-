@@ -1,0 +1,82 @@
+diff --git a/src/village/doors.ts b/src/village/doors.ts
+index 7e44c60..04d0ed8 100644
+--- a/src/village/doors.ts
++++ b/src/village/doors.ts
+@@ -7,14 +7,26 @@ import type { Paints } from './materials';
+ import type { Room } from './rooms';
+ import './doors.css';
+
+-const invitations = { house_01: 'Vào nhà', house_04: 'Vào tiệm bánh', house_07: 'Vào nhà mình' };
++const invitations = {
++  house_01: 'Vào nhà', house_02: 'Vào hiệu sách', house_03: 'Vào xưởng đồ chơi', house_04: 'Vào tiệm bánh',
++  house_05: 'Vào bếp bánh', house_06: 'Vào phòng áp mái', house_07: 'Vào nhà mình', house_08: 'Vào nhà thờ',
++};
+ export type House = keyof typeof invitations;
+ export function thresholds(sites: Site[], models: Map<string, THREE.Object3D>) {
+   return (Object.keys(invitations) as House[]).map(house => {
+-    const site = sites.find(candidate => candidate.kind === house && candidate.center.lengthSq() < 24**2)!;
+-    const depth = site.depth / 2 + (models.has(house) ? .09 : .27);
++    const church = house === 'house_08';
++    const kind = church ? 'church' : house;
++    const place = sites.find(candidate => candidate.kind === kind && (church || candidate.center.lengthSq() < 24**2))!;
++    const arched = models.has(kind);
++    const site = church && arched ? {
++      ...place,
++      matrix: place.matrix.clone().multiply(new THREE.Matrix4().makeTranslation(-1.4444,0,0)),
++      center: new THREE.Vector3(-1.4444,0,0).applyMatrix4(place.matrix),
++      width: 7.34, depth: 11.2,
++    } : place;
++    const depth = site.depth / 2 + (arched ? house === 'house_03' ? .22 : .09 : .27);
+     const point = new THREE.Vector3(0,0,depth).applyMatrix4(site.matrix);
+-    return { house, site, point, depth, arched: models.has(house) };
++    return { house, site, point, depth, arched };
+   });
+ }
+ export type Door = ReturnType<typeof thresholds>[number];
+@@ -23,6 +35,7 @@ function illuminate(doors: Door[], maps: Paints) {
+   const batch = new Batch();
+   for (const {site, depth, arched} of doors) {
+     batch.frame.copy(site.matrix);
++    if (arched && site.kind === 'church') batch.frame.scale(new THREE.Vector3(.97/.62,1.29,1));
+     batch.panel(0,1.52,depth,2.64,3.04,0xffffff,arched ? 1 : 0);
+   }
+   const material = new THREE.ShaderMaterial({
+diff --git a/src/village/rooms.ts b/src/village/rooms.ts
+index 35b39fe..f559c25 100644
+--- a/src/village/rooms.ts
++++ b/src/village/rooms.ts
+@@ -118,7 +118,7 @@ export async function loadRoom(ctx: Ctx, door: Door, maps: Paints) {
+   lamp.position.set(.4,2.32,.15);
+   room.root.add(lamp,fill);
+   contactShadows(room.root,room.model);
+-  const first = { house_01:0, house_04:2, house_07:4 }[door.house];
++  const first = { house_01:0, house_02:6, house_03:8, house_04:2, house_05:10, house_06:12, house_07:4, house_08:17 }[door.house];
+   const stop = photographs(ctx,room.photos,first);
+   return { ...room, capture:view.capture,
+     update() { for (const light of lights) light.update(); },
+diff --git a/src/village/doors.test.mjs b/src/village/doors.test.mjs
+index 5e98f9b..511a578 100644
+--- a/src/village/doors.test.mjs
++++ b/src/village/doors.test.mjs
+@@ -103,9 +103,10 @@ function fixture(run, tier=1, real=false) {
+ for (const tier of [0,1,2]) test(`ring doors, touch, E, cache, escape and restore (tier ${tier})`,async run => {
+   const {ctx,controls,scene,group,entries,button,veil,position,motion,frame,aim,press,settle,outside,requests,events,prints} = fixture(run,tier);
+   assert.equal(requests.length,0);
+-  assert.equal(entries.length,3);
++  assert.equal(entries.length,8);
++  assert.equal(entries.find(door=>door.house==='house_08').site.kind,'church');
+   for (const [index,door] of entries.entries()) {
+-    assert.ok(door.site.center.length()<24);
++    assert.ok(door.site.center.length()<(door.site.kind==='church'?39:24));
+     aim(door,1.51);
+     assert.ok(button.hidden && !press());
+     aim(door,1.35);
+@@ -148,7 +149,7 @@ for (const tier of [0,1,2]) test(`ring doors, touch, E, cache, escape and restor
+     frame();
+     outside(door);
+   }
+-  assert.equal(requests.length,3);
++  assert.equal(requests.length,8);
+   assert.ok(prints.some(path=>path.endsWith('gift/still.jpg')));
+   assert.ok(prints.every(path=>!path.includes('undefined')));
+   controls.dispose();

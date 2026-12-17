@@ -34,19 +34,23 @@ class Room(Piece):
         super().__init__(f'interior_{index:02}')
         self.index = index
         self.width, self.depth, _, _, _, colour, _ = CHALETS[index-1]
+        if index == 8:
+            self.width, self.depth = 7.34, 11.2
         self.half = self.width/2
         self.back = self.depth/2
         self.accent = paint(colour, 'oak')
-        self.velvet = {1: BERRY, 4: BLUE, 7: SAGE}[index]
+        self.velvet = {1: BERRY, 2: BERRY, 3: SAGE, 4: BLUE, 5: BERRY, 6: PLUM, 7: SAGE, 8: BERRY}[index]
+        self.atlas = 'textiles.png' if index in (1, 4, 7) else f'inlay_{index:02}.png'
         self.material = material
         self.finish_name = 'joinery'
         self.colliders = {}
         self.mounts = {}
         self.bulbs = []
-        self.frame.translation.y = -pivot(index)
+        if index != 8:
+            self.frame.translation.y = -pivot(index)
 
     def batch(self, tile):
-        name = {'lamp': 'lamp_emissive', 'flame': 'ember_emissive', 'metal': 'brass',
+        name = {'glass': 'glass_emissive', 'lamp': 'lamp_emissive', 'flame': 'ember_emissive', 'metal': 'brass',
                 'glaze': 'porcelain'}.get(tile, self.finish_name)
         if name not in self.parts:
             self.parts[name] = Batch(self.material(name))
@@ -172,12 +176,16 @@ def entrance(room):
         if index%3 == 2:
             room.bar((0, -.115, 1.83), (wedge[0][0], -.115, wedge[0][1]), .04, BRASS)
     wreath(room, (0, -.231, 1.199), .32)
+    if room.index == 8:
+        return
     for side in (-1, 1):
         bay = room.index == 7 and side < 0
         window(room, side*room.width*(.314 if bay else .327), side == (-1 if room.index==4 else 1), bay)
 
 
 def wall(room, span, front=False):
+    wallpaper = {1: (.68, .61, .53), 2: (.109, .343, .325), 3: (.24, .47, .54), 4: (.18, .42, .61),
+                 5: (.79, .56, .39), 6: (.173, .233, .475), 7: (.17, .429, .376)}
     edge = -span/2
     breaks = []
     if front:
@@ -196,7 +204,7 @@ def wall(room, span, front=False):
             for index in range(count):
                 across = start+index*step
                 room.picture([(across, 0, low), (across+step, 0, low), (across+step, 0, high), (across, 0, high)],
-                             (0, 0, .5), {1: (.68, .61, .53), 4: (.18, .42, .61), 7: (.17, .429, .376)}[room.index])
+                             (0, 0, .5), wallpaper[room.index])
             if not low:
                 top = min(high, .764)
                 room.trim(((start+end)/2, -.015, top/2), (end-start, .048, top), CHESTNUT)
@@ -209,7 +217,7 @@ def wall(room, span, front=False):
     room.trim((0, -.088, CEILING-.211), (span, .148, .047), HONEY)
 
 
-def shell(room):
+def floorboards(room):
     half, back = room.half, room.back
     room.finish_name = 'room_gi'
     room.box((0, 0, -.068), (room.width, room.depth, .12), WALNUT)
@@ -226,6 +234,34 @@ def shell(room):
             room.picture([(start, level, 0), (end-.004, level, 0), (end-.004, level+step-.004, 0),
                           (start, level+step-.004, 0)], (0, .5, .5), (grain, grain*.492, grain*.232))
             start = end
+
+
+def shell(room):
+    floorboards(room)
+    half, back = room.half, room.back
+    if room.index in (1, 4, 7):
+        stair_ceiling(room)
+    elif room.index != 6:
+        room.box((0, 0, CEILING+.053), (room.width, room.depth, .102), PARCHMENT)
+        for index in range(-2, 3):
+            across = index*room.width/5
+            room.box((across, 0, CEILING-.076), (.156, room.depth, .172), CHESTNUT)
+            room.box((across, 0, CEILING-.164), (.177, room.depth, .032), OAK)
+    for name, pos, yaw, span in [('front', (0, -back, 0), pi, room.width), ('rear', (0, back, 0), 0, room.width),
+                                 ('west', (-half, 0, 0), pi/2, room.depth), ('east', (half, 0, 0), -pi/2, room.depth)]:
+        with room.at(pos, yaw):
+            wall(room, span, name=='front')
+            room.block(name, 0, .014, span+.3, .29)
+            for across in (-span/2+.104, span/2-.104):
+                room.box((across, -.076, 1.31), (.192, .185, 2.62), WALNUT)
+                room.bar((across, -.145, 1.94), (across*.78, -.145, 2.456), .121, OAK)
+    room.finish_name = 'joinery'
+    with room.at((0, -back, 0), pi):
+        entrance(room)
+
+
+def stair_ceiling(room):
+    half, back = room.half, room.back
     room.box((-.551, 0, CEILING+.053), (room.width-1.102, room.depth, .102), PARCHMENT)
     room.box((half-.551, -.961, CEILING+.053), (1.102, room.depth-1.922, .102), PARCHMENT)
     room.box((half-.551, back-.961, CEILING+.476), (1.102, 1.922, .091), WALNUT)
@@ -238,17 +274,6 @@ def shell(room):
         inset = .961 if index==2 else 0
         room.box((across, -inset, CEILING-.089), (.164, room.depth-2*inset, .204), CHESTNUT)
         room.box((across, -inset, CEILING-.193), (.187, room.depth-2*inset, .04), OAK)
-    for name, pos, yaw, span in [('front', (0, -back, 0), pi, room.width), ('rear', (0, back, 0), 0, room.width),
-                                 ('west', (-half, 0, 0), pi/2, room.depth), ('east', (half, 0, 0), -pi/2, room.depth)]:
-        with room.at(pos, yaw):
-            wall(room, span, name=='front')
-            room.block(name, 0, .014, span+.3, .29)
-            for across in (-span/2+.104, span/2-.104):
-                room.box((across, -.076, 1.31), (.192, .185, 2.62), WALNUT)
-                room.bar((across, -.145, 1.94), (across*.78, -.145, 2.456), .121, OAK)
-    room.finish_name = 'joinery'
-    with room.at((0, -back, 0), pi):
-        entrance(room)
 
 
 def parcel(room, pos, size, colour, yaw):
@@ -668,7 +693,20 @@ def counter(room):
 
 
 def layout(room):
-    shell(room)
+    if room.index == 8:
+        from chapel import nave
+        nave(room)
+    else:
+        shell(room)
+        if room.index in (1, 4, 7):
+            family(room)
+        else:
+            from winter_rooms import furnish
+            furnish(room)
+    door_lamps(room)
+
+
+def family(room):
     back, half = room.back, room.half
     with room.at((half-.586, back-1.541, 0)):
         stairs(room)
@@ -725,8 +763,12 @@ def layout(room):
         with room.at((-half, -1.613, 0), pi/2):
             kitchen(room)
         lamp(room, (1.222, 3.01, 0))
+
+
+def door_lamps(room):
+    back = room.back
     for across in (-1, 1):
-        with room.at((across*.984, -back+.22, 1.854), pi):
+        with room.at((across*(1.431 if room.index == 8 else .984), -back+.22, 1.854), pi):
             room.box((0, .113, .108), (.053, .242, .064), BRASS)
             room.lathe((0, 0, 0), [(-.119, .048), (-.088, .104), (.114, .086)], LAMP, 10)
             room.lathe((0, 0, 0), [(.111, .14), (.148, .124), (.208, .031)], BRASS, 10)
