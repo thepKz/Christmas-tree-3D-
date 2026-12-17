@@ -11,7 +11,8 @@ from build import Tailor, dress, style, assemble, apply_pose, toon, textile, por
 from motion import pose
 from rig import SOURCE
 
-output = root/'assets-src/S-char-body/r7'
+round8 = '--round8' in sys.argv
+output = root/'assets-src/S-char-body'/('r8' if round8 else 'r7')
 output.mkdir(parents=True, exist_ok=True)
 preview = 'draft' in sys.argv
 
@@ -32,22 +33,31 @@ def take(who):
     scene.render.film_transparent = True
 
     def frame(label,angle,target,span,width,height):
-        center = Vector((0,-.013,target))
+        center = Vector((0,0 if round8 and abs(angle)==90 else -.013,target))
         camera.location = center+Vector((sin(radians(angle))*4,-cos(radians(angle))*4,0))
         camera.rotation_euler = (center-camera.location).to_track_quat('-Z','Y').to_euler()
         camera.data.ortho_scale = span
         scene.render.resolution_x,scene.render.resolution_y = width,height
-        scene.render.filepath = str(output/f'{who}-{label}.png')
+        prefix = 'low-' if round8 and model.low else ''
+        scene.render.filepath = str(output/f'{prefix}{who}-{label}.png')
         bpy.ops.render.render(write_still=True)
 
-    frame('front',0,.95,2,1600,2000)
-    frame('side',90,.95,2,800,2000)
+    if 'heads' not in sys.argv:
+        frame('front',0,.95,2,1600,2000)
+        frame('side',90,.95,2,800,2000)
     for name in ['Beret','Hat band','Beret stem','Hat piping']:
         if name in scene.objects:
             scene.objects[name].hide_render = True
-    frame('scale',0,.95,2,1600,2000)
-    for angle in (0,30,90):
-        frame(f'face{angle}',angle,model.guide['eyeLine']+.006,.339,1024,1024)
+    if 'heads' not in sys.argv:
+        frame('scale',0,.95,2,1600,2000)
+    span = (.46 if model.her else .39) if round8 else .339
+    for angle in ((0,30,90,-90,180) if round8 else (0,30,90)):
+        frame(f'face{angle}',angle,model.guide['eyeLine']+.006,span,1024,1024)
+    if round8 and model.her:
+        for angle in (0,180):
+            frame(f'ends{angle}',angle,1.315,.88,720,1160)
+    if 'heads' in sys.argv:
+        return
     for name in ['Beret','Hat band','Beret stem','Hat piping']:
         if name in scene.objects:
             scene.objects[name].hide_render = False
@@ -57,5 +67,5 @@ def take(who):
         frame(clip,angle,.95,2.15,1280,1720)
 
 
-for character in ('her','him'):
+for character in [who for who in ('her','him') if who in sys.argv] or ('her','him'):
     take(character)
