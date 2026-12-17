@@ -307,6 +307,68 @@ check('disconnect during walk, resume same identity, hidden resync, stale pose e
   assert.equal((await returned.read()).age, 0);
 });
 
+check('validated look survives a late join and sync; invalid or stale looks are not replayed', async ({ enter, advance }) => {
+  const first = await enter();
+  const look = { outfit: 'wool', head: 'rose', wings: 'none', scarf: 'mist', dye: 'original' };
+  const outfit = { ...event('wardrobe'), character: 'her', look };
+  first.send(walking);
+  first.send({ ...outfit, look: { ...look, extra: true } });
+  first.send({ ...outfit, look: { ...look, head: 'invalid' } });
+  first.send({ type: 'ping' });
+  await first.read();
+  const second = await enter();
+  assert.equal(second.initial.type, 'pose');
+  assert.deepEqual(await second.read(), { ...outfit, self: false });
+  second.send({ type: 'sync' });
+  assert.equal((await second.read()).type, 'pose');
+  assert.deepEqual(await second.read(), { ...outfit, self: false });
+  advance(5001);
+  second.send({ type: 'sync' });
+  second.send({ type: 'ping' });
+  assert.equal((await second.read()).type, 'away');
+  assert.equal((await second.read()).type, 'pong');
+});
+
+check('silent peer releases social controls after 5 s and can return without reopening the socket', async ({ enter, advance }) => {
+  const { first, second, move } = await pairUp(enter);
+  await move();
+  advance(4999);
+  first.send(walking);
+  await first.take('peer');
+  advance(1);
+  first.send(walking);
+  assert.equal((await first.take('peer')).online, false);
+  assert.equal((await first.read()).type, 'away');
+  second.send({ ...walking, character: 'him' });
+  assert.equal((await first.take('peer')).online, true);
+  assert.equal((await first.read()).character, 'him');
+});
+
+check('history: last 50 accepted messages, scoped by participant and without identifiers', async ({ enter, advance }) => {
+  const { first, second, move } = await pairUp(enter);
+  for (let index = 0; index < 52; index++) {
+    advance(1000);
+    await move();
+    first.post('chat', { text: ` Tin ${index} ` });
+    await first.take('chat');
+    await second.take('chat');
+  }
+  first.send({ type: 'history' });
+  const sent = await first.read();
+  assert.equal(sent.rows.length, 50);
+  assert.deepEqual(sent.rows[0], { text: 'Tin 2', character: 'her', mine: true });
+  const returned = await enter({ id: second.id });
+  returned.send({ type: 'history' });
+  assert.deepEqual((await returned.read()).rows.at(-1), { text: 'Tin 51', character: 'her', mine: false });
+  const closed = once(returned.socket, 'close');
+  returned.socket.close();
+  await closed;
+  const newcomer = await enter();
+  newcomer.send({ type: 'history' });
+  newcomer.send({ type: 'ping' });
+  assert.equal((await newcomer.read()).type, 'pong');
+});
+
 check('gift, lantern, fireworks; no echo back to sender', async ({ enter }) => {
   const first = await enter(), second = await enter();
   for (const action of ['gift', 'lantern', 'fireworks']) {

@@ -89,7 +89,7 @@ export function createRoomServer({ directory, origin, clock = () => performance.
   });
 
   function connect(socket) {
-    const nonce = token(24), packets = {}, updates = {}, actions = {}, wardrobe = {};
+    const nonce = token(24), packets = {}, updates = {}, actions = {}, wardrobe = {}, history = {};
     let player, members, authenticating = false;
     const timeout = setTimeout(() => socket.terminate(), 6000);
     const partner = () => members && [...members.values()].find(other => other !== player);
@@ -101,8 +101,10 @@ export function createRoomServer({ directory, origin, clock = () => performance.
     }
     function sync() {
       const other = partner(), now = clock();
-      if (other?.pose && now - other.at < 5000) send(socket, snapshot(other, now));
-      else send(socket, { type: 'away' });
+      if (other?.pose && now - other.at < 5000) {
+        send(socket, snapshot(other, now));
+        if (other.wardrobe?.character === other.pose.character) send(socket, other.wardrobe);
+      } else send(socket, { type: 'away' });
     }
     async function authenticate({ room, id, proof }) {
       if (typeof room !== 'string' || !roomId.test(room) || typeof id !== 'string' || !/^[\w-]{16,64}$/.test(id) ||
@@ -156,11 +158,20 @@ export function createRoomServer({ directory, origin, clock = () => performance.
           return members.social.receive(player, message);
         }
         case 'ping': return send(socket, { type: 'pong' });
+        case 'history':
+          if (consume(history, 0.5, 2, now)) members.social?.replay(player);
+          return;
         case 'sync': return sync();
         case 'away': return away();
         case 'pose': {
           const clean = pose(message);
           if (!clean || !consume(updates, 15, 4, now)) return;
+          if (other?.pose && now - other.at >= 5000) {
+            other.pose = null;
+            other.emoteUntil = 0;
+            members.social?.leave(other);
+            send(socket, { type: 'away' });
+          }
           const arrived = !player.pose || now - player.at > 1000;
           player.pose = clean;
           player.at = now;
@@ -171,14 +182,15 @@ export function createRoomServer({ directory, origin, clock = () => performance.
         case 'event': {
           const { action } = message;
           if (action === 'wardrobe') {
-            if (!other || !consume(wardrobe, 2, 4, now)) return;
+            if (!consume(wardrobe, 2, 4, now)) return;
             const { character, look } = message;
             if (!['her','him'].includes(character) || !look) return;
             const { outfit, wings, head, scarf, dye } = look;
             if (!['winter','snow','star','lantern','wool'].includes(outfit) || !['none','gold','silk','ice'].includes(wings) ||
                 !['none','halo','muffs','crown','rose','glasses'].includes(head) || !['none','berry','mist'].includes(scarf) ||
                 !['original','honey','aqua','lilac','blush'].includes(dye)) return;
-            return send(other.socket, { type:'event', action, character, look:{ outfit, wings, head, scarf, dye }, self:false });
+            player.wardrobe = { type: 'event', action, character, look: { outfit, wings, head, scarf, dye }, self: false };
+            return send(other?.socket, player.wardrobe);
           }
           if (action === 'hug' && (player.social || other?.social)) return;
           if (!other || !effects.has(action) || !consume(actions, 2, 4, now)) return;

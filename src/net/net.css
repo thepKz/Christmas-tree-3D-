@@ -97,6 +97,29 @@
   box-shadow: 0 0 0 3px #0b1930b8;
 }
 .net-dot[data-state=connected] { background: #92ffcf; }
+.net-waiting {
+  position: fixed;
+  top: calc(17px + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 94;
+  width: max-content;
+  max-width: min(26rem, 100vw - 184px);
+  padding: 5px 16px;
+  border-image: var(--winter-plate) 40% 24% fill / 15px 25px / 4px stretch;
+  background: #0b162b;
+  color: var(--ivory);
+  font: 500 .8125rem/var(--leading-ui) var(--sans);
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+@media (min-width: 850px) {
+  .net-waiting { top: calc(82px + env(safe-area-inset-top)); }
+}
+.net-dot[data-state=replaced] + .net-waiting:not([hidden]) + .net-message,
+body:has(.qs-dialog:not([hidden]), .walk-controls[hidden]) .net-waiting { display: none; }
 .net-message {
   top: calc(64px + env(safe-area-inset-top));
   width: max-content;

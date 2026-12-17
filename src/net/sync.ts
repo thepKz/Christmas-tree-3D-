@@ -11,11 +11,13 @@ export type Pose = {
 };
 type Sample = Pose & { at: number; emote: Emote | null };
 export type Partner = Pose & { opacity: number; emote: Emote | null };
+export type ChatRow = { text: string; character: Pose['character']; mine: boolean };
 type Invitation = { room: string; key: string; endpoint: string };
 type Hooks = {
   state: (status: Status) => void;
   event: (action: Action, self: boolean) => void;
   wardrobe?: (character: Pose['character'], look: unknown) => void;
+  history?: (rows: ChatRow[]) => void;
   dial?: (url: string) => WebSocket;
   now?: () => number;
 };
@@ -111,7 +113,8 @@ export function connect(link: Invitation, id: string, hooks: Hooks) {
   const dial = hooks.dial ?? (endpoint => new WebSocket(endpoint));
   const remote = new Track();
   let socket: WebSocket | undefined;
-  let joined = false, stopped = false, hidden = false, walking = false;
+  let joined = false, stopped = false, hidden = false, walking = false, offline = false;
+  let outfit: { character: Pose['character']; look: unknown } | undefined;
   let retryAt = 0, delay = 1000, deadline = 0, nextPing = 0, nextPose = 0;
 
   function send(message: object) {
@@ -130,17 +133,24 @@ export function connect(link: Invitation, id: string, hooks: Hooks) {
     hooks.state(status);
   }
   function open() {
-    if (stopped || hidden || socket) return;
+    if (stopped || hidden || offline || socket) return;
     deadline = now() + 6500;
     let current: WebSocket;
     try { current = socket = dial(link.endpoint); } catch { lost(); return; }
     current.onclose = event => { if (socket === current) lost(event.code); };
     current.onerror = () => { if (socket === current) lost(); };
     current.onmessage = event => {
-      if (socket !== current || typeof event.data !== 'string' || event.data.length > 1024) return;
+      if (socket !== current || typeof event.data !== 'string' || event.data.length > 65536) return;
       let message;
       try { message = JSON.parse(event.data); } catch { return; }
       if (!message || typeof message !== 'object') return;
+      if (message.type === 'history') {
+        if (joined && walking && !hidden && Array.isArray(message.rows) && message.rows.length <= 50 &&
+            message.rows.every((row: ChatRow) => typeof row?.text === 'string' && row.text.length <= 400 &&
+              ['her', 'him'].includes(row.character) && typeof row.mine === 'boolean')) hooks.history?.(message.rows);
+        return;
+      }
+      if (event.data.length > 1024) return;
       const time = now();
       if (!joined) {
         if (message.type === 'challenge' && /^[\w-]{32}$/.test(message.nonce)) {
@@ -171,7 +181,7 @@ export function connect(link: Invitation, id: string, hooks: Hooks) {
   }
 
   function maintain() {
-    if (stopped || hidden) return;
+    if (stopped || hidden || offline) return;
     const time = now();
     if (!socket && time >= retryAt) open();
     else if (socket && time >= deadline) lost();
@@ -192,6 +202,10 @@ export function connect(link: Invitation, id: string, hooks: Hooks) {
         if (walking) send({ type: 'away' });
         walking = false;
       } else if (!walking || time >= nextPose) {
+        if (!walking) {
+          if (hooks.history) send({ type: 'history' });
+          if (outfit?.character === pose.character) send({ type: 'event', action: 'wardrobe', ...outfit });
+        }
         nextPose = !walking || time - nextPose >= interval ? time + interval : nextPose + interval;
         walking = true;
         const { position, velocity, yaw, anim, character } = pose;
@@ -199,10 +213,20 @@ export function connect(link: Invitation, id: string, hooks: Hooks) {
       }
     },
     wardrobe(character: Pose['character'], look: unknown) {
-      if (joined && !hidden) send({type:'event',action:'wardrobe',character,look});
+      outfit = { character, look };
+      if (joined && walking && !hidden) send({ type: 'event', action: 'wardrobe', ...outfit });
     },
     action(action: Action) {
       if (joined && !hidden && actions.includes(action)) send({ type: 'event', action });
+    },
+    replaced() {
+      if (!stopped) lost(4409);
+    },
+    network(available: boolean) {
+      if (stopped || offline === !available) return;
+      offline = !available;
+      if (offline) lost();
+      else open();
     },
     visibility(isHidden: boolean) {
       if (stopped || hidden === isHidden) return;
