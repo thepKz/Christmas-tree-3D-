@@ -112,6 +112,8 @@ for (const tier of [0, 1, 2]) test(`preview: animation, face, spring pose and dr
   const eyes = rig.root.getObjectByName('leftEye');
   const initialLook = eyes.quaternion.clone();
   const face = rig.root.getObjectByName('Face');
+  const eyesLayer = rig.root.getObjectByName('eye_over') ?? rig.root.getObjectByName('FaceBrows');
+  assert.ok(eyesLayer?.isSkinnedMesh);
   const weight = name => face.morphTargetInfluences[face.morphTargetDictionary[name]];
   for (const [mood, name] of [['happy', 'smile'], ['surprised', 'surprised'], ['shy', 'shy']]) {
     rig.mood = mood;
@@ -122,6 +124,10 @@ for (const tier of [0, 1, 2]) test(`preview: animation, face, spring pose and dr
   rig.blink();
   for (let frame = 0; frame < 8; frame++) pose();
   assert.ok(weight('blinkLeft') > .9 && weight('blinkRight') > .9);
+  for (const key of ['blinkLeft', 'blinkRight']) {
+    const index = eyesLayer.morphTargetDictionary[key];
+    if (index != null) assert.ok(eyesLayer.morphTargetInfluences[index] > .9);
+  }
   studio.speed(1.6);
   assert.equal(pose(), 'walk');
   studio.speed(4.25);
