@@ -17,7 +17,7 @@ export function mountStory() {
   root.dataset.tier = '0';
   root.dataset.phase = 'intro';
   root.innerHTML = `
-    <button class="gs-sound gs-round" type="button" aria-label="Tắt tiếng" aria-pressed="false">
+    <button class="gs-sound gs-round" type="button" aria-label="Tắt âm thanh" aria-pressed="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M4 9h3l5-4v14l-5-4H4z"/><path class="gs-waves" d="M15 9q3 3 0 6m3-9q6 6 0 12"/>
         <path class="gs-cross" d="m16 10 5 5m0-5-5 5"/>
@@ -35,7 +35,7 @@ export function mountStory() {
         <div class="gs-entry">
           <div class="gs-loader" role="status" aria-label="Đang chuẩn bị quà">${flourish}</div>
           <div class="gs-lock" hidden>
-            <input type="password" placeholder="Mật mã" aria-label="Mật mã" aria-describedby="gs-error" autocomplete="off" enterkeyhint="go">
+            <input type="password" placeholder="Mật mã" aria-label="Mật mã mở quà" aria-describedby="gs-error" autocomplete="off" enterkeyhint="go">
             <span id="gs-error" role="alert"></span>
           </div>
           <button class="gs-start gs-action" disabled>Mở quà ${star}</button>
@@ -43,14 +43,14 @@ export function mountStory() {
       </form>
     </section>
     <div class="gs-explore" inert>
-      <span class="gs-hint">Chạm vào khung ảnh</span>
+      <span class="gs-hint">Chọn khung ảnh</span>
       <button class="gs-read gs-secondary">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true">
           <rect x="2" y="5" width="20" height="14" rx="1.5"/><path d="m3 6 9 7 9-7M3 18l6.5-7M21 18l-6.5-7"/>
-        </svg>Thư cho em
+        </svg>Thư gửi Em
       </button>
     </div>
-    <section class="gs-letter" aria-label="Thư cho em" inert>
+    <section class="gs-letter" aria-label="Thư gửi Em" inert>
       ${motes}
       <button class="gs-close gs-round" aria-label="Đóng thư">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg>
@@ -63,8 +63,8 @@ export function mountStory() {
           <footer class="gs-signature"><span></span>${flourish}</footer>
         </article>
       </div>
-      <button class="gs-skip gs-secondary">Đọc hết</button>
-      <button class="gs-wish gs-action" hidden>Một điều ước ${star}</button>
+      <button class="gs-skip gs-secondary">Xem trọn lá thư</button>
+      <button class="gs-wish gs-action" hidden>Ước cùng Anh ${star}</button>
     </section>
     <section class="gs-finale" inert>
       ${motes}
@@ -72,7 +72,7 @@ export function mountStory() {
       <button class="gs-replay gs-secondary">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/>
-        </svg>Xem lại
+        </svg>Xem lại từ đầu
       </button>
     </section>
     <span class="gs-ring" hidden></span>`;
@@ -101,7 +101,8 @@ export function writeLetter(parent: HTMLElement, paragraphs: string[], onPage: (
     visible.setAttribute('aria-hidden', 'true');
     paragraph.append(complete, visible);
     parent.append(paragraph);
-    const letters = segmenter ? Array.from(segmenter.segment(text), part => part.segment) : Array.from(text);
+    const ink = text.replace(/ (?=\S+$)/gm, '\u00a0');
+    const letters = segmenter ? Array.from(segmenter.segment(ink), part => part.segment) : Array.from(ink);
     return { letters, visible };
   });
   const count = lines.reduce((sum, line) => sum + line.letters.length, 0);
