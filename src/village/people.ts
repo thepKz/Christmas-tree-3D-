@@ -169,5 +169,6 @@ export function people(ctx: Ctx, maps: Paints, sites: Site[], shapes: Map<string
     }
     return cost;
   }
-  return {meshes,update,dispose() {hello?.dispose();}};
+  const skater = castList.find(actor=>actor.part==='skater')!;
+  return {meshes,update,choir:carol.position,skate:skater.feet,dispose() {hello?.dispose();}};
 }

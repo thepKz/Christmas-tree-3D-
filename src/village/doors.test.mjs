@@ -170,6 +170,65 @@ for (const tier of [0,1,2]) test(`ring doors, touch, E, cache, escape and restor
   assert.ok(button.hidden && button.inert && button.disabled && veil.removed && !press());
 });
 
+test('V18: keep the exit sightline clear only for the obstructed render, in either role',async run => {
+  const {ctx,entries,scene,button,position,aim,press,settle,controls,outside,frame} = fixture(run,1,true);
+  const timeout = globalThis.setTimeout;
+  run.mock.method(globalThis,'setTimeout',(callback,delay)=>timeout(callback,delay).unref());
+  const {camera,renderer,player} = ctx;
+  const cast = scene.getObjectByName('character');
+  const her = new THREE.Group(), him = new THREE.Group();
+  her.name = 'her';
+  him.name = 'him';
+  cast.add(her,him);
+  camera.aspect = 667/375;
+  for (const [index,door] of entries.entries()) {
+    aim(door,1.35);
+    assert.ok(press());
+    await settle();
+    const exit = scene.getObjectByName('exit_door');
+    const doorway = exit.getWorldPosition(new THREE.Vector3());
+    position.sub(doorway).setLength(1.4).add(doorway);
+    frame();
+    assert.equal(button.ariaLabel,'Ra quảng trường');
+    const [lead,buddy] = index%2 ? [him,her] : [her,him];
+    player.character = lead.name;
+    lead.position.copy(position);
+    const front = new THREE.Vector3(0,0,-1).applyAxisAngle(new THREE.Vector3(0,1,0),index*Math.PI/4);
+    const side = new THREE.Vector3(-front.z,0,front.x);
+    function draw(across,depth,expected,boom=1.1) {
+      camera.position.copy(position).addScaledVector(front,-boom);
+      camera.position.y += 1.54;
+      camera.lookAt(position.clone().add(new THREE.Vector3(0,1.45,0)));
+      buddy.position.copy(position).addScaledVector(front,depth).addScaledVector(side,across);
+      const original = buddy.position.clone(), visible = buddy.visible;
+      scene.onBeforeRender(renderer,scene,camera,null);
+      assert.equal(buddy.visible,expected,door.house);
+      assert.equal(lead.visible,boom>2.32);
+      scene.onAfterRender(renderer,scene,camera,null);
+      assert.equal(buddy.visible,visible);
+      assert.deepEqual(buddy.position,original);
+    }
+    draw(-.06,.76,false);
+    draw(.01,.72,false);
+    draw(1,.76,true);
+    draw(0,-.8,true);
+    draw(0,2.2,true);
+    draw(0,-2,false,2.8);
+    const threshold = position.clone();
+    position.sub(doorway).setLength(2.6).add(doorway);
+    draw(0,.76,true);
+    position.copy(threshold);
+    buddy.visible = false;
+    draw(0,.72,false);
+    buddy.visible = true;
+    assert.ok(!button.hidden && press());
+    await settle();
+    assert.ok(lead.visible && buddy.visible);
+    outside(door);
+  }
+  controls.dispose();
+});
+
 test('hidden walk HUD blocks interaction; camera clears wreath, particles and beams then returns',async run => {
   const {ctx,entries,scene,button,group,aim,press,settle,controls,hud,position,frame} = fixture(run);
   const {camera} = ctx;
@@ -388,6 +447,44 @@ test('villagers: spatial carol on approach, wave, hand props, snowball flight an
     assert.ok(actor.feet.distanceTo(feet)>.58,actor.part);
   }
   palette.dispose();
+});
+
+test('M9: sound anchors follow rendered sources, tier and scene lifetime',async run=>{
+  const {createVillage,villageSoundAnchors} = await import('./index.ts');
+  const {choir,cast,place,sledPose} = await import('./villagerMotion.ts');
+  const {hearth} = await import('./layout.ts');
+  const {ctx,controls} = fixture(run,1,true);
+  controls.dispose();
+  const timeout = globalThis.setTimeout;
+  run.mock.method(globalThis,'setTimeout',(callback,delay)=>timeout(callback,delay).unref());
+  for (const tier of [0,1,2]) {
+    assert.deepEqual(villageSoundAnchors(ctx.scene),[]);
+    const scene = ctx.scene, sites = layout(tier);
+    const village = await createVillage({...ctx,quality:{tier},world:new World()});
+    const sources = villageSoundAnchors(scene);
+    assert.deepEqual(villageSoundAnchors(new THREE.Scene()),[]);
+    assert.deepEqual(sources.map(source=>source.name),tier
+      ? ['bonfire','carolers','rink','cat','sledge','chimney'] : ['carolers','rink','chimney']);
+    const points = Object.fromEntries(sources.map(source=>[source.name,source.position]));
+    const home = sites.find(site=>site.kind==='house_01');
+    assert.ok(points.chimney.distanceTo(home.center)<11 && points.chimney.y>6);
+    assert.deepEqual(points.carolers,choir);
+    if (tier) {
+      assert.ok(points.bonfire.distanceTo(hearth.clone().setY(hearth.y+.57))<1e-5);
+      assert.ok(points.cat.distanceTo(new THREE.Vector3(1.862,1.064,2.706).applyMatrix4(home.matrix))<1e-5);
+    }
+    const skater = cast(sites).find(actor=>actor.part==='skater');
+    for (const time of [0,5.5,13.6]) {
+      ctx.uniforms.uTime.value = time;
+      village.update(.016,time);
+      assert.equal(villageSoundAnchors(scene),sources);
+      place(skater,time,ctx.player.position);
+      assert.deepEqual(points.rink,skater.feet);
+      if (tier) assert.deepEqual(points.sledge,new THREE.Vector3().setFromMatrixPosition(sledPose(new THREE.Matrix4(),time,ctx.player.position)));
+    }
+    village.dispose();
+    assert.deepEqual(villageSoundAnchors(scene),[]);
+  }
 });
 
 test('M8: X4 landing, remote landing, return to the ridge and tier gates',async run=>{

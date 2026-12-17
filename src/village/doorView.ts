@@ -88,7 +88,11 @@ export function clearApproaches(scene: THREE.Scene, doors: Door[]) {
 
 export function doorView(ctx: Ctx) {
   const { scene, camera } = ctx;
-  const previous = scene.onBeforeRender;
+  const previous = scene.onBeforeRender, after = scene.onAfterRender;
+  const shoulder = new THREE.Vector3();
+  const masked: THREE.Object3D[] = [];
+  let exit: THREE.Vector3 | undefined;
+  let obstruction: THREE.Object3D | undefined;
   const direction = new THREE.Vector3();
   let close = false;
   let ceiling = Infinity;
@@ -96,6 +100,21 @@ export function doorView(ctx: Ctx) {
   let originalFov = 0;
   let porch = false;
   let actors: THREE.Object3D | undefined;
+
+  function restoreActors() {
+    for (const body of masked) body.visible = true;
+    masked.length = 0;
+  }
+
+  function blocksExit(body: THREE.Object3D) {
+    body.getWorldPosition(shoulder);
+    shoulder.y += 1.32;
+    shoulder.applyMatrix4(camera.matrixWorldInverse);
+    const depth = -shoulder.z;
+    const margin = body === obstruction ? .14 : 0;
+    return depth > -.26 && depth < 1.6+margin && Math.abs(shoulder.y) < .84+margin
+      && Math.abs(shoulder.x) < .36+.28*Math.max(0,depth)+margin;
+  }
 
   const frame: typeof previous = function (...args) {
     previous.apply(scene,args);
@@ -111,15 +130,34 @@ export function doorView(ctx: Ctx) {
     const distance = Math.hypot(eye.x-feet.x,eye.z-feet.z) / Math.max(.01,Math.hypot(direction.x,direction.z));
     close = distance < (close ? 2.32 : 2.04);
     if (close) {
-      actors ??= scene.getObjectByName('character');
-      const lead = actors?.children.find(actor => actor.name === player.character);
-      if (lead) lead.visible = false;
       eye.set(feet.x,Math.min(ceiling,feet.y + (player.character === 'him' ? 1.58 : 1.49)),feet.z);
     }
     camera.updateMatrixWorld();
+    const nearExit = exit && feet.distanceToSquared(exit) < 1.9**2;
+    if (!nearExit) obstruction = undefined;
+    if ((!close && !nearExit) || !player.character) return;
+    actors ??= scene.getObjectByName('character');
+    if (!actors) return;
+    for (const body of actors.children) {
+      if (body.name !== 'her' && body.name !== 'him') continue;
+      const lead = body.name === player.character;
+      if (!lead) obstruction = nearExit && blocksExit(body) ? body : undefined;
+      if (body.visible && (lead ? close : body === obstruction)) {
+        masked.push(body);
+        body.visible = false;
+      }
+    }
+  };
+  const release: typeof after = function (...args) {
+    if (args[2] === camera) restoreActors();
+    after.apply(scene,args);
   };
   scene.onBeforeRender = frame;
+  scene.onAfterRender = release;
   function leave() {
+    restoreActors();
+    exit = undefined;
+    obstruction = undefined;
     if (originalFov) {
       camera.fov = originalFov;
       camera.updateProjectionMatrix();
@@ -132,7 +170,8 @@ export function doorView(ctx: Ctx) {
   }
   return {
     approach(nearby: boolean) { porch = nearby; },
-    enter(floor: number) {
+    enter(floor: number, doorway: THREE.Vector3) {
+      exit = doorway;
       for (const node of scene.children) {
         if (node.name === 'character' || node === camera) continue;
         exterior.set(node,node.visible);
@@ -147,6 +186,7 @@ export function doorView(ctx: Ctx) {
     dispose() {
       leave();
       if (scene.onBeforeRender === frame) scene.onBeforeRender = previous;
+      if (scene.onAfterRender === release) scene.onAfterRender = after;
     },
   };
 }
