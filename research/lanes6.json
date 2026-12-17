@@ -1,0 +1,11 @@
+{
+ "preamble": "Today is 2026-12-17. You are a deep-research lane. Do not ask questions: research, then report with sources and dates.\n\nPROJECT: 'Giáng sinh của hai ta', a Three.js r187 WebGL2 + TypeScript + Vite web gift hosted on the owner's VPS over HTTPS: a 3D Christmas village with a glowing tree, two playable anime-style characters (walk/run/jump, third-person camera, virtual joystick), two-player room over WebSocket, text + WebRTC voice chat, post-processing bloom. The couple will play it mainly ON PHONES, in LANDSCAPE and FULL SCREEN. Output in Markdown: findings with citations, then a concrete checklist the implementer can follow, with code snippets where useful. Prefer 2025-2026 sources; state browser versions.",
+ "lanes": [
+  {
+   "id": 22,
+   "slug": "beautiful-stylized-faces-hair-physics",
+   "title": "Beautiful stylized-realistic real-time faces and silky hair physics on the web",
+   "task": "Research how modern games and real-time demos build BEAUTIFUL stylized-realistic original characters in the East-Asian beauty/idol visual style (Douyin makeup look for women: high nose bridge, contour, gradient glossy lips, aegyo-sal; K-idol male visual: defined nose bridge, clean jaw, hooded almond eyes), WITHOUT copying any real person. Cover: head proportions and landmark ratios that read beautiful in 3D (eye/nose/lip/chin ratios, profile line, E-line), sculpting the nose bridge/tip and lips so they read in toon or semi-realistic shading, face shading models used by games between pure cel and PBR (SDF face shadow + normal-based soft light, nose/lip specular, subsurface approximations, makeup texture layers), skin in WebGL/three.js with small budgets. Hair: strand-card/hair-card authoring (layering, alpha, root volume, flyaways), anisotropic Kajiya-Kay/Marschner-lite shading in real time, physics via spring bones / verlet chains (VRM spring bone parameters, colliders, wind) with concrete numbers for stiffness, drag, gravity, joint counts per tier on phones. Cloth (scarf, coat hem, cape) with the same chains. Give concrete numbers, Blender workflows (scripts/modifiers), three.js implementation notes, pitfalls, and an acceptance checklist. Cite sources."
+  }
+ ]
+}
