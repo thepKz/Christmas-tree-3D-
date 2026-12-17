@@ -1,4 +1,55 @@
-// STUB (lane M replaces): the village around the plaza.
 import * as THREE from 'three';
 import type { Ctx, SceneModule } from '../types';
-export async function createVillage(_ctx: Ctx): Promise<SceneModule> { return { name: 'village', object: new THREE.Group() }; }
+import { buildings, library, square, triangles } from './architecture';
+import { festival } from './festival';
+import { footprints, landscape } from './landscape';
+import { layout, register } from './layout';
+import { paints } from './materials';
+import { people } from './people';
+
+export async function createVillage(ctx: Ctx): Promise<SceneModule> {
+  const { tier } = ctx.quality;
+  const [maps, assets] = await Promise.all([paints(ctx),library(ctx)]);
+  const group = new THREE.Group();
+  group.name = 'village';
+  const sites = layout(tier);
+  const walls = square(group,maps,assets.roots.get('plaza'));
+  const architecture = buildings(ctx,group,sites,maps,assets);
+  const crowd = people(tier,maps);
+  group.add(landscape(tier,sites,maps),footprints(tier),crowd.figures,crowd.reflections,
+    ...festival(tier,sites,architecture.anchors,maps));
+  let available = [114000,198000,448000][tier];
+  group.traverse(child => {
+    if (child instanceof THREE.Mesh) available -= triangles(child) * (child instanceof THREE.InstancedMesh ? child.count : 1);
+  });
+  architecture.refresh(available);
+  const unregister = register(ctx.world,sites,walls,assets.roots);
+  return {
+    name: 'village', object: group,
+    update() {
+      architecture.refresh(available);
+      if (maps.uTime === ctx.uniforms.uTime) crowd.update();
+    },
+    dispose() {
+      unregister();
+      group.removeFromParent();
+      const textures = new Set<THREE.Texture>();
+      const materials = new Set<THREE.Material>();
+      const geometries = new Set<THREE.BufferGeometry>();
+      group.traverse(child => {
+        if (!(child instanceof THREE.Mesh)) return;
+        if (child instanceof THREE.InstancedMesh) child.dispose();
+        geometries.add(child.geometry);
+        materials.add(child.material);
+      });
+      for (const material of materials) {
+        if (material instanceof THREE.ShaderMaterial) {
+          for (const {value} of Object.values(material.uniforms)) if (value instanceof THREE.Texture) textures.add(value);
+        }
+        material.dispose();
+      }
+      for (const texture of textures) texture.dispose();
+      for (const geometry of geometries) geometry.dispose();
+    },
+  };
+}
