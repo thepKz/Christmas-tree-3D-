@@ -11,6 +11,7 @@ export class PerfOverlay {
   private frames = 0;
   private start = performance.now();
   private worst = 0;
+  private gpuMs: number | null = null;
 
   constructor(private renderer: THREE.WebGLRenderer, private q: Quality) {
     if (new URLSearchParams(location.search).get('debug') === 'perf') this.toggle();
@@ -38,10 +39,12 @@ export class PerfOverlay {
       p50: pct(0.5), p95: pct(0.95), worst: +this.worst.toFixed(1), hitches50ms: this.hitches,
       calls: info.render.calls, triangles: info.render.triangles, textures: info.memory.textures, geometries: info.memory.geometries,
       tier: this.q.tier, scale: this.q.scale, dpr: this.renderer.getPixelRatio(),
+      gpuMs: this.gpuMs === null ? null : +this.gpuMs.toFixed(2),
     };
   }
 
-  frame(ms: number) {
+  frame(ms: number, gpuMs: number | null = null) {
+    this.gpuMs = gpuMs;
     this.frames++;
     if (ms > 50 && this.frames > 30) this.hitches++;
     if (this.frames > 30) this.worst = Math.max(this.worst, ms);
@@ -49,7 +52,7 @@ export class PerfOverlay {
     if (!this.el || this.frames % 10) return;
     const r = this.report();
     this.el.querySelector('[data-t]')!.textContent =
-      `${r.fps} fps  p95 ${r.p95}ms  hitch ${r.hitches50ms}  calls ${r.calls}  tris ${(r.triangles / 1000).toFixed(0)}k  tier ${r.tier}  scale ${r.scale.toFixed(2)}`;
+      `${r.fps} fps  gpu ${r.gpuMs ?? '?'}ms  p95 ${r.p95}ms  hitch ${r.hitches50ms}  calls ${r.calls}  tris ${(r.triangles / 1000).toFixed(0)}k  tier ${r.tier}  scale ${r.scale.toFixed(2)}`;
     const g = this.cv.getContext('2d')!; g.clearRect(0, 0, 220, 50);
     g.fillStyle = 'rgba(255,80,80,.35)'; g.fillRect(0, 50 - 33.3, 220, 1);   // 33 ms line
     g.fillStyle = 'rgba(80,255,150,.35)'; g.fillRect(0, 50 - 16.7, 220, 1);  // 16.7 ms line

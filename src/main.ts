@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import './styles/base.css';
 import type { Ctx, GiftConfig, SceneModule, BusEvents } from './types';
-import { detectQuality, DPR_CAP, AdaptiveScale } from './core/quality';
+import { detectQuality, DPR_CAP, AdaptiveScale, GpuTimer } from './core/quality';
 import { PerfOverlay } from './core/perf';
 import { createPost } from './render/post';
 import { createEnvironment } from './environment';
@@ -64,13 +64,28 @@ async function boot() {
     modules.push(m);
   }
 
-  // Pre-compile every shader before the reveal so the first frames do not hitch (lane 8).
+  // Pre-compile every shader and upload every texture before the reveal so the first frames do not hitch (lane 8).
+  // compileAsync only visits visible objects, so temporarily show everything (lights/video/finale start hidden).
+  const hidden: THREE.Object3D[] = [];
+  scene.traverse((o) => { if (!o.visible) { hidden.push(o); o.visible = true; } });
   await renderer.compileAsync(scene, camera);
+  const textures = new Set<THREE.Texture>();
+  scene.traverse((o) => {
+    const mats = (o as THREE.Mesh).material;
+    for (const m of Array.isArray(mats) ? mats : mats ? [mats] : []) {
+      for (const v of Object.values(m)) if ((v as THREE.Texture)?.isTexture) textures.add(v as THREE.Texture);
+      const u = (m as THREE.ShaderMaterial).uniforms;
+      if (u) for (const { value } of Object.values(u)) if ((value as THREE.Texture)?.isTexture) textures.add(value as THREE.Texture);
+    }
+  });
+  for (const tex of textures) if (!(tex as THREE.VideoTexture).isVideoTexture) renderer.initTexture(tex);
+  for (const o of hidden) o.visible = false;
   document.documentElement.dataset.ready = '1';
   dispatchEvent(new Event('scene-ready'));
 
   const perf = new PerfOverlay(renderer, quality);
   const adaptive = new AdaptiveScale(quality);
+  const gpu = new GpuTimer(renderer.getContext() as WebGL2RenderingContext);
   const clock = new THREE.Clock();
   let last = performance.now();
   renderer.setAnimationLoop(() => {
@@ -79,9 +94,12 @@ async function boot() {
     ctx.uniforms.uTime.value = t;
     renderer.info.reset();
     for (const m of modules) m.update?.(dt, t);
+    gpu.begin();
     post.render(dt);
-    perf.frame(frameMs);
-    if (adaptive.tick(frameMs)) resize();
+    gpu.end();
+    const gpuMs = gpu.poll();
+    perf.frame(frameMs, gpu.lastMs);
+    if (adaptive.tick(gpu.supported ? gpuMs : frameMs)) resize();
   });
 }
 

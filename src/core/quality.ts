@@ -17,25 +17,70 @@ export function detectQuality(renderer: { capabilities: { maxTextureSize: number
 export const DPR_CAP: Record<Tier, number> = { 0: 1.25, 1: 1.6, 2: 2 };
 
 /**
- * Adaptive resolution: keeps the frame under budget by scaling the render resolution.
- * Call tick(frameMs) every frame; returns true when the scale changed.
+ * GPU frame time via EXT_disjoint_timer_query_webgl2. Frame-interval timing is useless for adapting quality:
+ * an embedded/throttled browser caps rAF at 20-33 ms even on an RTX GPU, which made the old loop drop the
+ * resolution to 0.6 and reallocate buffers again and again (visible stutter). null when unsupported.
+ */
+export class GpuTimer {
+  private ext: { TIME_ELAPSED_EXT: number; GPU_DISJOINT_EXT: number } | null;
+  private pending: WebGLQuery[] = [];
+  private active: WebGLQuery | null = null;
+  lastMs: number | null = null;
+  constructor(private gl: WebGL2RenderingContext) {
+    this.ext = gl.getExtension('EXT_disjoint_timer_query_webgl2');
+  }
+  get supported() { return !!this.ext; }
+  begin() {
+    if (!this.ext || this.active || this.pending.length > 3) return;
+    this.active = this.gl.createQuery();
+    if (this.active) this.gl.beginQuery(this.ext.TIME_ELAPSED_EXT, this.active);
+  }
+  end() {
+    if (!this.ext || !this.active) return;
+    this.gl.endQuery(this.ext.TIME_ELAPSED_EXT);
+    this.pending.push(this.active); this.active = null;
+  }
+  /** Returns the newest finished GPU time in ms, or null if none finished this frame. */
+  poll(): number | null {
+    if (!this.ext) return null;
+    const gl = this.gl;
+    let result: number | null = null;
+    while (this.pending.length && gl.getQueryParameter(this.pending[0], gl.QUERY_RESULT_AVAILABLE)) {
+      const q = this.pending.shift()!;
+      const disjoint = gl.getParameter(this.ext.GPU_DISJOINT_EXT);
+      if (!disjoint) result = gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6;
+      gl.deleteQuery(q);
+    }
+    if (result !== null) this.lastMs = result;
+    return result;
+  }
+}
+
+/**
+ * Adaptive resolution with strong hysteresis: changing scale reallocates every post-processing buffer, so it must
+ * be rare. Feed it GPU ms when available (preferred), otherwise frame ms. Steps of 0.1, floor 0.7, at most one change
+ * per ~3 s, and it needs two consecutive bad (or good) windows before acting.
  */
 export class AdaptiveScale {
   private samples: number[] = [];
+  private streak = 0;
   private cooldown = 0;
-  constructor(private q: Quality, private targetMs = 16.9) {}
-  tick(frameMs: number): boolean {
-    if (frameMs > 250 || document.hidden) return false; // hidden/throttled tab: not a real GPU measurement
-    this.samples.push(frameMs);
-    if (this.samples.length < 45) return false;
+  constructor(private q: Quality, private budgetMs = 13) {}
+  tick(ms: number | null): boolean {
+    if (ms === null || ms > 250 || document.hidden) return false;
+    this.samples.push(ms);
+    if (this.samples.length < 60) return false;
     const sorted = [...this.samples].sort((a, b) => a - b);
     const p75 = sorted[Math.floor(sorted.length * 0.75)];
     this.samples.length = 0;
-    if (this.cooldown-- > 0) return false;
+    if (this.cooldown > 0) { this.cooldown--; return false; }
+    const dir = p75 > this.budgetMs * 1.15 ? -1 : p75 < this.budgetMs * 0.6 ? 1 : 0;
+    this.streak = dir === 0 ? 0 : (Math.sign(this.streak) === dir ? this.streak + dir : dir);
+    if (Math.abs(this.streak) < 2) return false;
     const old = this.q.scale;
-    if (p75 > this.targetMs * 1.12) this.q.scale = Math.max(0.6, old - 0.1);
-    else if (p75 < this.targetMs * 0.8) this.q.scale = Math.min(1, old + 0.05);
-    if (old !== this.q.scale) { this.cooldown = 2; return true; }
+    this.q.scale = Math.round(Math.min(1, Math.max(0.7, old + 0.1 * dir)) * 10) / 10;
+    this.streak = 0;
+    if (old !== this.q.scale) { this.cooldown = 3; return true; }
     return false;
   }
 }
