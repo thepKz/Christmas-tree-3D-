@@ -1,0 +1,130 @@
+const star = `<svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
+  <path d="M20 0Q21 18 35 20Q21 22 20 40Q19 22 5 20Q19 18 20 0Z"/>
+  <path d="m9 9 11 11 11-11-11 11 11 11-11-11L9 31" fill="none" stroke="currentColor"/>
+</svg>`;
+
+const flourish = `<svg aria-hidden="true" class="gs-ink" viewBox="0 0 188 54" fill="none" stroke="currentColor" stroke-linecap="round">
+  <path pathLength="1" d="M3 39Q38 43 64 11C77-6 41 9 41 34S73 32 81 18Q67 49 90 22Q77 43 95 27T103 28Q111 20 110 27Q102 46 133 9C137 2 119 15 116 28S122 20 126 24Q128 39 151 24C165 15 160 15 156 28C169 10 104 40 68 46Q34 51 80 45Q121 37 184 39"/>
+</svg>`;
+
+const seal = `<span class="gs-wax"><span></span></span>`;
+
+export function mountStory() {
+  const root = document.createElement('div');
+  root.className = 'gift-story';
+  root.dataset.phase = 'intro';
+  root.innerHTML = `
+    <button class="gs-sound gs-round" type="button" aria-label="Tắt tiếng" aria-pressed="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 9h3l5-4v14l-5-4H4z"/><path class="gs-waves" d="M15 9q3 3 0 6m3-9q6 6 0 12"/>
+        <path class="gs-cross" d="m16 10 5 5m0-5-5 5"/>
+      </svg>
+    </button>
+    <section class="gs-intro" aria-busy="true">
+      <form class="gs-invite">
+        <h1>Giáng sinh <em>của hai ta</em></h1>
+        <button class="gs-envelope" aria-label="Mở phong bì" disabled>
+          <span class="gs-lining"></span>
+          <span class="gs-flap"><span class="gs-name"></span></span>
+          <span class="gs-seal" aria-hidden="true">${seal}${seal}</span>
+        </button>
+        <div class="gs-entry">
+          <div class="gs-loader" role="status" aria-label="Đang chuẩn bị quà">${flourish}</div>
+          <div class="gs-lock" hidden>
+            <input type="password" placeholder="Mật mã" aria-label="Mật mã" aria-describedby="gs-error" autocomplete="off" enterkeyhint="go">
+            <span id="gs-error" role="alert"></span>
+          </div>
+          <button class="gs-start gs-action" disabled>Mở quà ${star}</button>
+        </div>
+      </form>
+    </section>
+    <div class="gs-explore" inert>
+      <span class="gs-hint">Chạm vào khung ảnh</span>
+      <button class="gs-read gs-secondary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="5" width="20" height="14" rx="1.5"/><path d="m3 6 9 7 9-7M3 18l6.5-7M21 18l-6.5-7"/>
+        </svg>Thư cho em
+      </button>
+    </div>
+    <section class="gs-letter" aria-label="Thư cho em" inert>
+      <button class="gs-close gs-round" aria-label="Đóng thư">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg>
+      </button>
+      <article class="gs-sheet" tabindex="0">
+        ${star}
+        <div class="gs-copy"></div>
+        <footer class="gs-signature"><span></span>${flourish}</footer>
+      </article>
+      <button class="gs-skip gs-secondary">Đọc hết</button>
+      <button class="gs-wish gs-action" hidden>Một điều ước ${star}</button>
+    </section>
+    <section class="gs-finale" inert>
+      <h2 tabindex="-1"></h2>
+      <button class="gs-replay gs-secondary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/>
+        </svg>Xem lại
+      </button>
+    </section>
+    <span class="gs-ring" hidden></span>`;
+
+  const get = <ElementType extends HTMLElement = HTMLElement>(selector: string) => root.querySelector<ElementType>(selector)!;
+  const sound = get<HTMLButtonElement>('.gs-sound');
+  const muted = () => sound.getAttribute('aria-pressed') === 'true';
+  function setMuted(silent: boolean) {
+    sound.setAttribute('aria-pressed', String(silent));
+    sound.title = silent ? 'Bật âm thanh' : 'Tắt âm thanh';
+  }
+  sound.addEventListener('click', () => setMuted(!muted()));
+  document.querySelector('#ui')!.append(root);
+  return { root, get, sound, muted, setMuted };
+}
+
+export function writeLetter(parent: HTMLElement, paragraphs: string[]) {
+  const segmenter = typeof Intl.Segmenter === 'function' && new Intl.Segmenter('vi', { granularity: 'grapheme' });
+  parent.replaceChildren();
+  const lines = paragraphs.map(text => {
+    const paragraph = document.createElement('p');
+    const complete = document.createElement('span');
+    const visible = document.createElement('span');
+    complete.className = 'gs-sr';
+    complete.textContent = text;
+    visible.setAttribute('aria-hidden', 'true');
+    paragraph.append(complete, visible);
+    parent.append(paragraph);
+    const letters = segmenter ? Array.from(segmenter.segment(text), part => part.segment) : Array.from(text);
+    return { letters, visible };
+  });
+  const count = lines.reduce((sum, line) => sum + line.letters.length, 0);
+  const speed = Math.max(38, count / 8);
+  let written = 0;
+  let line = 0;
+  let offset = 0;
+  return (elapsed: number) => {
+    const until = Math.min(count, Math.floor(elapsed * speed));
+    while (written < until) {
+      const { letters, visible } = lines[line];
+      const take = Math.min(letters.length - offset, until - written);
+      visible.textContent += letters.slice(offset, offset + take).join('');
+      offset += take;
+      written += take;
+      if (offset === letters.length) {
+        line++;
+        offset = 0;
+      }
+    }
+    return written === count;
+  };
+}
+
+export function trackRing(ring: HTMLElement, signal: AbortSignal) {
+  const hide = () => { ring.hidden = true; };
+  document.addEventListener('pointermove', event => {
+    if (event.pointerType !== 'mouse' || !(event.target instanceof Element) || event.target.closest('input')) return hide();
+    ring.hidden = false;
+    ring.classList.toggle('gs-over', !!event.target.closest('button'));
+    ring.style.transform = `translate3d(${event.clientX}px,${event.clientY}px,0)`;
+  }, { signal, passive: true });
+  document.addEventListener('pointerleave', hide, { signal });
+  window.addEventListener('blur', hide, { signal });
+}
