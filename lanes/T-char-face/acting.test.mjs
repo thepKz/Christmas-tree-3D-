@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Bone, Group, PerspectiveCamera, Vector3, Vector4 } from 'three';
+import { Bone, EqualStencilFunc, Group, PerspectiveCamera, ReplaceStencilOp, Vector3, Vector4 } from 'three';
 import { faceActing } from './acting.ts';
 
 const vowels = ['A','I','U','E','O'];
@@ -57,6 +57,34 @@ function stage(rate = 60) {
   function ink(role, ...glyphs) { ctx.bus.dispatchEvent(new CustomEvent('social:ink',{detail:{role,glyphs}})); }
   return { her, him, faces, controller, ctx, ink, step };
 }
+
+test('fringe ink is masked per head with a depth fallback and survives a rig replacement', () => {
+  const { her, him, ctx, step } = stage();
+  ctx.renderer = { getContextAttributes:() => ({ stencil:true }) };
+  function prepare(person) {
+    const eyes = person.body.getObjectByName('eye_over');
+    eyes.geometry = { hasAttribute:key => key === '_fringe_ink' };
+    eyes.material = { defines:{ GLINT:1 }, vertexShader:'void main() {}' };
+    return [person.body.getObjectByName('Face').material, eyes.material];
+  }
+  const [skin,ink] = prepare(her), [other,lines] = prepare(him);
+  step(2);
+  for (const [face,layer,bit] of [[skin,ink,1],[other,lines,2]]) {
+    assert.equal(face.stencilWriteMask,bit);
+    assert.equal(face.stencilZFail,ReplaceStencilOp);
+    assert.equal(layer.stencilFuncMask,bit);
+    assert.equal(layer.stencilFunc,EqualStencilFunc);
+    assert.equal(layer.stencilRef,face.stencilRef);
+    assert.equal(layer.vertexShader.match(/attribute float _fringe_ink/g).length,1);
+  }
+  ctx.renderer.getContextAttributes = () => ({ stencil:false });
+  Object.assign(her,actor(-.4,1.58));
+  const [fresh,overlay] = prepare(her);
+  step(1);
+  assert.equal(fresh.stencilWrite,undefined);
+  assert.equal(overlay.defines.FRINGE_INK,1);
+  assert.match(overlay.vertexShader,/gl_Position.z = min/);
+});
 
 test('hug warms gradually, lids soften, blink phases differ, release clears the cheeks', () => {
   const {her,him,step} = stage();

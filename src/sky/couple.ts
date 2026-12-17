@@ -10,10 +10,10 @@ export function couple(ctx: Ctx) {
   if (!group || ctx.player?.active) return;
   const saved: (() => void)[] = [];
   function remember(node: Object3D) {
-    const position = node.position.clone(), rotation = node.quaternion.clone(), visible = node.visible;
+    const position = node.position.clone(), rotation = node.rotation.clone(), visible = node.visible;
     saved.push(() => {
       node.position.copy(position);
-      node.quaternion.copy(rotation);
+      node.rotation.copy(rotation);
       node.visible = visible;
     });
   }

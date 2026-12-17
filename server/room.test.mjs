@@ -58,6 +58,56 @@ async function setup(context) {
 
 const check = (description, run) => test(description, { timeout: 4000 }, async context => run(await setup(context)));
 
+check('sleigh relays only the host ride, server time and matching withdrawal in this room', async ({ enter, another, advance }) => {
+  const host = await enter(), guest = await enter(), outside = await enter({ invitation: new URL(await another()) });
+  const start = { ...event('sleigh'), phase: 'start', id: randomUUID() };
+  const exit = { ...start, phase: 'exit' };
+  host.send(start);
+  host.send(walking);
+  assert.equal((await guest.read()).type, 'pose');
+  guest.send({ ...walking, character: 'him', position: { x: 0, y: 0, z: 7 } });
+  assert.equal((await host.read()).type, 'pose');
+  host.send({ ...start, phase: 'board' });
+  host.send({ ...start, id: ' '.repeat(12) });
+  host.send({ ...start, id: 'a'.repeat(65) });
+  host.send({ ...start, self: true, elapsed: 25, position: walking.position });
+  assert.deepEqual(await guest.read(), { ...start, self: false, elapsed: 0 });
+  advance(3250);
+  guest.send(exit);
+  host.send(start);
+  host.send({ ...exit, id: randomUUID() });
+  host.send({ type: 'ping' });
+  assert.equal((await host.read()).type, 'pong');
+  guest.send({ type: 'sync' });
+  assert.equal((await guest.read()).type, 'pose');
+  assert.deepEqual(await guest.read(), { ...start, self: false, elapsed: 3.25 });
+  host.send(exit);
+  assert.deepEqual(await guest.read(), { ...exit, self: false });
+  outside.send({ type: 'ping' });
+  assert.equal((await outside.read()).type, 'pong');
+});
+
+check('sleigh expires at 76 seconds and departure withdraws the invitation', async ({ enter, advance }) => {
+  const host = await enter(), guest = await enter();
+  const start = { ...event('sleigh'), phase: 'start', id: randomUUID() };
+  host.send(walking);
+  await guest.read();
+  host.send(start);
+  host.send({ type: 'ping' });
+  assert.equal((await host.read()).type, 'pong');
+  advance(76000);
+  host.send(walking);
+  assert.equal((await guest.read()).type, 'pose');
+  guest.send(walking);
+  await host.read();
+  const next = { ...start, id: randomUUID() };
+  host.send(next);
+  assert.deepEqual(await guest.read(), { ...next, self: false, elapsed: 0 });
+  host.send({ type: 'away' });
+  assert.deepEqual(await guest.read(), { ...next, phase: 'exit', self: false });
+  assert.equal((await guest.read()).type, 'away');
+});
+
 async function pairUp(enter) {
   const first = await enter(), second = await enter();
   for (const player of [first, second]) {

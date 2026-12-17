@@ -11,6 +11,7 @@ const roomId = /^[\w-]{22}$/;
 const roomKey = /^[\w-]{43}$/;
 const movements = new Set(['idle', 'walk', 'run', 'jump', 'air', 'land', 'turn']);
 const effects = new Set(['gift', 'lantern', 'fireworks', 'wave', 'hug']);
+const rideMs = 76000;
 const bounded = (value, max) => Number.isFinite(value) && Math.abs(value) <= max;
 
 export async function invite(directory, origin) {
@@ -45,6 +46,24 @@ function send(socket, data) {
   if (socket?.readyState !== WebSocket.OPEN) return;
   if (socket.bufferedAmount > 65536) return socket.terminate();
   socket.send(JSON.stringify(data));
+}
+
+function currentRide(host, now) {
+  if (host?.ride && now - host.ride.at >= rideMs) host.ride = null;
+  return host?.ride;
+}
+
+function inviteRider(host, guest, now) {
+  const ride = currentRide(host, now);
+  if (!ride || !guest?.pose || now - guest.at >= 5000) return;
+  send(guest.socket, { type: 'event', action: 'sleigh', phase: 'start', id: ride.id,
+    elapsed: (now - ride.at) / 1000, self: false });
+}
+
+function withdrawRide(host, guest) {
+  if (!host.ride) return;
+  send(guest?.socket, { type: 'event', action: 'sleigh', phase: 'exit', id: host.ride.id, self: false });
+  host.ride = null;
 }
 
 function consume(bucket, rate, burst, now) {
@@ -94,6 +113,7 @@ export function createRoomServer({ directory, origin, clock = () => performance.
     const timeout = setTimeout(() => socket.terminate(), 6000);
     const partner = () => members && [...members.values()].find(other => other !== player);
     function away() {
+      withdrawRide(player, partner());
       members.social?.leave(player);
       player.pose = null;
       player.emoteUntil = 0;
@@ -104,6 +124,7 @@ export function createRoomServer({ directory, origin, clock = () => performance.
       if (other?.pose && now - other.at < 5000) {
         send(socket, snapshot(other, now));
         if (other.wardrobe?.character === other.pose.character) send(socket, other.wardrobe);
+        inviteRider(other, player, now);
       } else send(socket, { type: 'away' });
     }
     async function authenticate({ room, id, proof }) {
@@ -120,6 +141,7 @@ export function createRoomServer({ directory, origin, clock = () => performance.
       if (older) members.social?.leave(older);
       player = { room, id, socket, pose: null, emoteUntil: 0 };
       members.set(id, player);
+      if (older) withdrawRide(older, partner());
       rooms.set(room, members);
       older?.socket.close(4409);
       send(socket, { type: 'joined' });
@@ -167,20 +189,32 @@ export function createRoomServer({ directory, origin, clock = () => performance.
           const clean = pose(message);
           if (!clean || !consume(updates, 15, 4, now)) return;
           if (other?.pose && now - other.at >= 5000) {
+            withdrawRide(other, player);
             other.pose = null;
             other.emoteUntil = 0;
             members.social?.leave(other);
             send(socket, { type: 'away' });
           }
           const arrived = !player.pose || now - player.at > 1000;
+          const entering = !player.pose;
           player.pose = clean;
           player.at = now;
+          if (entering) inviteRider(other, player, now);
           members.social?.tick();
           if (arrived) members.social?.presence();
           return send(other?.socket, snapshot(player, now));
         }
         case 'event': {
           const { action } = message;
+          if (action === 'sleigh') {
+            const { phase, id } = message;
+            if (typeof id !== 'string' || !/^[a-zA-Z0-9-]{1,64}$/.test(id)) return;
+            if (phase === 'exit' && player.ride?.id === id) return withdrawRide(player, other);
+            if (phase !== 'start' || !player.pose || now - player.at >= 5000 ||
+                currentRide(player, now) || currentRide(other, now) || !consume(actions, 2, 4, now)) return;
+            player.ride = { id, at: now };
+            return inviteRider(player, other, now);
+          }
           if (action === 'wardrobe') {
             if (!consume(wardrobe, 2, 4, now)) return;
             const { character, look } = message;
