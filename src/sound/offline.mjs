@@ -5,8 +5,12 @@ import { registerHooks } from 'node:module';
 const hooks = registerHooks({
   resolve(specifier, context, next) {
     if (specifier.endsWith('.json')) return { ...next(specifier, context), importAttributes: { type: 'json' } };
-    if (/^\.\/\w+$/.test(specifier)) specifier += '.ts';
+    if (/^(?:\.\/|\.\.\/(?:village|core|ui)\/)\w+$/.test(specifier)) specifier += '.ts';
     return next(specifier, context);
+  },
+  load(url, context, next) {
+    if (url.endsWith('.css')) return { format: 'module', source: '', shortCircuit: true };
+    return next(url, context);
   },
 });
 export const { createSound } = await import('./index.ts');
@@ -61,12 +65,18 @@ function convolve(input, impulse) {
 }
 
 function lowpass(data, filter, rate) {
-  const omega = 2 * Math.PI * filter.frequency.value / rate;
-  const alpha = Math.sin(omega) / (2 * 10 ** (filter.Q.value / 20));
-  const direct = (1 - Math.cos(omega)) / (2 + 2 * alpha);
-  const first = 2 * Math.cos(omega) / (1 + alpha), second = (alpha - 1) / (1 + alpha);
+  const frequencies = new Float32Array(data.length).fill(1);
+  automate(frequencies, filter.frequency, rate);
+  let direct, first, second;
   let recent = 0, older = 0;
   for (let frame = 0; frame < data.length; frame++) {
+    if (frame % 32 === 0) {
+      const omega = 2 * Math.PI * frequencies[frame] / rate;
+      const alpha = Math.sin(omega) / (2 * 10 ** (filter.Q.value / 20));
+      direct = (1 - Math.cos(omega)) / (2 + 2 * alpha);
+      first = 2 * Math.cos(omega) / (1 + alpha);
+      second = (alpha - 1) / (1 + alpha);
+    }
     const filtered = data[frame] * direct + recent;
     recent = 2 * direct * data[frame] + first * filtered + older;
     older = direct * data[frame] + second * filtered;
@@ -87,7 +97,9 @@ export class NodeOfflineContext {
     this.destination = this.node('output');
   }
   node(kind, properties = {}) {
-    const node = { kind, inputs: [], connect(target) { target.inputs.push(this); return target; }, ...properties };
+    const node = { kind, inputs: [],
+      connect(target) { target.inputs.push(this); this.target = target; return target; },
+      disconnect() { this.target.inputs = this.target.inputs.filter(input => input !== this); }, ...properties };
     this.nodes.push(node);
     return node;
   }
@@ -96,13 +108,16 @@ export class NodeOfflineContext {
     return { sampleRate, duration: length / sampleRate, getChannelData: index => channels[index] };
   }
   createBufferSource() {
-    return this.node('source', { playbackRate: param(1),
+    return this.node('source', { playbackRate: param(1), loopStart: 0, loopEnd: 0,
       start(at = 0, offset = 0) { this.at = at; this.offset = offset; }, stop(end) { this.end = end; } });
   }
   createGain() { return this.node('gain', { gain: param(1) }); }
   createBiquadFilter() { return this.node('filter', { frequency: param(), Q: param(1) }); }
   createStereoPanner() { return this.node('stereo', { pan: param() }); }
-  createPanner() { return this.node('spatial', { position: [0, 0, 0], setPosition(...coords) { this.position = coords; } }); }
+  createPanner() {
+    return this.node('spatial', { position: [0, 0, 0], panningModel: 'equalpower', refDistance: 1,
+      setPosition(...coords) { this.position = coords; } });
+  }
   createConvolver() { return this.node('reverb'); }
   createWaveShaper() { return this.node('ceiling'); }
   createDynamicsCompressor() {
@@ -142,7 +157,7 @@ export class NodeOfflineContext {
         }
         output[1].set(output[0]);
       }
-      if (node.kind === 'reverb') return node.pcm = convolve(output, node.buffer);
+      if (node.kind === 'reverb' && output.some(channel => channel.some(Boolean))) return node.pcm = convolve(output, node.buffer);
       let pan = node.pan?.value, level = 1;
       if (node.kind === 'spatial') {
         const [east, height, south] = node.position.map((coord, axis) => coord - this.position[axis]);
@@ -153,10 +168,7 @@ export class NodeOfflineContext {
       output.forEach((data, side) => {
         if (node.gain) automate(data, node.gain, rate, start);
         if (pan !== undefined) automate(data, param(level * Math.cos((1 + (side ? -pan : pan)) * Math.PI / 4)), rate);
-        if (node.frequency && data.some(Boolean)) {
-          assert(node.frequency.points.every(point => point.target === node.frequency.value), 'isolated cue render requires fixed filter');
-          lowpass(data, node, rate);
-        }
+        if (node.frequency && data.some(Boolean)) lowpass(data, node, rate);
         if (node.kind === 'compressor') {
           const knee = 10 ** ((node.threshold.value - node.knee.value / 2) / 20);
           assert(data.every(value => Math.abs(value) < knee), 'cue requires native dynamics processing');

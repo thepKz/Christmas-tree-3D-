@@ -4,6 +4,7 @@ import { arrangement, closing } from './finale';
 import { mixer } from './mixer';
 import { moments, type Wing } from './moments';
 import { BAR, harmony, motif, note, score, type Hit, type Sample } from './score';
+import { spatial } from './spatial';
 
 export type Phase = BusEvents['story:phase']['phase'];
 
@@ -33,6 +34,14 @@ export function performanceFor(ctx: Ctx, audio: BaseAudioContext, bank: AudioBuf
   let bar = 0, downbeat = 0, index = 0;
   let reading = false;
   let hits: Hit[] = [];
+  const village = spatial(ctx, audio, bank, mix, () => {
+    const first = Math.ceil(musicalBeat());
+    return { first, start: downbeat + (first - bar * 4) * BAR / 4 };
+  });
+
+  function surroundings(point?: Pick<Vector3, 'x' | 'y' | 'z'>) {
+    village.update(phase === 'explore' && !watching && !muted && volume > 0, time(), point);
+  }
 
   function outdoors() {
     return !inside && !watching && phase === 'explore';
@@ -41,19 +50,15 @@ export function performanceFor(ctx: Ctx, audio: BaseAudioContext, bank: AudioBuf
   function video(active: boolean, projecting = false) {
     watching = active;
     mix.video(active, projecting);
-    mix.carol(outdoors());
+    surroundings();
   }
 
   function interior(value: boolean) {
     inside = value;
     travel = 0;
     if (inside) scene.reset();
-    const anchor = inside && ctx.scene.getObjectByName('hearth-sparks')?.parent;
-    if (anchor) anchor.getWorldPosition(scratch);
-    else scratch.set(MathUtils.lerp(-4.08, 1.8, MathUtils.smoothstep(camera.aspect, .52, 1.34)), 1, -21);
-    mix.cabin.setPosition(scratch.x, scratch.y, scratch.z);
-    mix.interior(inside, !!anchor);
-    mix.carol(outdoors());
+    village.interior(inside);
+    surroundings();
   }
   interior(false);
 
@@ -117,18 +122,7 @@ export function performanceFor(ctx: Ctx, audio: BaseAudioContext, bank: AudioBuf
     if (muted || !outdoors()) return;
     const { x, y, z } = point ?? { x: -1.58, y: 1.45, z: -30.64 };
     if (![x, y, z].every(Number.isFinite) || !allow('carol', 3.9)) return;
-    mix.choir.setPosition(x, y, z);
-    const first = Math.ceil(musicalBeat());
-    const start = downbeat + (first - bar * 4) * BAR / 4;
-    for (let step = 0; step < 8; step++) {
-      const { lead, voices } = harmony(first + step);
-      const at = start + step * BAR / 4;
-      mix.sing(lead, at, .568, step % 2 ? .102 : .135);
-      if (step % 2 === 0) {
-        mix.sing(voices[0] + 11.95, at + .034, 1.04, .092);
-        if (quality.tier) mix.sing(voices[4] + .063, at + .018, .91, .065);
-      }
-    }
+    surroundings({ x, y, z });
   }
 
   function swell(dance: boolean) {
@@ -188,7 +182,7 @@ export function performanceFor(ctx: Ctx, audio: BaseAudioContext, bank: AudioBuf
         mix.foley('wood', .19, delay + (inside ? .68 : .56), .12, .82);
         break;
       case 'fire':
-        if (allow(name, .84)) mix.play(mix.room, {
+        if ((!inside || village.hasFire) && allow(name, .84)) mix.play(mix.room, {
           sample: 'fire', at: delay, level: .16, pan: .16, rate: 1.4, gate: .88,
         }, audio.currentTime);
         break;
@@ -377,8 +371,10 @@ export function performanceFor(ctx: Ctx, audio: BaseAudioContext, bank: AudioBuf
     const wasLetter = phase === 'letter';
     stopScore();
     phase = next;
-    if (next !== 'explore') scene.reset();
-    mix.carol(outdoors());
+    if (next !== 'explore') {
+      scene.reset();
+      surroundings();
+    }
     const now = audio.currentTime;
     mix.ambience.gain.setTargetAtTime(next === 'intro' ? 0 : next === 'letter' ? .38 : 1, now, .28);
     if (next === 'intro') {
@@ -432,6 +428,7 @@ export function performanceFor(ctx: Ctx, audio: BaseAudioContext, bank: AudioBuf
     if (feet) audio.listener.setPosition(feet.x, feet.y + 1.35, feet.z);
     else audio.listener.setPosition(position.x, position.y, position.z);
     audio.listener.setOrientation(forward.x, forward.y, forward.z, up.x, up.y, up.z);
+    surroundings();
     scene.update();
     const sky = stars?.material?.uniforms;
     const meteor = !!(stars?.visible && sky?.meteor?.value);
