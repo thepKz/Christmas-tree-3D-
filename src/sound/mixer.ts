@@ -45,26 +45,29 @@ export function mixer(audio: BaseAudioContext, bank: AudioBuffer, tier: Tier, mu
   limiter.connect(ceiling).connect(audio.destination);
   const level = (tier === 0 ? .72 : .82) * volume;
   const master = gain(limiter, muted ? 0 : level);
-  const room = gain(master, 1);
+  const hall = gain(master, 1);
+  const score = gain(hall, 1);
+  const room = gain(hall, 1);
+  const dryEffects = gain(master, 1);
   const reverb = audio.createConvolver();
   reverb.normalize = false;
   reverb.buffer = impulse(audio, tier);
   const warmth = audio.createBiquadFilter();
   warmth.type = 'lowpass';
   warmth.frequency.value = 5500;
-  room.connect(reverb).connect(warmth).connect(gain(master, .14));
+  hall.connect(reverb).connect(warmth).connect(gain(master, .14));
 
   const walls = audio.createBiquadFilter();
   walls.type = 'lowpass';
   walls.Q.value = -3;
   const open = Math.min(20000, audio.sampleRate * .48);
   walls.frequency.value = open;
-  walls.connect(room);
+  walls.connect(score);
   const duck = gain(walls, 1);
   const focus = gain(duck, 1);
   const music = gain(focus, 0);
-  const ambience = gain(master, 0);
-  const chimes = gain(room, 1);
+  const ambience = gain(dryEffects, 0);
+  const chimes = gain(hall, 1);
   chimes.connect(gain(reverb, 1.4));
 
   function voice(bus: AudioNode, buffer: AudioBuffer, offset: number, start: number, duration: number,
@@ -145,7 +148,7 @@ export function mixer(audio: BaseAudioContext, bank: AudioBuffer, tier: Tier, mu
       source.loop = true;
       source.loopStart = 0;
       source.loopEnd = source.buffer.duration;
-      const shutter = gain(master, 0);
+      const shutter = gain(dryEffects, 0);
       shutter.gain.setTargetAtTime(.078, now, .05);
       source.connect(shutter);
       source.start(now);
@@ -183,6 +186,16 @@ export function mixer(audio: BaseAudioContext, bank: AudioBuffer, tier: Tier, mu
         source.start(now);
       }
       air?.gain.setTargetAtTime(inside ? .044 : 0, now, .14);
+    },
+    levels(musicLevel: number, effectsLevel: number, initial = false) {
+      function adjust(node: GainNode, value: number) {
+        if (initial) node.gain.value = value;
+        else node.gain.setTargetAtTime(value, audio.currentTime, .018);
+      }
+      adjust(score, musicLevel);
+      adjust(room, effectsLevel);
+      adjust(chimes, effectsLevel);
+      adjust(dryEffects, effectsLevel);
     },
     mute(value: boolean) {
       master.gain.setTargetAtTime(value ? 0 : level, audio.currentTime, .018);
