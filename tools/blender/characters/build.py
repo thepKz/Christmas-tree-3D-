@@ -12,7 +12,7 @@ sys.path.insert(0,str(Path(__file__).parent))
 sys.dont_write_bytecode = True
 from rig import SOURCE
 from motion import KEYS, DURATION, sample, corrective
-from tailor import Tailor, GOLD, GEM
+from tailor import Tailor, GOLD, GEM, HAIR, clamp
 from winter import dress
 from locks import style
 from studio import camera_setup, shoot, textile, toon
@@ -77,6 +77,14 @@ def visibility(model):
     return ao
 
 
+def hair_normal(vertex,lift):
+    east, height, front = rel(vertex.co)
+    height -= lift
+    proxy = Vector((east,-front-.012,(height-1.481)*.92)).normalized()
+    weight = .76*clamp((height-1.391)/.17)
+    return vertex.normal.lerp(proxy,weight).normalized()
+
+
 def assemble(model,rig,material):
     attributes = {name:[] for name in ['POSITION','NORMAL','COLOR_0','TEXCOORD_0','JOINTS_0','WEIGHTS_0','_SURFACE','_OUTLINE','_AO']}
     targets = {key:[] for key in KEYS}
@@ -108,11 +116,13 @@ def assemble(model,rig,material):
         color = mesh.color_attributes['Color']
         finish = mesh.attributes['Finish']
         exposure = []
+        normals = []
         for index,vertex in enumerate(mesh.vertices):
             exposure.append(ao(vertex.co,vertex.normal))
             color.data[index].color = tuple(channel*exposure[-1] for channel in part.tint[index])+(1.,)
             kind = part.surface[index][0]
-            finish.data[index].vector = (.63 if kind==GOLD else 0,.39 if kind==GEM else 0,0)
+            normals.append(hair_normal(vertex,model.lift) if kind==HAIR else vertex.normal.copy())
+            finish.data[index].vector = (.63 if kind==GOLD else 0,.39 if kind==GEM else 0,.18 if kind==HAIR else 1.)
             outline.data[index].vector = vertex.normal
             for joint,weight in part.weights[index].items():
                 group = obj.vertex_groups.get(joint) or obj.vertex_groups.new(name=joint)
@@ -125,6 +135,8 @@ def assemble(model,rig,material):
                 shape = obj.shape_key_add(name=key,from_mix=False)
                 for index,delta in enumerate(deltas):
                     shape.data[index].co += local(delta)
+        if part.surface[0][0]==HAIR:
+            mesh.normals_split_custom_set_from_vertices(normals)
         mesh.calc_loop_triangles()
         cache = {}
         for tri in mesh.loop_triangles:
@@ -137,7 +149,7 @@ def assemble(model,rig,material):
                     assert 1<=len(weights)<=2 and abs(sum(part.weights[index].values())-1)<1e-6
                     weights += [('hips',0.)]*(4-len(weights))
                     attributes['POSITION'].append(tuple(part.points[index]))
-                    attributes['NORMAL'].append(rel(vertex.normal))
+                    attributes['NORMAL'].append(rel(normals[index]))
                     attributes['_OUTLINE'].append(rel(mesh.attributes['Outline'].data[index].vector))
                     attributes['_SURFACE'].append(part.surface[index])
                     attributes['_AO'].append(exposure[index])
@@ -177,6 +189,7 @@ def build(who,low,options):
     name = who+('_lod1' if low else '')
     mesh = assemble(model,rig,textile(group,folder/'paint.png'))
     if 'draft' not in options:
+        mesh['sideLocks'] = {name:bone for name,bone in model.bones.items() if name.startswith('hair_side_')}
         mesh['animations'] = clips(model)
         (folder/f'{name}.json').write_text(json.dumps(mesh,separators=(',',':')),encoding='utf8')
         bpy.context.preferences.filepaths.save_version = 0

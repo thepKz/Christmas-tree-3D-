@@ -41,13 +41,17 @@ def toon():
     edge = node('VectorMath',-48,-180)
     edge.operation = 'SCALE'
     edge.inputs[0].default_value = (.093,.138,.207)
-    link(fresnel.outputs[1],edge.inputs['Scale'])
+    rim = node('Math',-130,-420)
+    rim.operation = 'MULTIPLY'
+    link(fresnel.outputs[1],rim.inputs[0])
+    link(rim.outputs[0],edge.inputs['Scale'])
     result = node('VectorMath',164,120)
     result.operation = 'ADD'
     link(base.outputs[0],result.inputs[0])
     link(edge.outputs[0],result.inputs[1])
     parts = node('SeparateXYZ',125,-470)
     link(start.outputs['Surface'],parts.inputs[0])
+    link(parts.outputs[2],rim.inputs[1])
     spec = node('Math',375,-256)
     spec.operation = 'MULTIPLY'
     link(parts.outputs[0],spec.inputs[0])

@@ -9,7 +9,7 @@ RENDERS = ROOT / 'lanes/S-char-body/renders'
 SIDES = (('left', 1), ('right', -1))
 
 
-def skeleton(who):
+def skeleton(who, *, side_locks=False):
     her = who == 'her'
     lift = 0 if her else .15
     hip = .83 if her else .915
@@ -79,6 +79,11 @@ def skeleton(who):
         spring('braid_right', 'head', [(-.105,1.464,.05),(-.132,1.33,.126),(-.12,1.192,.173),(-.103,1.085,.17)])
     spring('scarf_back', 'upperChest', [(.083, 1.295+lift, -.12), (.161, 1.14+lift, -.19), (.215, .978+lift, -.21)])
     add('ahoge', 'head', (-.078, 1.545+lift, .082), (-.153, 1.597+lift, .073))
+    if side_locks:
+        for side, sign in SIDES:
+            positions = ([(1.507,.064),(1.397,.084),(1.106,.166)] if her else
+                         [(1.522,.058),(1.475,.057),(1.417,.044)])
+            spring('hair_side_'+side, 'head', [(sign*.115,height+lift,depth) for height,depth in positions])
     return dict(character=who, units='metres', space='glTF +Y up +Z front; left = +X; A pose 30 degrees from vertical',
                 matrices='column major, identity rest rotations; matrixWorld in model space, matrixLocal relative to parent',
                 blender='point (x,y,z) -> (x,-z,y); use head/tail, roll=0. Match joints by name, keep own inverse binds.',

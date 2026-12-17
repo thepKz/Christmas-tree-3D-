@@ -1,11 +1,11 @@
 # Áo choàng đêm đông | him
 
-Thân, trang phục, tóc và phụ kiện. Mặt và cổ riêng của lane T. Đơn vị mét, +Y lên, +Z trước, trái nhân vật là +X, A-pose 30° so với phương thẳng đứng. Chiều cao gồm tóc 1,802 m. Không scale riêng đầu.
+Thân, trang phục, tóc và phụ kiện. Mặt và cổ riêng của lane T. Đơn vị mét, +Y lên, +Z trước, trái nhân vật là +X, A-pose 30° so với phương thẳng đứng. Chiều cao gồm tóc 1,798 m. Không scale riêng đầu.
 
 | Tệp | Tam giác thân | Byte | Kèm tam giác mặt T khi kiểm |
 | --- | ---: | ---: | ---: |
-| him.glb | 24942 | 1154064 | 29670 |
-| him_lod1.glb | 9792 | 787156 | 11808 |
+| him.glb | 21176 | 1103688 | 25824 |
+| him_lod1.glb | 9896 | 827460 | 11864 |
 
 ## Rig và nạp
 
@@ -24,6 +24,10 @@ Chạy Idle_01 ở trạng thái đứng yên để thả lỏng tay và dồn t
 
 - Base color 1024² WebP sRGB nhúng GLB, nhân COLOR_0 tuyến tính đã có AO. UV glTF, không lật dọc khi dùng map GLTFLoader. _AO tuyến tính để kiểm tra, không nhân lần hai.
 - _SURFACE.xy = nhóm và độ dày nét: 0 vải, 1 da thuộc, 2 vàng, 4 tóc, 6 đá và sao, 7 len. _OUTLINE = pháp tuyến mượt không gian model. Three.js trả các thuộc tính phụ bằng chữ thường. Đá và sao dùng nhánh phát sáng của shader, không mặc định sáng HDR trong PBR.
-- mask.webp tuyến tính: R = ô atlas (0 dạ, 1/3 len, 2/3 tóc, 1 hạt mịn), G = độ nhám gợi ý. ramp.webp sRGB: 128 cột tối tới sáng, 8 hàng theo nhóm. Hai tệp rời tùy chọn, không tự động gắn vào PBR.
+- mask.webp tuyến tính: R = ô atlas (0 dạ, 1/3 len, 2/3 tóc, 1 hạt mịn), G = độ nhám gợi ý. **B = mask phản sáng tóc** từ 0 đến 1 theo UV0 trong ô dưới trái, 0 ngoài ô. Dải quanh V cục bộ 0,32 đã có trong albedo. Không cộng dải lần hai. ramp.webp sRGB: 128 cột tối tới sáng, 8 hàng theo nhóm. Hai tệp rời tùy chọn, không tự động gắn vào PBR.
 
-Nguồn dựng: tools/blender/characters/. Quy trình và giới hạn: lanes/S-char-body/result5.md.
+## Tóc vòng 6
+
+70 joint thân, 66 joint chung với mặt T. Tóc đen ánh tím xám: phần tóc có 8916 tam giác, LOD1 có 3476. GLB nối thêm `hair_side_left_1/2` và `hair_side_right_1/2` dưới `head` sau danh sách xương chung. Hai chuỗi tóc mai độc lập với `hair_left/right` phía sau. Đã có chuyển động trong clip, không chạy chồng solver. Không cần thêm xương vào mặt hoặc đổi `skeleton.json`.
+
+Nguồn dựng: tools/blender/characters/. Quy trình và giới hạn: lanes/S-char-body/result6.md.

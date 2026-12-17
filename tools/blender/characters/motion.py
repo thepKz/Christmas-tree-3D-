@@ -142,6 +142,9 @@ def pose(model, clip, time):
         bones['coat_tail_'+side+'_2'] = rotation(4*stride*(1-step)-13*sit-9*squat)
         bones['hair_'+side+'_1'] = rotation(-head*.42+stride*7+3*sway+7*air,0,2*breath)
         bones['hair_'+side+'_2'] = rotation(2*breath+stride*6,0,2*sway)
+        tuck = enter*cold if model.her else 0
+        bones['hair_side_'+side+'_1'] = rotation(breath-2*stride-4*tuck,0,sign*(sway-14*tuck))
+        bones['hair_side_'+side+'_2'] = rotation(2*sway-3*air,0,1.5*breath)
     bones['scarf_back_1'] = rotation(14*stride+3*breath,0,4*sway)
     bones['scarf_back_2'] = rotation(17*stride+2*sway,0,5*breath)
     bones['ahoge'] = rotation(4*breath,0,5*sway)
