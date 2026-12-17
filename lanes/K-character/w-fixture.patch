@@ -1,0 +1,14 @@
+diff --git a/tools/vrm/fixture.mjs b/tools/vrm/fixture.mjs
+--- a/tools/vrm/fixture.mjs
++++ b/tools/vrm/fixture.mjs
+@@ -18,3 +18,4 @@
+   const body = scene.getObjectByName('herBody');
+-  for (const name of ['Face', 'FaceBrows']) {
++  const parts = ['Face', face.scene.getObjectByName('eye_over') ? 'eye_over' : 'FaceBrows'];
++  for (const name of parts) {
+     const mesh = face.scene.getObjectByName(name);
+@@ -74,3 +75,3 @@
+     const morphTargetBinds = [];
+-    for (const name of ['Face', 'FaceBrows']) {
++    for (const name of parts) {
+       const node = nodeIndex(name);

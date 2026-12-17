@@ -4,7 +4,8 @@ import type { Ctx } from '../types';
 export async function paints(ctx: Ctx) {
   const loader = new THREE.TextureLoader();
   const textures: Record<string, THREE.IUniform<THREE.Texture>> = {};
-  const colours = { cobbles: 0x918e8c, snow: 0xe5ebfa, timber: 0xb28463, window: 0xffad5e, wreath: 0x143628, ice: 0x284a66 };
+  const colours = { cobbles: 0x918e8c, snow: 0xe5ebfa, timber: 0xb28463, window: 0xffad5e, wreath: 0x143628, ice: 0x284a66,
+    'fir-rope': 0x123d32, 'lantern-silk': 0xffbf6d };
   await Promise.all(Object.entries(colours).map(async ([key, colour]) => {
     const pixel = new THREE.DataTexture(new Uint8Array([colour >> 16, colour >> 8, colour, key === 'wreath' ? 0 : 255]), 1, 1);
     const texture = await Promise.race([
@@ -12,7 +13,8 @@ export async function paints(ctx: Ctx) {
       new Promise<THREE.Texture>(resolve => setTimeout(() => resolve(pixel), 8000)),
     ]);
     texture.colorSpace = THREE.SRGBColorSpace;
-    if (key !== 'window' && key !== 'wreath') texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+    if (key === 'fir-rope') texture.wrapS = THREE.RepeatWrapping;
+    else if (!['window','wreath','lantern-silk'].includes(key)) texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
     texture.anisotropy = [1, 2, 4][ctx.quality.tier];
     texture.needsUpdate = true;
     textures[key] = { value: texture };
@@ -107,13 +109,18 @@ export function facade(maps: Paints, simple = false, surface?: THREE.MeshStandar
               vec2 pane = coords;
               if (kind == 8) {
                 colour *= texture2D(glass,coords).rgb*2.95;
-                pane = fract(vec2(dot(place.xz,vec2(-direction.z,direction.x))*.85, place.y*.78));
+                pane = (vec2(coords.x,1.-coords.y)/.75-.055)/.89;
               } else colour *= texture2D(window,pane).rgb * 2.8;
-              float moment = mod(uTime+seed*4.3,37.);
-              float near = smoothstep(1.,4.1,moment)*(1.-smoothstep(7.,10.,moment));
-              float separation = .64-.48*near;
-              float couple = max(silhouette(pane-vec2(.5-separation,.045),.07),silhouette(pane-vec2(.5+separation,-.02),-.065));
-              colour *= 1.-.81*near*couple;
+              if (max(pane.x,pane.y) <= 1.01) {
+                vec2 edge = min(pane,1.-pane);
+                float clear = smoothstep(.0,.075,min(edge.x,edge.y));
+                float moment = mod(uTime+seed*4.3+dot(direction.xz,vec2(7.,13.)),37.);
+                float near = smoothstep(1.,4.1,moment)*(1.-smoothstep(7.,10.,moment));
+                float separation = .64-.48*near;
+                float couple = max(silhouette(pane-vec2(.5-separation,.045),.07),silhouette(pane-vec2(.5+separation,-.02),-.065));
+                colour *= .76+.24*clear-.81*near*couple*clear;
+                colour += (1.-clear)*vec3(.047,.09,.165);
+              }
             }
           #else
             colour *= kind == 8 ? texture2D(glass,coords).rgb*2.6 : vec3(1.6,.73,.24);

@@ -8,7 +8,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 const root = 'public/characters';
 const shared = existsSync(`${root}/her/skeleton.json`) ? root : `../S-char-body/${root}`;
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-const keys = ['blinkLeft','blinkRight','smile','A','I','U','E','O','surprised','shy','angry','sad','wink'];
+const keys = ['blinkLeft','blinkRight','smile','A','I','U','E','O','surprised','shy','angry','sad','wink','laugh','pout'];
 const point = new Vector3();
 const decode = input => execFileSync('python', ['-c', [
   'import io, sys',
@@ -30,6 +30,64 @@ async function read(path) {
   const triangles = meshes.reduce((total, mesh) => total + mesh.geometry.index.count/3, 0);
   const texture = document.images.reduce((total, image) => total + document.bufferViews[image.bufferView].byteLength, 0);
   return { ...gltf, meshes, triangles, texture, bytes: bytes.length };
+}
+
+function verifyInk(geometry) {
+  const {color, _outline: ink, normal, position} = geometry.attributes;
+  assert.equal(ink.count, position.count);
+  assert.equal(color.count, position.count);
+  let widthMax = 0, transferred = 0;
+  for (let slot=0; slot<ink.count; slot++) {
+    const stored = new Vector3().fromBufferAttribute(ink, slot);
+    const width = color.getZ(slot);
+    const east = 2*color.getX(slot)-1, up = 2*color.getY(slot)-1;
+    const front = 1-Math.abs(east)-Math.abs(up);
+    const direction = front >= 0 ? new Vector3(east,up,front) :
+      new Vector3(Math.sign(east)*(1-Math.abs(up)),Math.sign(up)*(1-Math.abs(east)),front);
+    assert(direction.normalize().multiplyScalar(width).distanceTo(stored) < .001, `ink ${slot}`);
+    const lighting = new Vector3().fromBufferAttribute(normal, slot);
+    assert(Math.abs(lighting.length()-1) < .001);
+    if (width > .5 && stored.normalize().distanceTo(lighting) > .04) transferred++;
+    widthMax = Math.max(widthMax, width);
+  }
+  assert(widthMax > .65 && transferred > 100, `proxy and outline ${transferred}`);
+}
+
+function verifyLids(eyes, who) {
+  const {uv,position} = eyes.geometry.attributes;
+  const weights = eyes.morphTargetInfluences;
+  const keys = eyes.morphTargetDictionary;
+  const span = (who === 'her' ? .77*.245 : .75*.225)*.241;
+  const gap = span*(who === 'her' ? .95 : 1.02);
+  const aperture = span*(who === 'her' ? .64 : .49);
+  for (const sign of [1,-1]) {
+    const lid = Array.from({length:position.count}, (_, index) => index).filter(index =>
+      Math.sign(position.getX(index)) === sign && uv.getX(index) < 416/1024);
+    const horizontal = lid.map(index => sign*position.getX(index));
+    assert(Math.abs(2*Math.min(...horizontal)-gap) < .0001);
+    assert(Math.abs(Math.max(...horizontal)-Math.min(...horizontal)-span) < .0001);
+    const center = lid.filter(index => Math.abs(uv.getX(index)*1024-208) < .01);
+    const height = () => {
+      const vertical = center.map(index => eyes.getVertexPosition(index,point).y);
+      return Math.max(...vertical)-Math.min(...vertical);
+    };
+    assert(Math.abs(height()-aperture) < .00001);
+    const blink = sign > 0 ? keys.blinkLeft : keys.blinkRight;
+    const other = sign > 0 ? keys.blinkRight : keys.blinkLeft;
+    weights[other] = 1;
+    assert(Math.abs(height()-aperture) < .00001);
+    weights[other] = 0;
+    for (const amount of [.25,.5,.75,1]) {
+      weights[blink] = amount;
+      assert(Math.abs(height()-((1-amount)*aperture+amount*.00028)) < .00001);
+    }
+    weights[keys.smile] = .58;
+    assert(height() < .0003);
+    weights.fill(0);
+    weights[keys.laugh] = 1;
+    assert(height() < .0003);
+    weights.fill(0);
+  }
 }
 
 function verify(mesh, contract, body) {
@@ -56,10 +114,25 @@ function verify(mesh, contract, body) {
     groups.add(joints[skinIndex.getX(index)].name);
   }
   if (mesh.name === 'Face') {
-    assert.deepEqual(groups, new Set(['neck','head','jaw','leftEye','rightEye']));
+    assert.deepEqual(groups, new Set(['neck','head','jaw']));
     assert.deepEqual(Object.keys(mesh.morphTargetDictionary), keys);
-    const ink = mesh.geometry.attributes._outline;
-    assert(ink && ink.count === position.count && ink.array.some(value => value > .5));
+    verifyInk(mesh.geometry);
+  } else {
+    assert.deepEqual(groups, new Set(['head','leftEye','rightEye']));
+    assert.equal(mesh.name, 'eye_over');
+    assert.equal(mesh.material.name, 'eye_over');
+    assert.deepEqual(Object.keys(mesh.morphTargetDictionary), keys.filter(name => name.length > 1));
+    const glint = mesh.geometry.attributes._glint;
+    assert.equal(glint.count, position.count);
+    const primary = new Set(), secondary = new Set();
+    const uv = mesh.geometry.attributes.uv;
+    for (let slot=0; slot<position.count; slot++) {
+      const atLight = uv.getX(slot) === 452/1024 && uv.getY(slot) === 784/1024;
+      assert.equal(glint.getX(slot), Number(atLight));
+      if (atLight) primary.add(Math.sign(position.getX(slot)));
+      if (uv.getX(slot) === 508/1024 && uv.getY(slot) === 784/1024) secondary.add(Math.sign(position.getX(slot)));
+    }
+    for (const highlights of [primary,secondary]) assert.deepEqual(highlights, new Set([-1, 1]));
   }
   for (const slot of Object.values(mesh.morphTargetDictionary)) {
     mesh.morphTargetInfluences[slot] = 1;
@@ -80,7 +153,22 @@ for (const who of ['her','him']) {
   const bytes = readFileSync(`${root}/${who}/face_sdf.webp`);
   const field = decode(bytes);
   const threshold = column => field[(380*1024+column)*4];
-  assert(threshold(242) > threshold(512) && threshold(512) > threshold(782));
+  assert(threshold(242) > 185 && threshold(512) > 120 && threshold(512) < 145 && threshold(782) < 88);
+  for (const sign of [1,-1]) {
+    let previous = Infinity;
+    for (let step=0; step<=8; step++) {
+      let lit = 0;
+      for (let row=142; row<600; row+=3) {
+        for (let column=75; column<949; column+=3) {
+          const offset = (row*1024+(sign > 0 ? 1023-column : column))*4;
+          assert.equal(field[offset+2], 32);
+          if (field[offset]/255 > step/8) lit++;
+        }
+      }
+      assert(lit < previous && (step !== 8 || lit === 0));
+      previous = lit;
+    }
+  }
   payload += bytes.length;
   maps += bytes.length;
   for (const suffix of ['', '_lod1']) {
@@ -88,16 +176,22 @@ for (const who of ['her','him']) {
     const body = await read(`${source}/${who}${suffix}.glb`);
     assert.equal(model.meshes.length, 2);
     const face = model.scene.getObjectByName('Face');
-    assert.equal(model.scene.getObjectByName('FaceBrows').userData.throughHair, true);
+    const eyes = model.scene.getObjectByName('eye_over');
+    assert.equal(eyes.userData.throughHair, true);
+    assert.equal(eyes.userData.renderOrder, 3);
+    assert.equal(face.userData.lightMap, 'face_sdf.webp');
+    assert.equal(model.parser.json.images.length, 1);
+    assert(Math.abs(eyes.userData.eyeLine - contract.faceGuide.eyeLine - (who === 'her' ? .008835 : .016065)) < 1e-6);
     for (const mesh of model.meshes) verify(mesh, contract, body);
-    const {skinIndex, position} = face.geometry.attributes;
+    verifyLids(eyes, who);
+    const {skinIndex, position} = eyes.geometry.attributes;
     for (const name of ['leftEye','rightEye']) {
       const bone = body.scene.getObjectByName(name);
-      const index = Array.from({length:position.count}, (_, slot) => slot).find(slot => face.skeleton.bones[skinIndex.getX(slot)] === bone);
-      const start = face.getVertexPosition(index, new Vector3());
+      const index = Array.from({length:position.count}, (_, slot) => slot).find(slot => eyes.skeleton.bones[skinIndex.getX(slot)] === bone);
+      const start = eyes.getVertexPosition(index, new Vector3());
       bone.rotation.y = .1;
       body.scene.updateMatrixWorld(true);
-      assert(face.getVertexPosition(index, point).distanceTo(start) > .0005);
+      assert(eyes.getVertexPosition(index, point).distanceTo(start) > .0005);
       bone.rotation.y = 0;
       body.scene.updateMatrixWorld(true);
     }
@@ -108,13 +202,16 @@ for (const who of ['her','him']) {
       body.scene.updateMatrixWorld(true);
       const head = body.scene.getObjectByName('head');
       const center = head.getWorldPosition(new Vector3());
-      for (let index=0; index<position.count; index++) {
-        assert(face.getVertexPosition(index, point).distanceTo(center) < .27, clip.name);
+      for (const mesh of model.meshes) {
+        for (let index=0; index<mesh.geometry.attributes.position.count; index++) {
+          assert(mesh.getVertexPosition(index, point).distanceTo(center) < .27, clip.name);
+        }
       }
       mixer.stopAllAction();
     }
     assert(body.animations.length >= 17);
     const total = model.triangles + body.triangles;
+    assert(model.triangles <= (suffix ? 2016 : who === 'her' ? 4864 : 4728));
     assert(total <= (suffix ? 12000 : 30000));
     console.log(`${who}${suffix}: ${model.bytes} B, ${model.meshes.length} draws, ${model.triangles} + ${body.triangles} = ${total} tris, ${face.skeleton.bones.length} joints, ${keys.length} keys, ${body.animations.length} clips`);
     payload += model.bytes;

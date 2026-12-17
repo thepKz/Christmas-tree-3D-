@@ -160,6 +160,9 @@ test('hidden walk HUD blocks interaction; camera clears wreath, particles and be
   const {camera} = ctx;
   const lead = new THREE.Group();
   lead.name = 'her';
+  const dormant = new THREE.Group();
+  dormant.visible = false;
+  scene.add(dormant);
   scene.getObjectByName('character').add(lead);
   const active = scene.onBeforeRender;
   aim(entries[0],1.35);
@@ -171,11 +174,11 @@ test('hidden walk HUD blocks interaction; camera clears wreath, particles and be
   await settle();
   assert.equal(camera.fov,60);
   function render(distance,height) {
-    lead.visible = group.visible = true;
+    lead.visible = group.visible = dormant.visible = true;
     camera.position.copy(position).add(new THREE.Vector3(0,height,distance));
     camera.lookAt(position.clone().add(new THREE.Vector3(0,1.09,0)));
     scene.onBeforeRender(ctx.renderer,scene,camera,null);
-    assert.ok(!group.visible);
+    assert.ok(!group.visible && !dormant.visible);
   }
   render(1.29,1.34);
   assert.equal(camera.position.z,position.z);
@@ -187,34 +190,70 @@ test('hidden walk HUD blocks interaction; camera clears wreath, particles and be
   render(2.5,3.6);
   assert.ok(camera.position.y<=position.y+2.281);
   ctx.bus.dispatchEvent(new CustomEvent('mode:change',{detail:{mode:'story'}}));
-  assert.ok(group.visible && camera.fov===43);
+  assert.ok(group.visible && !dormant.visible && camera.fov===43);
   controls.dispose();
   assert.notEqual(scene.onBeforeRender,active);
 });
 
-test('only obstructing trees and powder move, and dispose restores both',async run => {
+test('door, street and pond clearances and the centre ice are reversible',async run => {
   const {scene,entries,controls} = fixture(run);
-  const fir = new THREE.InstancedMesh(new THREE.BoxGeometry(),new THREE.MeshBasicMaterial(),2);
+  const fir = new THREE.InstancedMesh(new THREE.BoxGeometry(),new THREE.MeshBasicMaterial(),4);
   fir.name = 'Fir: needles';
   const first = new THREE.Matrix4().setPosition(entries[0].point);
   fir.setMatrixAt(0,first);
   fir.setMatrixAt(1,new THREE.Matrix4());
+  fir.setMatrixAt(2,new THREE.Matrix4().setPosition(30,1,-11));
+  fir.setMatrixAt(3,new THREE.Matrix4().setPosition(0,.4,23));
   const original = fir.instanceMatrix.array.slice();
   const snow = new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial());
   snow.material.name = 'Windblown powder';
-  const surface = new THREE.Float32BufferAttribute([...entries[0].point.toArray(),0,.3,0],3);
+  const surface = new THREE.Float32BufferAttribute([...entries[0].point.toArray(),0,.3,0,30,.8,-11,0,.4,23],3);
   snow.geometry.setAttribute('position',surface);
   const heights = surface.array.slice();
   scene.add(fir,snow);
   const restore = clearApproaches(scene,entries);
   assert.notEqual(fir.instanceMatrix.array[12],original[12]);
-  assert.deepEqual(fir.instanceMatrix.array.slice(16),original.slice(16));
+  assert.deepEqual(fir.instanceMatrix.array.slice(16,32),original.slice(16,32));
+  for (const index of [2,3]) {
+    const frame = new THREE.Matrix4();
+    fir.getMatrixAt(index,frame);
+    assert.ok(Math.hypot(frame.elements[12],frame.elements[14])>70);
+    assert.ok(surface.getY(index)<0);
+  }
   assert.ok(surface.getY(0)<0);
   assert.equal(surface.getY(1),heights[4]);
   restore();
   assert.deepEqual(fir.instanceMatrix.array,original);
   assert.deepEqual(surface.array,heights);
   controls.dispose();
+});
+
+test('reuse the clearing cabin and chimney without duplicating its GLB or covering the northern road',async run=>{
+  const {createVillage} = await import('./index.ts');
+  const {ctx,controls,requests} = fixture(run);
+  controls.dispose();
+  const timer = globalThis.setTimeout;
+  run.mock.method(globalThis,'setTimeout',(callback,delay)=>timer(callback,delay).unref());
+  const snow = new THREE.Mesh(new THREE.BufferGeometry(),new THREE.ShaderMaterial({
+    name:'Windblown powder',uniforms:{lodge:{value:new THREE.Vector2(1.8,-21)}}
+  }));
+  snow.geometry.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0,1,0,1,-1,0,1,1,.8,21],3));
+  snow.geometry.setIndex([0,1,2,1,3,2]);
+  const clearing = new THREE.Group(), cabin = new THREE.Group(), plume = new THREE.Mesh();
+  cabin.position.set(1.8,0,-21);
+  plume.position.set(1.8,5,-19);
+  plume.material.name = 'Woodsmoke';
+  clearing.add(snow,cabin,plume);
+  ctx.scene.add(clearing);
+  const village = await createVillage({...ctx,player:null,world:new World()});
+  assert.ok(!requests.some(url=>url.endsWith('cabin.glb')));
+  assert.equal(snow.geometry.drawRange.count,3);
+  assert.ok(cabin.position.distanceTo(new THREE.Vector3(-58,0,0))<.001);
+  assert.ok(plume.position.distanceTo(new THREE.Vector3(-56,5,0))<.001);
+  village.dispose();
+  assert.equal(snow.geometry.drawRange.count,Infinity);
+  assert.deepEqual(cabin.position.toArray(),[1.8,0,-21]);
+  assert.deepEqual(plume.position.toArray(),[1.8,5,-19]);
 });
 
 test('return to story during load cannot re-enter; a failed snapshot leaves a safe landing',async run => {
@@ -267,6 +306,58 @@ test('667x375: keep the ring in Blender geometry on phones and refresh when look
     village.update(.017,.017);
     assert.notDeepEqual(visible().map(mesh=>mesh.name),houses.map(mesh=>mesh.name));
     village.dispose();
+  }
+});
+
+for (const real of [true,false]) test(`village budgets, ${real ? 'Blender' : 'fallback'}`,{
+  skip:real && !existsSync(folder+'/houses.glb'),
+},async run => {
+  const {createVillage} = await import('./index.ts');
+  const {ctx,controls} = fixture(run,1,real);
+  controls.dispose();
+  const timer = globalThis.setTimeout;
+  run.mock.method(globalThis,'setTimeout',(callback,delay)=>timer(callback,delay).unref());
+  for (const tier of [0,1,2]) {
+    const world = new World(), camera = new THREE.PerspectiveCamera(60,844/390,.05,400);
+    const ground = world.groundHeight;
+    const village = await createVillage({...ctx,camera,quality:{tier},world,player:null});
+    const meshes = village.object.children;
+    const wires = village.object.getObjectByName('garlands/stars');
+    assert.ok(wires.material.uniforms.silk.value && wires.material.uniforms.fir.value);
+    assert.ok(wires.geometry.attributes.uv.array.every(Number.isFinite));
+    assert.equal(world.colliders.filter(item=>item.tag==='wall').length,72);
+    assert.equal(world.colliders.filter(item=>item.tag==='tree').length,1);
+    for (const {kind,center} of layout(tier)) {
+      assert.ok(world.colliders.some(item=>item.tag===kind && (item.kind==='circle'
+        ? Math.hypot(center.x-item.x,center.z-item.z)<item.r
+        : center.x>=item.minX-.001 && center.x<=item.maxX+.001 && center.z>=item.minZ-.001 && center.z<=item.maxZ+.001)),kind);
+    }
+    let poses=0, maxCalls=0, maxTriangles=0;
+    for (let east=-70; east<=70; east+=5) for (let south=-70; south<=70; south+=5) {
+      if (Math.hypot(east,south)>70) continue;
+      camera.position.set(east,2.2,south);
+      for (let heading=0; heading<8; heading++) {
+        camera.rotation.y=heading*Math.PI/4;
+        village.update(.016,poses*.016);
+        let calls=0, triangles=0;
+        for (const mesh of meshes) {
+          if (!mesh.visible) continue;
+          const count = mesh.isInstancedMesh ? mesh.count : 1;
+          assert.ok(count>0);
+          calls++;
+          triangles += (mesh.geometry.index?.count ?? mesh.geometry.attributes.position.count)/3*count;
+          if (mesh.name.startsWith('house_')) assert.equal(mesh.name.includes('/glb'),real);
+        }
+        maxCalls = Math.max(maxCalls,calls);
+        maxTriangles = Math.max(maxTriangles,triangles);
+        poses++;
+      }
+    }
+    console.log(`${real?'GLB':'fallback'} tier=${tier} poses=${poses} calls=${maxCalls} triangles=${maxTriangles} colliders=${world.colliders.length}`);
+    assert.ok(maxCalls<=40 && maxTriangles<=[114000,200000,450000][tier]);
+    village.dispose();
+    assert.equal(world.colliders.length,0);
+    assert.equal(world.groundHeight,ground);
   }
 });
 

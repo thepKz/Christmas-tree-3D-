@@ -5,7 +5,8 @@ const version = release?.id || new URL(self.location.href).searchParams.get('bui
 const name = prefix + version;
 const absolute = path => new URL(path, scope).href;
 const index = absolute('index.html');
-const resource = /^(assets|models|textures|sound|characters|gift)\//;
+const resource = /^(?:(assets|models|textures|sound|characters|gift|icons|ui)\/|manifest\.webmanifest$)/;
+const saveData = () => self.navigator?.connection?.saveData === true;
 
 function relative(url) {
   if (url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)) return null;
@@ -14,6 +15,8 @@ function relative(url) {
 
 async function store(cache, key, response) {
   if (response.status !== 200 || response.redirected || response.type === 'opaque') return;
+  if (key !== index && (/no-store/i.test(response.headers.get('Cache-Control')) ||
+      response.headers.get('Content-Type')?.includes('text/html'))) return;
   try { await cache.put(key, response.clone()); } catch {}
 }
 
@@ -26,7 +29,7 @@ async function precache() {
   if (!paths.length) throw new Error('assets');
   await cache.addAll([...new Set(paths)].map(url => new Request(url, { signal: AbortSignal.timeout(30000) })));
   await cache.put(index, page);
-  if (release) await warm(release.paths);
+  if (release && !saveData()) await warm(release.paths);
 }
 
 let warming;
@@ -41,7 +44,9 @@ async function warm(paths) {
       if (!resource.test(relative(url) ?? '')) continue;
       try {
         if (await cache.match(url.href)) continue;
-        const response = await fetch(url.href, { cache: 'no-cache', signal: AbortSignal.timeout(30000) });
+        const response = await fetch(url.href, {
+          cache: path.startsWith('assets/') ? 'default' : 'no-cache', signal: AbortSignal.timeout(30000),
+        });
         await store(cache, url.href, response);
       } catch {}
     }
@@ -58,7 +63,7 @@ self.addEventListener('activate', event => {
   })());
 });
 self.addEventListener('message', event => {
-  if (event.data?.type !== 'warm' || !Array.isArray(event.data.paths)) return;
+  if (event.data?.type !== 'warm' || !Array.isArray(event.data.paths) || saveData()) return;
   warming ??= warm(release?.paths ?? event.data.paths).finally(() => { warming = undefined; });
   event.waitUntil(warming);
 });
@@ -79,7 +84,8 @@ async function slice(response, range) {
   return new Response(body.slice(start, end + 1), { status: 206, headers });
 }
 
-async function respond(request, page, fresh) {
+async function respond(event, page, fresh) {
+  const { request } = event;
   const cache = await caches.open(name).catch(() => null);
   const key = page ? index : request.url;
   const range = request.headers.get('Range');
@@ -91,7 +97,7 @@ async function respond(request, page, fresh) {
     const response = await fetch(request, fresh ? { signal: AbortSignal.timeout(4500) } : undefined);
     if (response.status < 500) {
       if (cache && !range && (!page || response.headers.get('Content-Type')?.includes('text/html'))) {
-        await store(cache, key, response);
+        event.waitUntil(store(cache, key, response));
       }
       return response;
     }
@@ -107,5 +113,5 @@ self.addEventListener('fetch', event => {
   if (path === null || path === 'ws' || path.startsWith('ws/')) return;
   const page = path === '' || path === 'index.html';
   if (!page && !resource.test(path)) return;
-  event.respondWith(respond(request, page, page || path.startsWith('gift/')));
+  event.respondWith(respond(event, page, page || /^(gift\/|icons\/|ui\/|manifest\.webmanifest$)/.test(path)));
 });
