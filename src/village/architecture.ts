@@ -150,12 +150,14 @@ export function buildings(ctx: Ctx, group: THREE.Group, sites: Site[], maps: Pai
       entries.push({site,full,proxy,reach,bounds,distance:0});
     }
   }
+  let lastBudget = -1;
   const last = new THREE.Vector3(Infinity,0,0);
   const projection = new THREE.Matrix4(), previous = new THREE.Matrix4();
   const frustum = new THREE.Frustum(), orientation = new THREE.Quaternion();
   function refresh(available: number, camera = ctx.camera) {
     const eye = camera.position;
-    if (last.distanceToSquared(eye) < .16 && Math.abs(camera.quaternion.dot(orientation))>.99995 && previous.equals(camera.projectionMatrix)) return;
+    if (lastBudget===available && last.distanceToSquared(eye)<.16 && Math.abs(camera.quaternion.dot(orientation))>.99995 && previous.equals(camera.projectionMatrix)) return;
+    lastBudget = available;
     last.copy(eye);
     orientation.copy(camera.quaternion);
     previous.copy(camera.projectionMatrix);
