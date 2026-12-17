@@ -30,7 +30,7 @@ const base = import.meta.env.BASE_URL;
 
 const FALLBACK_CONFIG: GiftConfig = {
   herName: 'Em', fromName: 'Anh', initials: 'A ♥ E', letter: ['Giáng sinh này, anh muốn ở cạnh em.'],
-  finale: 'Giáng sinh an lành, em yêu', memories: [],
+  finale: 'Giáng sinh an lành, Công Túa', memories: [],
 };
 
 /** config.json with 3 retries (flaky mobile networks), then a built-in fallback so the gift always opens. */
