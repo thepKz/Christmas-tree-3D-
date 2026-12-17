@@ -1,6 +1,8 @@
+@import './walk-hud.css';
+
 :root {
   --winter-crests: url('/ui/crests.webp');
-  --winter-signs: url('/ui/signs.webp');
+  --winter-signs: url('./hud-masks.webp?inline');
   --winter-rime: url('/ui/rime.webp');
   --winter-garnet: url('/ui/garnet.webp');
   --winter-notice: url('/ui/notice.webp');
@@ -26,7 +28,6 @@
 @media (-webkit-min-device-pixel-ratio: 1.5), (min-resolution: 1.5dppx) {
   :root {
     --winter-crests: url('/ui/crests@2x.webp');
-    --winter-signs: url('/ui/signs@2x.webp');
     --winter-rime: url('/ui/rime@2x.webp');
     --winter-garnet: url('/ui/garnet@2x.webp');
     --winter-notice: url('/ui/notice@2x.webp');
