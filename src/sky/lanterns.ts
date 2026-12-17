@@ -20,10 +20,9 @@ function paperLamp(sides: number) {
       }
     });
   }
-  lathe([[0, .206], [.052, .245], [.21, .293], [.56, .32], [.72, .312], [.79, .292],
-    [.835, .24], [.86, .146], [.867, .006]], 0);
-  lathe([[.018, .191], [-.009, .192], [-.016, .211], [.014, .217], [.02, .202]], 1);
-  lathe([[-.068, 0], [-.043, .057], [.025, .063], [.044, .036, .013], [.161, 0, -.018]], 2, 8);
+  lathe([[0, .206], [.21, .293], [.56, .32], [.79, .292], [.867, .006]], 0);
+  lathe([[-.016, .211], [.02, .202]], 1);
+  lathe([[-.068, 0], [.025, .063], [.161, 0, -.018]], 2, 4);
   for (let arm = 0; arm < 4; arm++) {
     const angle = arm * Math.PI / 2;
     const index = positions.length / 3;
@@ -108,7 +107,7 @@ export function lanterns(layers: Layers, passage: ReturnType<typeof moonFlight>[
       tint.g *= 1. + pulse * .48;
   `;
 
-  layers.add('Đèn trời', instances(count, paperLamp([10, 14, 20][layers.tier])), -.75, {
+  layers.add('Đèn trời', instances(count, paperLamp([6, 8, 12][layers.tier])), -.75, {
     uniforms: { ...uniforms, ...layers.texture('mulberry') },
     blending: THREE.NormalBlending,
     vertexShader: `

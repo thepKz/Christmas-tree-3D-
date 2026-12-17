@@ -153,14 +153,15 @@ export function grow(tier: Tier, memories: number) {
     const lift = reach * (random() * 0.62 - 0.22 + along * 0.25);
     const end = fit(start.clone().add(new Vector3(Math.cos(heading) * reach, lift, Math.sin(heading) * reach)));
     const twig = [start];
-    for (let step = 1; step <= tier; step++) {
-      const fraction = step / (tier + 1);
+    const joints = tier === 2 ? 1 : 0;
+    for (let step = 1; step <= joints; step++) {
+      const fraction = step / (joints + 1);
       const joint = start.clone().lerp(end, fraction);
       joint.y -= reach * 0.115 * Math.sin(Math.PI * fraction);
       twig.push(fit(joint));
     }
     twig.push(end);
-    sweep(wood, twig, tier === 2 ? 4 : 3, 0.005 + reach * 0.006, 'limb');
+    if (tier === 2 || reach > .31) sweep(wood, twig, 3, 0.005 + reach * 0.006, 'limb');
     const roll = side * (random() * 1.48 - 0.8);
     sprig(start, end, roll);
     const cross = sample(twig, 0.27 + 0.37 * random());
@@ -200,7 +201,7 @@ export function grow(tier: Tier, memories: number) {
         path.push(fit(joint));
       }
       path.push(end);
-      sweep(wood, path, [4, 5, 6][tier], 0.007 + reach * 0.012, 'limb');
+      sweep(wood, path, [3, 3, 6][tier], 0.007 + reach * 0.012, 'limb');
       const forks = 2 * Math.round(6 - 4 * level);
       for (let fork = 0; fork < forks; fork++) growFork(path, angle, Math.min(0.59, 0.082 + reach * 0.41), fork, forks);
       for (let section = tier < 2 ? 1 : 0; section < 4; section++) {

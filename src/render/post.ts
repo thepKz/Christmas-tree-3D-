@@ -4,6 +4,7 @@ import {
   RenderPass, SMAAEffect, ToneMappingEffect, ToneMappingMode,
 } from 'postprocessing';
 import type { Ctx, Tier } from '../types';
+import { facadeBatches } from './facades';
 
 export interface Post { render(dt: number): void; setSize(w: number, h: number): void; }
 
@@ -106,12 +107,12 @@ export function createPost(ctx: Ctx): Post {
   const bloom = new BloomEffect({
     blendFunction: BlendFunction.ADD, mipmapBlur: true,
     luminanceThreshold: legacy ? 1.0 : 0.68, luminanceSmoothing: 0.42,
-    levels: [3, 4, 6][quality.tier],
+    levels: [2, 2, 4][quality.tier],
     radius: (legacy ? [0.62, 0.68, 0.74] : [0.72, 0.78, 0.81])[quality.tier],
     intensity: (legacy ? [0.52, 0.56, 0.44] : [0.94, 1.05, 1.12])[quality.tier],
   });
   const extraction = bloom.luminancePass.resolution;
-  extraction.scale = desktop ? 1 : 0.5;
+  extraction.scale = desktop ? .75 : .375;
   const tone = new ToneMappingEffect({ mode: ToneMappingMode.AGX });
   const finish = new FilmPrint(ctx, desktop, legacy);
   const lens = legacy ? [bloom, tone] : [bloom, diffraction(bloom, quality.tier), tone];
@@ -123,8 +124,13 @@ export function createPost(ctx: Ctx): Post {
   }
   const sizeBlur = () => bloom.mipmapBlurPass.setSize(extraction.width, extraction.height);
   sizeBlur();
+  let batches: ReturnType<typeof facadeBatches> | undefined;
   return {
-    render: (dt) => composer.render(dt),
+    render(dt) {
+      batches ??= renderer.extensions.has('WEBGL_multi_draw') ? facadeBatches(scene) : [];
+      for (const sync of batches) sync();
+      composer.render(dt);
+    },
     setSize(width, height) {
       composer.setSize(width, height, false);
       sizeBlur();

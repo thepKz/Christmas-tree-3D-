@@ -24,7 +24,9 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
   const group = new THREE.Group();
   const fabric = cascades(tier);
   const slots = layout(count, fabric.centers, ctx.config.memories.length);
-  const hooks: THREE.Matrix4[] = [], pieces: THREE.BufferGeometry[] = [];
+  const pieces: THREE.BufferGeometry[] = [], blown: THREE.BufferGeometry[] = [];
+  const poses = new Float32Array(count * 16);
+  const hooks = new THREE.DataTexture(poses, 4, count, THREE.RGBAFormat, THREE.FloatType);
   const materials = await finishes(ctx, hooks);
   const satin = new THREE.Mesh(fabric.geometry, materials.satin);
   satin.name = 'satin';
@@ -45,56 +47,47 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
   group.add(halo);
 
   const order = slots.map((_, index) => sequence[(index * 7 + Math.floor(index / sequence.length)) % sequence.length]);
-  const meshes: THREE.InstancedMesh[] = [];
-  function batch(name: string, geometry: THREE.BufferGeometry, material: THREE.Material, amount: number) {
-    const mesh = new THREE.InstancedMesh(geometry, material, amount);
-    mesh.name = name;
-    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    meshes.push(mesh);
-    group.add(mesh);
-    return mesh;
-  }
-  const caps = batch('hanger', hanger(tier), materials.gold, count);
+  const caps = new THREE.InstancedMesh(hanger(tier), materials.gold, count);
+  caps.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  caps.name = 'hanger';
+  group.add(caps);
   function body(name: typeof sequence[number], geometry: THREE.BufferGeometry,
-    material: THREE.Material | [metal: number, roughness: number, glow: number]) {
+    coat?: [metal: number, roughness: number, finish: number]) {
     geometry.translate(0, -6.34, 0);
     geometry.computeBoundingBox();
     const size = geometry.boundingBox!.getSize(new THREE.Vector3()).multiplyScalar(0.675);
     size.x = Math.max(size.x, 8);
     size.z = Math.max(size.z, 7);
     const center = geometry.boundingBox!.getCenter(new THREE.Vector3());
-    const amount = order.filter(item => item === name).length;
-    if (material === materials.glass) {
-      const band = new THREE.InstancedBufferAttribute(new Float32Array(amount * 2), 2);
-      for (let index = 0; index < amount; index++) {
-        const vintage = name === 'round' && index % 11 === 4;
-        const motif = vintage ? 3 : (index + 1) % 3;
-        const glowing = index % 4 === 1;
-        band.setXY(index, motif + (glowing ? 4 : 0), name === 'drop' ? 0.65 : name === 'onion' ? 0.37 : 0.5);
+    let instance = 0;
+    order.forEach((kind, index) => {
+      if (kind !== name) return;
+      const piece = geometry.clone();
+      const vertices = piece.attributes.position.count;
+      const mount = new THREE.BufferAttribute(new Float32Array(vertices * 4), 4);
+      const motif = name === 'round' && instance % 11 === 4 ? 3 : (instance + 1) % 3;
+      const band = motif + (instance % 4 === 1 ? 4 : 0);
+      const offset = name === 'drop' ? .65 : name === 'onion' ? .37 : .5;
+      const tint = new THREE.Color(colors[(instance * 3 + index + 1) % colors.length]);
+      const color = piece.attributes.color;
+      for (let vertex = 0; vertex < vertices; vertex++) {
+        if (coat) mount.setXYZW(vertex, index, ...coat);
+        else {
+          mount.setXYZW(vertex, index, band, offset, 0);
+          color.setXYZ(vertex, color.getX(vertex)*tint.r, color.getY(vertex)*tint.g, color.getZ(vertex)*tint.b);
+        }
       }
-      geometry.setAttribute('finishBand', band);
-    }
-    const firstHook = hooks.length;
-    if (Array.isArray(material)) {
-      const [metal, roughness, glow] = material;
-      for (let instance = 0; instance < amount; instance++) {
-        const piece = geometry.clone();
-        const count = piece.getAttribute('position').count;
-        const mount = new THREE.Float32BufferAttribute(new Float32Array(count * 4), 4);
-        for (let vertex = 0; vertex < count; vertex++) mount.setXYZW(vertex, hooks.length, metal, roughness, glow);
-        piece.setAttribute('mount', mount);
-        pieces.push(piece);
-        hooks.push(new THREE.Matrix4());
-      }
-    }
-    const mesh = Array.isArray(material) ? null : batch(name, geometry, material, amount);
-    return { name, mesh, size, center, firstHook, next: 0 };
+      piece.setAttribute('mount', mount);
+      (coat ? pieces : blown).push(piece);
+      instance++;
+    });
+    return { name, size, center, next: 0 };
   }
   const shapesByName = {
-    round: body('round', bauble('round', tier), materials.glass),
-    drop: body('drop', bauble('drop', tier), materials.glass),
-    onion: body('onion', bauble('onion', tier), materials.glass),
-    fluted: body('fluted', bauble('fluted', tier), materials.glass),
+    round: body('round', bauble('round', tier)),
+    drop: body('drop', bauble('drop', tier)),
+    onion: body('onion', bauble('onion', tier)),
+    fluted: body('fluted', bauble('fluted', tier)),
     icicle: body('icicle', icicle(tier), [0.63, 0.115, 1]),
     pinecone: body('pinecone', pinecone(tier), [0.18, 0.71, 0]),
     bird: body('bird', bird(tier), [0.39, 0.18, 1]),
@@ -103,11 +96,15 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
     snowflake: body('snowflake', snowflake(tier), [0.54, 0.16, 2]),
     parcel: body('parcel', parcel(tier), [0.23, 0.39, 0]),
     lantern: body('lantern', lantern(tier), [0.08, 0.56, -1]),
-    candy: body('candy', candy(tier), materials.mint),
-    bell: body('bell', bell(tier), materials.bell),
-    heart: body('heart', heart(tier), materials.felt),
-    bow: body('bow', bow(tier), materials.velvet),
+    candy: body('candy', candy(tier), [0, .26, 3]),
+    bell: body('bell', bell(tier), [1, .21, 4]),
+    heart: body('heart', heart(tier), [0, .84, 5]),
+    bow: body('bow', bow(tier), [0, .89, 6]),
   };
+  const glass = new THREE.Mesh(mergeGeometries(blown), materials.glass);
+  glass.name = 'mercury';
+  glass.frustumCulled = false;
+  group.add(glass);
   const keepsakes = new THREE.Mesh(mergeGeometries(pieces), materials.keepsakes);
   keepsakes.name = 'keepsakes';
   keepsakes.frustumCulled = false;
@@ -120,14 +117,11 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
   const chimes = slots.map(({ pivot, yaw, scale, normal }, index) => {
     const shape = shapesByName[order[index]];
     const instance = shape.next++;
-    if (shape.mesh?.material === materials.glass) {
-      shape.mesh.setColorAt(instance, new THREE.Color(colors[(instance * 3 + index + 1) % colors.length]));
-    }
     const target = new THREE.Mesh(proxy, invisible);
     target.name = `${shape.name}-${instance}`;
     target.scale.copy(shape.size).multiplyScalar(scale * 0.01);
     targets.add(target);
-    return { shape, instance, target, pivot, normal, yaw, scale, pitch: pitches[index % 5],
+    return { shape, target, pivot, normal, yaw, scale, pitch: pitches[index % 5],
       phase: yaw * 3.7, strike: -10, amplitude: 0 };
   });
   const unlisten = listen(ctx, chimes);
@@ -135,7 +129,7 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
   function update() {
     const now = uTime.value;
     for (let index = 0; index < chimes.length; index++) {
-      const { pivot, yaw, scale, phase, strike, amplitude, shape, instance, target } = chimes[index];
+      const { pivot, yaw, scale, phase, strike, amplitude, shape, target } = chimes[index];
       const elapsed = now - strike;
       const tap = elapsed < 3 ? amplitude * Math.exp(-3 * elapsed) * Math.sin(9 * elapsed) : 0;
       const breeze = uWind.value * 0.072 * Math.sin(now * (1.32 + 0.2 * scale) + phase);
@@ -144,22 +138,22 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
       mount.rotation.set(0, yaw, breeze + tap, 'YXZ');
       mount.updateMatrix();
       caps.setMatrixAt(index, mount.matrix);
-      if (shape.mesh) shape.mesh.setMatrixAt(instance, mount.matrix);
-      else hooks[shape.firstHook + instance].copy(mount.matrix);
+      mount.matrix.toArray(poses, index * 16);
       target.position.copy(shape.center).applyMatrix4(mount.matrix);
       target.quaternion.copy(mount.quaternion);
     }
-    for (const mesh of meshes) mesh.instanceMatrix.needsUpdate = true;
+    caps.instanceMatrix.needsUpdate = true;
+    hooks.needsUpdate = true;
   }
   update();
   return {
     name: 'ornaments', object: group, update,
     dispose() {
       unlisten();
-      for (const mesh of meshes) {
-        mesh.geometry.dispose();
-        mesh.dispose();
-      }
+      caps.geometry.dispose();
+      caps.dispose();
+      glass.geometry.dispose();
+      hooks.dispose();
       proxy.dispose();
       invisible.dispose();
       fabric.geometry.dispose();

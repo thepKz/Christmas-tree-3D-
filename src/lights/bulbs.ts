@@ -117,18 +117,20 @@ export function bulbMaterial(ctx: Ctx, motion: LightUniforms, glass: THREE.Textu
   });
 }
 
-export function haloMaterial(ctx: Ctx, motion: LightUniforms, glint: THREE.Texture | null) {
+export function haloMaterial(ctx: Ctx, motion: LightUniforms, glint: THREE.Texture | null, diameter: number) {
   return new THREE.ShaderMaterial({
-    uniforms: { ...ctx.uniforms, ...motion, glint: { value: glint } },
+    uniforms: { ...ctx.uniforms, ...motion, glint: { value: glint }, impostor: { value: 1 } },
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: ignition + `
       varying vec2 vUv;
+      varying vec3 vAxis;
       void main() {
         mat4 frame = modelViewMatrix * instanceMatrix;
         float size = length(frame[0].xyz);
         bool seed = size < ${0.0008 * TREE_SCALE};
         vec4 center = frame * vec4(0.0, seed ? 20.0 : 28.0, 0.0, 1.0);
         center.xyz += vec3(position.xy, 11.0) * size;
+        vAxis = vec3(frame[1].xy / size, seed ? .74 : 1.);
         vUv = uv;
         vPower = radiance() * (seed ? 0.66 : 1.0);
         gl_Position = projectionMatrix * center;
@@ -136,6 +138,8 @@ export function haloMaterial(ctx: Ctx, motion: LightUniforms, glint: THREE.Textu
     `,
     fragmentShader: `
       uniform sampler2D glint;
+      uniform float impostor;
+      varying vec3 vAxis;
       varying vec2 vUv;
       varying vec3 vPower;
       void main() {
@@ -143,7 +147,13 @@ export function haloMaterial(ctx: Ctx, motion: LightUniforms, glint: THREE.Textu
         float radiusSq = dot(lens, lens);
         float halo = 0.061 * exp2(-6.5 * radiusSq) + 0.14 * exp2(-55.0 * radiusSq) + 0.8 * texture2D(glint, vUv).r;
         float gain = mix(0.008, 0.125, smoothstep(0.002, 0.017, fwidth(vUv.x)));
-        gl_FragColor = vec4(vPower * halo * gain * (1.0 - smoothstep(0.64, 1.0, radiusSq)), 1.0);
+        vec2 offset = lens * ${diameter / 2}.0;
+        float along = clamp(dot(offset, vAxis.xy) / max(.001, dot(vAxis.xy, vAxis.xy)), -6., 7.);
+        float width = 10. * vAxis.z;
+        float filterSize = max(width, .55 * fwidth(offset.x));
+        float radius = length(offset - vAxis.xy * along) / filterSize;
+        float core = .8 * impostor * pow(width / filterSize, 2.) * (1. - smoothstep(.22, 1.22, radius));
+        gl_FragColor = vec4(vPower * (core + halo * gain * (1.0 - smoothstep(0.64, 1.0, radiusSq))), 1.0);
       }
     `,
   });

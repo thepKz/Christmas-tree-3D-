@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { loadGLB } from '../core/gltf';
+import { enamel } from '../render/enamel';
 import { BASE_RADIUS, TRUNK_HEIGHT } from '../tree/profile';
 import type { Ctx, SceneModule } from '../types';
 import { disposeWorld, landscape } from './assets';
@@ -89,10 +90,22 @@ export async function createEnvironment(ctx: Ctx): Promise<SceneModule> {
   const sites = pineSites(ctx.quality.tier, house.position);
   const { reflection, direction } = sky(ctx, group, maps);
   const plume = smoke(ctx, maps, chimneyOutlet(house));
+  for (const root of [gifts, cabin]) {
+    const parts: THREE.Mesh[] = [];
+    root.traverseVisible(child => {
+      if (child instanceof THREE.Mesh && child.geometry.index && child.material instanceof THREE.MeshStandardMaterial)
+        parts.push(child);
+    });
+    if (parts.length > 1 && parts.every(part => part.parent === parts[0].parent)) {
+      const packed = enamel(parts);
+      packed.frustumCulled = true;
+      parts[0].parent!.add(packed);
+    }
+  }
   plume.scale.setScalar(THREE.MathUtils.lerp(.74, 1, framing));
   group.add(house, presents, plume, mist(ctx, maps, direction),
     snowfield(ctx, maps, sites, house, shadow));
-  await forest(ctx, group, sites, pine?.scene);
+  const updateForest = await forest(ctx, group, sites, pine?.scene);
 
   const { scene } = ctx;
   const previous = { fog: scene.fog, environment: scene.environment, intensity: scene.environmentIntensity, map: ctx.envMap };
@@ -101,7 +114,7 @@ export async function createEnvironment(ctx: Ctx): Promise<SceneModule> {
   ctx.envMap = scene.environment = reflection.texture;
   scene.environmentIntensity = .59;
   return {
-    name: 'environment', object: group,
+    name: 'environment', object: group, update: updateForest,
     dispose() {
       if (scene.fog === fog) scene.fog = previous.fog;
       if (ctx.envMap === reflection.texture) ctx.envMap = previous.map;

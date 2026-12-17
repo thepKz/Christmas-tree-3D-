@@ -3,6 +3,7 @@ import type { BusEvents, Ctx, SceneModule } from '../types';
 import { MEMORY_SCALE, memorySlots, TREE_SCALE } from '../tree/profile';
 import { createLightbox } from './lightbox';
 import { makePrints } from './prints';
+import { printBatches } from './batches';
 import { createSparkle } from './sparkle';
 import './memories.css';
 
@@ -30,6 +31,7 @@ export async function createMemories(ctx: Ctx): Promise<SceneModule> {
     return { frame, anchor, hook, yaw, pitch, roll, phase: slot.angle, tiltX: 0, tiltY: 0 };
   });
 
+  const batches = printBatches(group, prints.frames);
   const sparkle = createSparkle(ctx, prints);
   group.add(sparkle.sprite);
   const controller = new AbortController();
@@ -142,6 +144,7 @@ export async function createMemories(ctx: Ctx): Promise<SceneModule> {
         );
         frame.position.copy(anchor).sub(offset.copy(hook).applyQuaternion(frame.quaternion));
       });
+      batches.update(viewer.active >= 0);
       sparkle.update(dt, enabled && viewer.active < 0, reduced.matches, hover);
     },
     dispose() {
@@ -156,6 +159,7 @@ export async function createMemories(ctx: Ctx): Promise<SceneModule> {
       group.clear();
       sparkle.sprite.material.map?.dispose();
       sparkle.sprite.material.dispose();
+      batches.dispose();
       prints.dispose();
     },
   };

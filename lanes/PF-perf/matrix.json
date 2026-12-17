@@ -1,0 +1,531 @@
+{
+  "t0-667": {
+    "before": {
+      "chromium": "158.0.8127.18",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "completed": true,
+      "explore": {
+        "fps": 53.4,
+        "p50": 10.3,
+        "p95": 49.8,
+        "worst": 285.6,
+        "hitches50ms": 22,
+        "calls": 108,
+        "triangles": 331291,
+        "textures": 85,
+        "geometries": 107,
+        "tier": 0,
+        "scale": 1,
+        "dpr": 1.25,
+        "gpuMs": 1.41
+      },
+      "walk": {
+        "fps": 76.2,
+        "p50": 10.5,
+        "p95": 29.6,
+        "worst": 285.6,
+        "hitches50ms": 40,
+        "calls": 111,
+        "triangles": 339107,
+        "textures": 95,
+        "geometries": 117,
+        "tier": 0,
+        "scale": 1,
+        "dpr": 1.25,
+        "gpuMs": 1.48
+      },
+      "timeoutCount": 8,
+      "warnings": [
+        "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+      ]
+    },
+    "after": {
+      "chromium": "158.0.8127.18",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "completed": true,
+      "explore": {
+        "fps": 100.2,
+        "p50": 10,
+        "p95": 14,
+        "worst": 182.9,
+        "hitches50ms": 1,
+        "calls": 70,
+        "triangles": 247521,
+        "textures": 89,
+        "geometries": 73,
+        "tier": 0,
+        "scale": 1,
+        "dpr": 1.25,
+        "gpuMs": 4.48,
+        "peak": {
+          "calls": 70,
+          "triangles": 247521
+        }
+      },
+      "walk": {
+        "fps": 99.2,
+        "p50": 10,
+        "p95": 12.8,
+        "worst": 182.9,
+        "hitches50ms": 2,
+        "calls": 74,
+        "triangles": 268473,
+        "textures": 105,
+        "geometries": 81,
+        "tier": 0,
+        "scale": 1,
+        "dpr": 1.25,
+        "gpuMs": 3.87,
+        "peak": {
+          "calls": 74,
+          "triangles": 268473
+        }
+      },
+      "timeoutCount": 0,
+      "warnings": [
+        "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+      ]
+    }
+  },
+  "t0-1366": {
+    "before": {
+      "chromium": "158.0.8127.18",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "completed": true,
+      "explore": {
+        "fps": 91.2,
+        "p50": 10.1,
+        "p95": 17.1,
+        "worst": 284.1,
+        "hitches50ms": 13,
+        "calls": 108,
+        "triangles": 331295,
+        "textures": 80,
+        "geometries": 107,
+        "tier": 0,
+        "scale": 1,
+        "dpr": 1,
+        "gpuMs": 3.48
+      },
+      "walk": {
+        "fps": 96.8,
+        "p50": 10.1,
+        "p95": 17.2,
+        "worst": 346.7,
+        "hitches50ms": 17,
+        "calls": 111,
+        "triangles": 339107,
+        "textures": 96,
+        "geometries": 115,
+        "tier": 0,
+        "scale": 1,
+        "dpr": 1,
+        "gpuMs": 7.81
+      },
+      "timeoutCount": 8,
+      "warnings": [
+        "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+      ]
+    },
+    "after": {
+      "chromium": "158.0.8127.18",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "completed": true,
+      "explore": {
+        "fps": 99.9,
+        "p50": 10,
+        "p95": 11.7,
+        "worst": 196.1,
+        "hitches50ms": 2,
+        "calls": 70,
+        "triangles": 247521,
+        "textures": 86,
+        "geometries": 73,
+        "tier": 0,
+        "scale": 1,
+        "dpr": 1,
+        "gpuMs": 5.74,
+        "peak": {
+          "calls": 70,
+          "triangles": 247521
+        }
+      },
+      "walk": {
+        "fps": 100.5,
+        "p50": 10,
+        "p95": 11.8,
+        "worst": 196.1,
+        "hitches50ms": 3,
+        "calls": 74,
+        "triangles": 268473,
+        "textures": 102,
+        "geometries": 81,
+        "tier": 0,
+        "scale": 1,
+        "dpr": 1,
+        "gpuMs": 4.17,
+        "peak": {
+          "calls": 74,
+          "triangles": 268473
+        }
+      },
+      "timeoutCount": 0,
+      "warnings": [
+        "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+      ]
+    }
+  },
+  "t1-667": {
+    "before": {
+      "chromium": "158.0.8127.18",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "completed": true,
+      "explore": {
+        "fps": 89,
+        "p50": 10.1,
+        "p95": 23.3,
+        "worst": 433.5,
+        "hitches50ms": 24,
+        "calls": 115,
+        "triangles": 602945,
+        "textures": 88,
+        "geometries": 108,
+        "tier": 1,
+        "scale": 1,
+        "dpr": 1.6,
+        "gpuMs": 5.08
+      },
+      "walk": {
+        "fps": 80.5,
+        "p50": 10.1,
+        "p95": 21,
+        "worst": 617,
+        "hitches50ms": 43,
+        "calls": 124,
+        "triangles": 641318,
+        "textures": 90,
+        "geometries": 119,
+        "tier": 1,
+        "scale": 1,
+        "dpr": 1.6,
+        "gpuMs": 1.82
+      },
+      "timeoutCount": 12,
+      "warnings": [
+        "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+      ]
+    },
+    "after": {
+      "chromium": "158.0.8127.18",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "completed": true,
+      "explore": {
+        "fps": 100,
+        "p50": 10,
+        "p95": 10.2,
+        "worst": 214.5,
+        "hitches50ms": 6,
+        "calls": 69,
+        "triangles": 380190,
+        "textures": 100,
+        "geometries": 71,
+        "tier": 1,
+        "scale": 1,
+        "dpr": 1.6,
+        "gpuMs": 5.01,
+        "peak": {
+          "calls": 69,
+          "triangles": 380194
+        }
+      },
+      "walk": {
+        "fps": 100,
+        "p50": 10,
+        "p95": 10.2,
+        "worst": 506.5,
+        "hitches50ms": 8,
+        "calls": 76,
+        "triangles": 431281,
+        "textures": 110,
+        "geometries": 79,
+        "tier": 1,
+        "scale": 1,
+        "dpr": 1.6,
+        "gpuMs": 5.63,
+        "peak": {
+          "calls": 76,
+          "triangles": 431281
+        }
+      },
+      "timeoutCount": 0,
+      "warnings": [
+        "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+        "[.WebGL-0x5984003a7800] GL_INVALID_VALUE: glGetProgramiv: Program object expected."
+      ]
+    }
+  },
+  "t1-1366": {
+    "before": {
+      "chromium": "158.0.8127.18",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "completed": true,
+      "explore": {
+        "fps": 95.4,
+        "p50": 10,
+        "p95": 16.6,
+        "worst": 455.3,
+        "hitches50ms": 4,
+        "calls": 115,
+        "triangles": 593789,
+        "textures": 88,
+        "geometries": 108,
+        "tier": 1,
+        "scale": 1,
+        "dpr": 1,
+        "gpuMs": 6.3
+      },
+      "walk": {
+        "fps": 97.5,
+        "p50": 10.1,
+        "p95": 13.9,
+        "worst": 455.3,
+        "hitches50ms": 9,
+        "calls": 126,
+        "triangles": 643608,
+        "textures": 104,
+        "geometries": 118,
+        "tier": 1,
+        "scale": 1,
+        "dpr": 1,
+        "gpuMs": 6.39
+      },
+      "timeoutCount": 12,
+      "warnings": [
+        "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+      ]
+    },
+    "after": {
+      "chromium": "158.0.8127.18",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "completed": true,
+      "explore": {
+        "fps": 100,
+        "p50": 10,
+        "p95": 10.2,
+        "worst": 82.5,
+        "hitches50ms": 1,
+        "calls": 69,
+        "triangles": 380190,
+        "textures": 92,
+        "geometries": 71,
+        "tier": 1,
+        "scale": 1,
+        "dpr": 1,
+        "gpuMs": 5.09,
+        "peak": {
+          "calls": 69,
+          "triangles": 380194
+        }
+      },
+      "walk": {
+        "fps": 100,
+        "p50": 10,
+        "p95": 10.2,
+        "worst": 119.9,
+        "hitches50ms": 2,
+        "calls": 76,
+        "triangles": 431277,
+        "textures": 108,
+        "geometries": 79,
+        "tier": 1,
+        "scale": 1,
+        "dpr": 1,
+        "gpuMs": 4.28,
+        "peak": {
+          "calls": 76,
+          "triangles": 431281
+        }
+      },
+      "timeoutCount": 0,
+      "warnings": [
+        "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+      ]
+    }
+  },
+  "t2-667": {
+    "before": {
+      "chromium": "158.0.8127.18",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "completed": true,
+      "explore": {
+        "fps": 84.1,
+        "p50": 10.1,
+        "p95": 18.1,
+        "worst": 152.6,
+        "hitches50ms": 12,
+        "calls": 126,
+        "triangles": 1048960,
+        "textures": 103,
+        "geometries": 110,
+        "tier": 2,
+        "scale": 1,
+        "dpr": 2,
+        "gpuMs": 5.2
+      },
+      "walk": {
+        "fps": 82.7,
+        "p50": 10.9,
+        "p95": 30.6,
+        "worst": 664.7,
+        "hitches50ms": 17,
+        "calls": 136,
+        "triangles": 1082015,
+        "textures": 119,
+        "geometries": 119,
+        "tier": 2,
+        "scale": 1,
+        "dpr": 2,
+        "gpuMs": 4.91
+      },
+      "timeoutCount": 13,
+      "warnings": [
+        "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+      ]
+    },
+    "after": {
+      "chromium": "158.0.8127.18",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "completed": true,
+      "explore": {
+        "fps": 94.5,
+        "p50": 10,
+        "p95": 10.3,
+        "worst": 79.6,
+        "hitches50ms": 3,
+        "calls": 79,
+        "triangles": 683990,
+        "textures": 110,
+        "geometries": 71,
+        "tier": 2,
+        "scale": 1,
+        "dpr": 2,
+        "gpuMs": 6.07,
+        "peak": {
+          "calls": 79,
+          "triangles": 683990
+        }
+      },
+      "walk": {
+        "fps": 92.6,
+        "p50": 10,
+        "p95": 11.5,
+        "worst": 122.9,
+        "hitches50ms": 5,
+        "calls": 85,
+        "triangles": 728789,
+        "textures": 126,
+        "geometries": 79,
+        "tier": 2,
+        "scale": 1,
+        "dpr": 2,
+        "gpuMs": 6.02,
+        "peak": {
+          "calls": 85,
+          "triangles": 728793
+        }
+      },
+      "timeoutCount": 0,
+      "warnings": [
+        "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+      ]
+    }
+  },
+  "t2-1366": {
+    "before": {
+      "chromium": "158.0.8127.18",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "completed": true,
+      "explore": {
+        "fps": 67.7,
+        "p50": 10.4,
+        "p95": 47.7,
+        "worst": 601.6,
+        "hitches50ms": 18,
+        "calls": 126,
+        "triangles": 1048956,
+        "textures": 108,
+        "geometries": 110,
+        "tier": 2,
+        "scale": 1,
+        "dpr": 1,
+        "gpuMs": 7.44
+      },
+      "walk": {
+        "fps": 55.4,
+        "p50": 10.4,
+        "p95": 78.8,
+        "worst": 601.6,
+        "hitches50ms": 47,
+        "calls": 138,
+        "triangles": 1089697,
+        "textures": 118,
+        "geometries": 122,
+        "tier": 2,
+        "scale": 1,
+        "dpr": 1,
+        "gpuMs": 7.1
+      },
+      "timeoutCount": 13,
+      "warnings": [
+        "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+      ]
+    },
+    "after": {
+      "chromium": "158.0.8127.18",
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "completed": true,
+      "explore": {
+        "fps": 90.3,
+        "p50": 10,
+        "p95": 14.4,
+        "worst": 214.5,
+        "hitches50ms": 8,
+        "calls": 79,
+        "triangles": 683990,
+        "textures": 115,
+        "geometries": 71,
+        "tier": 2,
+        "scale": 1,
+        "dpr": 1,
+        "gpuMs": 7.38,
+        "peak": {
+          "calls": 79,
+          "triangles": 683990
+        }
+      },
+      "walk": {
+        "fps": 99.2,
+        "p50": 10,
+        "p95": 11.7,
+        "worst": 214.5,
+        "hitches50ms": 10,
+        "calls": 85,
+        "triangles": 728793,
+        "textures": 125,
+        "geometries": 79,
+        "tier": 2,
+        "scale": 1,
+        "dpr": 1,
+        "gpuMs": 7.47,
+        "peak": {
+          "calls": 85,
+          "triangles": 728793
+        }
+      },
+      "timeoutCount": 0,
+      "warnings": [
+        "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+      ]
+    }
+  }
+}

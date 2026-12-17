@@ -215,7 +215,7 @@ export async function makePrints(ctx: Ctx) {
     frame.name = `memory-${index}`;
     frame.userData.memoryIndex = index;
     const label = size.paper ? undefined : plateRegion(row++, labels.length);
-    const hardware = new THREE.Mesh(metalwork(size, tier, video, label), metal);
+    const hardware = new THREE.Mesh(metalwork(size, tier === 2 ? 2 : 0, video, label), metal);
     frame.add(hardware, photo);
     const card = size.paper ? new THREE.Mesh(ivoryCard(size, tier), paperStock(item, ivory, size, cap)) : null;
     if (card) {
@@ -223,7 +223,7 @@ export async function makePrints(ctx: Ctx) {
       frame.add(card);
     }
     return {
-      frame, size, aspect, photo, poster,
+      frame, size, aspect, photo, poster, hardware, card,
       dispose() {
         poster.dispose();
         photo.material.dispose();

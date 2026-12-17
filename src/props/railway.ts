@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { enamel as packTrain } from '../render/enamel';
 import { BASE_RADIUS } from '../tree/profile';
 import type { Ctx, Tier } from '../types';
 import { amber, baked, Batch, berry, brass, cedar, coal, disposeMeshes, tau, type Paint } from './craft';
@@ -172,6 +173,7 @@ export function railway(ctx: Ctx, material: THREE.Material, asset?: THREE.Group)
     return car;
   });
   if (asset && !imported) disposeMeshes(asset);
+  if (imported) group.add(packTrain([rails, ...cars]));
   const lengths = cars.map(car => car.geometry.boundingBox!.getSize(new THREE.Vector3()));
   const offset = [0];
   for (let index = 1; index < cars.length; index++) {
