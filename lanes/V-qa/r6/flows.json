@@ -1,0 +1,7140 @@
+{
+  "r6-walk": {
+    "name": "r6-walk",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "15 min tier 0, active motion each minute"
+    ],
+    "load": {
+      "readyMs": 3047,
+      "width": 667,
+      "height": 375,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "tier": 0,
+    "samples": [
+      {
+        "minute": 0,
+        "utc": "2026-12-17T14:16:54.436Z",
+        "heap": 19707152,
+        "geometries": 87,
+        "textures": 115,
+        "programs": 161,
+        "counted": 83,
+        "textureBytes": 166466731,
+        "geometryBytes": 45784735,
+        "estimatedBytes": 212251466,
+        "board": {
+          "celsius": 54,
+          "gpuPercent": 45,
+          "usedMiB": 6176
+        },
+        "afterGC": 17481056
+      },
+      {
+        "minute": 1,
+        "utc": "2026-12-17T14:17:54.839Z",
+        "elapsedMs": 60015,
+        "metres": 105.17,
+        "inactive": 0,
+        "frames": 5548,
+        "p50": 10,
+        "p95": 17.5,
+        "p99": 30.1,
+        "worst": 537.8,
+        "over50": 22,
+        "calls": 78,
+        "triangles": 290541,
+        "scale": 0.8,
+        "heap": 21534520,
+        "geometries": 92,
+        "textures": 115,
+        "programs": 164,
+        "counted": 83,
+        "textureBytes": 166466731,
+        "geometryBytes": 45784735,
+        "estimatedBytes": 212251466,
+        "board": {
+          "celsius": 56,
+          "gpuPercent": 37,
+          "usedMiB": 5245
+        }
+      },
+      {
+        "minute": 2,
+        "utc": "2026-12-17T14:18:54.928Z",
+        "elapsedMs": 120105,
+        "metres": 106.01,
+        "inactive": 0,
+        "frames": 5604,
+        "p50": 10,
+        "p95": 17.3,
+        "p99": 28.7,
+        "worst": 275.1,
+        "over50": 25,
+        "calls": 78,
+        "triangles": 279787,
+        "scale": 0.8,
+        "heap": 25575756,
+        "geometries": 92,
+        "textures": 115,
+        "programs": 164,
+        "counted": 83,
+        "textureBytes": 166466731,
+        "geometryBytes": 45784735,
+        "estimatedBytes": 212251466,
+        "board": {
+          "celsius": 51,
+          "gpuPercent": 27,
+          "usedMiB": 5820
+        }
+      },
+      {
+        "minute": 3,
+        "utc": "2026-12-17T14:19:55.022Z",
+        "elapsedMs": 180198,
+        "metres": 93.32,
+        "inactive": 0,
+        "frames": 4494,
+        "p50": 10,
+        "p95": 26.9,
+        "p99": 86.4,
+        "worst": 1827.3,
+        "over50": 86,
+        "calls": 80,
+        "triangles": 297817,
+        "scale": 0.8,
+        "heap": 21374288,
+        "geometries": 92,
+        "textures": 115,
+        "programs": 164,
+        "counted": 83,
+        "textureBytes": 166466731,
+        "geometryBytes": 45784735,
+        "estimatedBytes": 212251466,
+        "board": {
+          "celsius": 52,
+          "gpuPercent": 33,
+          "usedMiB": 6522
+        }
+      },
+      {
+        "minute": 4,
+        "utc": "2026-12-17T14:20:55.291Z",
+        "elapsedMs": 240464,
+        "metres": 96.92,
+        "inactive": 0,
+        "frames": 4836,
+        "p50": 10,
+        "p95": 22.5,
+        "p99": 77.9,
+        "worst": 684.7,
+        "over50": 72,
+        "calls": 79,
+        "triangles": 293671,
+        "scale": 0.8,
+        "heap": 23521588,
+        "geometries": 92,
+        "textures": 115,
+        "programs": 164,
+        "counted": 83,
+        "textureBytes": 166466731,
+        "geometryBytes": 45784735,
+        "estimatedBytes": 212251466,
+        "board": {
+          "celsius": 58,
+          "gpuPercent": 46,
+          "usedMiB": 6025
+        }
+      },
+      {
+        "minute": 5,
+        "utc": "2026-12-17T14:21:55.522Z",
+        "elapsedMs": 300680,
+        "metres": 102.5,
+        "inactive": 0,
+        "frames": 5251,
+        "p50": 10,
+        "p95": 19.5,
+        "p99": 49,
+        "worst": 469.4,
+        "over50": 52,
+        "calls": 78,
+        "triangles": 279783,
+        "scale": 0.8,
+        "heap": 21023896,
+        "geometries": 92,
+        "textures": 115,
+        "programs": 164,
+        "counted": 83,
+        "textureBytes": 166466731,
+        "geometryBytes": 45784735,
+        "estimatedBytes": 212251466,
+        "board": {
+          "celsius": 59,
+          "gpuPercent": 28,
+          "usedMiB": 5841
+        },
+        "afterGC": 18747812
+      },
+      {
+        "minute": 6,
+        "utc": "2026-12-17T14:22:55.839Z",
+        "elapsedMs": 361010,
+        "metres": 102.32,
+        "inactive": 0,
+        "frames": 5289,
+        "p50": 10.1,
+        "p95": 18.6,
+        "p99": 38.7,
+        "worst": 850.2,
+        "over50": 36,
+        "calls": 79,
+        "triangles": 290539,
+        "scale": 0.8,
+        "heap": 21893420,
+        "geometries": 92,
+        "textures": 115,
+        "programs": 164,
+        "counted": 83,
+        "textureBytes": 166466731,
+        "geometryBytes": 45784735,
+        "estimatedBytes": 212251466,
+        "board": {
+          "celsius": 54,
+          "gpuPercent": 41,
+          "usedMiB": 5744
+        }
+      },
+      {
+        "minute": 7,
+        "utc": "2026-12-17T14:23:56.681Z",
+        "elapsedMs": 421840,
+        "metres": 102.1,
+        "inactive": 0,
+        "frames": 5130,
+        "p50": 10,
+        "p95": 21.5,
+        "p99": 56.9,
+        "worst": 308.1,
+        "over50": 62,
+        "calls": 78,
+        "triangles": 281495,
+        "scale": 0.8,
+        "heap": 18983596,
+        "geometries": 92,
+        "textures": 115,
+        "programs": 164,
+        "counted": 83,
+        "textureBytes": 166466731,
+        "geometryBytes": 45784735,
+        "estimatedBytes": 212251466,
+        "board": {
+          "celsius": 53,
+          "gpuPercent": 13,
+          "usedMiB": 6701
+        }
+      },
+      {
+        "minute": 8,
+        "utc": "2026-12-17T14:24:57.057Z",
+        "elapsedMs": 482228,
+        "metres": 108.65,
+        "inactive": 0,
+        "frames": 5732,
+        "p50": 10.1,
+        "p95": 17.7,
+        "p99": 31.3,
+        "worst": 190.6,
+        "over50": 20,
+        "calls": 80,
+        "triangles": 296007,
+        "scale": 0.8,
+        "heap": 21760064,
+        "geometries": 92,
+        "textures": 115,
+        "programs": 164,
+        "counted": 83,
+        "textureBytes": 166466731,
+        "geometryBytes": 45784735,
+        "estimatedBytes": 212251466,
+        "board": {
+          "celsius": 54,
+          "gpuPercent": 23,
+          "usedMiB": 5304
+        }
+      },
+      {
+        "minute": 9,
+        "utc": "2026-12-17T14:25:57.147Z",
+        "elapsedMs": 542317,
+        "metres": 101.52,
+        "inactive": 0,
+        "frames": 5180,
+        "p50": 10.1,
+        "p95": 19.3,
+        "p99": 49.8,
+        "worst": 437.7,
+        "over50": 51,
+        "calls": 78,
+        "triangles": 279783,
+        "scale": 0.8,
+        "heap": 18965696,
+        "geometries": 92,
+        "textures": 115,
+        "programs": 164,
+        "counted": 83,
+        "textureBytes": 166466731,
+        "geometryBytes": 45784735,
+        "estimatedBytes": 212251466,
+        "board": {
+          "celsius": 59,
+          "gpuPercent": 37,
+          "usedMiB": 6404
+        }
+      },
+      {
+        "minute": 10,
+        "utc": "2026-12-17T14:26:57.240Z",
+        "elapsedMs": 602416,
+        "metres": 105.16,
+        "inactive": 0,
+        "frames": 5520,
+        "p50": 10,
+        "p95": 17.7,
+        "p99": 33.7,
+        "worst": 393.6,
+        "over50": 29,
+        "calls": 80,
+        "triangles": 294093,
+        "scale": 0.8,
+        "heap": 21115784,
+        "geometries": 92,
+        "textures": 115,
+        "programs": 164,
+        "counted": 83,
+        "textureBytes": 166466731,
+        "geometryBytes": 45784735,
+        "estimatedBytes": 212251466,
+        "board": {
+          "celsius": 62,
+          "gpuPercent": 39,
+          "usedMiB": 5809
+        },
+        "afterGC": 18894016
+      },
+      {
+        "minute": 11,
+        "utc": "2026-12-17T14:27:57.440Z",
+        "elapsedMs": 662613,
+        "metres": 106.19,
+        "inactive": 0,
+        "frames": 5581,
+        "p50": 10.1,
+        "p95": 16.7,
+        "p99": 33.8,
+        "worst": 372.6,
+        "over50": 29,
+        "calls": 79,
+        "triangles": 292273,
+        "scale": 0.8,
+        "heap": 22189444,
+        "geometries": 92,
+        "textures": 115,
+        "programs": 164,
+        "counted": 83,
+        "textureBytes": 166466731,
+        "geometryBytes": 45784735,
+        "estimatedBytes": 212251466,
+        "board": {
+          "celsius": 59,
+          "gpuPercent": 54,
+          "usedMiB": 6555
+        }
+      },
+      {
+        "minute": 12,
+        "utc": "2026-12-17T14:28:57.995Z",
+        "elapsedMs": 723167,
+        "metres": 98.45,
+        "inactive": 0,
+        "frames": 4636,
+        "p50": 10.1,
+        "p95": 29.5,
+        "p99": 90.5,
+        "worst": 384.2,
+        "over50": 105,
+        "calls": 79,
+        "triangles": 290545,
+        "scale": 0.8,
+        "heap": 25621152,
+        "geometries": 92,
+        "textures": 115,
+        "programs": 164,
+        "counted": 83,
+        "textureBytes": 166466731,
+        "geometryBytes": 45784735,
+        "estimatedBytes": 212251466,
+        "board": {
+          "celsius": 50,
+          "gpuPercent": 25,
+          "usedMiB": 6995
+        }
+      },
+      {
+        "minute": 13,
+        "utc": "2026-12-17T14:29:58.689Z",
+        "elapsedMs": 783856,
+        "metres": 93.39,
+        "inactive": 0,
+        "frames": 4383,
+        "p50": 9.8,
+        "p95": 30.3,
+        "p99": 104.8,
+        "worst": 1129.8,
+        "over50": 105,
+        "calls": 80,
+        "triangles": 293671,
+        "scale": 0.8,
+        "heap": 23619364,
+        "geometries": 92,
+        "textures": 115,
+        "programs": 164,
+        "counted": 83,
+        "textureBytes": 166466731,
+        "geometryBytes": 45784735,
+        "estimatedBytes": 212251466,
+        "board": {
+          "celsius": 50,
+          "gpuPercent": 8,
+          "usedMiB": 6468
+        }
+      },
+      {
+        "minute": 14,
+        "utc": "2026-12-17T14:30:58.906Z",
+        "elapsedMs": 843992,
+        "metres": 101.77,
+        "inactive": 0,
+        "frames": 5083,
+        "p50": 9.9,
+        "p95": 23.2,
+        "p99": 58.9,
+        "worst": 350.6,
+        "over50": 69,
+        "calls": 78,
+        "triangles": 291105,
+        "scale": 0.8,
+        "heap": 21521604,
+        "geometries": 92,
+        "textures": 115,
+        "programs": 164,
+        "counted": 83,
+        "textureBytes": 166466731,
+        "geometryBytes": 45784735,
+        "estimatedBytes": 212251466,
+        "board": {
+          "celsius": 47,
+          "gpuPercent": 30,
+          "usedMiB": 6382
+        }
+      },
+      {
+        "minute": 15,
+        "utc": "2026-12-17T14:31:59.192Z",
+        "elapsedMs": 904369,
+        "metres": 100.52,
+        "inactive": 0,
+        "frames": 4747,
+        "p50": 10,
+        "p95": 28.4,
+        "p99": 83.3,
+        "worst": 311.5,
+        "over50": 91,
+        "calls": 78,
+        "triangles": 281495,
+        "scale": 0.8,
+        "heap": 21558648,
+        "geometries": 92,
+        "textures": 115,
+        "programs": 164,
+        "counted": 83,
+        "textureBytes": 166466731,
+        "geometryBytes": 45784735,
+        "estimatedBytes": 212251466,
+        "board": {
+          "celsius": 51,
+          "gpuPercent": 19,
+          "usedMiB": 7432
+        },
+        "afterGC": 18925264
+      }
+    ],
+    "completed": true
+  },
+  "r6-peers": {
+    "name": "r6-peers",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "herFirst",
+      "himFirst",
+      "simultaneous",
+      "reload",
+      "offline-10s"
+    ],
+    "pids": [
+      3828,
+      61152
+    ],
+    "herFirst": {
+      "metres": 0.7045703777346491,
+      "pair": [
+        {
+          "character": "her",
+          "expected": [
+            -0.7054019707865181,
+            0,
+            7
+          ],
+          "error": 0,
+          "outfit": "winter"
+        },
+        {
+          "character": "him",
+          "expected": [
+            0,
+            0,
+            7
+          ],
+          "error": 0,
+          "outfit": "winter"
+        }
+      ]
+    },
+    "himFirst": {
+      "metres": 0.7299918998474025,
+      "pair": [
+        {
+          "character": "her",
+          "expected": [
+            0,
+            0,
+            7
+          ],
+          "error": 0,
+          "outfit": "winter"
+        },
+        {
+          "character": "him",
+          "expected": [
+            -0.7308056309758687,
+            0,
+            7
+          ],
+          "error": 0,
+          "outfit": "winter"
+        }
+      ]
+    },
+    "simultaneous": {
+      "moved": [
+        0.7131389558308686,
+        0.7083253419103508
+      ],
+      "pair": [
+        {
+          "character": "her",
+          "expected": [
+            -0.7139138388808767,
+            0,
+            7
+          ],
+          "error": 1.332317589586296e-10,
+          "outfit": "wool"
+        },
+        {
+          "character": "him",
+          "expected": [
+            0.7093062586318832,
+            0,
+            7
+          ],
+          "error": 1.0103029524088925e-14,
+          "outfit": "winter"
+        }
+      ],
+      "received": 1
+    },
+    "reload": {
+      "pair": [
+        {
+          "character": "her",
+          "expected": [
+            -0.7139138389078143,
+            0,
+            7
+          ],
+          "error": 0,
+          "outfit": "wool"
+        },
+        {
+          "character": "him",
+          "expected": [
+            0.7093062586318867,
+            0,
+            7
+          ],
+          "error": 0,
+          "outfit": "winter"
+        }
+      ],
+      "offset": 0,
+      "received": 1
+    },
+    "offline": {
+      "down": 10015,
+      "recovered": 96,
+      "solo": [
+        0.7334803990213139,
+        0.7129776127196891
+      ],
+      "pair": [
+        {
+          "character": "her",
+          "expected": [
+            -1.4482138614891207,
+            0,
+            7
+          ],
+          "error": 0,
+          "outfit": "snow"
+        },
+        {
+          "character": "him",
+          "expected": [
+            1.4232672173255076,
+            0,
+            7
+          ],
+          "error": 0,
+          "outfit": "winter"
+        }
+      ]
+    },
+    "completed": true
+  },
+  "r6-tree-0": {
+    "name": "r6-tree-0",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "normal view and six inspection cameras"
+    ],
+    "load": {
+      "readyMs": 2876,
+      "width": 667,
+      "height": 375,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "views": [
+      {
+        "name": "street",
+        "eye": [
+          0,
+          1.75,
+          4.706640478615412
+        ],
+        "target": [
+          0,
+          1.75,
+          0
+        ],
+        "calls": 60,
+        "triangles": 250913,
+        "time": 12.738100000001419
+      },
+      {
+        "name": "star",
+        "eye": [
+          0,
+          8.76,
+          2.12
+        ],
+        "target": [
+          0,
+          8.76,
+          0
+        ],
+        "calls": 52,
+        "triangles": 210650,
+        "time": 13.337600000001412
+      },
+      {
+        "name": "cookie",
+        "eye": [
+          -0.78,
+          1.75,
+          3.4
+        ],
+        "target": [
+          -0.56,
+          1.75,
+          2.5
+        ],
+        "calls": 60,
+        "triangles": 223645,
+        "time": 13.967600000001406
+      },
+      {
+        "name": "soldier",
+        "eye": [
+          0.81,
+          1.69,
+          3.54
+        ],
+        "target": [
+          0.56,
+          1.69,
+          2.5
+        ],
+        "calls": 62,
+        "triangles": 226457,
+        "time": 14.887600000001408
+      },
+      {
+        "name": "gifts",
+        "eye": [
+          0,
+          0.56,
+          4.1
+        ],
+        "target": [
+          0,
+          0.34,
+          0
+        ],
+        "calls": 60,
+        "triangles": 229043,
+        "time": 15.687600000001398
+      },
+      {
+        "name": "train",
+        "eye": [
+          0,
+          0.44,
+          3.88
+        ],
+        "target": [
+          0,
+          0.23,
+          2.34
+        ],
+        "calls": 63,
+        "triangles": 231351,
+        "time": 29.957600000001484
+      }
+    ],
+    "completed": true
+  },
+  "r6-tree-1": {
+    "name": "r6-tree-1",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "normal view and six inspection cameras"
+    ],
+    "load": {
+      "readyMs": 3305,
+      "width": 667,
+      "height": 375,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "views": [
+      {
+        "name": "street",
+        "eye": [
+          0,
+          1.75,
+          4.706640478615412
+        ],
+        "target": [
+          0,
+          1.75,
+          0
+        ],
+        "calls": 61,
+        "triangles": 415615,
+        "time": 12.604099999994027
+      },
+      {
+        "name": "star",
+        "eye": [
+          0,
+          8.76,
+          2.12
+        ],
+        "target": [
+          0,
+          8.76,
+          0
+        ],
+        "calls": 58,
+        "triangles": 354270,
+        "time": 13.213899999998496
+      },
+      {
+        "name": "cookie",
+        "eye": [
+          -0.78,
+          1.75,
+          3.4
+        ],
+        "target": [
+          -0.56,
+          1.75,
+          2.5
+        ],
+        "calls": 61,
+        "triangles": 419421,
+        "time": 13.862699999995515
+      },
+      {
+        "name": "soldier",
+        "eye": [
+          0.81,
+          1.69,
+          3.54
+        ],
+        "target": [
+          0.56,
+          1.69,
+          2.5
+        ],
+        "calls": 63,
+        "triangles": 420443,
+        "time": 14.523399999998492
+      },
+      {
+        "name": "gifts",
+        "eye": [
+          0,
+          0.56,
+          4.1
+        ],
+        "target": [
+          0,
+          0.34,
+          0
+        ],
+        "calls": 62,
+        "triangles": 415073,
+        "time": 15.264499999999986
+      },
+      {
+        "name": "train",
+        "eye": [
+          0,
+          0.44,
+          3.88
+        ],
+        "target": [
+          0,
+          0.23,
+          2.34
+        ],
+        "calls": 62,
+        "triangles": 416187,
+        "time": 29.87449999999998
+      }
+    ],
+    "completed": true
+  },
+  "r6-tree-2": {
+    "name": "r6-tree-2",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "normal view and six inspection cameras"
+    ],
+    "load": {
+      "readyMs": 3104,
+      "width": 1366,
+      "height": 768,
+      "dpr": 1,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": false,
+      "memories": 6
+    },
+    "views": [
+      {
+        "name": "street",
+        "eye": [
+          0,
+          1.75,
+          4.706640478615412
+        ],
+        "target": [
+          0,
+          1.75,
+          0
+        ],
+        "calls": 68,
+        "triangles": 714892,
+        "time": 14.009999999999954
+      },
+      {
+        "name": "star",
+        "eye": [
+          0,
+          8.76,
+          2.12
+        ],
+        "target": [
+          0,
+          8.76,
+          0
+        ],
+        "calls": 65,
+        "triangles": 620963,
+        "time": 14.627899999998446
+      },
+      {
+        "name": "cookie",
+        "eye": [
+          -0.78,
+          1.75,
+          3.4
+        ],
+        "target": [
+          -0.56,
+          1.75,
+          2.5
+        ],
+        "calls": 68,
+        "triangles": 725986,
+        "time": 15.259299999996943
+      },
+      {
+        "name": "soldier",
+        "eye": [
+          0.81,
+          1.69,
+          3.54
+        ],
+        "target": [
+          0.56,
+          1.69,
+          2.5
+        ],
+        "calls": 72,
+        "triangles": 733346,
+        "time": 15.879100000001397
+      },
+      {
+        "name": "gifts",
+        "eye": [
+          0,
+          0.56,
+          4.1
+        ],
+        "target": [
+          0,
+          0.34,
+          0
+        ],
+        "calls": 69,
+        "triangles": 714086,
+        "time": 16.53420000000288
+      },
+      {
+        "name": "train",
+        "eye": [
+          0,
+          0.44,
+          3.88
+        ],
+        "target": [
+          0,
+          0.23,
+          2.34
+        ],
+        "calls": 69,
+        "triangles": 715722,
+        "time": 30.79810000000162
+      }
+    ],
+    "completed": true
+  },
+  "r6-phone-568": {
+    "name": "r6-phone-568",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "portrait to landscape twice, jump",
+      "audio output and persisted mute/on after reload"
+    ],
+    "load": {
+      "readyMs": 6180,
+      "width": 320,
+      "height": 568,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "audio": [
+      {
+        "step": "on",
+        "muted": false,
+        "peak": 0.614730715751648,
+        "seconds": 1.1706666666666674,
+        "title": "Tắt âm thanh",
+        "pressed": "false",
+        "saved": false
+      },
+      {
+        "step": "mute",
+        "muted": true,
+        "peak": 0,
+        "seconds": 0.9706666666666681,
+        "title": "Bật âm thanh",
+        "pressed": "true",
+        "saved": true
+      },
+      {
+        "step": "jump",
+        "muted": true,
+        "peak": 0,
+        "seconds": 0.9493333333333354,
+        "title": "Bật âm thanh",
+        "pressed": "true",
+        "saved": true
+      },
+      {
+        "step": "persist-mute",
+        "muted": true,
+        "peak": 0,
+        "seconds": 0.9413333333333334,
+        "title": "Bật âm thanh",
+        "pressed": "true",
+        "saved": true
+      },
+      {
+        "step": "unmute",
+        "muted": false,
+        "peak": 0.7073308825492859,
+        "seconds": 0.9093333333333333,
+        "title": "Tắt âm thanh",
+        "pressed": "false",
+        "saved": false
+      },
+      {
+        "step": "persist-on",
+        "muted": false,
+        "peak": 0.6702488660812378,
+        "seconds": 1.0586666666666666,
+        "title": "Tắt âm thanh",
+        "pressed": "false",
+        "saved": false
+      }
+    ],
+    "fullscreen": false,
+    "turns": [
+      {
+        "name": "prompt",
+        "width": 320,
+        "height": 568,
+        "full": false,
+        "active": false,
+        "left": 20,
+        "top": 92.140625,
+        "right": 300,
+        "bottom": 475.859375,
+        "dialog": "rotate"
+      },
+      {
+        "name": "explore",
+        "width": 568,
+        "height": 320,
+        "full": false,
+        "active": false,
+        "left": 14,
+        "top": 264,
+        "right": 176.21875,
+        "bottom": 310
+      },
+      {
+        "name": "again",
+        "width": 320,
+        "height": 568,
+        "full": false,
+        "active": true,
+        "left": 20,
+        "top": 92.140625,
+        "right": 300,
+        "bottom": 475.859375,
+        "dialog": "rotate"
+      },
+      {
+        "name": "walk",
+        "width": 568,
+        "height": 320,
+        "full": false,
+        "active": true,
+        "left": 480,
+        "top": 226,
+        "right": 550,
+        "bottom": 296
+      }
+    ],
+    "completed": true
+  },
+  "r6-phone-667": {
+    "name": "r6-phone-667",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "portrait to landscape twice, jump",
+      "audio output and persisted mute/on after reload"
+    ],
+    "load": {
+      "readyMs": 3026,
+      "width": 375,
+      "height": 667,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "audio": [
+      {
+        "step": "on",
+        "muted": false,
+        "peak": 0.6161274909973145,
+        "seconds": 0.9120000000000008,
+        "title": "Tắt âm thanh",
+        "pressed": "false",
+        "saved": false
+      },
+      {
+        "step": "mute",
+        "muted": true,
+        "peak": 0,
+        "seconds": 1.1706666666666656,
+        "title": "Bật âm thanh",
+        "pressed": "true",
+        "saved": true
+      },
+      {
+        "step": "jump",
+        "muted": true,
+        "peak": 0,
+        "seconds": 1.0693333333333364,
+        "title": "Bật âm thanh",
+        "pressed": "true",
+        "saved": true
+      },
+      {
+        "step": "persist-mute",
+        "muted": true,
+        "peak": 0,
+        "seconds": 0.9306666666666668,
+        "title": "Bật âm thanh",
+        "pressed": "true",
+        "saved": true
+      },
+      {
+        "step": "unmute",
+        "muted": false,
+        "peak": 0.6751896142959595,
+        "seconds": 0.9093333333333331,
+        "title": "Tắt âm thanh",
+        "pressed": "false",
+        "saved": false
+      },
+      {
+        "step": "persist-on",
+        "muted": false,
+        "peak": 0.6953849792480469,
+        "seconds": 0.9199999999999999,
+        "title": "Tắt âm thanh",
+        "pressed": "false",
+        "saved": false
+      }
+    ],
+    "fullscreen": false,
+    "turns": [
+      {
+        "name": "prompt",
+        "width": 375,
+        "height": 667,
+        "full": false,
+        "active": false,
+        "left": 20,
+        "top": 156.34375,
+        "right": 355,
+        "bottom": 510.640625,
+        "dialog": "rotate"
+      },
+      {
+        "name": "explore",
+        "width": 667,
+        "height": 375,
+        "full": false,
+        "active": false,
+        "left": 14,
+        "top": 319,
+        "right": 176.21875,
+        "bottom": 365
+      },
+      {
+        "name": "again",
+        "width": 375,
+        "height": 667,
+        "full": false,
+        "active": true,
+        "left": 20,
+        "top": 156.34375,
+        "right": 355,
+        "bottom": 510.640625,
+        "dialog": "rotate"
+      },
+      {
+        "name": "walk",
+        "width": 667,
+        "height": 375,
+        "full": false,
+        "active": true,
+        "left": 579,
+        "top": 281,
+        "right": 649,
+        "bottom": 351
+      }
+    ],
+    "completed": true
+  },
+  "r6-phone-844": {
+    "name": "r6-phone-844",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "portrait to landscape twice, jump",
+      "audio output and persisted mute/on after reload"
+    ],
+    "load": {
+      "readyMs": 2535,
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "audio": [
+      {
+        "step": "on",
+        "muted": false,
+        "peak": 0.6206997632980347,
+        "seconds": 0.9093333333333327,
+        "title": "Tắt âm thanh",
+        "pressed": "false",
+        "saved": false
+      },
+      {
+        "step": "mute",
+        "muted": true,
+        "peak": 0,
+        "seconds": 1.7866666666666653,
+        "title": "Bật âm thanh",
+        "pressed": "true",
+        "saved": true
+      },
+      {
+        "step": "jump",
+        "muted": true,
+        "peak": 0,
+        "seconds": 0.9093333333333362,
+        "title": "Bật âm thanh",
+        "pressed": "true",
+        "saved": true
+      },
+      {
+        "step": "persist-mute",
+        "muted": true,
+        "peak": 0,
+        "seconds": 0.9253333333333331,
+        "title": "Bật âm thanh",
+        "pressed": "true",
+        "saved": true
+      },
+      {
+        "step": "unmute",
+        "muted": false,
+        "peak": 0.4944436550140381,
+        "seconds": 1.1413333333333333,
+        "title": "Tắt âm thanh",
+        "pressed": "false",
+        "saved": false
+      },
+      {
+        "step": "persist-on",
+        "muted": false,
+        "peak": 0.6914884448051453,
+        "seconds": 0.8800000000000001,
+        "title": "Tắt âm thanh",
+        "pressed": "false",
+        "saved": false
+      }
+    ],
+    "fullscreen": true,
+    "turns": [
+      {
+        "name": "prompt",
+        "width": 390,
+        "height": 844,
+        "full": true,
+        "active": false,
+        "left": 20,
+        "top": 277.34375,
+        "right": 370,
+        "bottom": 566.65625,
+        "dialog": "rotate"
+      },
+      {
+        "name": "explore",
+        "width": 844,
+        "height": 390,
+        "full": true,
+        "active": false,
+        "left": 14,
+        "top": 334,
+        "right": 176.21875,
+        "bottom": 380
+      },
+      {
+        "name": "again",
+        "width": 390,
+        "height": 844,
+        "full": true,
+        "active": true,
+        "left": 20,
+        "top": 277.34375,
+        "right": 370,
+        "bottom": 566.65625,
+        "dialog": "rotate"
+      },
+      {
+        "name": "walk",
+        "width": 844,
+        "height": 390,
+        "full": true,
+        "active": true,
+        "left": 756,
+        "top": 296,
+        "right": 826,
+        "bottom": 366
+      }
+    ],
+    "completed": true
+  },
+  "r6-phone-915": {
+    "name": "r6-phone-915",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "portrait to landscape twice, jump",
+      "audio output and persisted mute/on after reload"
+    ],
+    "load": {
+      "readyMs": 2596,
+      "width": 412,
+      "height": 915,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "audio": [
+      {
+        "step": "on",
+        "muted": false,
+        "peak": 0.6633227467536926,
+        "seconds": 0.879999999999999,
+        "title": "Tắt âm thanh",
+        "pressed": "false",
+        "saved": false
+      },
+      {
+        "step": "mute",
+        "muted": true,
+        "peak": 0,
+        "seconds": 0.895999999999999,
+        "title": "Bật âm thanh",
+        "pressed": "true",
+        "saved": true
+      },
+      {
+        "step": "jump",
+        "muted": true,
+        "peak": 0,
+        "seconds": 0.9493333333333318,
+        "title": "Bật âm thanh",
+        "pressed": "true",
+        "saved": true
+      },
+      {
+        "step": "persist-mute",
+        "muted": true,
+        "peak": 0,
+        "seconds": 0.9493333333333336,
+        "title": "Bật âm thanh",
+        "pressed": "true",
+        "saved": true
+      },
+      {
+        "step": "unmute",
+        "muted": false,
+        "peak": 0.6718051433563232,
+        "seconds": 0.9279999999999999,
+        "title": "Tắt âm thanh",
+        "pressed": "false",
+        "saved": false
+      },
+      {
+        "step": "persist-on",
+        "muted": false,
+        "peak": 0.6299669742584229,
+        "seconds": 0.968,
+        "title": "Tắt âm thanh",
+        "pressed": "false",
+        "saved": false
+      }
+    ],
+    "fullscreen": true,
+    "turns": [
+      {
+        "name": "prompt",
+        "width": 412,
+        "height": 915,
+        "full": true,
+        "active": false,
+        "left": 20,
+        "top": 311.734375,
+        "right": 392,
+        "bottom": 603.25,
+        "dialog": "rotate"
+      },
+      {
+        "name": "explore",
+        "width": 915,
+        "height": 412,
+        "full": true,
+        "active": false,
+        "left": 14,
+        "top": 356,
+        "right": 176.21875,
+        "bottom": 402
+      },
+      {
+        "name": "again",
+        "width": 412,
+        "height": 915,
+        "full": true,
+        "active": true,
+        "left": 20,
+        "top": 311.734375,
+        "right": 392,
+        "bottom": 603.25,
+        "dialog": "rotate"
+      },
+      {
+        "name": "walk",
+        "width": 915,
+        "height": 412,
+        "full": true,
+        "active": true,
+        "left": 819,
+        "top": 310,
+        "right": 897,
+        "bottom": 388
+      }
+    ],
+    "completed": true
+  },
+  "r6-attic-667": {
+    "name": "r6-attic-667",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "interior_06 in and out: tap / tap"
+    ],
+    "load": {
+      "readyMs": 4013,
+      "width": 667,
+      "height": 375,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "rounds": [
+      {
+        "pass": 1,
+        "load": {
+          "readyMs": 4013,
+          "width": 667,
+          "height": 375,
+          "dpr": 2,
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "mobile": true,
+          "memories": 6
+        },
+        "checks": [
+          "attic photo decoded, projector playing, back to room"
+        ],
+        "targets": [
+          {
+            "name": "attic-cinema",
+            "src": "v1.mp4",
+            "x": 590.1138720252764,
+            "y": 187.88839651896714,
+            "depth": 0.9751755927944282,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-0",
+            "src": "m1.jpg",
+            "x": 150.01412405075098,
+            "y": 108.23186364618006,
+            "depth": 0.974243717041544,
+            "hit": "walk-zone"
+          },
+          {
+            "name": "attic-print-1",
+            "src": "m2.jpg",
+            "x": 208.62374230966017,
+            "y": 108.02948667911535,
+            "depth": 0.9742498325093956,
+            "hit": "walk-zone"
+          },
+          {
+            "name": "attic-print-2",
+            "src": "m3.jpg",
+            "x": 305.3425156856404,
+            "y": 112.93622697344068,
+            "depth": 0.9743246366755273,
+            "hit": "walk-zone"
+          },
+          {
+            "name": "attic-print-4",
+            "src": "m5.jpg",
+            "x": 362.45650304726337,
+            "y": 112.36981027506985,
+            "depth": 0.974269598617902,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-5",
+            "src": "m6.jpg",
+            "x": 456.37974247963956,
+            "y": 108.34312729747543,
+            "depth": 0.9742755711819352,
+            "hit": "CANVAS"
+          }
+        ],
+        "prints": [
+          {
+            "name": "attic-print-0",
+            "src": "m1.jpg",
+            "x": 148.40921200315051,
+            "y": 107.55554964852146,
+            "depth": 0.9742416038716091,
+            "hit": "walk-zone",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "walk-zone",
+                37893
+              ],
+              [
+                "memory:open",
+                0,
+                37896
+              ],
+              [
+                "pointerup",
+                "walk-zone",
+                37926
+              ],
+              [
+                "click",
+                "IMG",
+                37936
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-1",
+            "src": "m2.jpg",
+            "x": 209.3269555659515,
+            "y": 108.3957346366032,
+            "depth": 0.9743010084487771,
+            "hit": "walk-zone",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "walk-zone",
+                39633
+              ],
+              [
+                "memory:open",
+                1,
+                39634
+              ],
+              [
+                "pointerup",
+                "walk-zone",
+                39651
+              ],
+              [
+                "click",
+                "IMG",
+                39657
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-2",
+            "src": "m3.jpg",
+            "x": 304.526142766643,
+            "y": 112.27143431743355,
+            "depth": 0.9742657382128319,
+            "hit": "walk-zone",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "walk-zone",
+                40863
+              ],
+              [
+                "memory:open",
+                2,
+                40864
+              ],
+              [
+                "pointerup",
+                "walk-zone",
+                40877
+              ],
+              [
+                "click",
+                "IMG",
+                40885
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-4",
+            "src": "m5.jpg",
+            "x": 363.02992996023585,
+            "y": 112.5851674254947,
+            "depth": 0.9743013831474446,
+            "hit": "CANVAS",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "CANVAS",
+                42105
+              ],
+              [
+                "pointerup",
+                "CANVAS",
+                42106
+              ],
+              [
+                "memory:open",
+                4,
+                42109
+              ],
+              [
+                "click",
+                "IMG",
+                42128
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-5",
+            "src": "m6.jpg",
+            "x": 458.27982224389996,
+            "y": 106.89084668521157,
+            "depth": 0.974284583506513,
+            "hit": "CANVAS",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "CANVAS",
+                43323
+              ],
+              [
+                "pointerup",
+                "CANVAS",
+                43323
+              ],
+              [
+                "memory:open",
+                5,
+                43324
+              ],
+              [
+                "click",
+                "memories-description",
+                43344
+              ]
+            ],
+            "match": true
+          }
+        ],
+        "photo": {
+          "name": "attic-print-0",
+          "src": "m1.jpg",
+          "x": 148.40921200315051,
+          "y": 107.55554964852146,
+          "depth": 0.9742416038716091,
+          "hit": "walk-zone",
+          "input": "tap",
+          "open": true,
+          "events": [
+            [
+              "pointerdown",
+              "walk-zone",
+              37893
+            ],
+            [
+              "memory:open",
+              0,
+              37896
+            ],
+            [
+              "pointerup",
+              "walk-zone",
+              37926
+            ],
+            [
+              "click",
+              "IMG",
+              37936
+            ]
+          ],
+          "match": true
+        },
+        "screen": {
+          "name": "attic-cinema",
+          "src": "v1.mp4",
+          "x": 590.3032944306411,
+          "y": 187.8886832182102,
+          "depth": 0.9751755927944282,
+          "hit": "CANVAS",
+          "input": "tap",
+          "open": true,
+          "events": [
+            [
+              "pointerdown",
+              "CANVAS",
+              44554
+            ],
+            [
+              "pointerup",
+              "CANVAS",
+              44554
+            ],
+            [
+              "memory:open",
+              3,
+              44555
+            ],
+            [
+              "playing",
+              "VIDEO",
+              44703
+            ]
+          ]
+        },
+        "movie": [
+          {
+            "src": "/gift/v1.mp4",
+            "controls": false,
+            "time": 0.463,
+            "width": 720,
+            "height": 720,
+            "frames": 17
+          },
+          {
+            "src": "/gift/v1.mp4",
+            "controls": false,
+            "time": 1.3716,
+            "width": 720,
+            "height": 720,
+            "frames": 45
+          }
+        ]
+      },
+      {
+        "pass": 2,
+        "load": {
+          "readyMs": 4013,
+          "width": 667,
+          "height": 375,
+          "dpr": 2,
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "mobile": true,
+          "memories": 6
+        },
+        "checks": [
+          "attic photo decoded, projector playing, back to room"
+        ],
+        "targets": [
+          {
+            "name": "attic-cinema",
+            "src": "v1.mp4",
+            "x": 575.2391528842836,
+            "y": 187.86588296937072,
+            "depth": 0.9751755927944282,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-0",
+            "src": "m1.jpg",
+            "x": 161.59376687108636,
+            "y": 113.15018629729303,
+            "depth": 0.9742815288367352,
+            "hit": "walk-zone"
+          },
+          {
+            "name": "attic-print-1",
+            "src": "m2.jpg",
+            "x": 215.8979568499503,
+            "y": 112.6733310901925,
+            "depth": 0.9742532939249555,
+            "hit": "walk-zone"
+          },
+          {
+            "name": "attic-print-2",
+            "src": "m3.jpg",
+            "x": 306.2106636052786,
+            "y": 116.92305823950913,
+            "depth": 0.9742887886026984,
+            "hit": "walk-zone"
+          },
+          {
+            "name": "attic-print-4",
+            "src": "m5.jpg",
+            "x": 361.7851343379472,
+            "y": 117.19990211002566,
+            "depth": 0.9743158166171556,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-5",
+            "src": "m6.jpg",
+            "x": 448.56533435784974,
+            "y": 112.5676044270858,
+            "depth": 0.9742427712621726,
+            "hit": "CANVAS"
+          }
+        ],
+        "prints": [
+          {
+            "name": "attic-print-0",
+            "src": "m1.jpg",
+            "x": 148.07328364567329,
+            "y": 107.31411528378835,
+            "depth": 0.9742818675916228,
+            "hit": "walk-zone",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "walk-zone",
+                46924
+              ],
+              [
+                "memory:open",
+                0,
+                46928
+              ],
+              [
+                "pointerup",
+                "walk-zone",
+                46950
+              ],
+              [
+                "click",
+                "IMG",
+                46968
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-1",
+            "src": "m2.jpg",
+            "x": 205.77385471907832,
+            "y": 106.60915511356139,
+            "depth": 0.9742654033181773,
+            "hit": "walk-zone",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "walk-zone",
+                48697
+              ],
+              [
+                "memory:open",
+                1,
+                48699
+              ],
+              [
+                "pointerup",
+                "walk-zone",
+                48710
+              ],
+              [
+                "click",
+                "IMG",
+                48716
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-2",
+            "src": "m3.jpg",
+            "x": 304.96310481744484,
+            "y": 111.06286580806639,
+            "depth": 0.9742816023330935,
+            "hit": "walk-zone",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "walk-zone",
+                49944
+              ],
+              [
+                "memory:open",
+                2,
+                49944
+              ],
+              [
+                "pointerup",
+                "walk-zone",
+                49955
+              ],
+              [
+                "click",
+                "IMG",
+                49961
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-4",
+            "src": "m5.jpg",
+            "x": 362.72596076518914,
+            "y": 112.87727954105785,
+            "depth": 0.9743214261252675,
+            "hit": "CANVAS",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "CANVAS",
+                51162
+              ],
+              [
+                "pointerup",
+                "CANVAS",
+                51163
+              ],
+              [
+                "memory:open",
+                4,
+                51163
+              ],
+              [
+                "click",
+                "IMG",
+                51179
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-5",
+            "src": "m6.jpg",
+            "x": 455.7543387102163,
+            "y": 107.90001966987342,
+            "depth": 0.9742428723193436,
+            "hit": "CANVAS",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "CANVAS",
+                52363
+              ],
+              [
+                "pointerup",
+                "CANVAS",
+                52363
+              ],
+              [
+                "memory:open",
+                5,
+                52364
+              ],
+              [
+                "click",
+                "memories-description",
+                52384
+              ]
+            ],
+            "match": true
+          }
+        ],
+        "photo": {
+          "name": "attic-print-0",
+          "src": "m1.jpg",
+          "x": 148.07328364567329,
+          "y": 107.31411528378835,
+          "depth": 0.9742818675916228,
+          "hit": "walk-zone",
+          "input": "tap",
+          "open": true,
+          "events": [
+            [
+              "pointerdown",
+              "walk-zone",
+              46924
+            ],
+            [
+              "memory:open",
+              0,
+              46928
+            ],
+            [
+              "pointerup",
+              "walk-zone",
+              46950
+            ],
+            [
+              "click",
+              "IMG",
+              46968
+            ]
+          ],
+          "match": true
+        },
+        "screen": {
+          "name": "attic-cinema",
+          "src": "v1.mp4",
+          "x": 594.7587301862068,
+          "y": 187.89542671856847,
+          "depth": 0.9751755927944282,
+          "hit": "CANVAS",
+          "input": "tap",
+          "open": true,
+          "events": [
+            [
+              "pointerdown",
+              "CANVAS",
+              53551
+            ],
+            [
+              "pointerup",
+              "CANVAS",
+              53552
+            ],
+            [
+              "memory:open",
+              3,
+              53552
+            ],
+            [
+              "playing",
+              "VIDEO",
+              53589
+            ]
+          ]
+        },
+        "movie": [
+          {
+            "src": "/gift/v1.mp4",
+            "controls": false,
+            "time": 0.5356,
+            "width": 720,
+            "height": 720,
+            "frames": 20
+          },
+          {
+            "src": "/gift/v1.mp4",
+            "controls": false,
+            "time": 1.4184,
+            "width": 720,
+            "height": 720,
+            "frames": 47
+          }
+        ]
+      },
+      {
+        "pass": 3,
+        "load": {
+          "readyMs": 4013,
+          "width": 667,
+          "height": 375,
+          "dpr": 2,
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "mobile": true,
+          "memories": 6
+        },
+        "checks": [
+          "attic photo decoded, projector playing, back to room"
+        ],
+        "targets": [
+          {
+            "name": "attic-cinema",
+            "src": "v1.mp4",
+            "x": 590.7265614705324,
+            "y": 187.88932385171762,
+            "depth": 0.9751755927944282,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-0",
+            "src": "m1.jpg",
+            "x": 149.99000026636972,
+            "y": 107.80733087416337,
+            "depth": 0.9742217930941994,
+            "hit": "walk-zone"
+          },
+          {
+            "name": "attic-print-1",
+            "src": "m2.jpg",
+            "x": 207.9692682479905,
+            "y": 108.41025310258351,
+            "depth": 0.9743051025194068,
+            "hit": "walk-zone"
+          },
+          {
+            "name": "attic-print-2",
+            "src": "m3.jpg",
+            "x": 305.6198192378171,
+            "y": 112.15147199614285,
+            "depth": 0.9742701536058048,
+            "hit": "walk-zone"
+          },
+          {
+            "name": "attic-print-4",
+            "src": "m5.jpg",
+            "x": 362.57043261325424,
+            "y": 112.52880780501046,
+            "depth": 0.9743005122815388,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-5",
+            "src": "m6.jpg",
+            "x": 456.1405618170799,
+            "y": 108.26845678346085,
+            "depth": 0.9742869466916855,
+            "hit": "CANVAS"
+          }
+        ],
+        "prints": [
+          {
+            "name": "attic-print-0",
+            "src": "m1.jpg",
+            "x": 150.39493683412655,
+            "y": 108.00492299849775,
+            "depth": 0.9742224352089084,
+            "hit": "walk-zone",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "walk-zone",
+                55642
+              ],
+              [
+                "memory:open",
+                0,
+                55645
+              ],
+              [
+                "pointerup",
+                "walk-zone",
+                55656
+              ],
+              [
+                "click",
+                "IMG",
+                55661
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-1",
+            "src": "m2.jpg",
+            "x": 207.44234122961814,
+            "y": 106.73409895540681,
+            "depth": 0.9742554999797614,
+            "hit": "walk-zone",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "walk-zone",
+                57253
+              ],
+              [
+                "memory:open",
+                1,
+                57253
+              ],
+              [
+                "pointerup",
+                "walk-zone",
+                57265
+              ],
+              [
+                "click",
+                "IMG",
+                57270
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-2",
+            "src": "m3.jpg",
+            "x": 303.41981185964846,
+            "y": 111.35311825582703,
+            "depth": 0.9743211236453295,
+            "hit": "walk-zone",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "walk-zone",
+                58453
+              ],
+              [
+                "memory:open",
+                2,
+                58453
+              ],
+              [
+                "pointerup",
+                "walk-zone",
+                58465
+              ],
+              [
+                "click",
+                "IMG",
+                58472
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-4",
+            "src": "m5.jpg",
+            "x": 363.72495186126855,
+            "y": 112.17980920148364,
+            "depth": 0.9742644660834745,
+            "hit": "CANVAS",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "CANVAS",
+                59661
+              ],
+              [
+                "pointerup",
+                "CANVAS",
+                59661
+              ],
+              [
+                "memory:open",
+                4,
+                59662
+              ],
+              [
+                "click",
+                "IMG",
+                59680
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-5",
+            "src": "m6.jpg",
+            "x": 457.78218763579446,
+            "y": 106.94868123616358,
+            "depth": 0.974288900514291,
+            "hit": "CANVAS",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "CANVAS",
+                60856
+              ],
+              [
+                "pointerup",
+                "CANVAS",
+                60856
+              ],
+              [
+                "memory:open",
+                5,
+                60857
+              ],
+              [
+                "click",
+                "memories-description",
+                60875
+              ]
+            ],
+            "match": true
+          }
+        ],
+        "photo": {
+          "name": "attic-print-0",
+          "src": "m1.jpg",
+          "x": 150.39493683412655,
+          "y": 108.00492299849775,
+          "depth": 0.9742224352089084,
+          "hit": "walk-zone",
+          "input": "tap",
+          "open": true,
+          "events": [
+            [
+              "pointerdown",
+              "walk-zone",
+              55642
+            ],
+            [
+              "memory:open",
+              0,
+              55645
+            ],
+            [
+              "pointerup",
+              "walk-zone",
+              55656
+            ],
+            [
+              "click",
+              "IMG",
+              55661
+            ]
+          ],
+          "match": true
+        },
+        "screen": {
+          "name": "attic-cinema",
+          "src": "v1.mp4",
+          "x": 597.5221352796833,
+          "y": 187.89960925519568,
+          "depth": 0.9751755927944282,
+          "hit": "CANVAS",
+          "input": "tap",
+          "open": true,
+          "events": [
+            [
+              "pointerdown",
+              "CANVAS",
+              62194
+            ],
+            [
+              "pointerup",
+              "CANVAS",
+              62195
+            ],
+            [
+              "memory:open",
+              3,
+              62196
+            ],
+            [
+              "playing",
+              "VIDEO",
+              62316
+            ]
+          ]
+        },
+        "movie": [
+          {
+            "src": "/gift/v1.mp4",
+            "controls": false,
+            "time": 0.5616,
+            "width": 720,
+            "height": 720,
+            "frames": 21
+          },
+          {
+            "src": "/gift/v1.mp4",
+            "controls": false,
+            "time": 1.4756,
+            "width": 720,
+            "height": 720,
+            "frames": 48
+          }
+        ]
+      },
+      {
+        "pass": 4,
+        "load": {
+          "readyMs": 4013,
+          "width": 667,
+          "height": 375,
+          "dpr": 2,
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "mobile": true,
+          "memories": 6
+        },
+        "checks": [
+          "attic photo decoded, projector playing, back to room"
+        ],
+        "targets": [
+          {
+            "name": "attic-cinema",
+            "src": "v1.mp4",
+            "x": 590.4919239202653,
+            "y": 187.8889687173399,
+            "depth": 0.9751755927944282,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-0",
+            "src": "m1.jpg",
+            "x": 149.9553148637899,
+            "y": 107.93314918428872,
+            "depth": 0.9742263033285695,
+            "hit": "walk-zone"
+          },
+          {
+            "name": "attic-print-1",
+            "src": "m2.jpg",
+            "x": 208.69192230026792,
+            "y": 108.05241950923255,
+            "depth": 0.9742616839272689,
+            "hit": "walk-zone"
+          },
+          {
+            "name": "attic-print-2",
+            "src": "m3.jpg",
+            "x": 304.7136147567786,
+            "y": 112.76600949320482,
+            "depth": 0.9743169327865983,
+            "hit": "walk-zone"
+          },
+          {
+            "name": "attic-print-4",
+            "src": "m5.jpg",
+            "x": 363.21316361560633,
+            "y": 112.18656700227535,
+            "depth": 0.9742623115147692,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-5",
+            "src": "m6.jpg",
+            "x": 456.0708618460883,
+            "y": 108.38039894270034,
+            "depth": 0.9742904898639067,
+            "hit": "CANVAS"
+          }
+        ],
+        "prints": [
+          {
+            "name": "attic-print-0",
+            "src": "m1.jpg",
+            "x": 149.96993821763033,
+            "y": 107.94598660505201,
+            "depth": 0.9742245559138147,
+            "hit": "walk-zone",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "walk-zone",
+                64504
+              ],
+              [
+                "memory:open",
+                0,
+                64508
+              ],
+              [
+                "pointerup",
+                "walk-zone",
+                64520
+              ],
+              [
+                "click",
+                "IMG",
+                64527
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-1",
+            "src": "m2.jpg",
+            "x": 209.01588209879696,
+            "y": 108.5926347610259,
+            "depth": 0.9743022120496598,
+            "hit": "walk-zone",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "walk-zone",
+                66273
+              ],
+              [
+                "memory:open",
+                1,
+                66274
+              ],
+              [
+                "pointerup",
+                "walk-zone",
+                66287
+              ],
+              [
+                "click",
+                "IMG",
+                66294
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-2",
+            "src": "m3.jpg",
+            "x": 305.11798964205065,
+            "y": 112.31195785183697,
+            "depth": 0.9742799292638923,
+            "hit": "walk-zone",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "walk-zone",
+                67493
+              ],
+              [
+                "memory:open",
+                2,
+                67494
+              ],
+              [
+                "pointerup",
+                "walk-zone",
+                67505
+              ],
+              [
+                "click",
+                "IMG",
+                67511
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-4",
+            "src": "m5.jpg",
+            "x": 362.9995671145744,
+            "y": 111.10012408029345,
+            "depth": 0.9742860572911054,
+            "hit": "CANVAS",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "CANVAS",
+                68722
+              ],
+              [
+                "pointerup",
+                "CANVAS",
+                68723
+              ],
+              [
+                "memory:open",
+                4,
+                68723
+              ],
+              [
+                "click",
+                "IMG",
+                68739
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-5",
+            "src": "m6.jpg",
+            "x": 456.4075527309092,
+            "y": 108.44092051342547,
+            "depth": 0.9742968607107012,
+            "hit": "CANVAS",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "CANVAS",
+                69963
+              ],
+              [
+                "pointerup",
+                "CANVAS",
+                69963
+              ],
+              [
+                "memory:open",
+                5,
+                69963
+              ],
+              [
+                "click",
+                "memories-description",
+                69991
+              ]
+            ],
+            "match": true
+          }
+        ],
+        "photo": {
+          "name": "attic-print-0",
+          "src": "m1.jpg",
+          "x": 149.96993821763033,
+          "y": 107.94598660505201,
+          "depth": 0.9742245559138147,
+          "hit": "walk-zone",
+          "input": "tap",
+          "open": true,
+          "events": [
+            [
+              "pointerdown",
+              "walk-zone",
+              64504
+            ],
+            [
+              "memory:open",
+              0,
+              64508
+            ],
+            [
+              "pointerup",
+              "walk-zone",
+              64520
+            ],
+            [
+              "click",
+              "IMG",
+              64527
+            ]
+          ],
+          "match": true
+        },
+        "screen": {
+          "name": "attic-cinema",
+          "src": "v1.mp4",
+          "x": 594.3514980941235,
+          "y": 187.8948103546684,
+          "depth": 0.9751755927944282,
+          "hit": "CANVAS",
+          "input": "tap",
+          "open": true,
+          "events": [
+            [
+              "pointerdown",
+              "CANVAS",
+              71171
+            ],
+            [
+              "pointerup",
+              "CANVAS",
+              71171
+            ],
+            [
+              "memory:open",
+              3,
+              71171
+            ],
+            [
+              "playing",
+              "VIDEO",
+              71256
+            ]
+          ]
+        },
+        "movie": [
+          {
+            "src": "/gift/v1.mp4",
+            "controls": false,
+            "time": 0.5122,
+            "width": 720,
+            "height": 720,
+            "frames": 19
+          },
+          {
+            "src": "/gift/v1.mp4",
+            "controls": false,
+            "time": 1.5396,
+            "width": 720,
+            "height": 720,
+            "frames": 50
+          }
+        ]
+      },
+      {
+        "pass": 5,
+        "load": {
+          "readyMs": 4013,
+          "width": 667,
+          "height": 375,
+          "dpr": 2,
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "mobile": true,
+          "memories": 6
+        },
+        "checks": [
+          "attic photo decoded, projector playing, back to room"
+        ],
+        "targets": [
+          {
+            "name": "attic-cinema",
+            "src": "v1.mp4",
+            "x": 596.0726470368749,
+            "y": 187.89741539021347,
+            "depth": 0.9751755927944282,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-0",
+            "src": "m1.jpg",
+            "x": 147.0537542285489,
+            "y": 106.72687844359058,
+            "depth": 0.9742811627539346,
+            "hit": "walk-zone"
+          },
+          {
+            "name": "attic-print-1",
+            "src": "m2.jpg",
+            "x": 204.90997759497276,
+            "y": 106.11329685664494,
+            "depth": 0.9742475455298131,
+            "hit": "walk-zone"
+          },
+          {
+            "name": "attic-print-2",
+            "src": "m3.jpg",
+            "x": 304.8109889380811,
+            "y": 111.00282769843155,
+            "depth": 0.9743065102054707,
+            "hit": "walk-zone"
+          },
+          {
+            "name": "attic-print-4",
+            "src": "m5.jpg",
+            "x": 363.6792280490559,
+            "y": 111.00358806969733,
+            "depth": 0.9743029522411428,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-5",
+            "src": "m6.jpg",
+            "x": 458.3721811199073,
+            "y": 106.1492458979221,
+            "depth": 0.9742465186455433,
+            "hit": "CANVAS"
+          }
+        ],
+        "prints": [
+          {
+            "name": "attic-print-0",
+            "src": "m1.jpg",
+            "x": 151.12245228195448,
+            "y": 108.51208290023406,
+            "depth": 0.9742804545430618,
+            "hit": "walk-zone",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "walk-zone",
+                73503
+              ],
+              [
+                "memory:open",
+                0,
+                73513
+              ],
+              [
+                "pointerup",
+                "walk-zone",
+                73526
+              ],
+              [
+                "click",
+                "IMG",
+                73539
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-1",
+            "src": "m2.jpg",
+            "x": 208.60175597096875,
+            "y": 107.98178484516396,
+            "depth": 0.9742742937236545,
+            "hit": "walk-zone",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "walk-zone",
+                75205
+              ],
+              [
+                "memory:open",
+                1,
+                75205
+              ],
+              [
+                "pointerup",
+                "walk-zone",
+                75220
+              ],
+              [
+                "click",
+                "IMG",
+                75227
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-2",
+            "src": "m3.jpg",
+            "x": 304.53803679517966,
+            "y": 112.52180787453784,
+            "depth": 0.9742693236900206,
+            "hit": "walk-zone",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "walk-zone",
+                76445
+              ],
+              [
+                "memory:open",
+                2,
+                76445
+              ],
+              [
+                "pointerup",
+                "walk-zone",
+                76457
+              ],
+              [
+                "click",
+                "IMG",
+                76474
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-4",
+            "src": "m5.jpg",
+            "x": 364.1023718342606,
+            "y": 111.22454688301556,
+            "depth": 0.9743234770043037,
+            "hit": "CANVAS",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "CANVAS",
+                77794
+              ],
+              [
+                "pointerup",
+                "CANVAS",
+                77795
+              ],
+              [
+                "memory:open",
+                4,
+                77795
+              ],
+              [
+                "click",
+                "IMG",
+                77814
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-5",
+            "src": "m6.jpg",
+            "x": 454.9257900281871,
+            "y": 108.22332599347558,
+            "depth": 0.9742551480191481,
+            "hit": "CANVAS",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "CANVAS",
+                79031
+              ],
+              [
+                "pointerup",
+                "CANVAS",
+                79032
+              ],
+              [
+                "memory:open",
+                5,
+                79032
+              ],
+              [
+                "click",
+                "memories-description",
+                79051
+              ]
+            ],
+            "match": true
+          }
+        ],
+        "photo": {
+          "name": "attic-print-0",
+          "src": "m1.jpg",
+          "x": 151.12245228195448,
+          "y": 108.51208290023406,
+          "depth": 0.9742804545430618,
+          "hit": "walk-zone",
+          "input": "tap",
+          "open": true,
+          "events": [
+            [
+              "pointerdown",
+              "walk-zone",
+              73503
+            ],
+            [
+              "memory:open",
+              0,
+              73513
+            ],
+            [
+              "pointerup",
+              "walk-zone",
+              73526
+            ],
+            [
+              "click",
+              "IMG",
+              73539
+            ]
+          ],
+          "match": true
+        },
+        "screen": {
+          "name": "attic-cinema",
+          "src": "v1.mp4",
+          "x": 591.8336614109675,
+          "y": 187.89099949676213,
+          "depth": 0.9751755927944282,
+          "hit": "CANVAS",
+          "input": "tap",
+          "open": true,
+          "events": [
+            [
+              "pointerdown",
+              "CANVAS",
+              80330
+            ],
+            [
+              "pointerup",
+              "CANVAS",
+              80330
+            ],
+            [
+              "memory:open",
+              3,
+              80330
+            ],
+            [
+              "playing",
+              "VIDEO",
+              80464
+            ]
+          ]
+        },
+        "movie": [
+          {
+            "src": "/gift/v1.mp4",
+            "controls": false,
+            "time": 0.4629,
+            "width": 720,
+            "height": 720,
+            "frames": 18
+          },
+          {
+            "src": "/gift/v1.mp4",
+            "controls": false,
+            "time": 1.3703,
+            "width": 720,
+            "height": 720,
+            "frames": 45
+          }
+        ]
+      }
+    ],
+    "visits": [
+      {
+        "id": "interior_06",
+        "label": "Vào phòng áp mái",
+        "threshold": [
+          6.3529613793472475,
+          0.0023469216369290105,
+          -17.95731579978405
+        ],
+        "entryButton": {
+          "x": 228.0625,
+          "y": 311,
+          "width": 210.875,
+          "height": 46,
+          "reachable": true,
+          "gap": 142.0625,
+          "target": "Vào phòng áp mái",
+          "input": "tap"
+        },
+        "inside": {
+          "colliders": 11,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 500036,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 14,
+          "cameraDistance": 1.49
+        },
+        "tags": [],
+        "exitKey": "s",
+        "exitButton": {
+          "x": 233.7421875,
+          "y": 311,
+          "width": 199.515625,
+          "height": 46,
+          "reachable": true,
+          "gap": 147.7421875,
+          "target": "Ra quảng trường",
+          "input": "tap"
+        },
+        "outside": {
+          "colliders": 355,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_06"
+          ],
+          [
+            "world:exit",
+            "house_06"
+          ]
+        ],
+        "position": [
+          6.123936985339115,
+          0.007070797958094636,
+          -17.785204407023148
+        ]
+      }
+    ],
+    "completed": true
+  },
+  "r6-labels-667": {
+    "name": "r6-labels-667",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "interior_02 in and out: tap / tap",
+      "interior_04 in and out: tap / tap",
+      "3 lines and inventory:add"
+    ],
+    "load": {
+      "readyMs": 8197,
+      "width": 667,
+      "height": 375,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "visits": [
+      {
+        "id": "interior_02",
+        "label": "Vào hiệu sách",
+        "threshold": [
+          12.942882510887511,
+          0.2224216988584947,
+          12.355124786200324
+        ],
+        "entryButton": {
+          "x": 243.53125,
+          "y": 311,
+          "width": 179.9375,
+          "height": 46,
+          "reachable": true,
+          "gap": 157.53125,
+          "target": "Vào hiệu sách",
+          "input": "tap"
+        },
+        "inside": {
+          "colliders": 17,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 651040,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 2,
+          "cameraDistance": 1.49
+        },
+        "tags": [],
+        "afterSpeech": [],
+        "exitKey": "a",
+        "exitButton": {
+          "x": 233.7421875,
+          "y": 311,
+          "width": 199.515625,
+          "height": 46,
+          "reachable": true,
+          "gap": null,
+          "target": "Ra quảng trường",
+          "input": "tap"
+        },
+        "outside": {
+          "colliders": 355,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_02"
+          ],
+          [
+            "world:exit",
+            "house_02"
+          ]
+        ],
+        "position": [
+          12.593571772932412,
+          0.247608009863354,
+          12.593571772932414
+        ]
+      },
+      {
+        "id": "interior_04",
+        "label": "Vào tiệm bánh",
+        "threshold": [
+          18.20158642056733,
+          0.0019086195840391995,
+          -6.373410303672019
+        ],
+        "entryButton": {
+          "x": 241.546875,
+          "y": 311,
+          "width": 183.90625,
+          "height": 46,
+          "reachable": true,
+          "gap": 155.546875,
+          "target": "Vào tiệm bánh",
+          "input": "tap"
+        },
+        "inside": {
+          "colliders": 14,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 1023152,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 7,
+          "cameraDistance": 3.465174173853108
+        },
+        "tags": [
+          {
+            "name": "Công Túa",
+            "x": 263.8046875,
+            "y": 91,
+            "width": 84.390625,
+            "height": 26,
+            "opacity": "1"
+          }
+        ],
+        "afterSpeech": [
+          "Công Túa"
+        ],
+        "exitKey": "a",
+        "exitButton": {
+          "x": 233.7421875,
+          "y": 311,
+          "width": 199.515625,
+          "height": 46,
+          "reachable": true,
+          "gap": null,
+          "target": "Ra quảng trường",
+          "input": "tap"
+        },
+        "outside": {
+          "colliders": 355,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_04"
+          ],
+          [
+            "world:exit",
+            "house_04"
+          ]
+        ],
+        "position": [
+          18.068859979702946,
+          0.002029259970199805,
+          -6.221607431676265
+        ]
+      }
+    ],
+    "santa": [
+      "Công Túa ơi, ông có quà cho con đây!",
+      "Ông gói một chút ánh trăng vào chiếc hộp này.",
+      "Lúc nhớ nhau, hai đứa cùng nhìn lên trăng nhé!"
+    ],
+    "overlap": [
+      [],
+      [],
+      []
+    ],
+    "gift": {
+      "total": 355,
+      "santa": 12
+    },
+    "ride": "Ngồi xe tuần lộc nhé?",
+    "departure": {
+      "total": 343,
+      "santa": 0
+    },
+    "completed": true
+  },
+  "r6-font-667": {
+    "name": "r6-font-667",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "welcome and direct entry online then SW only"
+    ],
+    "load": {
+      "readyMs": 7211,
+      "width": 667,
+      "height": 375,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "online": {
+      "online": true,
+      "name": "Công Túa",
+      "width": 204.125,
+      "family": "\"Great Vibes\", \"Noto Serif\", \"Times New Roman\", serif",
+      "loaded": true,
+      "cached": 13,
+      "fromWorker": true
+    },
+    "offline": {
+      "online": false,
+      "name": "Công Túa",
+      "width": 204.125,
+      "family": "\"Great Vibes\", \"Noto Serif\", \"Times New Roman\", serif",
+      "loaded": true,
+      "cached": 13,
+      "fromWorker": true
+    },
+    "probe": "net::ERR_INTERNET_DISCONNECTED",
+    "completed": true
+  },
+  "r6-attic-844": {
+    "name": "r6-attic-844",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "interior_06 in and out: tap / tap"
+    ],
+    "load": {
+      "readyMs": 3192,
+      "width": 844,
+      "height": 390,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "rounds": [
+      {
+        "pass": 1,
+        "load": {
+          "readyMs": 3192,
+          "width": 844,
+          "height": 390,
+          "dpr": 2,
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "mobile": true,
+          "memories": 6
+        },
+        "checks": [
+          "attic photo decoded, projector playing, back to room"
+        ],
+        "targets": [
+          {
+            "name": "attic-cinema",
+            "src": "v1.mp4",
+            "x": 693.5829909262459,
+            "y": 195.4110529468027,
+            "depth": 0.9751755927944282,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-0",
+            "src": "m1.jpg",
+            "x": 230.26163475814855,
+            "y": 111.06667779533406,
+            "depth": 0.9742514077887297,
+            "hit": "walk-zone"
+          },
+          {
+            "name": "attic-print-1",
+            "src": "m2.jpg",
+            "x": 289.7670350002246,
+            "y": 111.3915105864952,
+            "depth": 0.9742940138004587,
+            "hit": "walk-zone"
+          },
+          {
+            "name": "attic-print-2",
+            "src": "m3.jpg",
+            "x": 390.3906855913279,
+            "y": 115.40877125425173,
+            "depth": 0.9742621920354342,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-4",
+            "src": "m5.jpg",
+            "x": 455.4634950148826,
+            "y": 116.00857725346327,
+            "depth": 0.9743200039853044,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-5",
+            "src": "m6.jpg",
+            "x": 549.5799758789552,
+            "y": 111.03754309470922,
+            "depth": 0.97426955974664,
+            "hit": "CANVAS"
+          }
+        ],
+        "prints": [
+          {
+            "name": "attic-print-0",
+            "src": "m1.jpg",
+            "x": 230.86334693398626,
+            "y": 111.30872068268826,
+            "depth": 0.9742535498053316,
+            "hit": "walk-zone",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "walk-zone",
+                34532
+              ],
+              [
+                "memory:open",
+                0,
+                34534
+              ],
+              [
+                "pointerup",
+                "walk-zone",
+                34578
+              ],
+              [
+                "click",
+                "IMG",
+                34587
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-1",
+            "src": "m2.jpg",
+            "x": 290.4624093172188,
+            "y": 111.99386483586414,
+            "depth": 0.9742433240626793,
+            "hit": "walk-zone",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "walk-zone",
+                36310
+              ],
+              [
+                "memory:open",
+                1,
+                36311
+              ],
+              [
+                "pointerup",
+                "walk-zone",
+                36328
+              ],
+              [
+                "click",
+                "IMG",
+                36333
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-2",
+            "src": "m3.jpg",
+            "x": 391.5015171376434,
+            "y": 117.17789961866937,
+            "depth": 0.9743147653868719,
+            "hit": "CANVAS",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "walk-zone",
+                37634
+              ],
+              [
+                "memory:open",
+                2,
+                37648
+              ],
+              [
+                "pointerup",
+                "walk-zone",
+                37667
+              ],
+              [
+                "click",
+                "IMG",
+                37714
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-4",
+            "src": "m5.jpg",
+            "x": 455.0944026104548,
+            "y": 116.84189397142515,
+            "depth": 0.9742952197452358,
+            "hit": "CANVAS",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "CANVAS",
+                38909
+              ],
+              [
+                "pointerup",
+                "CANVAS",
+                38910
+              ],
+              [
+                "memory:open",
+                4,
+                38912
+              ],
+              [
+                "click",
+                "IMG",
+                38933
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-5",
+            "src": "m6.jpg",
+            "x": 549.6934629473657,
+            "y": 110.63928710601934,
+            "depth": 0.9742539223645713,
+            "hit": "CANVAS",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "CANVAS",
+                40246
+              ],
+              [
+                "pointerup",
+                "CANVAS",
+                40246
+              ],
+              [
+                "memory:open",
+                5,
+                40248
+              ],
+              [
+                "click",
+                "memories-description",
+                40269
+              ]
+            ],
+            "match": true
+          }
+        ],
+        "photo": {
+          "name": "attic-print-0",
+          "src": "m1.jpg",
+          "x": 230.86334693398626,
+          "y": 111.30872068268826,
+          "depth": 0.9742535498053316,
+          "hit": "walk-zone",
+          "input": "tap",
+          "open": true,
+          "events": [
+            [
+              "pointerdown",
+              "walk-zone",
+              34532
+            ],
+            [
+              "memory:open",
+              0,
+              34534
+            ],
+            [
+              "pointerup",
+              "walk-zone",
+              34578
+            ],
+            [
+              "click",
+              "IMG",
+              34587
+            ]
+          ],
+          "match": true
+        },
+        "screen": {
+          "name": "attic-cinema",
+          "src": "v1.mp4",
+          "x": 685.9429406863268,
+          "y": 195.39948939065317,
+          "depth": 0.9751755927944282,
+          "hit": "CANVAS",
+          "input": "tap",
+          "open": true,
+          "events": [
+            [
+              "pointerdown",
+              "CANVAS",
+              41619
+            ],
+            [
+              "pointerup",
+              "CANVAS",
+              41620
+            ],
+            [
+              "memory:open",
+              3,
+              41620
+            ],
+            [
+              "playing",
+              "VIDEO",
+              42155
+            ]
+          ]
+        },
+        "movie": [
+          {
+            "src": "/gift/v1.mp4",
+            "controls": false,
+            "time": 0.3902,
+            "width": 720,
+            "height": 720,
+            "frames": 15
+          },
+          {
+            "src": "/gift/v1.mp4",
+            "controls": false,
+            "time": 1.3522,
+            "width": 720,
+            "height": 720,
+            "frames": 44
+          }
+        ]
+      },
+      {
+        "pass": 2,
+        "load": {
+          "readyMs": 3192,
+          "width": 844,
+          "height": 390,
+          "dpr": 2,
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "mobile": true,
+          "memories": 6
+        },
+        "checks": [
+          "attic photo decoded, projector playing, back to room"
+        ],
+        "targets": [
+          {
+            "name": "attic-cinema",
+            "src": "v1.mp4",
+            "x": 688.8784269026106,
+            "y": 195.4039323797203,
+            "depth": 0.9751755927944282,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-0",
+            "src": "m1.jpg",
+            "x": 232.93367708811698,
+            "y": 112.15746511071838,
+            "depth": 0.9742136850155434,
+            "hit": "walk-zone"
+          },
+          {
+            "name": "attic-print-1",
+            "src": "m2.jpg",
+            "x": 291.96626593222817,
+            "y": 112.89434623973689,
+            "depth": 0.9742994925597981,
+            "hit": "walk-zone"
+          },
+          {
+            "name": "attic-print-2",
+            "src": "m3.jpg",
+            "x": 391.51968910484493,
+            "y": 116.8652465215081,
+            "depth": 0.9742691132703218,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-4",
+            "src": "m5.jpg",
+            "x": 454.1612338414153,
+            "y": 117.14349527188466,
+            "depth": 0.9742956035447252,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-5",
+            "src": "m6.jpg",
+            "x": 547.8257000974497,
+            "y": 112.72659415867936,
+            "depth": 0.9742867039904143,
+            "hit": "CANVAS"
+          }
+        ],
+        "prints": [
+          {
+            "name": "attic-print-0",
+            "src": "m1.jpg",
+            "x": 233.53638414938612,
+            "y": 112.42901531286644,
+            "depth": 0.9742161606540376,
+            "hit": "walk-zone",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "walk-zone",
+                44332
+              ],
+              [
+                "memory:open",
+                0,
+                44335
+              ],
+              [
+                "pointerup",
+                "walk-zone",
+                44351
+              ],
+              [
+                "click",
+                "IMG",
+                44366
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-1",
+            "src": "m2.jpg",
+            "x": 293.8850776777044,
+            "y": 113.41947837562294,
+            "depth": 0.9742508080874152,
+            "hit": "walk-zone",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "walk-zone",
+                46178
+              ],
+              [
+                "memory:open",
+                1,
+                46179
+              ],
+              [
+                "pointerup",
+                "walk-zone",
+                46191
+              ],
+              [
+                "click",
+                "IMG",
+                46201
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-2",
+            "src": "m3.jpg",
+            "x": 390.66824748272074,
+            "y": 116.10214003624195,
+            "depth": 0.9743229274220503,
+            "hit": "CANVAS",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "walk-zone",
+                47653
+              ],
+              [
+                "memory:open",
+                2,
+                47654
+              ],
+              [
+                "pointerup",
+                "walk-zone",
+                47666
+              ],
+              [
+                "click",
+                "IMG",
+                47708
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-4",
+            "src": "m5.jpg",
+            "x": 453.4871654533937,
+            "y": 116.79876343176885,
+            "depth": 0.974276017136323,
+            "hit": "CANVAS",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "CANVAS",
+                48962
+              ],
+              [
+                "pointerup",
+                "CANVAS",
+                48963
+              ],
+              [
+                "memory:open",
+                4,
+                48963
+              ],
+              [
+                "click",
+                "IMG",
+                49000
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-5",
+            "src": "m6.jpg",
+            "x": 552.1619921083258,
+            "y": 110.95105563808323,
+            "depth": 0.9742609762967709,
+            "hit": "CANVAS",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "CANVAS",
+                50281
+              ],
+              [
+                "pointerup",
+                "CANVAS",
+                50282
+              ],
+              [
+                "memory:open",
+                5,
+                50282
+              ],
+              [
+                "click",
+                "memories-description",
+                50369
+              ]
+            ],
+            "match": true
+          }
+        ],
+        "photo": {
+          "name": "attic-print-0",
+          "src": "m1.jpg",
+          "x": 233.53638414938612,
+          "y": 112.42901531286644,
+          "depth": 0.9742161606540376,
+          "hit": "walk-zone",
+          "input": "tap",
+          "open": true,
+          "events": [
+            [
+              "pointerdown",
+              "walk-zone",
+              44332
+            ],
+            [
+              "memory:open",
+              0,
+              44335
+            ],
+            [
+              "pointerup",
+              "walk-zone",
+              44351
+            ],
+            [
+              "click",
+              "IMG",
+              44366
+            ]
+          ],
+          "match": true
+        },
+        "screen": {
+          "name": "attic-cinema",
+          "src": "v1.mp4",
+          "x": 693.8343193696717,
+          "y": 195.4114333435902,
+          "depth": 0.9751755927944282,
+          "hit": "CANVAS",
+          "input": "tap",
+          "open": true,
+          "events": [
+            [
+              "pointerdown",
+              "CANVAS",
+              51850
+            ],
+            [
+              "pointerup",
+              "CANVAS",
+              51850
+            ],
+            [
+              "memory:open",
+              3,
+              51851
+            ],
+            [
+              "playing",
+              "VIDEO",
+              52146
+            ]
+          ]
+        },
+        "movie": [
+          {
+            "src": "/gift/v1.mp4",
+            "controls": false,
+            "time": 0.7559,
+            "width": 720,
+            "height": 720,
+            "frames": 27
+          },
+          {
+            "src": "/gift/v1.mp4",
+            "controls": false,
+            "time": 1.6892,
+            "width": 720,
+            "height": 720,
+            "frames": 55
+          }
+        ]
+      },
+      {
+        "pass": 3,
+        "load": {
+          "readyMs": 3192,
+          "width": 844,
+          "height": 390,
+          "dpr": 2,
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "mobile": true,
+          "memories": 6
+        },
+        "checks": [
+          "attic photo decoded, projector playing, back to room"
+        ],
+        "targets": [
+          {
+            "name": "attic-cinema",
+            "src": "v1.mp4",
+            "x": 689.4181766578383,
+            "y": 195.40474931500282,
+            "depth": 0.9751755927944282,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-0",
+            "src": "m1.jpg",
+            "x": 232.19534855528323,
+            "y": 111.99636615949535,
+            "depth": 0.9742121256596037,
+            "hit": "walk-zone"
+          },
+          {
+            "name": "attic-print-1",
+            "src": "m2.jpg",
+            "x": 290.6926530923481,
+            "y": 112.71094380770676,
+            "depth": 0.9743044450952876,
+            "hit": "walk-zone"
+          },
+          {
+            "name": "attic-print-2",
+            "src": "m3.jpg",
+            "x": 393.2854415206695,
+            "y": 116.81300839471598,
+            "depth": 0.9742843471196321,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-4",
+            "src": "m5.jpg",
+            "x": 452.65558087253675,
+            "y": 116.85613361914335,
+            "depth": 0.9742820271817395,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-5",
+            "src": "m6.jpg",
+            "x": 548.5608749802789,
+            "y": 112.74877945754388,
+            "depth": 0.9743006926916014,
+            "hit": "CANVAS"
+          }
+        ],
+        "prints": [
+          {
+            "name": "attic-print-0",
+            "src": "m1.jpg",
+            "x": 228.2515585052917,
+            "y": 110.36804521101658,
+            "depth": 0.9742128735590398,
+            "hit": "walk-zone",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "walk-zone",
+                54401
+              ],
+              [
+                "memory:open",
+                0,
+                54410
+              ],
+              [
+                "pointerup",
+                "walk-zone",
+                54434
+              ],
+              [
+                "click",
+                "IMG",
+                54444
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-1",
+            "src": "m2.jpg",
+            "x": 291.57392601421947,
+            "y": 112.60880020027935,
+            "depth": 0.9743017069064135,
+            "hit": "walk-zone",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "walk-zone",
+                59544
+              ],
+              [
+                "memory:open",
+                1,
+                59544
+              ],
+              [
+                "pointerup",
+                "walk-zone",
+                59560
+              ],
+              [
+                "click",
+                "IMG",
+                59579
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-2",
+            "src": "m3.jpg",
+            "x": 391.35961190756115,
+            "y": 116.81528664210124,
+            "depth": 0.9742633884085008,
+            "hit": "CANVAS",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "walk-zone",
+                60809
+              ],
+              [
+                "memory:open",
+                2,
+                60810
+              ],
+              [
+                "pointerup",
+                "walk-zone",
+                60822
+              ],
+              [
+                "click",
+                "IMG",
+                60835
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-4",
+            "src": "m5.jpg",
+            "x": 454.3399458077649,
+            "y": 115.87007662920769,
+            "depth": 0.9743065087289384,
+            "hit": "CANVAS",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "CANVAS",
+                62018
+              ],
+              [
+                "pointerup",
+                "CANVAS",
+                62018
+              ],
+              [
+                "memory:open",
+                4,
+                62018
+              ],
+              [
+                "click",
+                "IMG",
+                62040
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-5",
+            "src": "m6.jpg",
+            "x": 549.2521744919666,
+            "y": 112.55077791840603,
+            "depth": 0.9742765949791474,
+            "hit": "CANVAS",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "CANVAS",
+                63250
+              ],
+              [
+                "pointerup",
+                "CANVAS",
+                63250
+              ],
+              [
+                "memory:open",
+                5,
+                63250
+              ],
+              [
+                "click",
+                "memories-description",
+                63275
+              ]
+            ],
+            "match": true
+          }
+        ],
+        "photo": {
+          "name": "attic-print-0",
+          "src": "m1.jpg",
+          "x": 228.2515585052917,
+          "y": 110.36804521101658,
+          "depth": 0.9742128735590398,
+          "hit": "walk-zone",
+          "input": "tap",
+          "open": true,
+          "events": [
+            [
+              "pointerdown",
+              "walk-zone",
+              54401
+            ],
+            [
+              "memory:open",
+              0,
+              54410
+            ],
+            [
+              "pointerup",
+              "walk-zone",
+              54434
+            ],
+            [
+              "click",
+              "IMG",
+              54444
+            ]
+          ],
+          "match": true
+        },
+        "screen": {
+          "name": "attic-cinema",
+          "src": "v1.mp4",
+          "x": 694.6465856653492,
+          "y": 195.4126627447883,
+          "depth": 0.9751755927944282,
+          "hit": "CANVAS",
+          "input": "tap",
+          "open": true,
+          "events": [
+            [
+              "pointerdown",
+              "CANVAS",
+              64472
+            ],
+            [
+              "pointerup",
+              "CANVAS",
+              64472
+            ],
+            [
+              "memory:open",
+              3,
+              64472
+            ],
+            [
+              "playing",
+              "VIDEO",
+              64541
+            ]
+          ]
+        },
+        "movie": [
+          {
+            "src": "/gift/v1.mp4",
+            "controls": false,
+            "time": 0.5317,
+            "width": 720,
+            "height": 720,
+            "frames": 20
+          },
+          {
+            "src": "/gift/v1.mp4",
+            "controls": false,
+            "time": 1.433,
+            "width": 720,
+            "height": 720,
+            "frames": 47
+          }
+        ]
+      },
+      {
+        "pass": 4,
+        "load": {
+          "readyMs": 3192,
+          "width": 844,
+          "height": 390,
+          "dpr": 2,
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "mobile": true,
+          "memories": 6
+        },
+        "checks": [
+          "attic photo decoded, projector playing, back to room"
+        ],
+        "targets": [
+          {
+            "name": "attic-cinema",
+            "src": "v1.mp4",
+            "x": 673.408718999655,
+            "y": 195.38051828814554,
+            "depth": 0.9751755927944282,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-0",
+            "src": "m1.jpg",
+            "x": 245.23928882366334,
+            "y": 117.50159992175787,
+            "depth": 0.974277553156162,
+            "hit": "walk-zone"
+          },
+          {
+            "name": "attic-print-1",
+            "src": "m2.jpg",
+            "x": 298.2086261078085,
+            "y": 117.27123357525387,
+            "depth": 0.9742713914523238,
+            "hit": "walk-zone"
+          },
+          {
+            "name": "attic-print-2",
+            "src": "m3.jpg",
+            "x": 394.1584304305508,
+            "y": 121.46856855102102,
+            "depth": 0.9742779975219202,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-4",
+            "src": "m5.jpg",
+            "x": 452.1905459964327,
+            "y": 121.93545505620342,
+            "depth": 0.9743221908389439,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-5",
+            "src": "m6.jpg",
+            "x": 539.9749327514753,
+            "y": 117.01470383481032,
+            "depth": 0.9742475176477544,
+            "hit": "CANVAS"
+          }
+        ],
+        "prints": [
+          {
+            "name": "attic-print-0",
+            "src": "m1.jpg",
+            "x": 232.67922649596494,
+            "y": 112.02296450417056,
+            "depth": 0.974278649138181,
+            "hit": "walk-zone",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "walk-zone",
+                66688
+              ],
+              [
+                "memory:open",
+                0,
+                66691
+              ],
+              [
+                "pointerup",
+                "walk-zone",
+                66704
+              ],
+              [
+                "click",
+                "IMG",
+                66714
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-1",
+            "src": "m2.jpg",
+            "x": 291.34708895950797,
+            "y": 111.63513704245888,
+            "depth": 0.9742508799676106,
+            "hit": "walk-zone",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "walk-zone",
+                68482
+              ],
+              [
+                "memory:open",
+                1,
+                68483
+              ],
+              [
+                "pointerup",
+                "walk-zone",
+                68494
+              ],
+              [
+                "click",
+                "IMG",
+                68504
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-2",
+            "src": "m3.jpg",
+            "x": 390.0021665054477,
+            "y": 116.28925276925176,
+            "depth": 0.9742924191071484,
+            "hit": "CANVAS",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "walk-zone",
+                69744
+              ],
+              [
+                "memory:open",
+                2,
+                69745
+              ],
+              [
+                "pointerup",
+                "walk-zone",
+                69758
+              ],
+              [
+                "click",
+                "IMG",
+                69768
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-4",
+            "src": "m5.jpg",
+            "x": 454.52339709625926,
+            "y": 115.79955067752744,
+            "depth": 0.9743248445222467,
+            "hit": "CANVAS",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "CANVAS",
+                71674
+              ],
+              [
+                "pointerup",
+                "CANVAS",
+                71675
+              ],
+              [
+                "memory:open",
+                4,
+                71676
+              ],
+              [
+                "click",
+                "IMG",
+                71733
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-5",
+            "src": "m6.jpg",
+            "x": 550.2709632601518,
+            "y": 111.9579272767272,
+            "depth": 0.9742669362917628,
+            "hit": "CANVAS",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "CANVAS",
+                73408
+              ],
+              [
+                "pointerup",
+                "CANVAS",
+                73408
+              ],
+              [
+                "memory:open",
+                5,
+                73409
+              ],
+              [
+                "click",
+                "memories-description",
+                73434
+              ]
+            ],
+            "match": true
+          }
+        ],
+        "photo": {
+          "name": "attic-print-0",
+          "src": "m1.jpg",
+          "x": 232.67922649596494,
+          "y": 112.02296450417056,
+          "depth": 0.974278649138181,
+          "hit": "walk-zone",
+          "input": "tap",
+          "open": true,
+          "events": [
+            [
+              "pointerdown",
+              "walk-zone",
+              66688
+            ],
+            [
+              "memory:open",
+              0,
+              66691
+            ],
+            [
+              "pointerup",
+              "walk-zone",
+              66704
+            ],
+            [
+              "click",
+              "IMG",
+              66714
+            ]
+          ],
+          "match": true
+        },
+        "screen": {
+          "name": "attic-cinema",
+          "src": "v1.mp4",
+          "x": 693.750920978441,
+          "y": 195.41130711641244,
+          "depth": 0.9751755927944282,
+          "hit": "CANVAS",
+          "input": "tap",
+          "open": true,
+          "events": [
+            [
+              "pointerdown",
+              "CANVAS",
+              74682
+            ],
+            [
+              "pointerup",
+              "CANVAS",
+              74682
+            ],
+            [
+              "memory:open",
+              3,
+              74683
+            ],
+            [
+              "playing",
+              "VIDEO",
+              74765
+            ]
+          ]
+        },
+        "movie": [
+          {
+            "src": "/gift/v1.mp4",
+            "controls": false,
+            "time": 0.5199,
+            "width": 720,
+            "height": 720,
+            "frames": 19
+          },
+          {
+            "src": "/gift/v1.mp4",
+            "controls": false,
+            "time": 1.4919,
+            "width": 720,
+            "height": 720,
+            "frames": 48
+          }
+        ]
+      },
+      {
+        "pass": 5,
+        "load": {
+          "readyMs": 3192,
+          "width": 844,
+          "height": 390,
+          "dpr": 2,
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "mobile": true,
+          "memories": 6
+        },
+        "checks": [
+          "attic photo decoded, projector playing, back to room"
+        ],
+        "targets": [
+          {
+            "name": "attic-cinema",
+            "src": "v1.mp4",
+            "x": 692.0535704656504,
+            "y": 195.40873810085054,
+            "depth": 0.9751755927944282,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-0",
+            "src": "m1.jpg",
+            "x": 229.98142785047327,
+            "y": 111.8071926690462,
+            "depth": 0.9742686642367403,
+            "hit": "walk-zone"
+          },
+          {
+            "name": "attic-print-1",
+            "src": "m2.jpg",
+            "x": 290.5399621144143,
+            "y": 111.60595054605493,
+            "depth": 0.9742708901410565,
+            "hit": "walk-zone"
+          },
+          {
+            "name": "attic-print-2",
+            "src": "m3.jpg",
+            "x": 391.6776077369441,
+            "y": 115.93002208896954,
+            "depth": 0.9742694872831479,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-4",
+            "src": "m5.jpg",
+            "x": 453.4684628489779,
+            "y": 116.55369633359891,
+            "depth": 0.9743236827162518,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-5",
+            "src": "m6.jpg",
+            "x": 550.4998332414012,
+            "y": 111.36007421426888,
+            "depth": 0.9742486637579346,
+            "hit": "CANVAS"
+          }
+        ],
+        "prints": [
+          {
+            "name": "attic-print-0",
+            "src": "m1.jpg",
+            "x": 228.28971135825148,
+            "y": 111.09353881449877,
+            "depth": 0.9742696710563747,
+            "hit": "walk-zone",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "walk-zone",
+                76968
+              ],
+              [
+                "memory:open",
+                0,
+                76971
+              ],
+              [
+                "pointerup",
+                "walk-zone",
+                76983
+              ],
+              [
+                "click",
+                "IMG",
+                76989
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-1",
+            "src": "m2.jpg",
+            "x": 291.11118851787955,
+            "y": 111.91898758464887,
+            "depth": 0.9742540130006605,
+            "hit": "walk-zone",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "walk-zone",
+                78952
+              ],
+              [
+                "memory:open",
+                1,
+                78952
+              ],
+              [
+                "pointerup",
+                "walk-zone",
+                78968
+              ],
+              [
+                "click",
+                "IMG",
+                78976
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-2",
+            "src": "m3.jpg",
+            "x": 392.7496840643225,
+            "y": 115.86909635037638,
+            "depth": 0.9742750141309331,
+            "hit": "CANVAS",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "walk-zone",
+                80779
+              ],
+              [
+                "memory:open",
+                2,
+                80780
+              ],
+              [
+                "pointerup",
+                "walk-zone",
+                80791
+              ],
+              [
+                "click",
+                "IMG",
+                80803
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-4",
+            "src": "m5.jpg",
+            "x": 452.8838535876328,
+            "y": 117.53468320247882,
+            "depth": 0.9743237040590785,
+            "hit": "CANVAS",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "CANVAS",
+                82115
+              ],
+              [
+                "pointerup",
+                "CANVAS",
+                82117
+              ],
+              [
+                "memory:open",
+                4,
+                82117
+              ],
+              [
+                "click",
+                "IMG",
+                82151
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-5",
+            "src": "m6.jpg",
+            "x": 550.2269595616896,
+            "y": 110.72099464569905,
+            "depth": 0.9742546912713668,
+            "hit": "CANVAS",
+            "input": "tap",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "CANVAS",
+                83468
+              ],
+              [
+                "pointerup",
+                "CANVAS",
+                83469
+              ],
+              [
+                "memory:open",
+                5,
+                83469
+              ],
+              [
+                "click",
+                "memories-description",
+                83508
+              ]
+            ],
+            "match": true
+          }
+        ],
+        "photo": {
+          "name": "attic-print-0",
+          "src": "m1.jpg",
+          "x": 228.28971135825148,
+          "y": 111.09353881449877,
+          "depth": 0.9742696710563747,
+          "hit": "walk-zone",
+          "input": "tap",
+          "open": true,
+          "events": [
+            [
+              "pointerdown",
+              "walk-zone",
+              76968
+            ],
+            [
+              "memory:open",
+              0,
+              76971
+            ],
+            [
+              "pointerup",
+              "walk-zone",
+              76983
+            ],
+            [
+              "click",
+              "IMG",
+              76989
+            ]
+          ],
+          "match": true
+        },
+        "screen": {
+          "name": "attic-cinema",
+          "src": "v1.mp4",
+          "x": 690.0475813343652,
+          "y": 195.4057019469999,
+          "depth": 0.9751755927944282,
+          "hit": "CANVAS",
+          "input": "tap",
+          "open": true,
+          "events": [
+            [
+              "pointerdown",
+              "CANVAS",
+              84963
+            ],
+            [
+              "pointerup",
+              "CANVAS",
+              84978
+            ],
+            [
+              "memory:open",
+              3,
+              84978
+            ],
+            [
+              "playing",
+              "VIDEO",
+              85140
+            ]
+          ]
+        },
+        "movie": [
+          {
+            "src": "/gift/v1.mp4",
+            "controls": false,
+            "time": 0.4322,
+            "width": 720,
+            "height": 720,
+            "frames": 17
+          },
+          {
+            "src": "/gift/v1.mp4",
+            "controls": false,
+            "time": 1.3337,
+            "width": 720,
+            "height": 720,
+            "frames": 44
+          }
+        ]
+      }
+    ],
+    "visits": [
+      {
+        "id": "interior_06",
+        "label": "Vào phòng áp mái",
+        "threshold": [
+          6.350392396692059,
+          0.003058282774380632,
+          -17.885647616697543
+        ],
+        "entryButton": {
+          "x": 316.5625,
+          "y": 326,
+          "width": 210.875,
+          "height": 46,
+          "reachable": true,
+          "gap": 230.5625,
+          "target": "Vào phòng áp mái",
+          "input": "tap"
+        },
+        "inside": {
+          "colliders": 11,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 500036,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 8,
+          "cameraDistance": 1.49
+        },
+        "tags": [],
+        "exitKey": "s",
+        "exitButton": {
+          "x": 322.2421875,
+          "y": 326,
+          "width": 199.515625,
+          "height": 46,
+          "reachable": true,
+          "gap": 236.2421875,
+          "target": "Ra quảng trường",
+          "input": "tap"
+        },
+        "outside": {
+          "colliders": 355,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_06"
+          ],
+          [
+            "world:exit",
+            "house_06"
+          ]
+        ],
+        "position": [
+          6.123936985339115,
+          0.007070797958094636,
+          -17.785204407023148
+        ]
+      }
+    ],
+    "completed": true
+  },
+  "r6-labels-844": {
+    "name": "r6-labels-844",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "interior_02 in and out: tap / tap",
+      "interior_04 in and out: tap / tap",
+      "3 lines and inventory:add"
+    ],
+    "load": {
+      "readyMs": 3267,
+      "width": 844,
+      "height": 390,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "visits": [
+      {
+        "id": "interior_02",
+        "label": "Vào hiệu sách",
+        "threshold": [
+          13.264000716060268,
+          0.14851460245439038,
+          12.305506919864088
+        ],
+        "entryButton": {
+          "x": 332.03125,
+          "y": 326,
+          "width": 179.9375,
+          "height": 46,
+          "reachable": true,
+          "gap": 246.03125,
+          "target": "Vào hiệu sách",
+          "input": "tap"
+        },
+        "inside": {
+          "colliders": 17,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 651040,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 3,
+          "cameraDistance": 1.49
+        },
+        "tags": [],
+        "afterSpeech": [],
+        "exitKey": "a",
+        "exitButton": {
+          "x": 322.2421875,
+          "y": 326,
+          "width": 199.515625,
+          "height": 46,
+          "reachable": true,
+          "gap": null,
+          "target": "Ra quảng trường",
+          "input": "tap"
+        },
+        "outside": {
+          "colliders": 355,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_02"
+          ],
+          [
+            "world:exit",
+            "house_02"
+          ]
+        ],
+        "position": [
+          12.593571772932412,
+          0.247608009863354,
+          12.593571772932414
+        ]
+      },
+      {
+        "id": "interior_04",
+        "label": "Vào tiệm bánh",
+        "threshold": [
+          18.240638285028282,
+          0.0017769600630389453,
+          -6.256701231236453
+        ],
+        "entryButton": {
+          "x": 330.046875,
+          "y": 326,
+          "width": 183.90625,
+          "height": 46,
+          "reachable": true,
+          "gap": 244.046875,
+          "target": "Vào tiệm bánh",
+          "input": "tap"
+        },
+        "inside": {
+          "colliders": 14,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 1023152,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 3,
+          "cameraDistance": 3.465174175791725
+        },
+        "tags": [
+          {
+            "name": "Công Túa",
+            "x": 351.8046875,
+            "y": 96,
+            "width": 84.390625,
+            "height": 26,
+            "opacity": "1"
+          }
+        ],
+        "afterSpeech": [
+          "Công Túa"
+        ],
+        "exitKey": "a",
+        "exitButton": {
+          "x": 322.2421875,
+          "y": 326,
+          "width": 199.515625,
+          "height": 46,
+          "reachable": true,
+          "gap": null,
+          "target": "Ra quảng trường",
+          "input": "tap"
+        },
+        "outside": {
+          "colliders": 355,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_04"
+          ],
+          [
+            "world:exit",
+            "house_04"
+          ]
+        ],
+        "position": [
+          18.068859979702946,
+          0.002029259970199805,
+          -6.221607431676265
+        ]
+      }
+    ],
+    "santa": [
+      "Công Túa ơi, ông có quà cho con đây!",
+      "Ông gói một chút ánh trăng vào chiếc hộp này.",
+      "Lúc nhớ nhau, hai đứa cùng nhìn lên trăng nhé!"
+    ],
+    "overlap": [
+      [],
+      [],
+      []
+    ],
+    "gift": {
+      "total": 355,
+      "santa": 12
+    },
+    "ride": "Ngồi xe tuần lộc nhé?",
+    "departure": {
+      "total": 343,
+      "santa": 0
+    },
+    "completed": true
+  },
+  "r6-font-844": {
+    "name": "r6-font-844",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "welcome and direct entry online then SW only"
+    ],
+    "load": {
+      "readyMs": 3013,
+      "width": 844,
+      "height": 390,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "online": {
+      "online": true,
+      "name": "Công Túa",
+      "width": 212.296875,
+      "family": "\"Great Vibes\", \"Noto Serif\", \"Times New Roman\", serif",
+      "loaded": true,
+      "cached": 13,
+      "fromWorker": true
+    },
+    "offline": {
+      "online": false,
+      "name": "Công Túa",
+      "width": 212.296875,
+      "family": "\"Great Vibes\", \"Noto Serif\", \"Times New Roman\", serif",
+      "loaded": true,
+      "cached": 13,
+      "fromWorker": true
+    },
+    "probe": "net::ERR_INTERNET_DISCONNECTED",
+    "completed": true
+  },
+  "r6-attic-1366": {
+    "name": "r6-attic-1366",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "interior_06 in and out: click / click"
+    ],
+    "load": {
+      "readyMs": 3543,
+      "width": 1366,
+      "height": 768,
+      "dpr": 1,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": false,
+      "memories": 6
+    },
+    "rounds": [
+      {
+        "pass": 1,
+        "load": {
+          "readyMs": 3543,
+          "width": 1366,
+          "height": 768,
+          "dpr": 1,
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "mobile": false,
+          "memories": 6
+        },
+        "checks": [
+          "attic photo decoded, projector playing, back to room"
+        ],
+        "targets": [
+          {
+            "name": "attic-cinema",
+            "src": "v1.mp4",
+            "x": 1218.2224842845415,
+            "y": 384.8100830564164,
+            "depth": 0.9751755927944282,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-0",
+            "src": "m1.jpg",
+            "x": 300.71636471796415,
+            "y": 217.93546737963595,
+            "depth": 0.9742097562117806,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-1",
+            "src": "m2.jpg",
+            "x": 424.60160148372216,
+            "y": 219.39371108161075,
+            "depth": 0.9742971910332435,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-2",
+            "src": "m3.jpg",
+            "x": 620.8828772858719,
+            "y": 227.6996173692641,
+            "depth": 0.9742856470149154,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-4",
+            "src": "m5.jpg",
+            "x": 746.6928763860546,
+            "y": 227.51527484219045,
+            "depth": 0.9742785032006693,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-5",
+            "src": "m6.jpg",
+            "x": 937.5232799135354,
+            "y": 219.4898719004135,
+            "depth": 0.9743026244765819,
+            "hit": "CANVAS"
+          }
+        ],
+        "prints": [
+          {
+            "name": "attic-print-0",
+            "src": "m1.jpg",
+            "x": 300.4629839072795,
+            "y": 217.7908344450607,
+            "depth": 0.9742102354767821,
+            "hit": "CANVAS",
+            "input": "click",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "CANVAS",
+                33644
+              ],
+              [
+                "pointerup",
+                "CANVAS",
+                33645
+              ],
+              [
+                "memory:open",
+                0,
+                33650
+              ],
+              [
+                "click",
+                "CANVAS",
+                33683
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-1",
+            "src": "m2.jpg",
+            "x": 419.91203066386885,
+            "y": 218.34678696793947,
+            "depth": 0.9742795196957426,
+            "hit": "CANVAS",
+            "input": "click",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "CANVAS",
+                35307
+              ],
+              [
+                "pointerup",
+                "CANVAS",
+                35307
+              ],
+              [
+                "memory:open",
+                1,
+                35309
+              ],
+              [
+                "click",
+                "CANVAS",
+                35338
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-2",
+            "src": "m3.jpg",
+            "x": 625.6678321863153,
+            "y": 228.61716455555555,
+            "depth": 0.9743131077544096,
+            "hit": "CANVAS",
+            "input": "click",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "CANVAS",
+                36511
+              ],
+              [
+                "pointerup",
+                "CANVAS",
+                36512
+              ],
+              [
+                "memory:open",
+                2,
+                36513
+              ],
+              [
+                "click",
+                "CANVAS",
+                36529
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-4",
+            "src": "m5.jpg",
+            "x": 743.8745336519776,
+            "y": 227.40508304458496,
+            "depth": 0.9742635346096422,
+            "hit": "CANVAS",
+            "input": "click",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "CANVAS",
+                37711
+              ],
+              [
+                "pointerup",
+                "CANVAS",
+                37711
+              ],
+              [
+                "memory:open",
+                4,
+                37712
+              ],
+              [
+                "click",
+                "CANVAS",
+                37729
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-5",
+            "src": "m6.jpg",
+            "x": 936.6533399741676,
+            "y": 219.3776767708045,
+            "depth": 0.9742991886823162,
+            "hit": "CANVAS",
+            "input": "click",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "CANVAS",
+                38921
+              ],
+              [
+                "pointerup",
+                "CANVAS",
+                38922
+              ],
+              [
+                "memory:open",
+                5,
+                38923
+              ],
+              [
+                "click",
+                "CANVAS",
+                38939
+              ]
+            ],
+            "match": true
+          }
+        ],
+        "photo": {
+          "name": "attic-print-0",
+          "src": "m1.jpg",
+          "x": 300.4629839072795,
+          "y": 217.7908344450607,
+          "depth": 0.9742102354767821,
+          "hit": "CANVAS",
+          "input": "click",
+          "open": true,
+          "events": [
+            [
+              "pointerdown",
+              "CANVAS",
+              33644
+            ],
+            [
+              "pointerup",
+              "CANVAS",
+              33645
+            ],
+            [
+              "memory:open",
+              0,
+              33650
+            ],
+            [
+              "click",
+              "CANVAS",
+              33683
+            ]
+          ],
+          "match": true
+        },
+        "screen": {
+          "name": "attic-cinema",
+          "src": "v1.mp4",
+          "x": 1218.3045058356613,
+          "y": 384.81020719968535,
+          "depth": 0.9751755927944282,
+          "hit": "CANVAS",
+          "input": "click",
+          "open": true,
+          "events": [
+            [
+              "pointerdown",
+              "CANVAS",
+              40090
+            ],
+            [
+              "pointerup",
+              "CANVAS",
+              40090
+            ],
+            [
+              "memory:open",
+              3,
+              40091
+            ],
+            [
+              "click",
+              "CANVAS",
+              40105
+            ],
+            [
+              "playing",
+              "VIDEO",
+              40201
+            ]
+          ]
+        },
+        "movie": [
+          {
+            "src": "/gift/v1.mp4",
+            "controls": false,
+            "time": 0.4811,
+            "width": 720,
+            "height": 720,
+            "frames": 18
+          },
+          {
+            "src": "/gift/v1.mp4",
+            "controls": false,
+            "time": 1.3962,
+            "width": 720,
+            "height": 720,
+            "frames": 46
+          }
+        ]
+      },
+      {
+        "pass": 2,
+        "load": {
+          "readyMs": 3543,
+          "width": 1366,
+          "height": 768,
+          "dpr": 1,
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "mobile": false,
+          "memories": 6
+        },
+        "checks": [
+          "attic photo decoded, projector playing, back to room"
+        ],
+        "targets": [
+          {
+            "name": "attic-cinema",
+            "src": "v1.mp4",
+            "x": 1218.2224842784235,
+            "y": 384.81008305640717,
+            "depth": 0.9751755927944282,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-0",
+            "src": "m1.jpg",
+            "x": 301.39011891132407,
+            "y": 219.00741301838482,
+            "depth": 0.9742613751508391,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-1",
+            "src": "m2.jpg",
+            "x": 422.1451310961968,
+            "y": 218.14578266758954,
+            "depth": 0.9742454989554664,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-2",
+            "src": "m3.jpg",
+            "x": 623.838178016572,
+            "y": 228.48510402930629,
+            "depth": 0.9743232641748723,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-4",
+            "src": "m5.jpg",
+            "x": 744.3174333870546,
+            "y": 227.55673831736834,
+            "depth": 0.9742794588972105,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-5",
+            "src": "m6.jpg",
+            "x": 938.4554865125452,
+            "y": 218.62397171072809,
+            "depth": 0.9742635243577327,
+            "hit": "CANVAS"
+          }
+        ],
+        "prints": [
+          {
+            "name": "attic-print-0",
+            "src": "m1.jpg",
+            "x": 301.6080500662027,
+            "y": 219.1127874383523,
+            "depth": 0.9742588725801085,
+            "hit": "CANVAS",
+            "input": "click",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "CANVAS",
+                42309
+              ],
+              [
+                "pointerup",
+                "CANVAS",
+                42310
+              ],
+              [
+                "memory:open",
+                0,
+                42313
+              ],
+              [
+                "click",
+                "CANVAS",
+                42336
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-1",
+            "src": "m2.jpg",
+            "x": 423.4654261895721,
+            "y": 219.36723494296393,
+            "depth": 0.9742942101080934,
+            "hit": "CANVAS",
+            "input": "click",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "CANVAS",
+                43971
+              ],
+              [
+                "pointerup",
+                "CANVAS",
+                43972
+              ],
+              [
+                "memory:open",
+                1,
+                43972
+              ],
+              [
+                "click",
+                "CANVAS",
+                43988
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-2",
+            "src": "m3.jpg",
+            "x": 623.0508275571814,
+            "y": 227.66030486604336,
+            "depth": 0.9742601907027734,
+            "hit": "CANVAS",
+            "input": "click",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "CANVAS",
+                45168
+              ],
+              [
+                "pointerup",
+                "CANVAS",
+                45168
+              ],
+              [
+                "memory:open",
+                2,
+                45169
+              ],
+              [
+                "click",
+                "CANVAS",
+                45188
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-4",
+            "src": "m5.jpg",
+            "x": 745.8421192778245,
+            "y": 228.1227729896197,
+            "depth": 0.9743122835056424,
+            "hit": "CANVAS",
+            "input": "click",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "CANVAS",
+                46552
+              ],
+              [
+                "pointerup",
+                "CANVAS",
+                46552
+              ],
+              [
+                "memory:open",
+                4,
+                46553
+              ],
+              [
+                "click",
+                "CANVAS",
+                46570
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-5",
+            "src": "m6.jpg",
+            "x": 935.6891502035985,
+            "y": 218.81802191404205,
+            "depth": 0.974277156902491,
+            "hit": "CANVAS",
+            "input": "click",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "CANVAS",
+                47784
+              ],
+              [
+                "pointerup",
+                "CANVAS",
+                47784
+              ],
+              [
+                "memory:open",
+                5,
+                47785
+              ],
+              [
+                "click",
+                "CANVAS",
+                47801
+              ]
+            ],
+            "match": true
+          }
+        ],
+        "photo": {
+          "name": "attic-print-0",
+          "src": "m1.jpg",
+          "x": 301.6080500662027,
+          "y": 219.1127874383523,
+          "depth": 0.9742588725801085,
+          "hit": "CANVAS",
+          "input": "click",
+          "open": true,
+          "events": [
+            [
+              "pointerdown",
+              "CANVAS",
+              42309
+            ],
+            [
+              "pointerup",
+              "CANVAS",
+              42310
+            ],
+            [
+              "memory:open",
+              0,
+              42313
+            ],
+            [
+              "click",
+              "CANVAS",
+              42336
+            ]
+          ],
+          "match": true
+        },
+        "screen": {
+          "name": "attic-cinema",
+          "src": "v1.mp4",
+          "x": 1222.4274996231804,
+          "y": 384.8164475343257,
+          "depth": 0.9751755927944282,
+          "hit": "CANVAS",
+          "input": "click",
+          "open": true,
+          "events": [
+            [
+              "pointerdown",
+              "CANVAS",
+              48982
+            ],
+            [
+              "pointerup",
+              "CANVAS",
+              48982
+            ],
+            [
+              "memory:open",
+              3,
+              48983
+            ],
+            [
+              "click",
+              "CANVAS",
+              48996
+            ],
+            [
+              "playing",
+              "VIDEO",
+              49061
+            ]
+          ]
+        },
+        "movie": [
+          {
+            "src": "/gift/v1.mp4",
+            "controls": false,
+            "time": 0.5439,
+            "width": 720,
+            "height": 720,
+            "frames": 20
+          },
+          {
+            "src": "/gift/v1.mp4",
+            "controls": false,
+            "time": 1.5216,
+            "width": 720,
+            "height": 720,
+            "frames": 50
+          }
+        ]
+      },
+      {
+        "pass": 3,
+        "load": {
+          "readyMs": 3543,
+          "width": 1366,
+          "height": 768,
+          "dpr": 1,
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "mobile": false,
+          "memories": 6
+        },
+        "checks": [
+          "attic photo decoded, projector playing, back to room"
+        ],
+        "targets": [
+          {
+            "name": "attic-cinema",
+            "src": "v1.mp4",
+            "x": 1217.6431350522198,
+            "y": 384.8092061855624,
+            "depth": 0.9751755927944282,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-0",
+            "src": "m1.jpg",
+            "x": 300.7211288494065,
+            "y": 219.4434997737805,
+            "depth": 0.9742726960973526,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-1",
+            "src": "m2.jpg",
+            "x": 425.13363264755594,
+            "y": 218.84563937060648,
+            "depth": 0.9742646036250661,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-2",
+            "src": "m3.jpg",
+            "x": 621.3949926257354,
+            "y": 227.66018001474373,
+            "depth": 0.9742764734276279,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-4",
+            "src": "m5.jpg",
+            "x": 745.2379410387992,
+            "y": 228.68448355633117,
+            "depth": 0.9743224641761582,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-5",
+            "src": "m6.jpg",
+            "x": 939.2065006045531,
+            "y": 218.3605939769688,
+            "depth": 0.9742437488520046,
+            "hit": "CANVAS"
+          }
+        ],
+        "prints": [
+          {
+            "name": "attic-print-0",
+            "src": "m1.jpg",
+            "x": 300.91900404917527,
+            "y": 219.52370065979827,
+            "depth": 0.974274183544657,
+            "hit": "CANVAS",
+            "input": "click",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "CANVAS",
+                51341
+              ],
+              [
+                "pointerup",
+                "CANVAS",
+                51342
+              ],
+              [
+                "memory:open",
+                0,
+                51349
+              ],
+              [
+                "click",
+                "CANVAS",
+                51371
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-1",
+            "src": "m2.jpg",
+            "x": 441.0206695386881,
+            "y": 230.6609640150604,
+            "depth": 0.9742508943715471,
+            "hit": "CANVAS",
+            "input": "click",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "CANVAS",
+                53053
+              ],
+              [
+                "pointerup",
+                "CANVAS",
+                53054
+              ],
+              [
+                "memory:open",
+                1,
+                53054
+              ],
+              [
+                "click",
+                "CANVAS",
+                53071
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-2",
+            "src": "m3.jpg",
+            "x": 625.3754890754241,
+            "y": 227.0796339893096,
+            "depth": 0.9742831876693884,
+            "hit": "CANVAS",
+            "input": "click",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "CANVAS",
+                54701
+              ],
+              [
+                "pointerup",
+                "CANVAS",
+                54702
+              ],
+              [
+                "memory:open",
+                2,
+                54702
+              ],
+              [
+                "click",
+                "CANVAS",
+                54742
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-4",
+            "src": "m5.jpg",
+            "x": 744.4245612609941,
+            "y": 228.3833733053804,
+            "depth": 0.9743207180186225,
+            "hit": "CANVAS",
+            "input": "click",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "CANVAS",
+                55907
+              ],
+              [
+                "pointerup",
+                "CANVAS",
+                55908
+              ],
+              [
+                "memory:open",
+                4,
+                55908
+              ],
+              [
+                "click",
+                "CANVAS",
+                55925
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-5",
+            "src": "m6.jpg",
+            "x": 936.9718532436052,
+            "y": 217.9661030618678,
+            "depth": 0.9742393013679975,
+            "hit": "CANVAS",
+            "input": "click",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "CANVAS",
+                57095
+              ],
+              [
+                "pointerup",
+                "CANVAS",
+                57095
+              ],
+              [
+                "memory:open",
+                5,
+                57096
+              ],
+              [
+                "click",
+                "CANVAS",
+                57110
+              ]
+            ],
+            "match": true
+          }
+        ],
+        "photo": {
+          "name": "attic-print-0",
+          "src": "m1.jpg",
+          "x": 300.91900404917527,
+          "y": 219.52370065979827,
+          "depth": 0.974274183544657,
+          "hit": "CANVAS",
+          "input": "click",
+          "open": true,
+          "events": [
+            [
+              "pointerdown",
+              "CANVAS",
+              51341
+            ],
+            [
+              "pointerup",
+              "CANVAS",
+              51342
+            ],
+            [
+              "memory:open",
+              0,
+              51349
+            ],
+            [
+              "click",
+              "CANVAS",
+              51371
+            ]
+          ],
+          "match": true
+        },
+        "screen": {
+          "name": "attic-cinema",
+          "src": "v1.mp4",
+          "x": 1218.4679823858949,
+          "y": 384.8104546287216,
+          "depth": 0.9751755927944282,
+          "hit": "CANVAS",
+          "input": "click",
+          "open": true,
+          "events": [
+            [
+              "pointerdown",
+              "CANVAS",
+              58279
+            ],
+            [
+              "pointerup",
+              "CANVAS",
+              58279
+            ],
+            [
+              "memory:open",
+              3,
+              58280
+            ],
+            [
+              "click",
+              "CANVAS",
+              58291
+            ],
+            [
+              "playing",
+              "VIDEO",
+              58339
+            ]
+          ]
+        },
+        "movie": [
+          {
+            "src": "/gift/v1.mp4",
+            "controls": false,
+            "time": 0.5337,
+            "width": 720,
+            "height": 720,
+            "frames": 20
+          },
+          {
+            "src": "/gift/v1.mp4",
+            "controls": false,
+            "time": 1.453,
+            "width": 720,
+            "height": 720,
+            "frames": 48
+          }
+        ]
+      },
+      {
+        "pass": 4,
+        "load": {
+          "readyMs": 3543,
+          "width": 1366,
+          "height": 768,
+          "dpr": 1,
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "mobile": false,
+          "memories": 6
+        },
+        "checks": [
+          "attic photo decoded, projector playing, back to room"
+        ],
+        "targets": [
+          {
+            "name": "attic-cinema",
+            "src": "v1.mp4",
+            "x": 1220.520976488117,
+            "y": 384.8135619266883,
+            "depth": 0.9751755927944282,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-0",
+            "src": "m1.jpg",
+            "x": 299.91820869566453,
+            "y": 217.51614892158105,
+            "depth": 0.9742247300804412,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-1",
+            "src": "m2.jpg",
+            "x": 422.20461345398155,
+            "y": 218.8094889697606,
+            "depth": 0.9743045614833535,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-2",
+            "src": "m3.jpg",
+            "x": 622.0767610272771,
+            "y": 226.59294937491458,
+            "depth": 0.9742671865334297,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-4",
+            "src": "m5.jpg",
+            "x": 746.1176486349395,
+            "y": 227.36699479113238,
+            "depth": 0.9743009437219571,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-5",
+            "src": "m6.jpg",
+            "x": 938.4218962284425,
+            "y": 218.43949119603425,
+            "depth": 0.974287806769226,
+            "hit": "CANVAS"
+          }
+        ],
+        "prints": [
+          {
+            "name": "attic-print-0",
+            "src": "m1.jpg",
+            "x": 302.44135230577547,
+            "y": 218.63164184195736,
+            "depth": 0.9742267866666975,
+            "hit": "CANVAS",
+            "input": "click",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "CANVAS",
+                60509
+              ],
+              [
+                "pointerup",
+                "CANVAS",
+                60510
+              ],
+              [
+                "memory:open",
+                0,
+                60515
+              ],
+              [
+                "click",
+                "CANVAS",
+                60729
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-1",
+            "src": "m2.jpg",
+            "x": 420.88063092676714,
+            "y": 218.0837757703585,
+            "depth": 0.9742469953003724,
+            "hit": "CANVAS",
+            "input": "click",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "CANVAS",
+                62343
+              ],
+              [
+                "pointerup",
+                "CANVAS",
+                62343
+              ],
+              [
+                "memory:open",
+                1,
+                62344
+              ],
+              [
+                "click",
+                "CANVAS",
+                62359
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-2",
+            "src": "m3.jpg",
+            "x": 623.8774175613905,
+            "y": 228.4364473493351,
+            "depth": 0.9743222142937275,
+            "hit": "CANVAS",
+            "input": "click",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "CANVAS",
+                63526
+              ],
+              [
+                "pointerup",
+                "CANVAS",
+                63527
+              ],
+              [
+                "memory:open",
+                2,
+                63527
+              ],
+              [
+                "click",
+                "CANVAS",
+                63546
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-4",
+            "src": "m5.jpg",
+            "x": 746.49778389512,
+            "y": 227.1863813767841,
+            "depth": 0.9742701200356426,
+            "hit": "CANVAS",
+            "input": "click",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "CANVAS",
+                64722
+              ],
+              [
+                "pointerup",
+                "CANVAS",
+                64723
+              ],
+              [
+                "memory:open",
+                4,
+                64723
+              ],
+              [
+                "click",
+                "CANVAS",
+                64744
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-5",
+            "src": "m6.jpg",
+            "x": 934.1481772009184,
+            "y": 219.04502652850198,
+            "depth": 0.9742806609166239,
+            "hit": "CANVAS",
+            "input": "click",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "CANVAS",
+                65933
+              ],
+              [
+                "pointerup",
+                "CANVAS",
+                65933
+              ],
+              [
+                "memory:open",
+                5,
+                65934
+              ],
+              [
+                "click",
+                "CANVAS",
+                65950
+              ]
+            ],
+            "match": true
+          }
+        ],
+        "photo": {
+          "name": "attic-print-0",
+          "src": "m1.jpg",
+          "x": 302.44135230577547,
+          "y": 218.63164184195736,
+          "depth": 0.9742267866666975,
+          "hit": "CANVAS",
+          "input": "click",
+          "open": true,
+          "events": [
+            [
+              "pointerdown",
+              "CANVAS",
+              60509
+            ],
+            [
+              "pointerup",
+              "CANVAS",
+              60510
+            ],
+            [
+              "memory:open",
+              0,
+              60515
+            ],
+            [
+              "click",
+              "CANVAS",
+              60729
+            ]
+          ],
+          "match": true
+        },
+        "screen": {
+          "name": "attic-cinema",
+          "src": "v1.mp4",
+          "x": 1217.3080776413465,
+          "y": 384.8086990612553,
+          "depth": 0.9751755927944282,
+          "hit": "CANVAS",
+          "input": "click",
+          "open": true,
+          "events": [
+            [
+              "pointerdown",
+              "CANVAS",
+              67108
+            ],
+            [
+              "pointerup",
+              "CANVAS",
+              67108
+            ],
+            [
+              "memory:open",
+              3,
+              67109
+            ],
+            [
+              "click",
+              "CANVAS",
+              67119
+            ],
+            [
+              "playing",
+              "VIDEO",
+              67174
+            ]
+          ]
+        },
+        "movie": [
+          {
+            "src": "/gift/v1.mp4",
+            "controls": false,
+            "time": 0.5184,
+            "width": 720,
+            "height": 720,
+            "frames": 20
+          },
+          {
+            "src": "/gift/v1.mp4",
+            "controls": false,
+            "time": 1.4391,
+            "width": 720,
+            "height": 720,
+            "frames": 47
+          }
+        ]
+      },
+      {
+        "pass": 5,
+        "load": {
+          "readyMs": 3543,
+          "width": 1366,
+          "height": 768,
+          "dpr": 1,
+          "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "mobile": false,
+          "memories": 6
+        },
+        "checks": [
+          "attic photo decoded, projector playing, back to room"
+        ],
+        "targets": [
+          {
+            "name": "attic-cinema",
+            "src": "v1.mp4",
+            "x": 1217.559639691735,
+            "y": 384.8090798116173,
+            "depth": 0.9751755927944282,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-0",
+            "src": "m1.jpg",
+            "x": 299.6814855298577,
+            "y": 218.4991027474857,
+            "depth": 0.9742249380344911,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-1",
+            "src": "m2.jpg",
+            "x": 425.11075129114715,
+            "y": 218.87598512177874,
+            "depth": 0.9742648395314346,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-2",
+            "src": "m3.jpg",
+            "x": 621.9590717992633,
+            "y": 228.60810257799463,
+            "depth": 0.9743179427148343,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-4",
+            "src": "m5.jpg",
+            "x": 744.7692878964464,
+            "y": 227.35295276436466,
+            "depth": 0.9742620343355576,
+            "hit": "CANVAS"
+          },
+          {
+            "name": "attic-print-5",
+            "src": "m6.jpg",
+            "x": 939.0853828993204,
+            "y": 219.47794238611894,
+            "depth": 0.9742912507978858,
+            "hit": "CANVAS"
+          }
+        ],
+        "prints": [
+          {
+            "name": "attic-print-0",
+            "src": "m1.jpg",
+            "x": 299.27455991608207,
+            "y": 218.2730875594451,
+            "depth": 0.9742227515483173,
+            "hit": "CANVAS",
+            "input": "click",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "CANVAS",
+                69312
+              ],
+              [
+                "pointerup",
+                "CANVAS",
+                69312
+              ],
+              [
+                "memory:open",
+                0,
+                69316
+              ],
+              [
+                "click",
+                "CANVAS",
+                69334
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-1",
+            "src": "m2.jpg",
+            "x": 422.92194021005986,
+            "y": 219.54250702249652,
+            "depth": 0.9743000587799746,
+            "hit": "CANVAS",
+            "input": "click",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "CANVAS",
+                70967
+              ],
+              [
+                "pointerup",
+                "CANVAS",
+                70968
+              ],
+              [
+                "memory:open",
+                1,
+                70968
+              ],
+              [
+                "click",
+                "CANVAS",
+                70984
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-2",
+            "src": "m3.jpg",
+            "x": 624.1078916032517,
+            "y": 227.3697020122818,
+            "depth": 0.9742751261433018,
+            "hit": "CANVAS",
+            "input": "click",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "CANVAS",
+                72180
+              ],
+              [
+                "pointerup",
+                "CANVAS",
+                72181
+              ],
+              [
+                "memory:open",
+                2,
+                72181
+              ],
+              [
+                "click",
+                "CANVAS",
+                72195
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-4",
+            "src": "m5.jpg",
+            "x": 744.6908872941807,
+            "y": 227.74991355464985,
+            "depth": 0.9742803992345208,
+            "hit": "CANVAS",
+            "input": "click",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "CANVAS",
+                73630
+              ],
+              [
+                "pointerup",
+                "CANVAS",
+                73630
+              ],
+              [
+                "memory:open",
+                4,
+                73631
+              ],
+              [
+                "click",
+                "CANVAS",
+                73647
+              ]
+            ],
+            "match": true
+          },
+          {
+            "name": "attic-print-5",
+            "src": "m6.jpg",
+            "x": 936.4772561921375,
+            "y": 219.3504085218732,
+            "depth": 0.9742971593483747,
+            "hit": "CANVAS",
+            "input": "click",
+            "open": true,
+            "events": [
+              [
+                "pointerdown",
+                "CANVAS",
+                74835
+              ],
+              [
+                "pointerup",
+                "CANVAS",
+                74835
+              ],
+              [
+                "memory:open",
+                5,
+                74837
+              ],
+              [
+                "click",
+                "CANVAS",
+                74852
+              ]
+            ],
+            "match": true
+          }
+        ],
+        "photo": {
+          "name": "attic-print-0",
+          "src": "m1.jpg",
+          "x": 299.27455991608207,
+          "y": 218.2730875594451,
+          "depth": 0.9742227515483173,
+          "hit": "CANVAS",
+          "input": "click",
+          "open": true,
+          "events": [
+            [
+              "pointerdown",
+              "CANVAS",
+              69312
+            ],
+            [
+              "pointerup",
+              "CANVAS",
+              69312
+            ],
+            [
+              "memory:open",
+              0,
+              69316
+            ],
+            [
+              "click",
+              "CANVAS",
+              69334
+            ]
+          ],
+          "match": true
+        },
+        "screen": {
+          "name": "attic-cinema",
+          "src": "v1.mp4",
+          "x": 1218.1402751575451,
+          "y": 384.80995862924294,
+          "depth": 0.9751755927944282,
+          "hit": "CANVAS",
+          "input": "click",
+          "open": true,
+          "events": [
+            [
+              "pointerdown",
+              "CANVAS",
+              76167
+            ],
+            [
+              "pointerup",
+              "CANVAS",
+              76168
+            ],
+            [
+              "memory:open",
+              3,
+              76169
+            ],
+            [
+              "click",
+              "CANVAS",
+              76188
+            ],
+            [
+              "playing",
+              "VIDEO",
+              76295
+            ]
+          ]
+        },
+        "movie": [
+          {
+            "src": "/gift/v1.mp4",
+            "controls": false,
+            "time": 0.4855,
+            "width": 720,
+            "height": 720,
+            "frames": 19
+          },
+          {
+            "src": "/gift/v1.mp4",
+            "controls": false,
+            "time": 1.4089,
+            "width": 720,
+            "height": 720,
+            "frames": 46
+          }
+        ]
+      }
+    ],
+    "visits": [
+      {
+        "id": "interior_06",
+        "label": "Vào phòng áp mái",
+        "threshold": [
+          6.331515783013286,
+          0.0031789304296489618,
+          -17.8823350386028
+        ],
+        "entryButton": {
+          "x": 562.984375,
+          "y": 704,
+          "width": 240.03125,
+          "height": 46,
+          "reachable": true,
+          "gap": null,
+          "target": "Vào phòng áp mái",
+          "input": "click"
+        },
+        "inside": {
+          "colliders": 11,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 500036,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 3,
+          "cameraDistance": 1.49
+        },
+        "tags": [],
+        "exitKey": "s",
+        "exitButton": {
+          "x": 568.6640625,
+          "y": 704,
+          "width": 228.671875,
+          "height": 46,
+          "reachable": true,
+          "gap": null,
+          "target": "Ra quảng trường",
+          "input": "click"
+        },
+        "outside": {
+          "colliders": 355,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_06"
+          ],
+          [
+            "world:exit",
+            "house_06"
+          ]
+        ],
+        "position": [
+          6.123936985339115,
+          0.007070797958094636,
+          -17.785204407023148
+        ]
+      }
+    ],
+    "completed": true
+  },
+  "r6-labels-1366": {
+    "name": "r6-labels-1366",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "interior_02 in and out: click / click",
+      "interior_04 in and out: click / click",
+      "3 lines and inventory:add"
+    ],
+    "load": {
+      "readyMs": 6518,
+      "width": 1366,
+      "height": 768,
+      "dpr": 1,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": false,
+      "memories": 6
+    },
+    "visits": [
+      {
+        "id": "interior_02",
+        "label": "Vào hiệu sách",
+        "threshold": [
+          12.998885477603812,
+          0.22488444836561164,
+          12.285401692396501
+        ],
+        "entryButton": {
+          "x": 578.453125,
+          "y": 704,
+          "width": 209.09375,
+          "height": 46,
+          "reachable": true,
+          "gap": null,
+          "target": "Vào hiệu sách",
+          "input": "click"
+        },
+        "inside": {
+          "colliders": 17,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 651040,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 13,
+          "cameraDistance": 1.49
+        },
+        "tags": [],
+        "afterSpeech": [],
+        "exitKey": "a",
+        "exitButton": {
+          "x": 568.6640625,
+          "y": 704,
+          "width": 228.671875,
+          "height": 46,
+          "reachable": true,
+          "gap": null,
+          "target": "Ra quảng trường",
+          "input": "click"
+        },
+        "outside": {
+          "colliders": 355,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_02"
+          ],
+          [
+            "world:exit",
+            "house_02"
+          ]
+        ],
+        "position": [
+          12.593571772932412,
+          0.247608009863354,
+          12.593571772932414
+        ]
+      },
+      {
+        "id": "interior_04",
+        "label": "Vào tiệm bánh",
+        "threshold": [
+          18.171655289838686,
+          0.0018527170093531465,
+          -6.33393602668204
+        ],
+        "entryButton": {
+          "x": 576.46875,
+          "y": 704,
+          "width": 213.0625,
+          "height": 46,
+          "reachable": true,
+          "gap": null,
+          "target": "Vào tiệm bánh",
+          "input": "click"
+        },
+        "inside": {
+          "colliders": 14,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 1023152,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 2,
+          "cameraDistance": 3.4651741406094345
+        },
+        "tags": [
+          {
+            "name": "Công Túa",
+            "x": 584.8046875,
+            "y": 219,
+            "width": 84.390625,
+            "height": 26,
+            "opacity": "1"
+          }
+        ],
+        "afterSpeech": [
+          "Công Túa"
+        ],
+        "exitKey": "a",
+        "exitButton": {
+          "x": 568.6640625,
+          "y": 704,
+          "width": 228.671875,
+          "height": 46,
+          "reachable": true,
+          "gap": null,
+          "target": "Ra quảng trường",
+          "input": "click"
+        },
+        "outside": {
+          "colliders": 355,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_04"
+          ],
+          [
+            "world:exit",
+            "house_04"
+          ]
+        ],
+        "position": [
+          18.068859979702946,
+          0.002029259970199805,
+          -6.221607431676265
+        ]
+      }
+    ],
+    "santa": [
+      "Công Túa ơi, ông có quà cho con đây!",
+      "Ông gói một chút ánh trăng vào chiếc hộp này.",
+      "Lúc nhớ nhau, hai đứa cùng nhìn lên trăng nhé!"
+    ],
+    "overlap": [
+      [],
+      [],
+      []
+    ],
+    "gift": {
+      "total": 355,
+      "santa": 12
+    },
+    "ride": "Ngồi xe tuần lộc nhé?",
+    "departure": {
+      "total": 343,
+      "santa": 0
+    },
+    "completed": true
+  },
+  "r6-font-1366": {
+    "name": "r6-font-1366",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "welcome and direct entry online then SW only"
+    ],
+    "load": {
+      "readyMs": 7941,
+      "width": 1366,
+      "height": 768,
+      "dpr": 1,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": false,
+      "memories": 6
+    },
+    "online": {
+      "online": true,
+      "name": "Công Túa",
+      "width": 412.53125,
+      "family": "\"Great Vibes\", \"Noto Serif\", \"Times New Roman\", serif",
+      "loaded": true,
+      "cached": 13,
+      "fromWorker": true
+    },
+    "offline": {
+      "online": false,
+      "name": "Công Túa",
+      "width": 412.53125,
+      "family": "\"Great Vibes\", \"Noto Serif\", \"Times New Roman\", serif",
+      "loaded": true,
+      "cached": 13,
+      "fromWorker": true
+    },
+    "probe": "net::ERR_INTERNET_DISCONNECTED",
+    "completed": true
+  }
+}

@@ -7,9 +7,11 @@ import { build, preview } from 'vite';
 import { createRoomServer, invite } from '../../server/room.mjs';
 import { run, ready, enter, shot, startWalk, output, back } from './harness.mjs';
 import { visitRooms } from './doors.mjs';
-import { journey, offlineFonts } from './round5.mjs';
+import { journey, offlineFonts, recheck } from './round5.mjs';
+import { peers } from './peers.mjs';
 
-const origin = 'http://localhost:5191';
+const port = Number(process.env.QA_PREVIEW_PORT ?? 5191);
+const origin = 'http://localhost:' + port;
 const url = origin + '/?debug=perf';
 
 async function social(open, data) {
@@ -404,7 +406,7 @@ const server = createRoomServer({ directory, origin });
 server.listen(0, '127.0.0.1');
 await once(server, 'listening');
 const proxy = { '/ws': { target: `ws://127.0.0.1:${server.address().port}`, ws: true } };
-const options = { host: '127.0.0.1', port: 5191, strictPort: true, proxy };
+const options = { host: '127.0.0.1', port, strictPort: true, proxy };
 const control = process.argv[2] === 'control';
 let web;
 try {
@@ -427,7 +429,23 @@ try {
     await run({ control: social });
   } else {
     web = await preview({ preview: options });
-    if (process.argv[2]?.startsWith('r5-')) {
+    if (process.argv[2] === 'r6-peers') {
+      await run({ 'r6-peers': (open, data) => peers(open, data, server, () => invite(directory, origin)) }, { twoBrowsers: true });
+    } else if (process.argv[2]?.startsWith('r6-')) {
+      const cases = {};
+      for (const [width, height] of [[667, 375], [844, 390], [1366, 768]]) {
+        for (const kind of ['attic', 'labels']) {
+          cases['r6-' + kind + '-' + width] = async (open, data) => {
+            const room = new URL(await invite(directory, origin));
+            room.searchParams.set('debug', 'perf');
+            await recheck(open, data, width, height, room.href, kind === 'attic');
+          };
+        }
+        cases['r6-font-' + width] = (open, data) => offlineFonts(open, data, width, height, url);
+      }
+      assert(process.argv.slice(2).every(name => Object.hasOwn(cases, name)), 'Unknown round 6 case');
+      await run(cases);
+    } else if (process.argv[2]?.startsWith('r5-')) {
       const cases = {};
       for (const [width, height] of [[667, 375], [844, 390], [1366, 768]]) {
         cases[`r5-${width}`] = async (open, data) => {

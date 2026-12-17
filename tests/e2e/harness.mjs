@@ -3,21 +3,25 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
-export const output = process.argv.slice(2).some(name => name.startsWith('r5-')) ? 'assets-src/V-qa/r5' : 'assets-src/V-qa/r4';
+const round = process.argv.slice(2).find(name => /^r[56]-/.test(name))?.slice(0, 2) ?? 'r4';
+export const output = 'assets-src/V-qa/' + round;
 export const dev = `http://127.0.0.1:${process.env.QA_PORT ?? 5190}/?debug=perf`;
 const redact = text => text.replace(/([?#&](?:r|k|token)=)[\w-]+/g, '$1…');
 mkdirSync(output, { recursive: true });
 
-export async function run(cases) {
+export async function run(cases, { twoBrowsers = false } = {}) {
   const browser = await chromium.launch({ executablePath: process.env.QA_CHROME });
+  let peer;
   try {
+    if (twoBrowsers) peer = await chromium.launch({ executablePath: process.env.QA_CHROME });
     for (const [name, test] of Object.entries(cases)) {
       if (process.argv.length > 2 && !process.argv.slice(2).includes(name)) continue;
       const data = { name, chromium: browser.version(), console: [], checks: [] };
       const contexts = [];
       async function open(width, height, touch = true, serviceWorkers = 'allow') {
         const mobile = Math.min(width, height) < 600;
-        const context = await browser.newContext({ viewport: { width, height }, screen: { width, height },
+        const host = peer && contexts.length === 1 ? peer : browser;
+        const context = await host.newContext({ viewport: { width, height }, screen: { width, height },
           hasTouch: touch, isMobile: mobile, deviceScaleFactor: mobile ? 2 : 1, locale: 'vi-VN', serviceWorkers });
         contexts.push(context);
         const page = await context.newPage();
@@ -68,7 +72,7 @@ export async function run(cases) {
         console.log(name, data.completed ? 'RECORDED' : 'FAILED', data.checks.join(', '), 'console groups:', data.console.length);
       }
     }
-  } finally { await browser.close(); }
+  } finally { await Promise.all([peer?.close(), browser.close()]); }
 }
 
 export function shot(page, name) {
