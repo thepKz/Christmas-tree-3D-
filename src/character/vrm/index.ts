@@ -2,7 +2,8 @@ import { Box3, Color, Group, LoadingManager, MathUtils, Mesh, Vector3, Vector4 }
 import type { ShaderMaterial, SkinnedMesh, Texture } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { Ctx } from '../../types';
-import { joints, type Bones, type Character, type Rig } from '../rig';
+import type { Bones, Character, Rig } from '../rig';
+import { VrmBody } from './body';
 import type { Avatar } from '../vendor/three-vrm-3.6.1/lib/three-vrm.module.min.js';
 
 type Scene = Pick<Ctx, 'base' | 'quality' | 'camera' | 'uniforms'>;
@@ -18,6 +19,8 @@ type Toon = ShaderMaterial & {
 };
 export type Mood = 'neutral' | 'happy' | 'surprised' | 'shy';
 export interface VrmRig extends Rig {
+  character: Character;
+  stature: number;
   mood: Mood;
   version: string;
   calls: number;
@@ -34,7 +37,11 @@ function finish(material: Toon, name: string) {
   const hair = /hair|bang|fringe|髪/i.test(name);
   const skin = !hair && /face|skin|肌|顔/i.test(name);
   if (skin) {
-    material.shadeMultiplyTexture ??= material.map;
+    const shade = material.shadeMultiplyTexture, base = material.map;
+    if (!shade || (base && shade.source === base.source && shade.channel === base.channel &&
+      shade.rotation === base.rotation && shade.offset.equals(base.offset) && shade.repeat.equals(base.repeat))) {
+      material.shadeMultiplyTexture = base;
+    }
   } else if (!material.shadeMultiplyTexture || material.shadeMultiplyTexture.source === material.map?.source) {
     material.shadeColorFactor.multiply(new Color('#ffe1ce')).lerp(new Color('#704050'), .09);
   }
@@ -141,10 +148,7 @@ export async function parseVrm(buffer: ArrayBuffer, who: Character, ctx?: Scene,
   const loader = new GLTFLoader(local).setMeshoptDecoder(MeshoptDecoder);
   loader.register(parser => new VRMLoaderPlugin(parser));
   const model = await loader.parseAsync(buffer, '');
-  const root = new Group();
-  root.add(model.scene);
   function dispose() {
-    root.removeFromParent();
     const skins = new Set<SkinnedMesh['skeleton']>();
     model.scene.traverse(node => { if ((node as SkinnedMesh).isSkinnedMesh) skins.add((node as SkinnedMesh).skeleton); });
     skins.forEach(skin => skin.dispose());
@@ -155,27 +159,27 @@ export async function parseVrm(buffer: ArrayBuffer, who: Character, ctx?: Scene,
     const vrm: Vrm | undefined = model.userData.vrm;
     if (!vrm) throw new Error('Không có bộ xương VRM.');
     VRMUtils.rotateVRM0(vrm);
-    const bones = {} as Bones;
-    for (const joint of joints) {
-      const node = vrm.humanoid.getNormalizedBoneNode(joint);
-      if (!node) throw new Error(`Thiếu khớp ${joint}.`);
-      bones[joint] = node;
-    }
+    const root = new VrmBody(vrm);
+    const { bones } = root;
     const { calls, triangles, light } = surface(model.scene, ctx);
+    root.updateMatrixWorld(true);
     const box = new Box3().setFromObject(model.scene, true);
     const height = box.max.y - box.min.y;
     if (!calls || !Number.isFinite(height) || height <= 0) throw new Error('Không tìm thấy hình thể.');
-    root.scale.setScalar((who === 'her' ? 1.60 : 1.75) / height);
+    const stature = who === 'her' ? 1.70 : 1.80;
+    root.scale.setScalar(stature / height);
     root.position.y = -box.min.y * root.scale.y;
+    root.updateMatrixWorld(true);
     const expression = new Vector4(0, 0, 0, 0);
     const face = expressionDriver(vrm, expression);
     const rig: VrmRig = {
-      root, bones, calls, triangles, expression, version: vrm.meta.metaVersion, mood: 'neutral',
-      blink: face.blink, dispose,
+      root, bones, calls, triangles, expression, character: who, stature, version: vrm.meta.metaVersion, mood: 'neutral',
+      blink: face.blink,
+      dispose() { root.removeFromParent(); dispose(); },
       update(dt) {
         face.update(dt, rig.mood);
         light(bones);
-        vrm.update(Math.min(dt, .05));
+        root.queuePose(dt);
       },
     };
     return rig;

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { existsSync } from 'node:fs';
+import { Box3, Group, Vector3 } from 'three';
 import { readFile } from 'node:fs/promises';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { io, pack, sharp } from './codec.mjs';
@@ -213,10 +214,77 @@ for (const tier of [0, 1, 2]) test(`preview: animation, face, spring pose and dr
   assert.equal(ctx.camera.fov, 40);
 });
 
+const { animate } = await import('../../src/character/animation.ts');
+const { motion } = await import('../../src/social/motion.ts');
+const { inspect, prepare } = await import('../../src/wardrobe/rig.ts');
+const position = node => node.getWorldPosition(new Vector3());
+const step = 1 / 30;
+
+function checkHeight(rig, height) {
+  const bounds = new Box3().setFromObject(rig.root, true);
+  assert.ok(Math.abs(bounds.min.y) < .0001 && Math.abs(bounds.max.y - height) < .0001);
+  assert.equal(rig.root.getObjectByName('head'), rig.bones.head);
+}
+
+test('VRM 1: both S7 roles, K wave and Q interaction poses reach the actual skin before draw', async () => {
+  const ctx = context(1);
+  const cast = new Group();
+  const actors = [];
+  for (const role of ['her', 'him']) {
+    const rig = await parseVrm(array(bytes), role, ctx);
+    checkHeight(rig, role === 'her' ? 1.7 : 1.8);
+    const body = new Group();
+    body.name = role;
+    body.add(rig.root);
+    cast.add(body);
+    const skin = rig.root.getObjectByName('herBody').skeleton;
+    actors.push({ rig, skin, actor: animate(ctx, body, rig, {}, 0) });
+  }
+  const scene = motion(ctx, cast, false);
+  const player = { character: 'her', position: new Vector3(0, 0, 6), velocity: new Vector3(), yaw: 0 };
+  const gait = { speed: 0, turn: 0, vertical: 0, grounded: true, emote: null };
+  function pose(kind, elapsed) {
+    const time = ctx.uniforms.uTime.value += step;
+    gait.emote = kind === 'wave' ? kind : null;
+    for (const { actor } of actors) actor.update(step, gait, ctx.camera.position, false);
+    if (!gait.emote) scene.update(player, null, { kind, active: true, id: kind, lead: 'her', x: 0, z: 6, yaw: 0 }, elapsed, step, time);
+    cast.updateMatrixWorld(true);
+    for (const { rig, skin } of actors) {
+      for (const joint of ['leftHand', 'rightHand', 'leftFoot', 'rightFoot']) {
+        const distance = position(skin.getBoneByName(joint)).distanceTo(position(rig.bones[joint]));
+        assert.ok(distance < .001, kind + ' ' + joint + ' drift ' + distance);
+      }
+    }
+  }
+  for (let frame = 0; frame < 12; frame++) pose('wave', frame * step);
+  const wrists = actors.map(({ rig }) => position(rig.bones.rightHand));
+  for (let frame = 12; frame < 24; frame++) pose('wave', frame * step);
+  for (const [index, { rig }] of actors.entries()) {
+    const wrist = position(rig.bones.rightHand);
+    assert.ok(wrist.y > position(rig.bones.rightUpperArm).y && wrist.distanceTo(wrists[index]) > .1);
+  }
+  pose('hug', 1);
+  for (const { rig } of actors) assert.ok(position(rig.bones.leftHand).distanceTo(position(rig.bones.rightHand)) < .52);
+  pose('dance', .3);
+  const thigh = actors[0].rig.bones.leftUpperLeg.quaternion.clone();
+  pose('dance', .9);
+  assert.ok(thigh.angleTo(actors[0].rig.bones.leftUpperLeg.quaternion) > .5);
+  pose('sit', 1);
+  for (const { rig, actor } of actors) {
+    assert.ok(rig.bones.leftUpperLeg.rotation.x < -1.5);
+    assert.ok(position(rig.bones.leftFoot).z > position(rig.bones.hips).z + .45);
+    actor.dispose();
+  }
+});
+
 for (const name of ['fleur', 'vulpek']) {
   const source = new URL(`fixtures/${name}.vrm`, import.meta.url);
-  test(`optional coordinator VRM 0.x: ${name}`, { skip: !existsSync(source) }, async () => {
+  test(`optional coordinator VRM 0.x: ${name}`, { skip: !existsSync(source) }, async testCase => {
     const original = await readFile(source);
+    const who = name === 'fleur' ? 'her' : 'him';
+    const fetch = globalThis.fetch;
+    testCase.mock.method(globalThis, 'fetch', (url, options) => url === '/gift/characters/vrm/' + who + '.vrm'
+      ? Promise.resolve(new Response(original)) : fetch(url, options));
     const { output, before, after, vrm } = await optimize(original);
     assert.equal(vrm.version, '0');
     assert.ok(vrm.mtoon > 0 && vrm.springs.length > 0 && vrm.expressions.includes('blink'));
@@ -224,7 +292,8 @@ for (const name of ['fleur', 'vulpek']) {
     console.log(name, before, after, 'springs', vrm.springs.length, 'expressions', vrm.expressions.length);
     for (const file of [original, output]) {
       const ctx = context(1);
-      const rig = await parseVrm(array(file), 'her', ctx);
+      const rig = await parseVrm(array(file), who, ctx);
+      checkHeight(rig, who === 'her' ? 1.7 : 1.8);
       const studio = stage(ctx);
       studio.mount(rig);
       studio.update(1 / 60);
@@ -234,9 +303,43 @@ for (const name of ['fleur', 'vulpek']) {
       const materials = [];
       rig.root.traverse(node => { if (node.isMesh) materials.push(...[node.material].flat()); });
       const hair = materials.find(material => /_HAIR/i.test(material.name));
+      assert.match(hair.fragmentShader, /winterLight/);
       assert.equal(hair.shadingShiftFactor, .03);
       assert.equal(hair.shadingToonyFactor, .92);
-      assert.equal(materials.find(material => /Face_00_SKIN/i.test(material.name)).shadingShiftFactor, .28);
+      const skin = materials.find(material => /Face_00_SKIN/i.test(material.name));
+      assert.equal(skin.shadingShiftFactor, .28);
+      assert.deepEqual(skin.shadeColorFactor.toArray(), who === 'her' ? [.779, .626, .633] : [.665, .676, .803]);
+      if (file === original) {
+        const model = inspect({ root: rig.root });
+        assert.ok(model.vrm && model.head && model.neck && model.chest);
+        const stock = { get: key => assert.fail('unexpected outfit ' + key) };
+        const apply = await prepare(stock, model, who, { outfit: 'winter', dye: 'original', head: 'none', wings: 'none', scarf: 'none' });
+        apply(ctx).dispose();
+        assert.equal(totals(studio.object).calls, before.calls + 1);
+        const springBones = vrm.springs.filter(key => /hair/i.test(key)).map(key => rig.root.getObjectByName(key));
+        const previous = springBones.map(node => node.quaternion.clone());
+        const elbow = rig.root.getObjectByName('J_Bip_L_LowerArm');
+        const wrist = rig.root.getObjectByName('J_Bip_L_Hand');
+        let maxAngle = 0;
+        for (let frame = 0; frame < 180; frame++) {
+          if (frame === 30) studio.speed(1.6);
+          if (frame === 60) studio.speed(4.25);
+          if (frame === 90) studio.jump();
+          if (frame === 135) studio.spin();
+          ctx.uniforms.uTime.value += step;
+          studio.update(step);
+          studio.object.updateMatrixWorld(true);
+          if (!frame) assert.ok(position(wrist).y < position(elbow).y);
+          assert.ok(position(wrist).distanceTo(position(rig.bones.leftHand)) < .001);
+          for (const [index, node] of springBones.entries()) {
+            maxAngle = Math.max(maxAngle, node.quaternion.angleTo(previous[index]));
+            previous[index].copy(node.quaternion);
+          }
+        }
+        assert.ok(maxAngle > .01 && maxAngle < .43);
+        console.log(who, springBones.length, 'hair joints at 30 Hz, max rad/frame', maxAngle.toFixed(4));
+        assert.equal(await loadVrmCharacter(who, ctx), null);
+      }
       studio.dispose();
     }
   });
