@@ -1,0 +1,78 @@
+diff --git a/src/main.ts b/src/main.ts
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -19,3 +19,4 @@
+ import { createSky } from './sky';
+-import { createCharacter } from './character';
++import { createCharacter } from './character';
++import { createWardrobe } from './wardrobe';
+ import { createNet } from './net';
+@@ -86,3 +87,3 @@
+   const factories = [createEnvironment, createVillage, createSky, createTree, createProps, createOrnaments, createLights,
+-    createMemories, createParticles, createMobile, createStory, createCharacter, createNet, createSound];
++    createMemories, createParticles, createMobile, createStory, createCharacter, createWardrobe, createNet, createSound];
+   const MODULE_TIMEOUT_MS = 15000;
+diff --git a/src/net/index.ts b/src/net/index.ts
+--- a/src/net/index.ts
++++ b/src/net/index.ts
+@@ -44,3 +44,6 @@
+   const session = connect(link, identity(link.room), {
+-    state: ui.state,
++    state: ui.state,
++    wardrobe(character, look) {
++      ctx.bus.dispatchEvent(new CustomEvent('net:event',{ detail:{action:'wardrobe', character, look, self:false} }));
++    },
+     event(action, self) {
+@@ -65,3 +68,8 @@
+   ctx.bus.addEventListener('net:send', event => {
+-    const detail = (event as CustomEvent<{ action: Action; remote?: boolean }>).detail;
++    const detail = (event as CustomEvent<{action:Action; remote?:boolean} |
++      {action:'wardrobe'; character:Pose['character']; look:unknown; remote?:boolean}>).detail;
++    if (detail?.action==='wardrobe') {
++      if (!detail.remote) session.wardrobe(detail.character,detail.look);
++      return;
++    }
+     if (detail && !detail.remote) session.action(detail.action);
+diff --git a/src/net/sync.ts b/src/net/sync.ts
+--- a/src/net/sync.ts
++++ b/src/net/sync.ts
+@@ -16,3 +16,4 @@
+   state: (status: Status) => void;
+-  event: (action: Action, self: boolean) => void;
++  event: (action: Action, self: boolean) => void;
++  wardrobe?: (character: Pose['character'], look: unknown) => void;
+   dial?: (url: string) => WebSocket;
+@@ -161,3 +162,6 @@
+       if (message.type === 'pose') remote.push(message, time);
+-      if (message.type === 'away') remote.away(time);
++      if (message.type === 'away') remote.away(time);
++      if (message.type==='event' && message.action==='wardrobe' && message.self===false) {
++        hooks.wardrobe?.(message.character,message.look);
++      }
+       if (message.type === 'event' && actions.includes(message.action) && typeof message.self === 'boolean') {
+@@ -196,3 +200,6 @@
+     },
+-    action(action: Action) {
++    wardrobe(character: Pose['character'], look: unknown) {
++      if (joined && !hidden) send({type:'event',action:'wardrobe',character,look});
++    },
++    action(action: Action) {
+       if (joined && !hidden && actions.includes(action)) send({ type: 'event', action });
+diff --git a/server/room.mjs b/server/room.mjs
+--- a/server/room.mjs
++++ b/server/room.mjs
+@@ -171,3 +171,13 @@
+         case 'event': {
+-          const { action } = message;
++          const { action } = message;
++          if (action === 'wardrobe') {
++            if (!other || !consume(actions, 2, 4, now)) return;
++            const { character, look } = message;
++            if (!['her','him'].includes(character) || !look) return;
++            const { outfit, wings, head, scarf, dye } = look;
++            if (!['winter','snow','star','lantern'].includes(outfit) || !['none','gold','silk','ice'].includes(wings) ||
++                !['none','halo','muffs','crown'].includes(head) || !['none','berry','mist'].includes(scarf) ||
++                !['original','honey','aqua','lilac','blush'].includes(dye)) return;
++            return send(other.socket, { type:'event', action, character, look:{ outfit, wings, head, scarf, dye }, self:false });
++          }
+           if (action === 'hug' && (player.social || other?.social)) return;

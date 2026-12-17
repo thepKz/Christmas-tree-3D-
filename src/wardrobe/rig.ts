@@ -1,0 +1,187 @@
+import * as THREE from 'three';
+import type { Character } from '../character/rig';
+import type { Ctx } from '../types';
+import { brocade, type Item, type stock } from './assets';
+import { dyes, type Look } from './style';
+
+type Joint = 'head' | 'neck' | 'upperChest' | 'chest' | 'spine';
+export interface Fitting {
+  root: THREE.Object3D;
+  bones?: Partial<Record<Joint, THREE.Object3D>>;
+}
+
+type Undo = () => void;
+export function inspect({root,bones}: Fitting) {
+  const meshes: THREE.Mesh[] = [];
+  const nodes = new Map<string,THREE.Object3D>();
+  root.traverse(node => {
+    if (node instanceof THREE.Mesh) meshes.push(node);
+    if (node.name) nodes.set(node.name,node);
+  });
+  const body = meshes.find((mesh): mesh is THREE.SkinnedMesh => mesh instanceof THREE.SkinnedMesh &&
+    (mesh.name === 'herBody' || mesh.name === 'himBody' || !!mesh.geometry.attributes.surface));
+  const joint = (key: Joint) => bones?.[key] ?? nodes.get('Normalized_J_Bip_C_'+key[0].toUpperCase()+key.slice(1))
+    ?? nodes.get('Normalized_'+key) ?? nodes.get(key) ?? nodes.get('J_Bip_C_'+key[0].toUpperCase()+key.slice(1));
+  const chest = joint('upperChest') ?? joint('chest') ?? joint('spine');
+  return { root, meshes, body, vrm:!body, head:joint('head'), neck:joint('neck'), chest };
+}
+
+export type Model = ReturnType<typeof inspect>;
+
+function remaining(body: THREE.SkinnedMesh, item: Item) {
+  const geometry = body.geometry;
+  const original = geometry.index!;
+  const ranges: [number,number][] | undefined = item.mesh.userData.cuts[original.count];
+  const kept: number[] = [];
+  if (geometry.attributes.surface) {
+    const keep = body.skeleton.bones.map(bone => /head|locks|tips|Curl|Hand|Leg|Foot/.test(bone.name));
+    for (let offset=0; offset<original.count; offset+=3) {
+      const vertex = original.getX(offset);
+      if (keep[geometry.attributes.skinIndex.getX(vertex)] || geometry.attributes.surface.getX(vertex) === 3) {
+        kept.push(vertex,original.getX(offset+1),original.getX(offset+2));
+      }
+    }
+  } else if (ranges) {
+    for (const [start,end] of ranges) {
+      for (let index=start;index<end;index++) kept.push(original.getX(index));
+    }
+  } else throw Error('Mẫu nhân vật chưa hỗ trợ thay áo.');
+  const partial = geometry.clone();
+  partial.setIndex(kept);
+  return partial;
+}
+
+function fallbackPose(geometry: THREE.BufferGeometry, source: THREE.Skeleton, who: Character) {
+  const armBones = source.bones.map(bone => /Arm|Hand/.test(bone.name));
+  const { position, normal, skinIndex, skinWeight } = geometry.attributes;
+  const female = who === 'her';
+  const rotation = new THREE.Vector3(0,0,1), point = new THREE.Vector3(), direction = new THREE.Vector3();
+  for (let index=0;index<position.count;index++) {
+    const arm = Number(armBones[skinIndex.getX(index)])*skinWeight.getX(index)
+      + Number(armBones[skinIndex.getY(index)])*skinWeight.getY(index);
+    point.fromBufferAttribute(position,index);
+    const sign = Math.sign(point.x), angle = -sign*arm*Math.PI/6;
+    const shift = female ? 0 : .15;
+    point.y -= 1.247+shift;
+    const span = female ? .165 : .196;
+    point.x -= sign*span;
+    point.applyAxisAngle(rotation,angle);
+    point.x += sign*(span+.012*arm);
+    point.y = 1.195+point.y*(female ? 1 : .882);
+    direction.fromBufferAttribute(normal,index).applyAxisAngle(rotation,angle);
+    position.setXYZ(index,point.x,point.y,point.z);
+    normal.setXYZ(index,direction.x,direction.y,direction.z);
+  }
+}
+
+function suit(ctx: Ctx, model: Model, who: Character, item: Item, look: Look, undo: Undo[]) {
+  const body = model.body!;
+  const source = (item.mesh as THREE.SkinnedMesh).skeleton;
+  const base = body.geometry, geometry = item.mesh.geometry.clone();
+  const fallback = Boolean(base.attributes.surface);
+  if (fallback) fallbackPose(geometry,source,who);
+  const target = new Map(body.skeleton.bones.map((bone,index) => [bone.name,index]));
+  const ids = source.bones.map(bone => target.get(bone.name) ?? target.get(
+    bone.name.startsWith('coat_tail') ? 'hem' : bone.name.startsWith('scarf') ? 'scarf' : 'spine'));
+  const {skinIndex} = geometry.attributes;
+  for (let index=0; index<skinIndex.count; index++) {
+    skinIndex.setXY(index,ids[skinIndex.getX(index)]!,ids[skinIndex.getY(index)]!);
+  }
+  const range = item.mesh.userData.scarfRange;
+  if (look.scarf!=='none' && range) {
+    const indices = Array.from(geometry.index!.array);
+    indices.splice(range[0],range[1]-range[0]);
+    geometry.setIndex(indices);
+  }
+  const partial = remaining(body,item);
+  const changed = model.meshes.filter(mesh => mesh.geometry === base);
+  for (const mesh of changed) mesh.geometry = partial;
+  const material = brocade(ctx,item,look.dye,false);
+  const garment = new THREE.SkinnedMesh(geometry,material);
+  garment.name = 'wardrobe:'+item.mesh.name;
+  garment.bind(body.skeleton,body.bindMatrix);
+  garment.frustumCulled = false;
+  const shoulder = garment.morphTargetInfluences;
+  const sourceWeights = body.morphTargetInfluences;
+  body.add(garment);
+  undo.push(() => {
+    for (const mesh of changed) mesh.geometry = base;
+    garment.removeFromParent();
+    geometry.dispose();
+    partial.dispose();
+    material.dispose();
+  });
+  return () => {
+    if (!fallback && sourceWeights && shoulder) {
+      shoulder[0] = sourceWeights[0];
+      shoulder[1] = sourceWeights[1];
+    }
+  };
+}
+
+function recolour(model: Model, look: Look, undo: Undo[]) {
+  if (look.dye === 'original') return;
+  for (const mesh of model.meshes) {
+    const original = mesh.material;
+    const materials = Array.isArray(original) ? original : [original];
+    const tinted = materials.map(material => {
+      const label = mesh.name+' '+material.name;
+      if (!/cloth|outfit|dress|tops?|coat|jacket|bottom|shirt|sleeve|skirt|pants|uniform|wear|costume/i.test(label)
+          || /face|skin|eye|brow|hair|body_skin/i.test(label) || !('color' in material && material.color instanceof THREE.Color)) return material;
+      const clone = material.clone() as THREE.Material & { color: THREE.Color };
+      clone.color.multiply(new THREE.Color(dyes[look.dye]));
+      undo.push(() => clone.dispose());
+      return clone;
+    });
+    mesh.material = Array.isArray(original) ? tinted : tinted[0];
+    undo.push(() => { mesh.material = original; });
+  }
+}
+
+export async function prepare(assets: ReturnType<typeof stock>, model: Model, who: Character, look: Look) {
+  const optional = (name: string) => name==='none' ? undefined : assets.get(name);
+  const [outfit,wings,head,scarf] = await Promise.all([
+    model.vrm ? undefined : assets.get(who+'-'+look.outfit), optional(look.wings), optional(look.head), optional(look.scarf),
+  ]);
+  if ((head && !model.head) || (scarf && !model.neck && !model.head) || (wings && !model.chest)) {
+    throw Error('Chưa tìm thấy xương để gắn phụ kiện.');
+  }
+  return (ctx: Ctx) => {
+    const undo: Undo[] = [], pair: THREE.Mesh<THREE.BufferGeometry,THREE.ShaderMaterial>[] = [];
+    const dispose = () => { while (undo.length) undo.pop()!(); };
+    const scale = model.vrm ? 1/model.root.scale.y : 1;
+    function mount(item: Item, parent: THREE.Object3D, side = 0) {
+      const material = pair[0]?.material ?? brocade(ctx,item,side ? look.dye : 'original',Boolean(side));
+      const mesh = new THREE.Mesh(item.mesh.geometry,material);
+      mesh.name = 'wardrobe:'+item.mesh.name;
+      mesh.scale.setScalar(scale);
+      parent.add(mesh);
+      if (!pair.length) undo.push(() => material.dispose());
+      undo.push(() => { mesh.removeFromParent(); });
+      if (side) {
+        mesh.scale.x *= side;
+        mesh.position.set(.045*side, parent.name==='spine' ? .19 : .015, -.257).multiplyScalar(scale);
+        pair.push(mesh);
+      } else if (item===scarf && !model.neck) mesh.position.y = -.083*scale;
+    }
+    let correct: (() => void) | undefined;
+    try {
+      if (outfit) correct = suit(ctx,model,who,outfit,look,undo);
+      else recolour(model,look,undo);
+      if (head) mount(head,model.head!);
+      if (scarf) mount(scarf,(model.neck ?? model.head)!);
+      if (wings) for (const side of [1,-1]) mount(wings,model.chest!,side);
+    } catch (error) { dispose(); throw error; }
+    let spread = 0;
+    return { dispose, wings:!!wings, animate(dt: number, open: boolean, reduced: boolean) {
+      correct?.();
+      if (!pair.length) return;
+      spread = THREE.MathUtils.damp(spread,Number(open),open ? 13 : 15,dt);
+      const pulse = reduced ? 0 : Math.sin(ctx.uniforms.uTime.value*(open ? 6.3 : 2.4));
+      for (const mesh of pair) {
+        const sign = Math.sign(mesh.scale.x);
+        mesh.rotation.set(0,sign*(.93-.76*spread+pulse*(.065+.18*spread)),sign*(-.69+.84*spread+.06*pulse),'YXZ');
+      }
+    } };
+  };
+}

@@ -1,0 +1,152 @@
+import { Group, type Object3D } from 'three';
+import type { Ctx, SceneModule } from '../types';
+import type { Character } from '../character/rig';
+import { stock } from './assets';
+import { flight, type Walker } from './flight';
+import { inspect, prepare, type Fitting, type Model } from './rig';
+import { panel } from './panel';
+import { load, room, save, winter, type Look } from './style';
+
+type Dressed = ReturnType<Awaited<ReturnType<typeof prepare>>>;
+type Mannequin = { model: Model; revision: number; applied?: Dressed; look?: Look };
+const people = ['her','him'] as const;
+
+export async function createWardrobe(ctx: Ctx): Promise<SceneModule> {
+  const object = new Group();
+  object.name = 'wardrobe';
+  const control = new AbortController(), {signal} = control;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const assets = stock(ctx.base,ctx.quality.tier), glide = flight(ctx,object);
+  const characters: Partial<Record<Character,Mannequin>> = {};
+  const remote: Partial<Record<Character,Look>> = {};
+  const local = { her:load('her'), him:load('him') };
+  let walker: Character = 'her', editing: Character | null = null;
+  let scene: Object3D | undefined, partner: Character | null = null, remoteAir = false;
+  let draft: Look = winter;
+  const desired = (who: Character) => who===editing ? draft : who===walker ? local[who] : remote[who] ?? local[who];
+  const publish = room(ctx.bus,signal,() => ({character:walker,look:local[walker]}),(who,look) => {
+    if (look) remote[who] = look;
+    else delete remote[who];
+    if (who!==walker) void fit(who);
+  });
+  ctx.bus.addEventListener('net:partner',event => {
+    const pose = (event as CustomEvent).detail;
+    partner = pose?.character ?? null;
+    remoteAir = pose?.anim==='jump' || pose?.anim==='air';
+  },{signal});
+
+  async function fit(who: Character) {
+    const actor = characters[who];
+    if (!actor) return;
+    const look = desired(who);
+    const revision = ++actor.revision;
+    const current = () => !signal.aborted && actor===characters[who] && actor.revision===revision;
+    if (editing===who) ui.state('Đang thử đồ…',false);
+    try {
+      if (look!==actor.look) {
+        const dress = await prepare(assets,actor.model,who,look);
+        if (!current()) return;
+        actor.applied?.dispose();
+        actor.applied = undefined;
+        actor.look = undefined;
+        actor.applied = dress(ctx);
+        actor.look = look;
+      }
+      if (editing===who) ui.state('',true);
+    } catch (error) {
+      if (!current()) return;
+      if (editing===who) ui.state('Không thể mặc. Chọn lại để thử.',false);
+      console.warn('Không thể thử đồ:',error);
+    }
+  }
+
+  const ui = panel(ctx,signal,{
+    start() {
+      const actor = characters[walker];
+      if (!actor || editing) return null;
+      editing = walker;
+      draft = local[walker];
+      return {character:walker,look:draft,vrm:actor.model.vrm};
+    },
+    change(look) {
+      draft = look;
+      if (editing) void fit(editing);
+    },
+    close(apply) {
+      if (!editing) return;
+      const who = editing;
+      editing = null;
+      if (apply && characters[who]?.look===draft) {
+        local[who] = draft;
+        if (!save(who,draft)) console.warn('Tủ đồ chỉ được giữ trong phiên này.');
+        ctx.emit('sound:sfx',{name:'sparkle'});
+        publish();
+      } else void fit(who);
+    },
+  });
+
+  function attach(who: Character, fitting?: Fitting) {
+    const previous = characters[who];
+    if (previous?.model.root===fitting?.root && !fitting?.bones) return;
+    if (who===editing) ui.close();
+    previous?.applied?.dispose();
+    delete characters[who];
+    if (!fitting) return;
+    characters[who] = {model:inspect(fitting),revision:0};
+    void fit(who);
+  }
+  const registered: Partial<Record<Character,Fitting>> = {};
+  ctx.bus.addEventListener('wardrobe:rig',event => {
+    const {character,root,bones} = (event as CustomEvent<Fitting & {character: Character}>).detail;
+    if (!people.includes(character)) return;
+    if (root) registered[character] = {root,bones};
+    else delete registered[character];
+    attach(character,registered[character]);
+  },{signal});
+  const actorRoots: Partial<Record<Character,Object3D>> = {};
+  function refresh() {
+    if (!scene?.parent) {
+      scene = ctx.scene.getObjectByName('character');
+      for (const who of people) actorRoots[who] = scene?.children.find(child => child.name===who);
+    }
+    for (const who of people) {
+      if (registered[who]) continue;
+      const root = actorRoots[who]?.children.find(child => child instanceof Group);
+      if (root !== characters[who]?.model.root) attach(who,root ? {root} : undefined);
+    }
+  }
+
+  return { name:'wardrobe',object,
+    update(dt) {
+      const player = ctx.player as Walker | null;
+      if (!player?.active) {
+        if (editing) ui.close();
+        if (!ui.open.hidden) ui.open.hidden = true;
+        glide.update(null,false,reduced.matches);
+        return;
+      }
+      if (player.character!==walker) {
+        ui.close();
+        walker = player.character;
+        for (const who of people) void fit(who);
+        publish();
+      }
+      refresh();
+      const actor = characters[walker];
+      if (ui.open.hidden===!!actor) ui.open.hidden = !actor;
+      const flying = glide.update(player,Boolean(actor?.applied?.wings && !editing),reduced.matches);
+      for (const who of people) {
+        const open = who===walker ? flying || editing===who : partner===who && remoteAir;
+        characters[who]?.applied?.animate(dt,open,reduced.matches);
+      }
+      if (actor && editing && !document.hidden) ui.preview.draw(actor.model.root,!!actor.applied?.wings,reduced.matches);
+    },
+    dispose() {
+      control.abort();
+      glide.dispose();
+      for (const who of people) characters[who]?.applied?.dispose();
+      assets.dispose();
+      object.removeFromParent();
+    },
+  };
+}

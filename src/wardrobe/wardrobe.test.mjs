@@ -1,0 +1,226 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { registerHooks } from 'node:module';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { room, load, save, winter, readLook, options } from './style.ts';
+import { flight } from './flight.ts';
+import { locomotion } from '../character/physics.ts';
+import { World } from '../core/world.ts';
+
+registerHooks({ resolve(specifier, context, resolve) {
+  if (specifier.startsWith('.') && !specifier.split('/').at(-1).includes('.') && context.parentURL?.includes('/src/')) {
+    return resolve(specifier+'.ts',context);
+  }
+  return resolve(specifier,context);
+} });
+const { inspect, prepare } = await import('./rig.ts');
+const { design } = await import('../character/design.ts');
+const { skeleton } = await import('../character/rig.ts');
+globalThis.self = globalThis;
+globalThis.createImageBitmap = async () => ({width:1024,height:1024});
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+async function parse(path) {
+  const data = readFileSync(path);
+  return loader.parseAsync(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'');
+}
+const context = tier => ({ scene:new THREE.Scene(),bus:new EventTarget(),quality:{tier},uniforms:{uTime:{value:0},uReveal:{value:1},uWind:{value:0}} });
+const all = new Map();
+const assets = {get: name => all.get(name)};
+const gala = {outfit:'star',wings:'gold',head:'halo',scarf:'berry',dye:'aqua'};
+const folder = 'public/wardrobe/';
+for (const filename of readdirSync(folder).filter(name=>name.endsWith('.glb'))) {
+  const {scene} = await parse(folder+filename);
+  const name = filename.slice(0,-4);
+  const mesh = scene.getObjectByName(name);
+  assert(mesh instanceof THREE.Mesh,name);
+  all.set(name,{mesh,texture:new THREE.Texture()});
+}
+
+test('real GLBs: budgets, WebP headers, UVs and skin weights',()=>{
+  assert.equal(all.size,16);
+  let bytes=0;
+  for (const path of readdirSync(folder,{recursive:true}).filter(file => file.endsWith('.webp'))) {
+    bytes += statSync(folder+path).size;
+    assert.equal(readFileSync(folder+path).toString('ascii',8,12),'WEBP');
+  }
+  assert(bytes<=2500000);
+  const counts = {};
+  for (const [name,{mesh}] of all) {
+    assert(statSync(folder+'thumbs/'+name+'.webp').size>100);
+    assert(statSync(folder+mesh.userData.texture+'.webp').size>0);
+    const wing = Object.hasOwn(options.wings,name);
+    const tris = mesh.geometry.index.count/3*(wing?2:1);
+    assert.equal(tris,mesh.userData.triangles);
+    assert(tris<=(wing?4000:12000));
+    const {position,uv,skinWeight,_finish} = mesh.geometry.attributes;
+    assert.equal(_finish.count,position.count);
+    assert(Math.max(...uv.array)>.15);
+    if (name.includes('-')) {
+      const skeleton = JSON.parse(readFileSync('public/characters/'+name.split('-')[0]+'/skeleton.json','utf8'));
+      assert.deepEqual(mesh.skeleton.bones.map(bone=>bone.name),Object.keys(skeleton.bones));
+      for (let row=0;row<position.count;row++) assert(Math.abs(skinWeight.getX(row)+skinWeight.getY(row)-1)<.005);
+    }
+    counts[name]=tris;
+  }
+  console.log('WebP',bytes,'triangles',JSON.stringify(counts));
+});
+
+for (const who of ['her','him']) for (const low of [true,false]) {
+  test('S body and 4 outfits, posed, restore: '+who+' low='+low,async()=>{
+    const {scene:root,animations} = await parse('public/characters/'+who+'/'+who+(low?'_lod1':'')+'.glb');
+    const model = inspect({root});
+    assert(!model.vrm);
+    const original = model.body.geometry;
+    const mixer = new THREE.AnimationMixer(root);
+    mixer.clipAction(animations.find(clip=>clip.name==='Run_Forward')).play();
+    const ctx = context(low?0:2);
+    let max=0;
+    for (const outfit of Object.keys(options.outfit)) {
+      const equipped = (await prepare(assets,model,who,{...gala,outfit}))(ctx);
+      const garment = root.getObjectByName('wardrobe:'+who+'-'+outfit);
+      assert.equal(garment.skeleton,model.body.skeleton);
+      if (outfit==='winter') assert(garment.geometry.index.count<all.get(who+'-winter').mesh.geometry.index.count);
+      assert(model.body.geometry.index.count<original.index.count);
+      const wing = root.getObjectByName('wardrobe:gold');
+      assert.equal(wing.parent.name,'upperChest');
+      equipped.animate(.15,true,false);
+      const yaw = wing.rotation.y;
+      equipped.animate(.15,false,false);
+      assert(yaw<wing.rotation.y);
+      for (const time of [0,.18,.47]) {
+        mixer.setTime(time);
+        root.updateMatrixWorld(true);
+        garment.skeleton.update();
+        const bounds = new THREE.Box3(), point = new THREE.Vector3();
+        for(let index=0;index<garment.geometry.attributes.position.count;index++) {
+          garment.getVertexPosition(index,point);
+          assert(Number.isFinite(point.lengthSq()));
+          bounds.expandByPoint(point);
+        }
+        assert(bounds.min.y>-.3 && bounds.max.y<2.2);
+      }
+      let calls=0, triangles=0;
+      root.traverseVisible(node=>{
+        if (node.name.startsWith('wardrobe:')) { calls++; triangles+=node.geometry.index.count/3; }
+      });
+      assert.equal(calls,5);
+      max = Math.max(max,triangles);
+      equipped.dispose();
+      assert.equal(model.body.geometry,original);
+      assert(!root.getObjectByName('wardrobe:gold'));
+    }
+    console.log(who, low?'LOD1':'LOD0', 'max outfit+pair+halo+scarf',max,'triangles, 5 calls');
+  });
+}
+
+test('K fallback: restores geometry on both rigs, all tiers',async()=>{
+  for (const tier of [0,1,2]) for (const who of ['her','him']) {
+    const female = who==='her', bones = skeleton(female), root = new THREE.Group();
+    root.add(bones.hips);
+    root.updateMatrixWorld(true);
+    const geometry = design(tier,bones,female);
+    const body = new THREE.SkinnedMesh(geometry);
+    body.bind(new THREE.Skeleton(Object.values(bones)),new THREE.Matrix4());
+    root.add(body);
+    const model = inspect({root});
+    const dressed = (await prepare(assets,model,who,gala))(context(tier));
+    assert(!model.vrm && body.geometry.index.count < geometry.index.count);
+    assert(body.geometry.index.count > 0);
+    dressed.dispose();
+    assert.equal(body.geometry,geometry);
+  }
+});
+
+test('VRM bone bridge: attachments and cloth only, no face tint or mesh replacement',async()=>{
+  const root = new THREE.Group(), head = new THREE.Object3D(), chest = new THREE.Object3D();
+  root.add(head,chest);
+  const fabric = new THREE.MeshStandardMaterial(), face = new THREE.MeshStandardMaterial();
+  fabric.name='Cloth_01'; face.name='Face';
+  const avatar = new THREE.Mesh(new THREE.BufferGeometry(),[fabric,face]);
+  root.add(avatar);
+  const model = inspect({root,bones:{head,chest}});
+  const fitted = (await prepare(assets,model,'her',gala))(context(1));
+  assert(model.vrm && chest.children.length===2 && head.children.length===2);
+  assert(!avatar.material[0].color.equals(fabric.color));
+  assert.equal(avatar.material[1],face);
+  fitted.dispose();
+  assert.equal(avatar.material[0],fabric);
+  assert.equal(head.children.length+chest.children.length,0);
+});
+
+for (const file of ['fleur','vulpek']) test('VRM fixture '+file+' retains hair, face and outfit geometry',async()=>{
+  const { VRMLoaderPlugin } = await import('../character/vendor/three-vrm-3.6.1/lib/three-vrm.module.min.js');
+  const vrmLoader = new GLTFLoader();
+  vrmLoader.register(parser=>new VRMLoaderPlugin(parser));
+  const input = readFileSync('tools/vrm/fixtures/'+file+'.vrm');
+  const gltf = await vrmLoader.parseAsync(input.buffer.slice(input.byteOffset,input.byteOffset+input.byteLength),'');
+  const model = inspect({root:gltf.scene});
+  assert(model.vrm && model.head && model.neck && model.chest);
+  const originals = model.meshes.map(mesh=>({geometry:mesh.geometry,material:mesh.material}));
+  const applied = (await prepare(assets,model,'her',gala))(context(1));
+  assert(model.meshes.some((mesh,index)=>mesh.material!==originals[index].material));
+  assert(model.head.getObjectByName('wardrobe:halo'));
+  assert(model.chest.getObjectByName('wardrobe:gold'));
+  model.meshes.forEach((mesh,index)=>{
+    assert.equal(mesh.geometry,originals[index].geometry);
+    if (/hair|face|skin/i.test(mesh.material.name)) assert.equal(mesh.material,originals[index].material);
+  });
+  applied.dispose();
+  model.meshes.forEach((mesh,index)=>assert.equal(mesh.material,originals[index].material));
+});
+
+test('glide through actual K physics: slower descent, no lift, paired events',()=>{
+  function jump(enabled) {
+    const ctx = context(1), position = new THREE.Vector3(), motion=locomotion(new World(),position);
+    const events = [], group = new THREE.Group(), wings = flight(ctx,group);
+    for (const type of ['wings:open','wings:close']) ctx.bus.addEventListener(type,()=>events.push(type));
+    motion.spawn();
+    let apex=0, frames=0, moving=0;
+    while(frames<140) {
+      ctx.uniforms.uTime.value = frames/60;
+      const step = motion.advance(1/60,1,0,frames===0);
+      wings.update({character:'her',active:true,position,velocity:motion.velocity,yaw:0,anim:step.grounded?'land':'air'},enabled,false);
+      if (group.children[0].visible) moving++;
+      apex = Math.max(apex,position.y);
+      frames++;
+      if (step.grounded) break;
+    }
+    wings.dispose();
+    assert.deepEqual(events,enabled?['wings:open','wings:close']:[]);
+    assert.equal(moving>0,enabled);
+    return {apex,frames};
+  }
+  const plain=jump(false), gliding=jump(true);
+  console.log('60Hz',plain,gliding);
+  assert.equal(gliding.apex,plain.apex);
+  assert(gliding.frames>plain.frames && gliding.frames<140);
+});
+
+test('two local profiles, blocked storage, invalid input, partner event and disposal',()=>{
+  const data = new Map();
+  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{setItem:(key,val)=>data.set(key,val),getItem:key=>data.get(key)}});
+  assert(save('her',gala));
+  assert.deepEqual(load('her'),gala);
+  assert.deepEqual(load('him'),winter);
+  delete globalThis.localStorage;
+  assert.equal(save('him',gala),false);
+  assert.deepEqual(load('him'),winter);
+  assert.equal(readLook({...gala,head:'constructor'}),null);
+  const bus=new EventTarget(), controller=new AbortController(), received=[];
+  let sent=0;
+  const publish = room(bus,controller.signal,()=>({character:'her',look:gala}),(who,look)=>received.push({who,look}));
+  const emit=(name,detail)=>bus.dispatchEvent(new CustomEvent(name,{detail}));
+  bus.addEventListener('net:send',event=>{sent++;emit('net:event',{...event.detail,self:false});});
+  emit('net:partner',{character:'him'});
+  emit('net:partner',{character:'him'});
+  emit('net:event',{action:'wardrobe',character:'him',look:gala,self:true});
+  emit('net:event',{action:'wardrobe',character:'him',look:{...gala,wings:'invalid'},self:false});
+  assert.equal(sent,1);
+  assert.deepEqual(received,[{who:'her',look:gala}]);
+  controller.abort();
+  publish();
+  assert.equal(received.length,1);
+});
