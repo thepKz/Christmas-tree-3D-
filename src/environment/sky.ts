@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Ctx } from '../types';
 import { randomSequence, type Landscape } from './assets';
+import { horizon } from './horizon';
 
 function firmament(ctx: Ctx, maps: Landscape, moonDirection: THREE.Vector3, radius: number) {
   const material = new THREE.ShaderMaterial({
@@ -29,7 +30,7 @@ function firmament(ctx: Ctx, maps: Landscape, moonDirection: THREE.Vector3, radi
         vec2 folds = texture2D(noiseMap, vec2(2. * longitude + drift * .046, .43 + .12 * ray.y)).rg - .5;
         float curve = longitude * 8. + .056 * curl + folds.x * .037 + .15 * ray.y - drift * .073;
         vec2 ribs = texture2D(noiseMap, vec2(curve, .63 + .17 * ray.y + drift * .018)).rg;
-        float base = .166 + .045 * curl + .068 * folds.x + .022 * ribs.x;
+        float base = .177 + .13 * smoothstep(.14,.55,abs(ray.x + .13)) + .05 * curl + .068 * folds.x + .022 * ribs.x;
         float height = ray.y - base;
         float trailing = height - .044 + folds.y * .093 - .032 * curl;
         float front = smoothstep(-.014, .009, height) * exp(-15. * max(height, 0.));
@@ -131,18 +132,7 @@ export function sky(ctx: Ctx, group: THREE.Group, maps: Landscape) {
   const moon = new THREE.DirectionalLight('#bdd6ff', 1.28);
   moon.position.copy(direction).setY(.87);
   const fill = new THREE.HemisphereLight('#b3cbff', '#809bc1', 1.04);
-  maps.ridge.repeat.x = 5;
-  maps.ridge.offset.x = -.17;
-  const ridge = new THREE.Mesh(new THREE.CylinderGeometry(76, 76, 22, 96, 1, true),
-    new THREE.MeshBasicMaterial({ map: maps.ridge, side: THREE.BackSide, alphaTest: .42, fog: false }));
-  ridge.position.y = 3.3;
-  ridge.renderOrder = 98;
-  maps.spruce.repeat.x = 9;
-  maps.spruce.offset.x = .08;
-  const distantFirs = new THREE.Mesh(new THREE.CylinderGeometry(46, 46, 11, 88, 1, true),
-    new THREE.MeshBasicMaterial({ map: maps.spruce, side: THREE.BackSide, alphaTest: .44, fog: false }));
-  distantFirs.position.y = 2.65;
-  distantFirs.renderOrder = 97;
-  group.add(dome, stars(ctx, direction, radius), ridge, distantFirs, moon, fill);
+  group.add(dome, stars(ctx, direction, radius), moon, fill);
+  horizon(ctx, group, maps, direction);
   return { reflection, direction };
 }
