@@ -16,7 +16,7 @@ class Design:
         self.width = 241*(.73 if self.her else .74)
         self.eye = 145-241*(.565 if self.her else .535)
         self.span = self.width*(.238 if self.her else .232)
-        self.aperture = self.span*(.345 if self.her else .32)
+        self.aperture = self.span*(.302 if self.her else .278)
         self.center = self.span*(1.94 if self.her else 2)/2
         self.tilt = tan(radians(-2.6 if self.her else 2))*self.span/2
         self.iris_width = self.span*(.565 if self.her else .455)
@@ -62,6 +62,10 @@ class WinterFace(Portrait, Design):
             self.ear()
             for index in range(start, len(self.head.points)):
                 across, height, depth = self.head.points[index]
+                if not self.her:
+                    across = 109+(across-109)*.89
+                    height = -11+(height+12)*.88
+                    depth = 7+(depth-7)*.89
                 self.head.points[index] = across+side*(self.width/2-110), height+self.eye*.44, depth
                 self.head.ink[index] = .45
 
@@ -81,6 +85,8 @@ class WinterFace(Portrait, Design):
         plane = center+(front-center)*max(0, 1-(across/width)**2)**.33
         bridge = soft(across/7.5)*(3.8*soft((height-self.nose-10)/18)+5.9*soft((height-self.nose)/7.3))
         cheek = soft((abs(across)-40)/26)*soft((height+14)/17)
+        if self.her:
+            plane += .88*soft(across/13)*soft((height-self.mouth+2)/6)
         return plane+bridge*(1 if self.her else 1.32)+cheek*(1.55 if self.her else .92)
 
     def cranium(self):
@@ -129,7 +135,12 @@ class WinterFace(Portrait, Design):
             if rear:
                 side = 1 if sum(self.head.points[index][0] for index in face) > 0 else -1
             for index in face:
-                if rear or self.head.corners[cursor][1] < 648:
+                if self.head.corners[cursor] == (832, 900):
+                    self.head.corners[cursor] = 832, 795
+                elif self.neck_start <= index < self.neck_end:
+                    across, height, depth = self.head.points[index]
+                    self.head.corners[cursor] = 832+3.45*across, 784+2*(-height-80)
+                elif rear or self.head.corners[cursor][1] < 648:
                     across, height, depth = self.head.points[index]
                     east = 303*asin(max(-1, min(1, 2*across/self.width)))
                     if rear and depth < 0:
@@ -163,9 +174,9 @@ class WinterFace(Portrait, Design):
                 samples.append((across, level, self.surface(across, level)-3.6-position**2, 0, .16+.59*size))
             self.head.stroke(samples, shade)
         if self.her:
-            level = self.lip(0, -1)[1]-2.65
-            self.head.stroke([(offset, level+.4*unit, self.surface(offset, level)+.79, 0, .04+.38*sin(pi*unit))
-                              for unit in steps(4) for offset in [-4.4+5.8*unit]], 9)
+            level = self.lip(0, -1)[1]-3.25
+            self.head.stroke([(offset, level+.65*unit**2, self.surface(offset, level)+.94, 0, .04+.46*sin(pi*unit))
+                              for unit in steps(4) for offset in [-5.8+7.9*unit]], 9)
         else:
             samples = []
             for unit in steps(5):
@@ -242,13 +253,17 @@ class WinterFace(Portrait, Design):
             height += .39*thickness
             upper.append((across, height, self.surface(across, height)+.98, side*position*.42, thickness))
             if .14 <= unit <= .86:
-                fold = height+3.45+1.35*sin(pi*unit)
-                crease.append((across, fold, self.surface(across, fold)+.68, 0, .04+.24*sin(pi*unit)**2))
+                fold = height+(3.45 if self.her else 4.25)+1.35*sin(pi*unit)
+                width = .04+(.24 if self.her else .36)*sin(pi*unit)**2
+                crease.append((across, fold, self.surface(across, fold)+.94, 0, width))
         self.overlay.stroke(upper, 0)
         self.overlay.stroke(crease, 2)
         for unit in steps(4 if self.low else 7):
-            position = -.17+1.17*sin(unit*pi/2)
+            start = -.17 if self.her else -.68
+            position = start+(1-start)*sin(unit*pi/2)
             across, height = self.lid(position, -1)
+            if not self.her and not self.blink:
+                height -= .21*sin(pi*unit)
             lower.append((across, height, self.surface(across, height)+1, side*position*.16, .09+.59*sin(pi*unit)))
         self.overlay.stroke(lower, 1)
         wings = ([(.71, 7.4, 1.5), (.82, 9.5, -.61), (.92, 6.5, -.73)]
@@ -264,11 +279,11 @@ class WinterFace(Portrait, Design):
         for unit in steps(6 if self.low else 12):
             across = side*(self.center+self.span*(unit-.54))
             tilt = {'angry': 13, 'shy': -6, 'sad': -12, 'pout': 8}.get(key, 0)
-            level = self.eye+(21 if self.her else 20)+tilt*(unit-.59)
+            level = self.eye+(21 if self.her else 25)+tilt*(unit-.59)
             level += 3.75*sin(pi*unit)-2.2*unit if self.her else 1.13*sin(pi*unit)+.86*unit
             level += {'surprised': 7, 'smile': 2, 'angry': -3, 'shy': -1.7, 'laugh': 4}.get(key, 0)
             level -= 2 if self.blink else 0
-            thick = (.12+sin(pi*unit)**.54*(1.22 if self.her else .98))*(1.4-unit)
+            thick = (.12+sin(pi*unit)**.54*(1.22 if self.her else .66))*(1.4-unit)
             brow.append((across, level, self.surface(across, level)+1.4, 0, thick))
         self.overlay.stroke(brow, 1)
         for index in range(3):

@@ -1,12 +1,13 @@
-"""Round 3 contact sheets. Crop only the supplied references to match eye and chin height."""
+"""Contact sheets. Crop only the supplied references to match eye and chin height."""
 from pathlib import Path
 from shutil import copyfile
+import sys
 
 from PIL import Image, ImageDraw, ImageFont
 
 
 RAW = Path('assets-src/T-char-face/look')
-OUT = Path(__file__).parent/'renders/look'
+OUT = Path(__file__).parent/'renders'/('round4' if '--round4' in sys.argv else 'look')
 OUT.mkdir(exist_ok=True, parents=True)
 FONT = ImageFont.truetype('segoeuib.ttf', 24)
 
