@@ -100,6 +100,19 @@ export function motion(ctx: Ctx, cast: Object3D, still: boolean) {
   }
   let riding = false, lying = false;
   let unbind: (() => void) | undefined;
+  function hugShot(mask: (her?: Object3D, him?: Object3D) => void) {
+    const { scene } = ctx;
+    const previous = scene.onBeforeRender;
+    const contact: typeof previous = function (...args) {
+      previous.apply(scene, args);
+      if (args[2] === camera) mask(joint(actors.her, 'head'), joint(actors.him, 'head'));
+    };
+    scene.onBeforeRender = contact;
+    unbind = () => {
+      if (scene.onBeforeRender === contact) scene.onBeforeRender = previous;
+      mask();
+    };
+  }
   function kissShot(pair: Pair) {
     const { scene, bus } = ctx;
     const previous = scene.onBeforeRender;
@@ -487,5 +500,5 @@ export function motion(ctx: Ctx, cast: Object3D, still: boolean) {
     partnerHead.copy(other).y += 1.83;
     return stage;
   }
-  return { update, kissShot, direct:film.direct, release, reset() { release(); following = waving = false; waveUntil = 0; lastId = ''; } };
+  return { update, hugShot, kissShot, direct:film.direct, release, reset() { release(); following = waving = false; waveUntil = 0; lastId = ''; } };
 }
