@@ -42,8 +42,25 @@ export function mountStory() {
         </div>
       </form>
     </section>
-    <div class="gs-explore" inert>
+    <div class="gs-explore" role="group" aria-label="Cây thông và ngôi làng" tabindex="-1" inert>
+      <button class="gs-walk gs-action" type="button" hidden>
+        <span class="gs-lantern" aria-hidden="true"></span>Dạo làng
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12h17m-7-7 7 7-7 7"/>
+        </svg>
+      </button>
+      <button class="gs-back gs-secondary" type="button" aria-keyshortcuts="Escape" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m8 7-5 5 5 5m-5-5h9M16 3l-4 7h2l-4 7h12l-4-7h2zM16 17v4"/>
+        </svg>Về ngắm cây
+      </button>
+      <span class="gs-room" role="status" hidden></span>
       <span class="gs-hint">Chọn khung ảnh</span>
+      <button class="gs-photo gs-action" type="button" aria-keyshortcuts="E Enter" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8" cy="9" r="2"/><path d="m3 18 5-4 3 2 5-6 6 6"/>
+        </svg>Xem kỷ niệm<kbd aria-hidden="true">E</kbd>
+      </button>
       <button class="gs-read gs-secondary">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true">
           <rect x="2" y="5" width="20" height="14" rx="1.5"/><path d="m3 6 9 7 9-7M3 18l6.5-7M21 18l-6.5-7"/>
