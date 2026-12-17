@@ -9,6 +9,17 @@ import { paints } from './materials';
 import { night } from './night';
 import { people, villagers } from './people';
 
+export interface VillageSoundAnchor {
+  readonly name: 'bonfire' | 'carolers' | 'rink' | 'cat' | 'sledge' | 'chimney';
+  readonly position: Readonly<Pick<THREE.Vector3,'x'|'y'|'z'>>;
+}
+const sources = new WeakMap<THREE.Scene,readonly VillageSoundAnchor[]>();
+const silent: readonly VillageSoundAnchor[] = [];
+
+export function villageSoundAnchors(scene: THREE.Scene) {
+  return sources.get(scene) ?? silent;
+}
+
 export async function createVillage(ctx: Ctx): Promise<SceneModule> {
   const { tier } = ctx.quality;
   const [maps, assets, shapes] = await Promise.all([paints(ctx),library(ctx),villagers(ctx)]);
@@ -29,8 +40,15 @@ export async function createVillage(ctx: Ctx): Promise<SceneModule> {
   const entrances = doors(ctx,group,sites,assets.roots,maps,refresh);
   const ground = landscape(tier,sites,maps);
   const trails = footprints(ctx,ground.geometry);
-  group.add(ground,trails.tracks,
-    ...festival(tier,assets.west ? sites.filter(site=>site.kind!=='cabin') : sites,architecture.anchors,maps));
+  const lights = festival(tier,assets.west ? sites.filter(site=>site.kind!=='cabin') : sites,architecture.anchors,maps);
+  group.add(ground,trails.tracks,...lights.meshes);
+  const anchors: VillageSoundAnchor[] = [];
+  if (lights.bonfire) anchors.push({name:'bonfire',position:lights.bonfire});
+  if (crowd.choir) anchors.push({name:'carolers',position:crowd.choir});
+  if (crowd.skate) anchors.push({name:'rink',position:crowd.skate});
+  if (details?.cat) anchors.push({name:'cat',position:details.cat});
+  if (details?.sled) anchors.push({name:'sledge',position:details.sled});
+  if (lights.firstChimney) anchors.push({name:'chimney',position:lights.firstChimney});
   group.traverse(child => {
     if (!(child instanceof THREE.Mesh)) return;
     const count = child instanceof THREE.InstancedMesh ? child.count : 1;
@@ -41,6 +59,7 @@ export async function createVillage(ctx: Ctx): Promise<SceneModule> {
   refresh();
   const unregister = register(ctx.world,sites,walls,assets.roots);
   const restoreCabin = assets.west && placeCabin(assets.west,sites.find(site=>site.kind==='cabin')!);
+  sources.set(ctx.scene,anchors);
   return {
     name: 'village', object: group,
     update(dt) {
@@ -50,6 +69,7 @@ export async function createVillage(ctx: Ctx): Promise<SceneModule> {
       refresh();
     },
     dispose() {
+      if (sources.get(ctx.scene) === anchors) sources.delete(ctx.scene);
       crowd.dispose();
       trails.dispose();
       details?.dispose();

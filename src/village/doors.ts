@@ -127,7 +127,7 @@ export function doors(ctx: Ctx, group: THREE.Group, sites: Site[], models: Map<s
     const terrain = world.groundHeight;
     const exterior = world.colliders.splice(0,world.colliders.length,...room.colliders);
     world.groundHeight = () => room.spawn.y;
-    view.enter(room.spawn.y);
+    view.enter(room.spawn.y,room.exit);
     restore = () => {
       world.colliders.splice(0,world.colliders.length,...exterior);
       world.groundHeight = terrain;

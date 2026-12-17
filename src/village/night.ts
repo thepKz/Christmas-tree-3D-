@@ -156,7 +156,7 @@ export function night(ctx: Ctx, maps: Paints, sites: Site[], models: Map<string,
       wings.premultiply(body);
     }
   }
-  return { mesh,update,dispose() {
+  return { mesh,update,cat:models.has(home.kind) ? neck : undefined, sled:riders ? sled : undefined, dispose() {
     ctx.bus.removeEventListener('net:partner',companion);
     for (const geometry of sections) if (geometry!==mesh.geometry) geometry.dispose();
   } };

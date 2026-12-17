@@ -222,6 +222,7 @@ export function rinkLight(index: number) {
 
 export function festival(tier: Tier, sites: Site[], anchors: Map<string, Anchors>, maps: Paints) {
   const sparks: Flare[] = [], plumes: Flare[] = [];
+  let firstChimney: THREE.Vector3 | undefined, bonfire: THREE.Vector3 | undefined;
   const rig = new Batch();
   function strand(start: THREE.Vector3, end: THREE.Vector3, dip: number, street = false) {
     const length = start.distanceTo(end);
@@ -300,11 +301,16 @@ export function festival(tier: Tier, sites: Site[], anchors: Map<string, Anchors
     if (!smoke.length && kind.startsWith('house')) smoke.push(chimney);
     if (!smoke.length && stall) smoke.push(new THREE.Vector3(0,1.54,.73));
     if (kind === 'cabin') smoke.push(anchors.has(kind) ? new THREE.Vector3(1.573,6.179,-1.463) : chimney);
-    for (const point of smoke) plumes.push({point:transform(point),size:stall ? 1.08 : 3.74,tint:stall ? 0xffdbb1 : 0xbad0eb});
+    for (const point of smoke) {
+      const source = transform(point);
+      if (kind === 'house_01') firstChimney ??= source;
+      plumes.push({point:source,size:stall ? 1.08 : 3.74,tint:stall ? 0xffdbb1 : 0xbad0eb});
+    }
   }
   if (tier>0) {
     const core = hearth.clone();
     core.y += .57;
+    bonfire = core;
     sparks.push({point:core,size:3.8,tint:0xff7022});
     plumes.push({point:core,size:2.65,tint:0xc2a8a2},{point:core,size:-1.18,tint:0xffbb51});
     for (let index=0;index<=18;index++) {
@@ -313,5 +319,5 @@ export function festival(tier: Tier, sites: Site[], anchors: Map<string, Anchors
   }
   const wires = new THREE.Mesh(rig.build(),decorations(maps));
   wires.name = 'garlands/stars';
-  return [wires,billboards(sparks,maps,false),billboards(plumes,maps,true)];
+  return { meshes:[wires,billboards(sparks,maps,false),billboards(plumes,maps,true)], firstChimney, bonfire };
 }
