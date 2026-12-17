@@ -1,0 +1,108 @@
+.gs-letter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.gs-tracks { position: absolute; inset: 0; overflow: clip; }
+.gs-tracks i { position: absolute; top: 0; left: 0; width: 32px; height: 50px; }
+.gs-tracks i::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('/textures/story/sole.webp') center / contain no-repeat;
+  filter: drop-shadow(0 1px 1px #431d00) drop-shadow(0 0 6px #ffb83a);
+}
+.gs-tracks i:nth-child(even)::before { transform: scaleX(-1); }
+.gs-tracks i:nth-child(n+5) { opacity: .74; }
+.gs-tracks i:nth-child(n+7) { opacity: .52; }
+.gs-tracks i:nth-child(n+9) { opacity: .32; }
+.gift-story :is(.gs-guide, .gs-whisper, .gs-tracks) { pointer-events: none; }
+.gift-story:not([data-walk]) :is(.gs-guide, .gs-whisper, .gs-tracks),
+.gift-story:has(.gs-explore[inert]) :is(.gs-guide, .gs-whisper, .gs-tracks),
+body:has(.walk-controls:is([hidden], [inert]), .qs-lock, .qs-dialog, dialog[open])
+  :is(.gs-guide, .gs-whisper, .gs-tracks) { display: none; }
+.gs-guide {
+  position: absolute;
+  top: calc(var(--top) + 84px);
+  left: var(--left);
+  text-align: left;
+}
+.gs-guide[data-radial] {
+  top: max(calc(var(--top) + 72px), calc(var(--dial-y) - 80px));
+  right: calc(var(--right) + 8px);
+  left: auto;
+}
+@media (min-width: 561px) and (min-height: 355px) {
+  body:has(.noel-pocket:not([hidden])) .gs-guide[data-radial] { top: calc(var(--dial-y) - 58px); }
+}
+.gift-story .gs-guide-toggle, .gs-whisper {
+  color: var(--ivory);
+  background: #08122af2;
+  border: 1px solid #d6b576;
+  border-radius: 24px;
+  box-shadow: var(--winter-depth);
+  padding: 6px 15px;
+  font: 500 .875rem/var(--leading-ui) var(--sans);
+}
+.gs-guide-toggle span { color: var(--foil); font-size: 1.25rem; }
+#gs-map {
+  pointer-events: auto;
+  box-shadow: var(--winter-depth), inset 0 0 0 1px #ffe2a3a6, inset 0 0 0 4px #09102a, inset 0 0 0 5px #d49e585e;
+  border: 1px solid #977042;
+  border-radius: 12px;
+  width: min(17rem, 79vw);
+  margin-top: 6px;
+  padding: 9px 14px 6px;
+  text-align: center;
+  background: linear-gradient(#10183855, #080f27 67%), url('/textures/story/starlight.webp') center 40% / cover, #0b1930;
+  max-height: calc(100dvh - 160px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#gs-map svg { display: block; width: 100%; }
+#gs-map g { color: #bdd0ea; }
+#gs-map g:not(.lit) path[stroke], #gs-map g:not(.next) circle { display: none; }
+#gs-map g:not(.lit, .next) path[fill] { transform: scale(.55); }
+#gs-map .lit { color: var(--champagne); }
+#gs-map .next { color: #fff9df; filter: drop-shadow(0 0 3px #ffa432); }
+#gs-map h2 {
+  margin: 2px 0 0;
+  font: 600 1.5rem/var(--leading-title) var(--serif);
+  color: var(--ivory);
+  text-wrap: balance;
+}
+#gs-map div {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  margin-top: 5px;
+  border-top: 1px solid #e2bb774f;
+}
+#gs-map button { font-size: .875rem; letter-spacing: normal; }
+#gs-map .gs-route { flex: 1; color: var(--foil); }
+#gs-map .gs-hide { min-width: 56px; color: #d6e3fa; }
+#gs-map .gs-hide::before { content: ''; height: 16px; width: 1px; background: #e2bb7763; }
+#gs-map button:hover, #gs-map button:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
+.gs-whisper {
+  position: absolute;
+  left: 50%;
+  top: var(--top);
+  translate: -50% 0;
+  max-width: calc(100% - 168px);
+  text-wrap: balance;
+}
+.gs-whisper:empty, html[data-winter-open] :is(.gs-whisper, .gs-tracks) { display: none; }
+@media (max-width: 560px) {
+  .gs-guide[data-radial] { top: calc(var(--top) + 132px); }
+}
+@media (max-width: 560px) and (max-height: 736px) {
+  .gs-guide[data-radial] { top: auto; bottom: var(--bottom); }
+  .gs-guide[data-radial] #gs-map { width: min(15rem, 70vw); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #gs-map .next circle { animation: gs-compass 2.6s ease-in-out infinite alternate; }
+  .gs-whisper:not(:empty) { animation: gs-whisper 3.6s ease-out both; }
+}
+@keyframes gs-compass { to { opacity: .45; transform: scale(.82); } }
+@keyframes gs-whisper { 0%, 100% { opacity: 0; } 12%, 82% { opacity: 1; } }

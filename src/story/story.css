@@ -651,6 +651,10 @@ body:has(.qs:is(.qs-lock, .qs-dialog):not([hidden])) .gs-back { display: none; }
 .gs-finale:not([inert]) h2 { animation: gs-appear 1.6s ease-out 2.25s both; }
 .gs-finale:not([inert]) .gs-replay { animation: gs-appear 850ms ease-out 6.8s backwards, gs-wait 6.8s; }
 .gs-finale:not([inert]) .gs-replay:focus-visible { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .gs-finale[data-journey]:not([inert]) h2 { animation-delay: 14.4s; }
+  .gs-finale[data-journey]:not([inert]) .gs-replay { animation: gs-appear 850ms ease-out 15.8s backwards, gs-wait 15.8s; }
+}
 @keyframes gs-wait { from, to { visibility: hidden; } }
 @keyframes gs-appear { from { opacity: 0; transform: translateY(14px); filter: blur(var(--soften)); } }
 
