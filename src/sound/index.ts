@@ -1,5 +1,6 @@
 import { Group } from 'three';
-import type { Ctx, SceneModule } from '../types';
+import type { BusEvents, Ctx, SceneModule } from '../types';
+import type { VfxCue } from '../vfx/cue';
 import { performanceFor, type Phase } from './performance';
 
 export async function createSound(ctx: Ctx): Promise<SceneModule> {
@@ -10,9 +11,12 @@ export async function createSound(ctx: Ctx): Promise<SceneModule> {
   const controller = new AbortController();
   const { signal } = controller;
   let audio: AudioContext | undefined;
+  let timer: number | undefined;
   let player: ReturnType<typeof performanceFor> | undefined;
   let phase: Phase = 'intro';
   let muted = false, preparing = false;
+  let inside = false, wings = false;
+  let touch: BusEvents['tree:touch'] | undefined;
   let video: number | undefined;
 
   async function load() {
@@ -29,8 +33,11 @@ export async function createSound(ctx: Ctx): Promise<SceneModule> {
       const bank = await context.decodeAudioData(bytes);
       if (signal.aborted) return;
       player = performanceFor(ctx, context, bank, muted);
+      timer = window.setInterval(player.schedule, 40);
       player.video(video !== undefined);
       player.enter(phase);
+      if (inside) player.interior(true);
+      if (wings) player.glide(true);
     } catch (error) {
       if (!signal.aborted) console.warn('Chưa thể phát âm thanh', error);
     } finally {
@@ -62,6 +69,7 @@ export async function createSound(ctx: Ctx): Promise<SceneModule> {
     if (phase === 'reveal') unlock();
     if (phase === 'intro') {
       video = undefined;
+      inside = wings = false;
       player?.video(false);
     }
     player?.enter(phase);
@@ -77,31 +85,82 @@ export async function createSound(ctx: Ctx): Promise<SceneModule> {
     } else unlock();
   }, { signal });
 
-  ctx.on('story:phase', detail => enter(detail.phase));
-  ctx.on('finale:heart', () => enter('finale'));
-  ctx.on('ornament:tap', detail => player?.ornament(detail.object, detail.pitch));
-  ctx.on('memory:open', ({ index }) => {
+  function on<Name extends keyof BusEvents>(name: Name, handle: (detail: BusEvents[Name]) => void) {
+    ctx.bus.addEventListener(name, event => handle((event as CustomEvent<BusEvents[Name]>).detail), { signal });
+  }
+  on('story:phase', detail => enter(detail.phase));
+  on('finale:heart', () => enter('finale'));
+  on('tree:touch', detail => {
+    touch = detail;
+    queueMicrotask(() => {
+      if (touch !== detail) return;
+      touch = undefined;
+      player?.touch(detail);
+    });
+  });
+  on('ornament:tap', detail => {
+    touch = undefined;
+    player?.ornament(detail.object, detail.pitch);
+  });
+  on('memory:open', ({ index }) => {
     video = ctx.config.memories[index]?.type === 'video' ? index : undefined;
     player?.video(video !== undefined);
   });
-  ctx.on('memory:close', ({ index }) => {
+  on('memory:close', ({ index }) => {
     if (video !== index) return;
     video = undefined;
     player?.video(false);
   });
-  ctx.on('sound:mute', detail => {
+  on('sound:mute', detail => {
     muted = detail.muted;
     if (!muted) unlock();
     player?.mute(muted);
   });
-  ctx.on('sound:sfx', ({ name }) => player?.cue(name));
+  on('sound:sfx', ({ name }) => player?.cue(name));
+
+  function doorway(value: boolean) {
+    if (inside === value) return;
+    inside = value;
+    wings = false;
+    player?.interior(inside);
+    player?.cue('door');
+  }
+  ctx.bus.addEventListener('world:enter', () => doorway(true), { signal });
+  ctx.bus.addEventListener('world:exit', () => doorway(false), { signal });
+  ctx.bus.addEventListener('wings:open', () => {
+    wings = !inside;
+    player?.glide(wings);
+  }, { signal });
+  ctx.bus.addEventListener('wings:close', () => {
+    wings = false;
+    player?.glide(false);
+  }, { signal });
+  on('mode:change', ({ mode }) => {
+    if (mode === 'walk') return;
+    wings = false;
+    player?.glide(false);
+    doorway(false);
+  });
+  ctx.bus.addEventListener('vfx:cue', event => {
+    const cue = (event as CustomEvent<VfxCue>).detail;
+    if (cue.kind === 'step') player?.cue('step-snow', 0, cue.left ? -.18 : .18);
+    else if (cue.kind === 'door' || cue.kind === 'hug') player?.cue(cue.kind);
+  }, { signal });
+  ctx.bus.addEventListener('net:emote', event => {
+    if ((event as CustomEvent).detail.emote === 'hug') player?.cue('hug');
+  }, { signal });
+  document.addEventListener('click', event => {
+    if (event.target instanceof Element && event.target.closest('.walk-controls button:not(.walk-jump), button.qs-icon, button.ui-tab')) {
+      player?.cue('tick');
+    }
+  }, { signal, capture: true });
 
   return {
     name: 'sound', object,
     update: () => player?.update(),
     dispose() {
       controller.abort();
-      player?.dispose();
+      clearInterval(timer);
       player = undefined;
       preload = undefined;
       void audio?.close().catch(() => {});
