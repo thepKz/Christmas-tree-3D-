@@ -14,7 +14,7 @@ function encode(who, low) {
   const source = 'assets-src/characters/' + who + '/';
   const destination = 'public/characters/' + who + '/';
   const mesh = load(source + name + '.json');
-  const bones = {...load(destination + 'skeleton.json').bones, ...mesh.sideLocks};
+  const { bones } = load(destination + 'skeleton.json');
   const joints = Object.keys(bones);
   const chunks = [], bufferViews = [], accessors = [];
   const compression = 'EXT_meshopt_compression';

@@ -19,6 +19,7 @@ def curved(rows, steps):
 
 def style(model):
     her, low = model.her, model.low
+    base = set(model.parts)
     colors = ['24202b','1f1d29','323043','16151e','211f2a'] if her else ['36323f','383542','484357','211e2b','302c38']
 
     def lock(label, bone, index, rows, *, axis=(1,0,0), along=None, sides=(8,5), steps=None,
@@ -29,14 +30,14 @@ def style(model):
         for slot,(east,height,front,wide,deep) in enumerate(rows):
             unit = slot/(len(rows)-1)
             shade = .74+.26*clamp(unit*4)+.26*unit**3
-            sections.append((east,height+model.lift,front,wide,deep,shade))
+            sections.append((east,height,front,wide,deep,shade))
         start = .071*(index%9)
         part = model.parts[label]
         face_start, loop = len(part.faces),len(part.loops)
         model.sweep(label,bone,colors[index%5],HAIR,sections,sides,axis=axis,along=along,
                     uv=(start,0 if ring else .49,.41,1 if ring else .49),ink=ink)
         if ring:
-            center = (1.522 if her else 1.525)+model.lift+.0016*sin(4*index)
+            center = (1.522 if her else 1.525)+.0016*sin(4*index)
             for face in part.faces[face_start:]:
                 for vertex in face:
                     point = part.points[vertex]
@@ -54,15 +55,24 @@ def style(model):
     temples(model,lock)
     if her:
         waves(model,lock)
-        braid(model,lock)
+        tresses(model,lock)
         beret(model)
         sprout = [(-.103,1.514,.055,.004,.003),(-.136,1.481,.05,.005,.003),
                   (-.148,1.426,.047,.003,.002),(-.135,1.388,.079,.0004,.0003)]
     else:
         nape(model,lock)
-        sprout = [(-.026,1.599,.018,.01,.008),(-.051,1.632,.025,.009,.007),
-                  (-.09,1.643,.028,.006,.004),(-.12,1.626,.016,.0004,.0003)]
+        sprout = [(-.035,1.602,.018,.01,.008),(-.064,1.621,.025,.009,.007),
+                  (-.102,1.619,.028,.006,.004),(-.129,1.592,.016,.0004,.0003)]
     lock('Wisps','ahoge',2,sprout,axis=(0,0,1),steps=(10,6),sides=(6,4),ring=False,ink=.24)
+    level = model.guide['eyeLine']
+    summit = max(point.y for label in set(model.parts)-base for point in model.parts[label].points
+                 if model.parts[label].surface[0][0]==HAIR)
+    slope = (model.guide['crown']-level-.039)/(summit-1.49)
+    for label in set(model.parts)-base:
+        for point in model.parts[label].points:
+            taper = .072 if her else .13+.085*clamp((point.y-1.52)/.077)
+            point.x *= 1-taper*clamp((point.y-1.32)/.14)
+            point.y = level+point.y-1.451+(slope-1)*max(0,point.y-1.49)
     total = sum(part.count for part in model.parts.values() if part.surface[0][0]==HAIR)
     print('HAIR',model.who,'low' if low else 'full',total,flush=True)
     assert total <= (4500 if low else 9000)
@@ -100,7 +110,7 @@ def fringe(model, lock):
         for index in range(5):
             spread = index*.5-1
             lock('Crest','head',index+1,[(-.04,1.59,-.021+.006*spread,.011,.009),
-                 (-.025+.035*spread,1.619-.011*spread**2,.029,.032,.015),
+                 (-.025+.035*spread,1.614-.018*spread**2+.004*sin(index*4),.029,.032,.015),
                  (.008+.07*spread,1.592-.014*spread**2,.098-.022*spread**2,.033,.015),
                  (.027+.09*spread,1.554-.012*spread**2,.137-.038*spread**2-.034*spread,.026,.011),
                  (.072+.096*spread,1.5+.025*sin(index*4.3),.143-.055*spread**2-.047*spread,.0004,.0003)],
@@ -120,7 +130,7 @@ def temples(model,lock):
         def silk(point,progress):
             prefix = 'hair_side_'+side
             tip = 1.23 if model.her else 1.433
-            return blend(point.y-model.lift,[(tip,prefix+'_2'),(1.416 if model.her else 1.475,prefix+'_1'),(1.515,'head')])
+            return blend(point.y,[(tip,prefix+'_2'),(1.416 if model.her else 1.475,prefix+'_1'),(1.515,'head')])
         for index in range(2 if model.low else 3):
             accent = index==2
             offset = (.0,.026,-.017)[index]
@@ -157,7 +167,7 @@ def back_weights(model,sign):
     prefix = 'hair_'+('left' if sign>0 else 'right')
     keys = [(.991,prefix+'_3'),(1.209,prefix+'_2'),(1.36,prefix+'_1'),(1.465,'head')] if model.her else [
             (1.405,prefix+'_2'),(1.46,prefix+'_1'),(1.509,'head')]
-    return lambda point,progress: blend(point.y-model.lift,keys)
+    return lambda point,progress: blend(point.y,keys)
 
 
 def nape(model,lock):
@@ -212,26 +222,19 @@ def waves(model,lock):
                  for east,level,front,wide,deep in rows],axis=axis,steps=(10,8),sides=(4,4),ink=.11)
 
 
-def braid(model,lock):
-    def plait(point,progress):
+def tresses(model,lock):
+    def fall(point,progress):
         return blend(point.y,[(1.12,'braid_right_3'),(1.239,'braid_right_2'),(1.358,'braid_right_1'),(1.475,'head')])
-    steps = 23 if model.low else 37
-    for strand in range(3):
-        rows = []
-        for step in range(steps+1):
-            unit = step/steps
-            turn = tau*(3.12*unit+strand/3)
-            east = -.127-.006*sin(unit*pi)+(.008-.002*unit)*cos(turn)-.003*clamp(1-unit*6)
-            height = 1.466-unit*.348
-            front = .069+.111*sin(clamp(unit*1.65)*pi/2)**1.4+.005*sin(2*turn)
-            rows.append((east,height,front,.009-.003*unit,.008-.003*unit))
-        lock('Plait',plait,strand,rows,along=(0,-1,0),sides=(6,4),ring=False)
-    model.sweep('Braid clasp','braid_right_3',BRASS,GOLD,[(-.127,level,.18,width,width) for level,width in
-                [(1.127,.015),(1.122,.013),(1.116,.014)]],(12,7))
-    for index in ([0] if model.low else [-1,1]):
-        lock('Plait tip','braid_right_3',index,[(-.127+.004*index,1.12,.18,.006,.006),
-             (-.127+index*.004,1.089,.18,.009,.007),(-.118+index*.009,1.048+.009*index,.178,.0004,.0003)],
-             sides=(6,5),steps=(7,5),ring=False)
+    for index in range(3 if model.low else 5):
+        strand = (index+1)//2*(-1 if index%2 else 1)
+        offset = strand*.009
+        tip = 1.016+.031*abs(strand)+.018*sin(3.5*strand)
+        rows = [(-.095+offset*.35,1.488,.064,.009,.006),(-.113+offset*.42,1.419,.082,.015,.008),
+                (-.126+offset*.72,1.349,.138,.014,.008),(-.128+offset,1.288,.177,.013,.007),
+                (-.129+offset,1.215,.184-.002*strand,.012,.006),
+                (-.128+offset*1.1,tip+.061,.18,.008,.004),(-.127+offset*1.3,tip+.017,.173,.004,.002),
+                (-.119+offset*1.52,tip,.169+.004*strand,.0004,.0003)]
+        lock('Front lengths',fall,index,rows,along=(0,-1,0),sides=(6,4),steps=(17,12),ring=False,ink=.19)
 
 
 def beret(model):

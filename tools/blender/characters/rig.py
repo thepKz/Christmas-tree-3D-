@@ -9,12 +9,17 @@ RENDERS = ROOT / 'lanes/S-char-body/renders'
 SIDES = (('left', 1), ('right', -1))
 
 
-def skeleton(who, *, side_locks=False):
+def skeleton(who):
     her = who == 'her'
-    lift = 0 if her else .15
-    hip = .83 if her else .915
-    shoulder = 1.247 + lift
-    span = .165 if her else .196
+    height = 1.70 if her else 1.80
+    chin = round(height-height/7.5, 7)
+    level = chin+.100
+    eye = level+(.008835 if her else .016065)
+    hip, knee = (.919, .489) if her else (.974, .517)
+    shoulder, span = (1.356, .168) if her else (1.435, .211)
+    lift = shoulder-1.247
+    elbow, forearm = (.291, .251) if her else (.31, .267)
+    wrist = elbow+forearm
     bones = {}
 
     def clean(values):
@@ -29,14 +34,14 @@ def skeleton(who, *, side_locks=False):
                            matrixWorld=matrix(head), matrixLocal=matrix([a-b for a, b in zip(head, pivot)]))
 
     chain = ['hips', 'spine', 'chest', 'upperChest', 'neck', 'head']
-    heights = [hip, hip+.113, 1.075+lift, 1.18+lift, 1.279+lift, 1.362+lift, 1.584+lift]
+    heights = [hip, hip+.113, shoulder-.172, shoulder-.067, shoulder+.032, chin+.011, height-.012]
     for index, name in enumerate(chain):
         add(name, chain[index-1] if index else None, (0, heights[index], 0), (0, heights[index+1], 0))
-    add('jaw', 'head', (0, 1.414+lift, .022), (0, 1.365+lift, .083))
+    add('jaw', 'head', (0, chin+.059, .022), (0, chin+.010, .083))
     for side, sign in SIDES:
-        add(side+'Eye', 'head', (sign*.045, 1.451+lift, .081), (sign*.045, 1.451+lift, .111))
-        leg = sign*(.085 if her else .093)
-        knee = .448 if her else .493
+        pupil = sign*(.0406152 if her else .0413749)
+        add(side+'Eye', 'head', (pupil, eye, .081), (pupil, eye, .111))
+        leg = sign*(.083 if her else .094)
         add(side+'UpperLeg', 'hips', (leg, hip, 0), (leg, knee, .014))
         add(side+'LowerLeg', side+'UpperLeg', (leg, knee, .014), (leg, .084, 0))
         add(side+'Foot', side+'LowerLeg', (leg, .084, 0), (leg, .035, .132))
@@ -45,8 +50,6 @@ def skeleton(who, *, side_locks=False):
         def arm(length, depth=0, offset=0):
             return (sign*(span+.5*length+.8660254*offset), shoulder-.8660254*length+.5*offset, depth)
 
-        elbow = .263 if her else .294
-        wrist = elbow + (.224 if her else .255)
         add(side+'Shoulder', 'upperChest', (sign*.037, shoulder-.018, 0), arm(0))
         add(side+'UpperArm', side+'Shoulder', arm(0), arm(elbow))
         add(side+'LowerArm', side+'UpperArm', arm(elbow), arm(wrist))
@@ -70,28 +73,39 @@ def skeleton(who, *, side_locks=False):
             parent = bone
 
     for side, sign in SIDES:
-        spring('hair_'+side, 'head', [(sign*.088, height+lift, depth) for height, depth in
-               ([(1.48,-.07),(1.29,-.163),(1.106,-.165),(.921,-.19)] if her else
-                [(1.53,-.08),(1.45,-.117),(1.384,-.102)])])
-        spring('coat_tail_'+side, 'hips', [(sign*.114, hip, -.09), (sign*.137, hip-.13, -.124),
+        spring('hair_'+side, 'head', [(sign*.088, level+rise, depth) for rise, depth in
+               ([(.029,-.07),(-.161,-.163),(-.345,-.165),(-.530,-.19)] if her else
+                [(.061,-.08),(-.001,-.117),(-.067,-.102)])])
+        spring('coat_tail_'+side, 'hips', [(sign*.114, hip, -.012), (sign*.137, hip-.13, -.124),
                                              (sign*.147, hip-(.238 if her else .171), -.13)])
     if her:
-        spring('braid_right', 'head', [(-.105,1.464,.05),(-.132,1.33,.126),(-.12,1.192,.173),(-.103,1.085,.17)])
+        spring('braid_right', 'head', [(-.105,level+.013,.05),(-.132,level-.121,.126),
+                                        (-.12,level-.259,.173),(-.119,level-.41,.17)])
     spring('scarf_back', 'upperChest', [(.083, 1.295+lift, -.12), (.161, 1.14+lift, -.19), (.215, .978+lift, -.21)])
-    add('ahoge', 'head', (-.078, 1.545+lift, .082), (-.153, 1.597+lift, .073))
-    if side_locks:
-        for side, sign in SIDES:
-            positions = ([(1.507,.064),(1.397,.084),(1.106,.166)] if her else
-                         [(1.522,.058),(1.475,.057),(1.417,.044)])
-            spring('hair_side_'+side, 'head', [(sign*.115,height+lift,depth) for height,depth in positions])
+    add('ahoge', 'head', (-.103,level+.05,.055) if her else (-.026,height-.028,.018),
+        (-.135,level-.063,.079) if her else (-.12,height-.014,.016))
+    for side, sign in SIDES:
+        positions = ([(.052,.064),(-.054,.084),(-.345,.166)] if her else
+                     [(.06,.058),(.024,.057),(-.034,.044)])
+        spring('hair_side_'+side, 'head', [(sign*.11,level+rise,depth) for rise,depth in positions])
     return dict(character=who, units='metres', space='glTF +Y up +Z front; left = +X; A pose 30 degrees from vertical',
                 matrices='column major, identity rest rotations; matrixWorld in model space, matrixLocal relative to parent',
                 blender='point (x,y,z) -> (x,-z,y); use head/tail, roll=0. Match joints by name, keep own inverse binds.',
-                faceGuide=dict(chin=round(1.355+lift, 4), crown=round(1.596+lift, 4), halfWidth=.111,
-                               frontZ=.11, backZ=-.111, eyeLine=round(1.451+lift, 4), earX=.111,
-                               neckRadius=.046, neckBottom=round(1.285+lift, 4),
-                               seam='T supplies neck from neckBottom; S scarf covers to 1.323 (her) / 1.473 (him).'),
+                faceGuide=dict(chin=chin, crown=height, halfWidth=.087965 if her else .08917,
+                               frontZ=.119 if her else .121, backZ=-.111, eyeLine=round(level,7), earX=.09,
+                               neckRadius=.043, neckBottom=round(shoulder+.023,7),
+                               seam='WinterFace origin is eyeLine. Use eye bones for pupils. Crown includes hair, not headwear.'),
                 bones=bones)
+
+
+def face_height(guide, offset):
+    level = guide['eyeLine']
+    if offset < -.1:
+        return guide['chin']+(offset+.1)*(guide['chin']-guide['neckBottom'])/.066
+    if offset > .039:
+        scalp = guide['crown']-(.01 if guide['crown'] < 1.75 else .024)
+        return level+.039+(offset-.039)*(scalp-level-.039)/.106
+    return level+offset
 
 
 if __name__ == '__main__':

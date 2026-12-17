@@ -15,7 +15,7 @@ from motion import KEYS, DURATION, sample, corrective
 from tailor import Tailor, GOLD, GEM, HAIR, clamp
 from winter import dress
 from locks import style
-from studio import camera_setup, shoot, textile, toon
+from studio import camera_setup, shoot, textile, toon, portrait
 
 
 def local(point):
@@ -121,7 +121,7 @@ def assemble(model,rig,material):
             exposure.append(ao(vertex.co,vertex.normal))
             color.data[index].color = tuple(channel*exposure[-1] for channel in part.tint[index])+(1.,)
             kind = part.surface[index][0]
-            normals.append(hair_normal(vertex,model.lift) if kind==HAIR else vertex.normal.copy())
+            normals.append(hair_normal(vertex,model.guide['eyeLine']-1.451) if kind==HAIR else vertex.normal.copy())
             finish.data[index].vector = (.63 if kind==GOLD else 0,.39 if kind==GEM else 0,.18 if kind==HAIR else 1.)
             outline.data[index].vector = vertex.normal
             for joint,weight in part.weights[index].items():
@@ -182,6 +182,9 @@ def build(who,low,options):
     model = Tailor(who,low)
     dress(model)
     style(model)
+    if 'faces' in options:
+        portrait(model,export=True)
+        bpy.ops.wm.read_factory_settings(use_empty=True)
     camera_setup()
     rig = armature(model)
     group = toon()
@@ -189,12 +192,15 @@ def build(who,low,options):
     name = who+('_lod1' if low else '')
     mesh = assemble(model,rig,textile(group,folder/'paint.png'))
     if 'draft' not in options:
-        mesh['sideLocks'] = {name:bone for name,bone in model.bones.items() if name.startswith('hair_side_')}
         mesh['animations'] = clips(model)
         (folder/f'{name}.json').write_text(json.dumps(mesh,separators=(',',':')),encoding='utf8')
         bpy.context.preferences.filepaths.save_version = 0
         bpy.ops.wm.save_as_mainfile(filepath=str(folder/f'{name}.blend'),compress=True)
     if not low and ('draft' in options or 'render' in options):
+        rig = portrait(model)
+        camera_setup()
+        group = toon()
+        assemble(model,rig,textile(group,folder/'paint.png'))
         shoot(model,rig,group,apply_pose,'draft' in options)
 
 

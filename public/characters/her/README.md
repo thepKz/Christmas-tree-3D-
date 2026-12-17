@@ -1,16 +1,16 @@
 # Công Túa | her
 
-Thân, trang phục, tóc và phụ kiện. Mặt và cổ riêng của lane T. Đơn vị mét, +Y lên, +Z trước, trái nhân vật là +X, A-pose 30° so với phương thẳng đứng. Chiều cao gồm mũ 1,679 m. Không scale riêng đầu.
+Thân, trang phục, tóc và phụ kiện. Mặt và cổ riêng của lane T. Đơn vị mét, +Y lên, +Z trước, trái nhân vật là +X, A-pose 30° so với phương thẳng đứng. Chiều cao không mũ 1,70 m, cả mũ 1,753 m. Tỷ lệ 7,5 đầu, đo đế đến đỉnh tóc ở tư thế nghỉ. Không scale riêng đầu.
 
 | Tệp | Tam giác thân | Byte | Kèm tam giác mặt T khi kiểm |
 | --- | ---: | ---: | ---: |
-| her.glb | 24962 | 1271096 | 29690 |
-| her_lod1.glb | 9890 | 857392 | 11886 |
+| her.glb | 24414 | 1270512 | 29116 |
+| her_lod1.glb | 9532 | 851172 | 11502 |
 
 ## Rig và nạp
 
 - Dùng GLTFLoader.setMeshoptDecoder(MeshoptDecoder). EXT_meshopt_compression + EXT_texture_webp. Một SkinnedMesh, một material, một draw cho thân trước outline. Ưu tiên LOD1 trên điện thoại. Không nạp cả hai cùng lúc.
-- skeleton.json: 71 joint, parent, head/tail và ma trận nghỉ column-major. hips > spine > chest > upperChest > neck > head > leftEye/rightEye/jaw; vai, tay, ngón, chân và bàn chân theo tên VRM. Chuỗi hair_left/right, braid_right, scarf_back, coat_tail_left/right, ahoge. Tối đa hai trọng số mỗi đỉnh.
+- skeleton.json: 75 joint, parent, head/tail và ma trận nghỉ column-major. hips > spine > chest > upperChest > neck > head > leftEye/rightEye/jaw; vai, tay, ngón, chân và bàn chân theo tên VRM. Chuỗi hair_left/right, braid_right, scarf_back, coat_tail_left/right, ahoge. Tối đa hai trọng số mỗi đỉnh.
 - Ghép face.glb hoặc face_lod1.glb theo LOD. Trước khi phát clip, ánh xạ xương mặt theo tên và đúng thứ tự skin của mặt. Tạo Skeleton mới từ các xương thân lúc nghỉ để tính lại inverse bind, giữ bindMatrix của mesh mặt. Không sao chép quaternion nghỉ mắt/hàm từ rig Blender. Mẫu chạy: tools/blender/characters/verify.mjs:20.
 - Morph thân Shoulder.L, Shoulder.R, Knee.L, Knee.R có track weights. Dùng shader hỗ trợ morph trước skinning. Biểu cảm và SDF thuộc lane T.
 
@@ -26,8 +26,8 @@ Chạy Idle_01 ở trạng thái đứng yên để thả lỏng tay và dồn t
 - _SURFACE.xy = nhóm và độ dày nét: 0 vải, 1 da thuộc, 2 vàng, 4 tóc, 6 đá và sao, 7 len. _OUTLINE = pháp tuyến mượt không gian model. Three.js trả các thuộc tính phụ bằng chữ thường. Đá và sao dùng nhánh phát sáng của shader, không mặc định sáng HDR trong PBR.
 - mask.webp tuyến tính: R = ô atlas (0 dạ, 1/3 len, 2/3 tóc, 1 hạt mịn), G = độ nhám gợi ý. **B = mask phản sáng tóc** từ 0 đến 1 theo UV0 trong ô dưới trái, 0 ngoài ô. Dải quanh V cục bộ 0,32 đã có trong albedo. Không cộng dải lần hai. ramp.webp sRGB: 128 cột tối tới sáng, 8 hàng theo nhóm. Hai tệp rời tùy chọn, không tự động gắn vào PBR.
 
-## Tóc vòng 6
+## Tóc và khớp vòng 7
 
-75 joint thân, 71 joint chung với mặt T. Tóc đen thẳng, mái lệch, bím nhỏ và kẹp hồng: phần tóc có 8826 tam giác, LOD1 có 2820. GLB nối thêm `hair_side_left_1/2` và `hair_side_right_1/2` dưới `head` sau danh sách xương chung. Hai chuỗi tóc mai độc lập với `hair_left/right` phía sau. Đã có chuyển động trong clip, không chạy chồng solver. Không cần thêm xương vào mặt hoặc đổi `skeleton.json`.
+Tóc đen thẳng, mái lệch và kẹp hồng: 8346 tam giác, LOD1 có 2500. Chuỗi braid_right giữ tên để điều khiển lọn thẳng phía trước, không còn bím. Hai chuỗi hair_side_left và hair_side_right độc lập với tóc sau, có sẵn chuyển động trong cả 17 clip. Thân, mặt và trang phục dùng chung toàn bộ khớp trong skeleton.json. Xuất lại cùng phiên bản để không lệch bind và đường cắt.
 
-Nguồn dựng: tools/blender/characters/. Quy trình và giới hạn: lanes/S-char-body/result6.md.
+Nguồn dựng: tools/blender/characters/. Quy trình và giới hạn: lanes/S-char-body/result7.md.
