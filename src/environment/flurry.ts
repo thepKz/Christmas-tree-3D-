@@ -57,6 +57,8 @@ export function weatherLayers(ctx: Ctx, clear: THREE.IUniform<number>) {
   const { scene, uniforms } = ctx;
   const steady = { value: uniforms.uWind.value };
   const restores = new Set<() => void>();
+  const curtains = new Map<THREE.ShaderMaterial, boolean>();
+  let dawn = false;
   let snowLayers = 0;
 
   function bind(layer: THREE.Object3D) {
@@ -74,10 +76,18 @@ export function weatherLayers(ctx: Ctx, clear: THREE.IUniform<number>) {
       snowLayers++;
       adapted.uAtmosphere = { get value() { return original.uAtmosphere.value * (1 - clear.value); } };
     }
-    if (curtain) adapted.uWind = steady;
+    if (curtain) {
+      adapted.uWind = steady;
+      curtains.set(material, material.visible);
+      if (dawn) material.visible = false;
+    }
     material.uniforms = adapted;
     const parent = layer.parent;
     function restore() {
+      if (curtain) {
+        material.visible = curtains.get(material)!;
+        curtains.delete(material);
+      }
       if (material.uniforms === adapted) material.uniforms = original;
       if (snow) snowLayers--;
       parent?.removeEventListener('removed', restore);
@@ -113,6 +123,10 @@ export function weatherLayers(ctx: Ctx, clear: THREE.IUniform<number>) {
   for (const child of scene.children) attach({ child });
   return {
     hasSnow: () => snowLayers > 0,
+    setDawn(active: boolean) {
+      dawn = active;
+      for (const [material, visible] of curtains) material.visible = visible && !dawn;
+    },
     dispose() {
       scene.removeEventListener('childadded', attach);
       for (const restore of restores) restore();

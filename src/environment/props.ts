@@ -63,7 +63,7 @@ export function candlelight(ctx: Ctx, cabin: THREE.Group) {
   const candles = trim.mesh(new THREE.ShaderMaterial({
     name: 'Advent tapers', uniforms: ctx.uniforms, side: THREE.DoubleSide,
     vertexShader: `
-      uniform float uTime;
+      uniform float uTime, uDawn;
       varying vec3 radiance;
       void main() {
         float burning = step(1.5,color.r);
@@ -72,7 +72,7 @@ export function candlelight(ctx: Ctx, cabin: THREE.Group) {
         vec3 point = position;
         point.x += .014 * burning * uv.y * flutter;
         float diffuse = .18 + .38 * max(dot(normal,normalize(vec3(.4,.6,1.))),0.);
-        radiance = color * mix(diffuse,1. + .127 * flutter,burning);
+        radiance = color * mix(diffuse,(1. + .127 * flutter)*(1.-.48*uDawn),burning);
         gl_Position = projectionMatrix * modelViewMatrix * vec4(point,1.);
       }`,
     fragmentShader: `

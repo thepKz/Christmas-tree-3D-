@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Ctx } from '../types';
 import { drifts } from './drifts';
+import { morningVillage, type Dawn } from './dawn';
 
 const finish = 'gl_FragColor = vec4(atmosphere(colour,length(eye)),1.);';
 const crystals = `
@@ -102,20 +103,21 @@ const paving = `
   #endif
   street = mix(sheet,street,shoreFrost);
   #ifndef LIGHT_SNOW
-    float intensity = facets(ground,view)*(.11+.89*uReveal);
+    float sunCrystal = facets(ground,view);
+    float intensity = sunCrystal*(.11+.89*uReveal);
     float activeLamp = pool*(1.-smoothstep(5.2,9.,length(eye)));
     street += mix(vec3(.45,.75,1.),vec3(1.,.76,.42),pool)*intensity*activeLamp*4.9;
   #endif
   colour = mix(colour,street,reach*nearEye*smoothstep(3.54,4.3,radius));
 `;
 
-export function dressStreets(ctx: Ctx, atlas: THREE.Texture | null) {
-  if (!atlas) return () => {};
+export function dressStreets(ctx: Ctx, atlas: THREE.Texture | null, dawn?: Dawn) {
+  if (!atlas && !dawn) return () => {};
   const { scene } = ctx;
   const detail = ctx.quality.tier ? crystals : '#define LIGHT_SNOW\n';
   let restore: (() => void) | undefined;
-  function attach({ child }: { child: THREE.Object3D }) {
-    if (child.name !== 'village' || restore) return;
+  function pave(child: THREE.Object3D) {
+    if (!atlas) return;
     const street = child.getObjectByName('snow/streets');
     if (!(street instanceof THREE.Mesh) || !(street.material instanceof THREE.ShaderMaterial)) return;
     if (!(street.geometry instanceof THREE.PlaneGeometry)) return;
@@ -128,13 +130,22 @@ export function dressStreets(ctx: Ctx, atlas: THREE.Texture | null) {
     material.needsUpdate = true;
     const banks = ctx.quality.tier ? drifts(ctx.quality.tier, street.geometry, material) : null;
     if (banks) street.add(banks);
-    restore = () => {
+    return () => {
       banks?.removeFromParent();
       banks?.geometry.dispose();
-      child.removeEventListener('removed', detach);
       if (material.fragmentShader === enriched) material.fragmentShader = original;
       delete material.uniforms.streetAtlas;
       material.needsUpdate = true;
+    };
+  }
+  function attach({ child }: { child: THREE.Object3D }) {
+    if (child.name !== 'village' || restore) return;
+    const resetRoad = pave(child);
+    const resetLights = dawn && morningVillage(child, ctx.quality.tier, dawn, finish);
+    restore = () => {
+      resetLights?.();
+      resetRoad?.();
+      child.removeEventListener('removed', detach);
       restore = undefined;
     };
     child.addEventListener('removed', detach);
@@ -143,9 +154,10 @@ export function dressStreets(ctx: Ctx, atlas: THREE.Texture | null) {
     restore?.();
   }
   scene.addEventListener('childadded', attach);
+  for (const child of scene.children) attach({ child });
   return () => {
     scene.removeEventListener('childadded', attach);
     detach();
-    atlas.dispose();
+    atlas?.dispose();
   };
 }
