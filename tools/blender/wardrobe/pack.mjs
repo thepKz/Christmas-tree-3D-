@@ -9,7 +9,7 @@ const extension = 'EXT_meshopt_compression';
 const types = { 1: 'SCALAR', 2: 'VEC2', 3: 'VEC3', 4: 'VEC4', 16: 'MAT4' };
 
 function pack(name) {
-  const { attributes, indices, targets, texture, cuts, bareCuts, triangles, scarfRange } = read('assets-src/X-wardrobe/'+name+'.json');
+  const { attributes, indices, targets, texture, cuts, bareCuts, triangles, scarfRange, wingDepth } = read('assets-src/X-wardrobe/'+name+'.json');
   const chunks = [], accessors = [], bufferViews = [];
   let length = 0, decoded = 0;
   function encode(rows, format = 'float', bounds = false) {
@@ -43,7 +43,7 @@ function pack(name) {
     COLOR_0:encode(attributes.COLOR_0.map(row => [...row,1]),'color'),
     _FINISH:encode(attributes._SURFACE.map(([kind]) => [kind === 0 || kind === 7 ? 1 : 0, + (kind === 2), + (kind === 6), 0]),'color'),
   }};
-  const nodes = [{ name, mesh:0, extras:{texture,cuts,bareCuts,triangles,scarfRange} }], roots = [0], skins = [];
+  const nodes = [{ name, mesh:0, extras:{texture,cuts,bareCuts,triangles,scarfRange,wingDepth} }], roots = [0], skins = [];
   const mesh = { primitives:[primitive] };
   if (cuts) {
     const who = name.split('-')[0];
@@ -80,4 +80,6 @@ function pack(name) {
   console.log(name,triangles,'tris',glb.length,'bytes');
 }
 for (const who of ['her','him']) for (const style of ['winter','snow','star','lantern','wool']) pack(who+'-'+style);
-for (const name of ['ice','gold','silk','halo','crown','berry','mist','muffs','rose','glasses']) pack(name);
+if (!process.argv.includes('--outfits')) {
+  for (const name of ['ice','gold','silk','halo','crown','berry','mist','muffs','rose','glasses']) pack(name);
+}

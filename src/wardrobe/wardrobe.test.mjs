@@ -137,6 +137,63 @@ for (const who of ['her','him']) for (const low of [true,false]) {
   });
 }
 
+test('every fitted hem springs independently of clips; wing pivots stay in their sockets',async()=>{
+  const point = new THREE.Vector3();
+  for (const who of ['her','him']) {
+    const {scene:root} = await parse('public/characters/'+who+'/'+who+'.glb');
+    const model = inspect({root});
+    const actor = new THREE.Group().add(root);
+    const tips = ['left','right'].map(side=>root.getObjectByName('coat_tail_'+side+'_2'));
+    const rest = tips.map(bone=>bone.position.clone());
+    for (const outfit of Object.keys(options.outfit)) {
+      const item = all.get(who+'-'+outfit).mesh;
+      const depth = item.userData.wingDepth;
+      assert(depth < -.1 && depth > -.25);
+      const {position,skinWeight,skinIndex} = item.geometry.attributes;
+      for (const [index,sign] of [1,-1].entries()) {
+        const pivot = new THREE.Vector3(.046*sign,.015,depth).add(model.chest.getWorldPosition(point));
+        let distance = Infinity, weighted = 0;
+        for (let vertex=0;vertex<position.count;vertex++) {
+          const joint = item.skeleton.bones[skinIndex.getX(vertex)];
+          if (joint.name===model.chest.name && skinWeight.getX(vertex)===1) {
+            distance = Math.min(distance,point.fromBufferAttribute(position,vertex).distanceTo(pivot));
+          }
+          if (joint.name===tips[index].name || (skinWeight.getY(vertex)>0 &&
+              item.skeleton.bones[skinIndex.getY(vertex)].name===tips[index].name)) weighted++;
+        }
+        assert(distance<.01, item.name+' unseated pin');
+        assert(weighted>12, item.name+' unbound hem');
+      }
+      for (const wings of ['ice','gold','silk']) {
+        const ctx = context(1);
+        const fitted = (await prepare(assets,model,who,{...winter,outfit,wings}))(ctx);
+        for (let frame=0;frame<60;frame++) {
+          ctx.uniforms.uTime.value = frame/60;
+          actor.position.z += 3/60;
+          fitted.animate(1/60,frame<30,false,.37,1);
+          for (const wing of fitted.pair) {
+            point.set(-.046,.006,.132).multiply(wing.scale).applyQuaternion(wing.quaternion).add(wing.position);
+            assert(Math.abs(point.x-.046*Math.sign(wing.scale.x))<1e-6);
+            assert(Math.abs(point.y-.015)<1e-6 && Math.abs(point.z-depth)<1e-6);
+          }
+        }
+        assert(tips.every((bone,index)=>rest[index].z-bone.position.z>.02));
+        for (let frame=0;frame<60;frame++) fitted.animate(1/60,false,false);
+        assert(tips.every((bone,index)=>bone.position.distanceTo(rest[index])<.0001));
+        ctx.uniforms.uWind.value = 1;
+        fitted.animate(.08,false,false);
+        assert(tips[0].position.z<rest[0].z);
+        fitted.animate(.08,false,true);
+        assert(tips[0].position.equals(rest[0]));
+        fitted.animate(.08,false,false);
+        fitted.dispose();
+        actor.position.z = 0;
+        assert(tips.every((bone,index)=>bone.position.equals(rest[index])));
+      }
+    }
+  }
+});
+
 test('preview contains S7 hats and fully extended wings at both landscape sizes',async()=>{
   for (const who of ['her','him']) {
     const {scene:root,animations} = await parse('public/characters/'+who+'/'+who+'_lod1.glb');
@@ -160,7 +217,7 @@ test('preview contains S7 hats and fully extended wings at both landscape sizes'
         root.updateMatrixWorld(true);
         for (const wing of pair) {
           const pin = new THREE.Vector3(-.046,.006,.132).applyMatrix4(wing.matrix);
-          const target = new THREE.Vector3(.046*Math.sign(wing.scale.x),.015,-.095);
+          const target = new THREE.Vector3(.046*Math.sign(wing.scale.x),.015,-.161);
           assert(pin.distanceTo(target)<1e-6);
         }
         for (const mesh of [...caps,...pair]) {

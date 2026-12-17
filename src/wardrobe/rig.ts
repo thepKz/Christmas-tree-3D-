@@ -83,6 +83,38 @@ function fallbackPose(geometry: THREE.BufferGeometry, source: THREE.Skeleton, wh
   }
 }
 
+function hemSpring(ctx: Ctx, model: Model, undo: Undo[]) {
+  const skeleton = model.body?.skeleton;
+  const left = skeleton?.getBoneByName('coat_tail_left_2');
+  const right = skeleton?.getBoneByName('coat_tail_right_2');
+  if (!left || !right) return;
+  const restLeft = left.position.z, restRight = right.position.z;
+  const actor = model.root.parent ?? model.root;
+  const previous = actor.position.clone();
+  let extension = 0, velocity = 0;
+  const reset = () => {
+    extension = velocity = 0;
+    left.position.z = restLeft;
+    right.position.z = restRight;
+  };
+  undo.push(reset);
+  return (dt: number, reduced: boolean) => {
+    const travel = actor.position.distanceTo(previous);
+    previous.copy(actor.position);
+    if (reduced || dt > .2 || travel > 1) return reset();
+    if (dt <= 0) return;
+    const wind = ctx.uniforms.uWind.value*(.72+.28*Math.sin(ctx.uniforms.uTime.value*3.7));
+    const target = .014*wind + .036*Math.min(1,travel/(dt*4));
+    const steps = Math.ceil(dt*90), step = dt/steps;
+    for (let index=0;index<steps;index++) {
+      velocity += ((target-extension)*168-velocity*17)*step;
+      extension += velocity*step;
+    }
+    left.position.z = restLeft-extension;
+    right.position.z = restRight-extension;
+  };
+}
+
 function suit(ctx: Ctx, model: Model, who: Character, item: Item, look: Look, undo: Undo[]) {
   const body = model.body!;
   const source = (item.mesh as THREE.SkinnedMesh).skeleton;
@@ -193,10 +225,13 @@ export async function prepare(assets: ReturnType<typeof stock>, model: Model, wh
       if (wings) for (const side of [1,-1]) mount(wings,model.chest!,side);
     } catch (error) { dispose(); throw error; }
     const hinge = new THREE.Vector3();
-    const mountDepth = look.outfit==='star' ? -.16 : -.095;
+    const spring = outfit && hemSpring(ctx,model,undo);
+    const socket = model.body?.geometry.attributes.surface ? undefined : outfit?.mesh.userData.wingDepth;
+    const mountDepth = socket ?? (look.outfit==='star' ? -.16 : -.095);
     let spread = 0;
     return { dispose, wings:!!wings, pair, animate(dt: number, open: boolean, reduced: boolean, roll = 0, beat = 0) {
       correct?.();
+      spring?.(dt,reduced);
       if (!pair.length) return;
       spread = reduced ? Number(open) : THREE.MathUtils.damp(spread,Number(open),open ? 13 : 15,dt);
       const time = ctx.uniforms.uTime.value;
