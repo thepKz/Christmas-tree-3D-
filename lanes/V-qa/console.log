@@ -1,0 +1,138 @@
+warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.
+  844x390/1×1, 915x412/1×1, 667x375/1×1, 390x844/1×1, 1366x768/1×1, 1920x1080/1×1, passcode/1×2, lifecycle/1×1, desktop/1×1, social/2×1, social/1×1, control/1×1, control/2×1, slow/1×1, offline/1×2, doors/1×1
+warning: [gltf] timeout /models/cabin.glb
+  844x390/1×2, 915x412/1×2, 667x375/1×2, 390x844/1×2, 1366x768/1×2, 1920x1080/1×2, passcode/1×2, lifecycle/1×2, desktop/1×2, doors/1×2
+warning: [gltf] timeout /models/village/church.glb
+  844x390/1×1, 915x412/1×1, 667x375/1×1, 390x844/1×1, 1366x768/1×1, 1920x1080/1×1, passcode/1×1, lifecycle/1×1, desktop/1×1, doors/1×1
+warning: [gltf] timeout /models/village/market.glb
+  844x390/1×1, 915x412/1×1, 667x375/1×1, 390x844/1×1, 1366x768/1×1, 1920x1080/1×1, passcode/1×1, lifecycle/1×1, desktop/1×1, doors/1×1
+warning: [gltf] timeout /models/village/plaza.glb
+  844x390/1×1, 915x412/1×1, 667x375/1×1, 390x844/1×1, 1366x768/1×1, 1920x1080/1×1, passcode/1×1, lifecycle/1×1, desktop/1×1, doors/1×1
+warning: [gltf] timeout /models/village/houses.glb
+  844x390/1×1, 915x412/1×1, 667x375/1×1, 390x844/1×1, 1366x768/1×1, 1920x1080/1×1, passcode/1×1, lifecycle/1×1, desktop/1×1, doors/1×1
+warning: [gltf] timeout /models/pine.glb
+  844x390/1×1, 915x412/1×1, 667x375/1×1, 390x844/1×1, 1366x768/1×1, 1920x1080/1×1, passcode/1×1, lifecycle/1×1, desktop/1×1, doors/1×1
+warning: [gltf] timeout /models/gifts.glb
+  844x390/1×1, 915x412/1×1, 667x375/1×1, 390x844/1×1, 1366x768/1×1, 1920x1080/1×1, passcode/1×1, lifecycle/1×1, desktop/1×1, doors/1×1
+warning: [gltf] timeout /models/lantern_star.glb
+  844x390/1×1, 915x412/1×1, 667x375/1×1, 390x844/1×1, 1366x768/1×1, 1920x1080/1×1, lifecycle/1×1, desktop/1×1, doors/1×1
+warning: [gltf] timeout /models/train.glb
+  844x390/1×1, 915x412/1×1, 667x375/1×1, 390x844/1×1, 1366x768/1×1, 1920x1080/1×1, lifecycle/1×1, desktop/1×1, doors/1×1
+warning: [gltf] timeout /models/snowman.glb
+  844x390/1×1, 915x412/1×1, 667x375/1×1, 390x844/1×1, 1366x768/1×1, 1920x1080/1×1, lifecycle/1×1, desktop/1×1, doors/1×1
+warning: [gltf] timeout /models/grotto.glb
+  844x390/1×1, 915x412/1×1, 667x375/1×1, 390x844/1×1, 1366x768/1×1, 1920x1080/1×1, lifecycle/1×1, desktop/1×1, doors/1×1
+warning: [gltf] timeout /models/sleigh.glb
+  1366x768/1×1, 1920x1080/1×1, desktop/1×1
+warning: [gl] context lost
+  lifecycle/1×1
+warning: [gl] context restored
+  lifecycle/1×1
+warn: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.
+  background/1×1
+warn: [gltf] timeout /models/cabin.glb
+  background/1×1, background/1×1
+warn: [gltf] timeout /models/village/church.glb
+  background/1×1
+warn: [gltf] timeout /models/village/market.glb
+  background/1×1
+warn: [gltf] timeout /models/village/plaza.glb
+  background/1×1
+warn: [gltf] timeout /models/village/houses.glb
+  background/1×1
+warn: [gltf] timeout /models/pine.glb
+  background/1×1
+warn: [gltf] timeout /models/gifts.glb
+  background/1×1
+warn: [gltf] timeout /models/lantern_star.glb
+  background/1×1
+warn: [gltf] timeout /models/snowman.glb
+  background/1×1
+warn: [gltf] timeout /models/train.glb
+  background/1×1
+warn: [gltf] timeout /models/grotto.glb
+  background/1×1
+warning: [gltf] timeout ./models/village/houses.glb
+  social/2×1, social/1×1, control/1×1, control/2×1, slow/1×1, offline/1×1
+warning: [gltf] timeout ./models/village/church.glb
+  social/2×1, social/1×1, control/1×1, control/2×1, slow/1×1, offline/1×1
+warning: [gltf] timeout ./models/village/market.glb
+  social/2×1, social/1×1, control/1×1, control/2×1, slow/1×1, offline/1×1
+warning: [gltf] timeout ./models/village/plaza.glb
+  social/2×1, social/1×1, control/1×1, control/2×1, slow/1×1, offline/1×1
+warning: [gltf] timeout ./models/cabin.glb
+  social/2×2, social/1×2, control/1×2, control/2×2, slow/1×2, offline/1×2
+warning: [gltf] timeout ./models/pine.glb
+  social/2×1, social/1×1, control/1×1, control/2×1, slow/1×1, offline/1×1
+warning: [gltf] timeout ./models/gifts.glb
+  social/2×1, social/1×1, control/1×1, control/2×1, slow/1×1, offline/1×1
+warning: [gltf] timeout ./models/train.glb
+  social/2×1, social/1×1, control/1×1, control/2×1, offline/1×1
+warning: [gltf] timeout ./models/snowman.glb
+  social/2×1, social/1×1, control/1×1, control/2×1, offline/1×1
+warning: [gltf] timeout ./models/lantern_star.glb
+  social/2×1, social/1×1, control/1×1, control/2×1, offline/1×1
+warning: [gltf] timeout ./models/grotto.glb
+  social/2×1, social/1×1, control/1×1, control/2×1, offline/1×1
+warning: Service Worker registration blocked by Playwright
+  slow/1×1
+warning: [boot] module os skipped: Error: timeout after 15000 ms     at http://localhost:5191/assets/index-DzJANj1p.js:2387:4184
+  slow/1×1
+request: GET net::ERR_ABORTED http://localhost:5191/gift/config.json
+  slow/1×1
+request: HEAD net::ERR_INTERNET_DISCONNECTED http://localhost:5191/models/pine.glb
+  offline/1×1
+error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+  offline/1×15
+warning: [gltf] failed ./models/pine.glb TypeError: Failed to fetch     at ma (http://localhost:5191/assets/index-DzJANj1p.js:338:27393)     at os (http://localhost:5191/assets/index-DzJANj1p.js:535:263)     at http://localhost:5191/assets/index-DzJANj1p.js:2387:4143
+  offline/1×1
+request: HEAD net::ERR_INTERNET_DISCONNECTED http://localhost:5191/models/cabin.glb
+  offline/1×2
+warning: [gltf] failed ./models/cabin.glb TypeError: Failed to fetch     at ma (http://localhost:5191/assets/index-DzJANj1p.js:338:27393)     at as (http://localhost:5191/assets/index-DzJANj1p.js:535:57)     at os (http://localhost:5191/assets/index-DzJANj1p.js:535:294)     at http://localhost:5191/assets/index-DzJANj1p.js:2387:4143
+  offline/1×1
+request: HEAD net::ERR_INTERNET_DISCONNECTED http://localhost:5191/models/gifts.glb
+  offline/1×1
+warning: [gltf] failed ./models/gifts.glb TypeError: Failed to fetch     at ma (http://localhost:5191/assets/index-DzJANj1p.js:338:27393)     at as (http://localhost:5191/assets/index-DzJANj1p.js:535:57)     at os (http://localhost:5191/assets/index-DzJANj1p.js:535:318)     at http://localhost:5191/assets/index-DzJANj1p.js:2387:4143
+  offline/1×1
+request: GET net::ERR_INTERNET_DISCONNECTED http://localhost:5191/icons/tree-192.png
+  offline/1×2
+request: HEAD net::ERR_INTERNET_DISCONNECTED http://localhost:5191/models/village/houses.glb
+  offline/1×1
+warning: [gltf] failed ./models/village/houses.glb TypeError: Failed to fetch     at ma (http://localhost:5191/assets/index-DzJANj1p.js:338:27393)     at http://localhost:5191/assets/index-DzJANj1p.js:1624:324     at Array.map (<anonymous>)     at ox (http://localhost:5191/assets/index-DzJANj1p.js:1624:227)     at yx (http://localhost:5191/assets/index-DzJANj1p.js:1733:966)     at http://localhost:5191/ass
+  offline/1×1
+request: HEAD net::ERR_INTERNET_DISCONNECTED http://localhost:5191/models/village/church.glb
+  offline/1×1
+warning: [gltf] failed ./models/village/church.glb TypeError: Failed to fetch     at ma (http://localhost:5191/assets/index-DzJANj1p.js:338:27393)     at http://localhost:5191/assets/index-DzJANj1p.js:1624:324     at Array.map (<anonymous>)     at ox (http://localhost:5191/assets/index-DzJANj1p.js:1624:227)     at yx (http://localhost:5191/assets/index-DzJANj1p.js:1733:966)     at http://localhost:5191/ass
+  offline/1×1
+request: HEAD net::ERR_INTERNET_DISCONNECTED http://localhost:5191/models/village/market.glb
+  offline/1×1
+warning: [gltf] failed ./models/village/market.glb TypeError: Failed to fetch     at ma (http://localhost:5191/assets/index-DzJANj1p.js:338:27393)     at http://localhost:5191/assets/index-DzJANj1p.js:1624:324     at Array.map (<anonymous>)     at ox (http://localhost:5191/assets/index-DzJANj1p.js:1624:227)     at yx (http://localhost:5191/assets/index-DzJANj1p.js:1733:966)     at http://localhost:5191/ass
+  offline/1×1
+request: HEAD net::ERR_INTERNET_DISCONNECTED http://localhost:5191/models/village/plaza.glb
+  offline/1×1
+warning: [gltf] failed ./models/village/plaza.glb TypeError: Failed to fetch     at ma (http://localhost:5191/assets/index-DzJANj1p.js:338:27393)     at http://localhost:5191/assets/index-DzJANj1p.js:1624:324     at Array.map (<anonymous>)     at ox (http://localhost:5191/assets/index-DzJANj1p.js:1624:227)     at yx (http://localhost:5191/assets/index-DzJANj1p.js:1733:966)     at http://localhost:5191/asse
+  offline/1×1
+warning: [gltf] failed ./models/cabin.glb TypeError: Failed to fetch     at ma (http://localhost:5191/assets/index-DzJANj1p.js:338:27393)     at http://localhost:5191/assets/index-DzJANj1p.js:1624:324     at Array.map (<anonymous>)     at ox (http://localhost:5191/assets/index-DzJANj1p.js:1624:227)     at yx (http://localhost:5191/assets/index-DzJANj1p.js:1733:966)     at http://localhost:5191/assets/index
+  offline/1×1
+request: HEAD net::ERR_INTERNET_DISCONNECTED http://localhost:5191/models/train.glb
+  offline/1×1
+warning: [gltf] failed ./models/train.glb TypeError: Failed to fetch     at ma (http://localhost:5191/assets/index-DzJANj1p.js:338:27393)     at w6 (http://localhost:5191/assets/index-DzJANj1p.js:1489:1749)     at n8 (http://localhost:5191/assets/index-DzJANj1p.js:1533:19851)     at http://localhost:5191/assets/index-DzJANj1p.js:2387:4143
+  offline/1×1
+request: HEAD net::ERR_INTERNET_DISCONNECTED http://localhost:5191/models/snowman.glb
+  offline/1×1
+warning: [gltf] failed ./models/snowman.glb TypeError: Failed to fetch     at ma (http://localhost:5191/assets/index-DzJANj1p.js:338:27393)     at w6 (http://localhost:5191/assets/index-DzJANj1p.js:1489:1749)     at n8 (http://localhost:5191/assets/index-DzJANj1p.js:1533:19882)     at http://localhost:5191/assets/index-DzJANj1p.js:2387:4143
+  offline/1×1
+request: HEAD net::ERR_INTERNET_DISCONNECTED http://localhost:5191/models/lantern_star.glb
+  offline/1×1
+warning: [gltf] failed ./models/lantern_star.glb TypeError: Failed to fetch     at ma (http://localhost:5191/assets/index-DzJANj1p.js:338:27393)     at w6 (http://localhost:5191/assets/index-DzJANj1p.js:1489:1749)     at n8 (http://localhost:5191/assets/index-DzJANj1p.js:1533:19914)     at http://localhost:5191/assets/index-DzJANj1p.js:2387:4143
+  offline/1×1
+request: HEAD net::ERR_INTERNET_DISCONNECTED http://localhost:5191/models/grotto.glb
+  offline/1×1
+warning: [gltf] failed ./models/grotto.glb TypeError: Failed to fetch     at ma (http://localhost:5191/assets/index-DzJANj1p.js:338:27393)     at w6 (http://localhost:5191/assets/index-DzJANj1p.js:1489:1749)     at n8 (http://localhost:5191/assets/index-DzJANj1p.js:1533:19949)     at http://localhost:5191/assets/index-DzJANj1p.js:2387:4143
+  offline/1×1
+request: GET net::ERR_INTERNET_DISCONNECTED https://fonts.gstatic.com/s/cormorantgaramond/v21/co3smX5slCNuHLi8bLeY9MK7whWMhyjYrGFEsdtdc62E6zd5LDf-htM8Efs.woff2
+  offline/1×1
+warning: [gltf] timeout /models/village/interior_01.glb
+  doors/1×1
+warning: [gltf] timeout /models/village/interior_04.glb
+  doors/1×1
