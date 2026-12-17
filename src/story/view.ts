@@ -1,3 +1,6 @@
+import { visitFor } from './visit';
+import { watchLoad } from './load';
+
 const star = `<svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
   <path d="M20 0Q21 18 35 20Q21 22 20 40Q19 22 5 20Q19 18 20 0Z"/>
   <path d="m9 9 11 11 11-11-11 11 11 11-11-11L9 31" fill="none" stroke="currentColor"/>
@@ -12,6 +15,7 @@ const crest = `<span class="gs-crest" aria-hidden="true">${star}</span>`;
 const motes = `<span class="gs-motes" aria-hidden="true">${star.repeat(8)}</span>`;
 
 export function mountStory() {
+  const visit = visitFor(new URL(location.href));
   const root = document.createElement('div');
   root.className = 'gift-story';
   root.dataset.tier = '0';
@@ -27,20 +31,34 @@ export function mountStory() {
       ${motes}
       <form class="gs-invite">
         <h1>Giáng sinh <em>của hai ta</em></h1>
+        <h1 class="gs-welcome" hidden>
+          <span class="gs-keepsake" aria-hidden="true"></span>
+          Chào mừng trở lại, <span class="gs-recipient"></span>
+        </h1>
         <button class="gs-envelope" aria-label="Mở phong bì" disabled>
           <span class="gs-flap"><span class="gs-name"></span></span>
           <span class="gs-card" aria-hidden="true">${crest}<span class="gs-dedication"></span></span>
           <span class="gs-seal" aria-hidden="true">${seal}</span>
         </button>
         <div class="gs-entry">
-          <div class="gs-loader" role="status" aria-label="Đang chuẩn bị quà">${flourish}</div>
+          <div class="gs-loader">
+            <div class="gs-meter" role="progressbar" aria-label="Đang chuẩn bị quà">
+              <svg viewBox="0 0 80 80" aria-hidden="true" fill="none" stroke="currentColor">
+                <circle cx="40" cy="40" r="38" stroke-dasharray="1 4"/>
+                <circle cx="40" cy="40" r="34" stroke-opacity=".3"/>
+                <circle class="gs-fill" cx="40" cy="40" r="34" stroke-width="2.5" stroke-linecap="round"
+                  transform="rotate(-90 40 40)" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+              </svg>
+              <span>0 kB</span>
+            </div>
+          </div>
           <div class="gs-lock" hidden>
             <input type="password" placeholder="Mật mã" aria-label="Mật mã mở quà" aria-describedby="gs-error" autocomplete="off" enterkeyhint="go">
             <span id="gs-error" role="alert"></span>
           </div>
           <div class="gs-options">
             <button class="gs-start gs-action" disabled>${star}<span class="gs-label">Mở quà</span>${star}</button>
-            <button class="gs-direct gs-secondary" type="submit" hidden>Vào thẳng làng</button>
+            <button class="gs-reread gs-secondary" type="submit" hidden>Đọc lại thư</button>
           </div>
         </div>
       </form>
@@ -68,10 +86,10 @@ export function mountStory() {
       <button class="gs-read gs-secondary">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true">
           <rect x="2" y="5" width="20" height="14" rx="1.5"/><path d="m3 6 9 7 9-7M3 18l6.5-7M21 18l-6.5-7"/>
-        </svg>Thư gửi Em
+        </svg><span></span>
       </button>
     </div>
-    <section class="gs-letter" aria-label="Thư gửi Em" inert>
+    <section class="gs-letter" aria-label="Thư" inert>
       ${motes}
       <button class="gs-close gs-round" aria-label="Đóng thư">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg>
@@ -85,7 +103,7 @@ export function mountStory() {
         </article>
       </div>
       <button class="gs-skip gs-secondary">Xem trọn lá thư</button>
-      <button class="gs-wish gs-action" hidden>Ước cùng Anh ${star}</button>
+      <button class="gs-wish gs-action" hidden><span></span> ${star}</button>
     </section>
     <section class="gs-finale" inert>
       ${motes}
@@ -105,9 +123,24 @@ export function mountStory() {
     sound.setAttribute('aria-pressed', String(silent));
     sound.title = silent ? 'Bật âm thanh' : 'Tắt âm thanh';
   }
-  sound.addEventListener('click', () => setMuted(!muted()));
+  setMuted(visit.state.muted);
+  sound.addEventListener('click', () => {
+    setMuted(!muted());
+    visit.save({ muted: muted() });
+  });
+  function welcome(show: boolean) {
+    root.toggleAttribute('data-return', show);
+    get('h1').hidden = show;
+    get('.gs-welcome').hidden = !show;
+    const envelope = get<HTMLButtonElement>('.gs-envelope');
+    envelope.type = show ? 'button' : 'submit';
+    envelope.hidden = show;
+    get('.gs-label').textContent = show ? 'Vào làng' : 'Mở quà';
+    get('.gs-reread').hidden = !show;
+  }
+  welcome(visit.state.opened);
   document.querySelector('#ui')!.append(root);
-  return { root, get, sound, muted };
+  return { root, get, sound, muted, visit, welcome, stopLoad: watchLoad(get('.gs-meter')) };
 }
 
 export function writeLetter(parent: HTMLElement, paragraphs: string[], onPage: () => void) {

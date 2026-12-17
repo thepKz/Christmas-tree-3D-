@@ -49,7 +49,7 @@ body > .wardrobe-trigger, body:has(.qs-bar:not([hidden])) .wardrobe-trigger {
   border-left: 1px solid var(--edge);
 }
 .wardrobe header, .wardrobe footer, .wardrobe nav { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.wardrobe h2 { margin: 0; color: var(--gold); font: 600 clamp(2rem,4vw,3rem)/var(--leading-title,1.26) var(--serif); }
+.wardrobe h2 { margin: 0; color: var(--gold); font: 600 clamp(2rem,4vw,3rem)/var(--leading-title,1.26) var(--serif); overflow-wrap: anywhere; text-wrap: balance; }
 .wardrobe header button { font-size: 1.65rem; padding: 0; line-height: 1; }
 .wardrobe nav { gap: 8px; margin: 9px 0 4px; }
 .wardrobe .ui-tab { padding: 6px 14px; flex: 1 0 auto; }

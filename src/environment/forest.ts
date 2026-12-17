@@ -1,6 +1,5 @@
 import * as THREE from 'three';
-import type { Ctx, Tier } from '../types';
-import { disposeWorld, randomSequence, texture } from './assets';
+import type { Ctx } from '../types';
 import type { PineSite } from './clearing';
 
 export function cost(root: THREE.Object3D) {
@@ -17,104 +16,81 @@ export function cost(root: THREE.Object3D) {
   return { draws, triangles };
 }
 
-function boughs(tier: Tier) {
-  const random = randomSequence(123);
-  const levels = [7, 9, 12][tier];
-  const branches = [7, 8, 9][tier];
-  const segments = [1, 2, 2][tier];
-  const positions = [];
-  const coords = [];
-  const colors = [];
-  const indices = [];
-  for (let layer = 0; layer < levels; layer++) {
-    const progress = layer / levels;
-    for (let branch = 0; branch < branches; branch++) {
-      const angle = layer * 2.4 + (branch + random() * .45) * Math.PI * 2 / branches;
-      const length = (.217 - .211 * progress) * (.86 + random() * .28);
-      const base = .175 + progress * .77 + random() * .041;
-      const droop = .127 - .272 * progress;
-      const tint = .61 + .34 * random();
-      const start = positions.length / 3;
-      for (let row = 0; row <= segments; row++) {
-        const reach = row / segments;
-        const radius = length * reach;
-        for (let rib = -1; rib <= 1; rib++) {
-          const spread = rib * length * .61;
-          const height = base - droop * reach + .034 * Math.sin(reach * 3.8) - Math.abs(spread) * .65;
-          positions.push(radius * Math.cos(angle) - spread * Math.sin(angle), height,
-            radius * Math.sin(angle) + spread * Math.cos(angle));
-          coords.push(.5 + .5 * rib, reach);
-          const brightness = tint * (.47 + .53 * reach);
-          colors.push(brightness * .76, brightness * .9, brightness);
-          if (row === 0 || rib === -1) continue;
-          const corner = start + row * 3 + rib + 1;
-          indices.push(corner - 4, corner - 3, corner, corner - 4, corner, corner - 1);
+export async function forest(ctx: Ctx, group: THREE.Group, sites: PineSite[], pine?: THREE.Group) {
+  const sprite = await new THREE.TextureLoader().loadAsync(`${ctx.base}textures/PF-perf/spruce.webp`).catch(() => null);
+  if (sprite) sprite.colorSpace = THREE.SRGBColorSpace;
+  const cards = new THREE.InstancedMesh(
+    new THREE.PlaneGeometry(.482, 1).translate(0, .5, 0),
+    new THREE.MeshBasicMaterial({ map: sprite, alphaTest: .39, side: THREE.DoubleSide }), sites.length,
+  );
+  cards.name = 'Fir: skyline';
+  cards.frustumCulled = false;
+  group.add(cards);
+  const close: { mesh: THREE.InstancedMesh; offset: THREE.Matrix4 }[] = [];
+  if (pine) {
+    const bounds = new THREE.Box3().setFromObject(pine);
+    const center = bounds.getCenter(new THREE.Vector3());
+    const unit = 1 / (bounds.max.y - bounds.min.y);
+    pine.traverseVisible(child => {
+      if (!(child instanceof THREE.Mesh)) return;
+      const mesh = new THREE.InstancedMesh(child.geometry, child.material, sites.length);
+      mesh.name = `Fir: ${child.material.name || child.name}`;
+      mesh.frustumCulled = false;
+      group.add(mesh);
+      const offset = new THREE.Matrix4().makeScale(unit,unit,unit)
+        .multiply(new THREE.Matrix4().makeTranslation(-center.x, -bounds.min.y, -center.z)).multiply(child.matrixWorld);
+      close.push({ mesh, offset });
+    });
+  }
+  const choices = sites.map((site, index) => {
+    cards.setMatrixAt(index, new THREE.Matrix4().makeTranslation(site.position));
+    return { ...site, position: site.position.clone(), range: 0,
+      sphere: new THREE.Sphere(new THREE.Vector3(), site.height * .59),
+      tint: new THREE.Color(.62, .79, 1).multiplyScalar((.74 + .17 * Math.sin(site.angle)) *
+        (1 - .62 * THREE.MathUtils.smoothstep(site.position.length(), 17, 34))),
+    };
+  });
+  let initial = true;
+  const camera = ctx.camera;
+  const view = new THREE.Matrix4(), frustum = new THREE.Frustum();
+  const pose = new THREE.Matrix4(), placed = new THREE.Matrix4(), scale = new THREE.Vector3();
+  const batches = [cards, ...close.map(part => part.mesh)];
+  for (const mesh of batches) mesh.setColorAt(0, choices[0].tint);
+  const limit = [3, 6, 12][ctx.quality.tier];
+  return () => {
+    if (initial) {
+      choices.forEach((item, index) => {
+        cards.getMatrixAt(index, pose);
+        item.position.setFromMatrixPosition(pose);
+        item.sphere.center.copy(item.position).y += item.height / 2;
+      });
+      initial = false;
+    }
+    camera.updateMatrixWorld();
+    frustum.setFromProjectionMatrix(view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    for (const mesh of batches) mesh.count = 0;
+    for (const item of choices) item.range = camera.position.distanceTo(item.sphere.center);
+    choices.sort((first, second) => first.range - second.range);
+    for (const {position, width, height, angle, sphere, range, tint} of choices) {
+      if (range > 55 || !frustum.intersectsSphere(sphere)) continue;
+      scale.set(width, 1, width).multiplyScalar(height);
+      if (close.length && (!sprite || (range < 14 && close[0].mesh.count < limit))) {
+        pose.makeRotationY(angle).scale(scale).setPosition(position);
+        for (const {mesh, offset} of close) {
+          mesh.setMatrixAt(mesh.count, placed.multiplyMatrices(pose, offset));
+          mesh.setColorAt(mesh.count++, tint);
         }
+      } else if (sprite) {
+        const yaw = Math.atan2(camera.position.x - position.x, camera.position.z - position.z);
+        cards.setMatrixAt(cards.count, pose.makeRotationY(yaw).scale(scale).setPosition(position));
+        cards.setColorAt(cards.count++, tint);
       }
     }
-  }
-  const geometry = new THREE.BufferGeometry();
-  geometry.setIndex(indices);
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(coords, 2));
-  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-  geometry.computeVertexNormals();
-  return geometry;
-}
-
-function populate(group: THREE.Group, source: THREE.Object3D, sites: PineSite[]) {
-  if (!sites.length) return;
-  const bounds = new THREE.Box3().setFromObject(source);
-  const height = bounds.max.y - bounds.min.y;
-  const center = bounds.getCenter(new THREE.Vector3());
-  const origin = new THREE.Matrix4().makeTranslation(-center.x, -bounds.min.y, -center.z);
-  source.traverseVisible(child => {
-    if (!(child instanceof THREE.Mesh)) return;
-    const forest = new THREE.InstancedMesh(child.geometry, child.material, sites.length);
-    const placement = new THREE.Matrix4();
-    const transform = origin.clone().multiply(child.matrixWorld);
-    const scale = new THREE.Vector3();
-    const tint = new THREE.Color();
-    for (const [index, site] of sites.entries()) {
-      scale.set(site.width, 1, site.width).multiplyScalar(site.height / height);
-      placement.makeRotationY(site.angle).scale(scale).setPosition(site.position).multiply(transform);
-      forest.setMatrixAt(index, placement);
-      const distance = THREE.MathUtils.smoothstep(site.position.length(), 17, 34);
-      tint.setRGB(.62, .79, 1).multiplyScalar((.74 + .17 * Math.sin(site.angle)) * (1 - .62 * distance));
-      forest.setColorAt(index, tint);
+    for (const mesh of batches) {
+      mesh.visible = mesh.count > 0;
+      if (!mesh.count) continue;
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.instanceColor!.needsUpdate = true;
     }
-    forest.name = `Fir: ${child.material.name || child.name}`;
-    group.add(forest);
-  });
-}
-
-export async function forest(ctx: Ctx, group: THREE.Group, sites: PineSite[], pine?: THREE.Group) {
-  const tier = ctx.quality.tier;
-  const budget = [57000, 84000, 159000][tier];
-  const used = cost(group);
-  const model = pine && cost(pine);
-  if (pine && model?.triangles && used.draws + model.draws <= 25 && used.triangles + model.triangles * sites.length <= budget) {
-    populate(group, pine, sites);
-    return;
-  }
-  const map = await texture(ctx, 'bough');
-  const far = new THREE.Group();
-  const stem = new THREE.CylinderGeometry(.003, .018, .91, 5).translate(0, .455, 0);
-  far.add(new THREE.Mesh(stem, new THREE.MeshLambertMaterial({ name: 'Bark', color: '#533f3c' })));
-  const material = new THREE.MeshLambertMaterial({
-    name: 'Frosted shoots', map, vertexColors: true, side: THREE.DoubleSide, alphaTest: .32,
-  });
-  far.add(new THREE.Mesh(boughs(tier), material));
-  let nearCount = 0;
-  if (pine && model) {
-    const fallback = cost(far);
-    const premium = model.triangles - fallback.triangles;
-    const available = budget - used.triangles - sites.length * fallback.triangles;
-    if (premium > 0 && used.draws + model.draws + fallback.draws <= 25) {
-      nearCount = Math.max(0, Math.floor(available / premium));
-    }
-    if (nearCount) populate(group, pine, sites.slice(0, nearCount));
-    else disposeWorld(pine, new Set());
-  }
-  populate(group, far, sites.slice(nearCount));
+  };
 }

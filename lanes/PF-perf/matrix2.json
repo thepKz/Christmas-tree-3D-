@@ -1,0 +1,928 @@
+{
+  "base": "2849f3c",
+  "merged": "37cd405",
+  "samples": [
+    {
+      "id": "t0-667",
+      "chromium": "158.0.8127.18",
+      "device": {
+        "readyMs": 3007,
+        "width": 667,
+        "height": 375,
+        "dpr": 2,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "mobile": true,
+        "memories": 6
+      },
+      "caps": {
+        "calls": 80,
+        "triangles": 450000
+      },
+      "before": {
+        "completed": true,
+        "readyMs": 2340,
+        "explore": {
+          "fps": 27.6,
+          "p50": 30.7,
+          "p95": 50,
+          "worst": 191.9,
+          "hitches50ms": 10,
+          "calls": 104,
+          "triangles": 312751,
+          "textures": 82,
+          "geometries": 103,
+          "tier": 0,
+          "scale": 0.8,
+          "dpr": 1,
+          "gpuMs": 5.13,
+          "peak": {
+            "calls": 104,
+            "triangles": 312751
+          }
+        },
+        "walk": {
+          "fps": 23.7,
+          "p50": 33.4,
+          "p95": 92.4,
+          "worst": 945.5,
+          "hitches50ms": 39,
+          "calls": 117,
+          "triangles": 356277,
+          "textures": 106,
+          "geometries": 124,
+          "tier": 0,
+          "scale": 0.8,
+          "dpr": 1,
+          "gpuMs": 2.97,
+          "peak": {
+            "calls": 117,
+            "triangles": 356301
+          }
+        },
+        "warnings": [
+          [
+            1,
+            "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+          ],
+          [
+            1,
+            "[gltf] timeout /models/village/church.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/village/market.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/village/plaza.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/village/houses.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/pine.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/cabin.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/gifts.glb"
+          ]
+        ]
+      },
+      "after": {
+        "completed": true,
+        "readyMs": 3007,
+        "explore": {
+          "fps": 27.4,
+          "p50": 31.7,
+          "p95": 55.4,
+          "worst": 282.8,
+          "hitches50ms": 17,
+          "calls": 64,
+          "triangles": 228977,
+          "textures": 89,
+          "geometries": 66,
+          "tier": 0,
+          "scale": 0.8,
+          "dpr": 1,
+          "gpuMs": 0.51,
+          "peak": {
+            "calls": 64,
+            "triangles": 228977
+          }
+        },
+        "walk": {
+          "fps": 22.6,
+          "p50": 31.5,
+          "p95": 60,
+          "worst": 748.8,
+          "hitches50ms": 25,
+          "calls": 76,
+          "triangles": 283595,
+          "textures": 113,
+          "geometries": 84,
+          "tier": 0,
+          "scale": 0.8,
+          "dpr": 1,
+          "gpuMs": 6.28,
+          "peak": {
+            "calls": 77,
+            "triangles": 283595
+          }
+        },
+        "warnings": [
+          [
+            1,
+            "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+          ]
+        ]
+      }
+    },
+    {
+      "id": "t0-1366",
+      "chromium": "158.0.8127.18",
+      "device": {
+        "readyMs": 2137,
+        "width": 1366,
+        "height": 768,
+        "dpr": 1,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "mobile": false,
+        "memories": 6
+      },
+      "caps": {
+        "calls": 80,
+        "triangles": 450000
+      },
+      "before": {
+        "completed": true,
+        "readyMs": 1693,
+        "explore": {
+          "fps": 97.7,
+          "p50": 9.9,
+          "p95": 14.3,
+          "worst": 32.9,
+          "hitches50ms": 0,
+          "calls": 104,
+          "triangles": 312751,
+          "textures": 77,
+          "geometries": 103,
+          "tier": 0,
+          "scale": 1,
+          "dpr": 1,
+          "gpuMs": 4.3,
+          "peak": {
+            "calls": 104,
+            "triangles": 312751
+          }
+        },
+        "walk": {
+          "fps": 98.3,
+          "p50": 10.1,
+          "p95": 14.4,
+          "worst": 184.3,
+          "hitches50ms": 4,
+          "calls": 115,
+          "triangles": 354229,
+          "textures": 101,
+          "geometries": 121,
+          "tier": 0,
+          "scale": 1,
+          "dpr": 1,
+          "gpuMs": 1.04,
+          "peak": {
+            "calls": 115,
+            "triangles": 354229
+          }
+        },
+        "warnings": [
+          [
+            1,
+            "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+          ],
+          [
+            1,
+            "[gltf] timeout /models/village/church.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/village/market.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/village/plaza.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/village/houses.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/pine.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/cabin.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/gifts.glb"
+          ]
+        ]
+      },
+      "after": {
+        "completed": true,
+        "readyMs": 2137,
+        "explore": {
+          "fps": 87.5,
+          "p50": 10.2,
+          "p95": 17.3,
+          "worst": 58.2,
+          "hitches50ms": 4,
+          "calls": 64,
+          "triangles": 228977,
+          "textures": 89,
+          "geometries": 66,
+          "tier": 0,
+          "scale": 1,
+          "dpr": 1,
+          "gpuMs": 2.43,
+          "peak": {
+            "calls": 64,
+            "triangles": 228977
+          }
+        },
+        "walk": {
+          "fps": 69.2,
+          "p50": 10.5,
+          "p95": 29.1,
+          "worst": 166.6,
+          "hitches50ms": 11,
+          "calls": 76,
+          "triangles": 283595,
+          "textures": 113,
+          "geometries": 84,
+          "tier": 0,
+          "scale": 1,
+          "dpr": 1,
+          "gpuMs": 15.81,
+          "peak": {
+            "calls": 76,
+            "triangles": 283595
+          }
+        },
+        "warnings": [
+          [
+            1,
+            "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+          ]
+        ]
+      }
+    },
+    {
+      "id": "t1-667",
+      "chromium": "158.0.8127.18",
+      "device": {
+        "readyMs": 3875,
+        "width": 667,
+        "height": 375,
+        "dpr": 2,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "mobile": true,
+        "memories": 6
+      },
+      "caps": {
+        "calls": 80,
+        "triangles": 450000
+      },
+      "before": {
+        "completed": true,
+        "readyMs": 6947,
+        "explore": {
+          "fps": 60,
+          "p50": 20,
+          "p95": 20.3,
+          "worst": 246.2,
+          "hitches50ms": 6,
+          "calls": 110,
+          "triangles": 574581,
+          "textures": 91,
+          "geometries": 104,
+          "tier": 1,
+          "scale": 1,
+          "dpr": 1.6,
+          "gpuMs": 2.02,
+          "peak": {
+            "calls": 109,
+            "triangles": 573643
+          }
+        },
+        "walk": {
+          "fps": 60,
+          "p50": 19.9,
+          "p95": 20.2,
+          "worst": 688.7,
+          "hitches50ms": 9,
+          "calls": 130,
+          "triangles": 651421,
+          "textures": 115,
+          "geometries": 126,
+          "tier": 1,
+          "scale": 1,
+          "dpr": 1.6,
+          "gpuMs": 5.06,
+          "peak": {
+            "calls": 130,
+            "triangles": 651425
+          }
+        },
+        "warnings": [
+          [
+            1,
+            "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+          ],
+          [
+            1,
+            "[gltf] timeout /models/village/church.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/village/market.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/village/plaza.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/village/houses.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/pine.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/cabin.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/gifts.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/lantern_star.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/train.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/snowman.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/grotto.glb"
+          ]
+        ]
+      },
+      "after": {
+        "completed": true,
+        "readyMs": 3875,
+        "explore": {
+          "fps": 57.4,
+          "p50": 19.8,
+          "p95": 26.4,
+          "worst": 312.9,
+          "hitches50ms": 10,
+          "calls": 61,
+          "triangles": 357768,
+          "textures": 101,
+          "geometries": 62,
+          "tier": 1,
+          "scale": 1,
+          "dpr": 1.6,
+          "gpuMs": 0.69,
+          "peak": {
+            "calls": 61,
+            "triangles": 357768
+          }
+        },
+        "walk": {
+          "fps": 40.1,
+          "p50": 18.8,
+          "p95": 46.8,
+          "worst": 497.5,
+          "hitches50ms": 20,
+          "calls": 79,
+          "triangles": 439038,
+          "textures": 119,
+          "geometries": 81,
+          "tier": 1,
+          "scale": 1,
+          "dpr": 1.6,
+          "gpuMs": 0.97,
+          "peak": {
+            "calls": 79,
+            "triangles": 439042
+          }
+        },
+        "warnings": [
+          [
+            1,
+            "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+          ],
+          [
+            12,
+            "[.WebGL] GL_INVALID_VALUE: glGetProgramiv: Program object expected."
+          ]
+        ]
+      }
+    },
+    {
+      "id": "t1-1366",
+      "chromium": "158.0.8127.18",
+      "device": {
+        "readyMs": 2409,
+        "width": 1366,
+        "height": 768,
+        "dpr": 1,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "mobile": false,
+        "memories": 6
+      },
+      "caps": {
+        "calls": 80,
+        "triangles": 450000
+      },
+      "before": {
+        "completed": true,
+        "readyMs": 2169,
+        "explore": {
+          "fps": 100,
+          "p50": 10,
+          "p95": 11.2,
+          "worst": 393.9,
+          "hitches50ms": 5,
+          "calls": 111,
+          "triangles": 584277,
+          "textures": 85,
+          "geometries": 104,
+          "tier": 1,
+          "scale": 1,
+          "dpr": 1,
+          "gpuMs": 9.43,
+          "peak": {
+            "calls": 111,
+            "triangles": 584277
+          }
+        },
+        "walk": {
+          "fps": 87.9,
+          "p50": 10.1,
+          "p95": 24.2,
+          "worst": 393.9,
+          "hitches50ms": 19,
+          "calls": 130,
+          "triangles": 651383,
+          "textures": 110,
+          "geometries": 124,
+          "tier": 1,
+          "scale": 1,
+          "dpr": 1,
+          "gpuMs": 5.22,
+          "peak": {
+            "calls": 130,
+            "triangles": 651383
+          }
+        },
+        "warnings": [
+          [
+            1,
+            "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+          ],
+          [
+            1,
+            "[gltf] timeout /models/village/houses.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/village/church.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/village/market.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/village/plaza.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/pine.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/cabin.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/gifts.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/train.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/snowman.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/lantern_star.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/grotto.glb"
+          ]
+        ]
+      },
+      "after": {
+        "completed": true,
+        "readyMs": 2409,
+        "explore": {
+          "fps": 42.2,
+          "p50": 10.5,
+          "p95": 41.3,
+          "worst": 488.5,
+          "hitches50ms": 24,
+          "calls": 61,
+          "triangles": 357752,
+          "textures": 96,
+          "geometries": 62,
+          "tier": 1,
+          "scale": 1,
+          "dpr": 1,
+          "gpuMs": 1.42,
+          "peak": {
+            "calls": 61,
+            "triangles": 357768
+          }
+        },
+        "walk": {
+          "fps": 65.3,
+          "p50": 10.4,
+          "p95": 49.9,
+          "worst": 488.5,
+          "hitches50ms": 37,
+          "calls": 78,
+          "triangles": 439046,
+          "textures": 120,
+          "geometries": 80,
+          "tier": 1,
+          "scale": 1,
+          "dpr": 1,
+          "gpuMs": 9.54,
+          "peak": {
+            "calls": 79,
+            "triangles": 439046
+          }
+        },
+        "warnings": [
+          [
+            1,
+            "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+          ]
+        ]
+      }
+    },
+    {
+      "id": "t2-667",
+      "chromium": "158.0.8127.18",
+      "device": {
+        "readyMs": 4622,
+        "width": 667,
+        "height": 375,
+        "dpr": 2,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "mobile": true,
+        "memories": 6
+      },
+      "caps": {
+        "calls": 95,
+        "triangles": 900000
+      },
+      "before": {
+        "completed": true,
+        "readyMs": 2310,
+        "explore": {
+          "fps": 41,
+          "p50": 19.2,
+          "p95": 71.4,
+          "worst": 299.3,
+          "hitches50ms": 19,
+          "calls": 122,
+          "triangles": 1022887,
+          "textures": 106,
+          "geometries": 106,
+          "tier": 2,
+          "scale": 1,
+          "dpr": 2,
+          "gpuMs": 4.84,
+          "peak": {
+            "calls": 122,
+            "triangles": 1022891
+          }
+        },
+        "walk": {
+          "fps": 56.1,
+          "p50": 18.6,
+          "p95": 35.5,
+          "worst": 299.3,
+          "hitches50ms": 26,
+          "calls": 140,
+          "triangles": 1106197,
+          "textures": 130,
+          "geometries": 125,
+          "tier": 2,
+          "scale": 1,
+          "dpr": 2,
+          "gpuMs": 5.61,
+          "peak": {
+            "calls": 141,
+            "triangles": 1106197
+          }
+        },
+        "warnings": [
+          [
+            1,
+            "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+          ],
+          [
+            1,
+            "[gltf] timeout /models/village/church.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/village/market.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/village/plaza.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/village/houses.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/pine.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/cabin.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/gifts.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/lantern_star.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/sleigh.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/train.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/snowman.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/grotto.glb"
+          ]
+        ]
+      },
+      "after": {
+        "completed": true,
+        "readyMs": 4622,
+        "explore": {
+          "fps": 50.8,
+          "p50": 18.8,
+          "p95": 41.2,
+          "worst": 402.3,
+          "hitches50ms": 21,
+          "calls": 71,
+          "triangles": 654157,
+          "textures": 114,
+          "geometries": 63,
+          "tier": 2,
+          "scale": 1,
+          "dpr": 2,
+          "gpuMs": 2.63,
+          "peak": {
+            "calls": 71,
+            "triangles": 654169
+          }
+        },
+        "walk": {
+          "fps": 51.4,
+          "p50": 19.2,
+          "p95": 53.4,
+          "worst": 402.3,
+          "hitches50ms": 33,
+          "calls": 88,
+          "triangles": 752961,
+          "textures": 132,
+          "geometries": 81,
+          "tier": 2,
+          "scale": 1,
+          "dpr": 2,
+          "gpuMs": 1.59,
+          "peak": {
+            "calls": 89,
+            "triangles": 752965
+          }
+        },
+        "warnings": [
+          [
+            1,
+            "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+          ]
+        ]
+      }
+    },
+    {
+      "id": "t2-1366",
+      "chromium": "158.0.8127.18",
+      "device": {
+        "readyMs": 10099,
+        "width": 1366,
+        "height": 768,
+        "dpr": 1,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "mobile": false,
+        "memories": 6
+      },
+      "caps": {
+        "calls": 95,
+        "triangles": 900000
+      },
+      "before": {
+        "completed": true,
+        "readyMs": 3951,
+        "explore": {
+          "fps": 63.2,
+          "p50": 10.1,
+          "p95": 27.4,
+          "worst": 270,
+          "hitches50ms": 19,
+          "calls": 122,
+          "triangles": 1022887,
+          "textures": 111,
+          "geometries": 106,
+          "tier": 2,
+          "scale": 1,
+          "dpr": 1,
+          "gpuMs": 4.7,
+          "peak": {
+            "calls": 122,
+            "triangles": 1022891
+          }
+        },
+        "walk": {
+          "fps": 97.1,
+          "p50": 9.9,
+          "p95": 14.3,
+          "worst": 582.5,
+          "hitches50ms": 55,
+          "calls": 141,
+          "triangles": 1106265,
+          "textures": 129,
+          "geometries": 129,
+          "tier": 2,
+          "scale": 1,
+          "dpr": 1,
+          "gpuMs": 1.8,
+          "peak": {
+            "calls": 141,
+            "triangles": 1106265
+          }
+        },
+        "warnings": [
+          [
+            1,
+            "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+          ],
+          [
+            1,
+            "[gltf] timeout /models/village/church.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/village/market.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/village/plaza.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/village/houses.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/pine.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/cabin.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/gifts.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/sleigh.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/lantern_star.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/snowman.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/train.glb"
+          ],
+          [
+            1,
+            "[gltf] timeout /models/grotto.glb"
+          ]
+        ]
+      },
+      "after": {
+        "completed": true,
+        "readyMs": 10099,
+        "explore": {
+          "fps": 66.3,
+          "p50": 10.2,
+          "p95": 32.3,
+          "worst": 276.4,
+          "hitches50ms": 14,
+          "calls": 71,
+          "triangles": 654161,
+          "textures": 109,
+          "geometries": 63,
+          "tier": 2,
+          "scale": 1,
+          "dpr": 1,
+          "gpuMs": 4.79,
+          "peak": {
+            "calls": 71,
+            "triangles": 654165
+          }
+        },
+        "walk": {
+          "fps": 91.3,
+          "p50": 10.2,
+          "p95": 23.8,
+          "worst": 324.1,
+          "hitches50ms": 31,
+          "calls": 88,
+          "triangles": 752961,
+          "textures": 133,
+          "geometries": 81,
+          "tier": 2,
+          "scale": 1,
+          "dpr": 1,
+          "gpuMs": 5.37,
+          "peak": {
+            "calls": 89,
+            "triangles": 752965
+          }
+        },
+        "warnings": [
+          [
+            1,
+            "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+          ]
+        ]
+      }
+    }
+  ]
+}

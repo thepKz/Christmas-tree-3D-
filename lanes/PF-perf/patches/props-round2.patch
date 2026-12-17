@@ -1,0 +1,25 @@
+diff --git a/src/props/craft.ts b/src/props/craft.ts
+index 922e57c..badbd65 100644
+--- a/src/props/craft.ts
++++ b/src/props/craft.ts
+@@ -151 +151 @@ export function disposeMeshes(group: THREE.Object3D) {
+-    resources.add(child.geometry);
++    resources.add(child instanceof THREE.BatchedMesh ? child : child.geometry);
+diff --git a/src/props/path.ts b/src/props/path.ts
+index d76644f..dd0a554 100644
+--- a/src/props/path.ts
++++ b/src/props/path.ts
+@@ -147,0 +148,13 @@ export function path(ctx: Ctx, material: THREE.Material, figure?: THREE.Group, p
++  const fixtures = [friend,greeting,grotto].filter(mesh => mesh.material === material);
++  if (fixtures.length > 1 && ctx.renderer.extensions.has('WEBGL_multi_draw')) {
++    const batch = new THREE.BatchedMesh(fixtures.length,
++      fixtures.reduce((total, mesh) => total + mesh.geometry.attributes.position.count, 0),
++      fixtures.reduce((total, mesh) => total + mesh.geometry.index!.count, 0), material);
++    batch.sortObjects = false;
++    for (const mesh of fixtures) {
++      mesh.updateMatrix();
++      batch.setMatrixAt(batch.addInstance(batch.addGeometry(mesh.geometry)),mesh.matrix);
++      mesh.layers.disable(0);
++    }
++    group.add(batch);
++  }

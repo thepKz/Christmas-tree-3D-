@@ -1,9 +1,8 @@
-"""Eevee preview and assembly jig. T's head is a read-only render reference, never exported."""
-import sys
+"""Eevee preview and assembly jig for the separate winter portrait and costume."""
 from math import sin, cos, radians
 import bpy
 from mathutils import Vector
-from rig import ROOT, RENDERS, SOURCE
+from rig import RENDERS, SOURCE, face_height
 from motion import pose, SHEET
 
 
@@ -41,13 +40,17 @@ def toon():
     edge = node('VectorMath',-48,-180)
     edge.operation = 'SCALE'
     edge.inputs[0].default_value = (.093,.138,.207)
-    link(fresnel.outputs[1],edge.inputs['Scale'])
+    rim = node('Math',-130,-420)
+    rim.operation = 'MULTIPLY'
+    link(fresnel.outputs[1],rim.inputs[0])
+    link(rim.outputs[0],edge.inputs['Scale'])
     result = node('VectorMath',164,120)
     result.operation = 'ADD'
     link(base.outputs[0],result.inputs[0])
     link(edge.outputs[0],result.inputs[1])
     parts = node('SeparateXYZ',125,-470)
     link(start.outputs['Surface'],parts.inputs[0])
+    link(parts.outputs[2],rim.inputs[1])
     spec = node('Math',375,-256)
     spec.operation = 'MULTIPLY'
     link(parts.outputs[0],spec.inputs[0])
@@ -109,28 +112,30 @@ def textile(group, image, face=False):
     return material
 
 
-def fit(model,rig,group):
-    folder = ROOT if (ROOT/'tools/blender/characters/face_form.py').exists() else ROOT.parent/'T-char-face'
-    sys.path.insert(0,str(folder/'tools/blender/characters'))
-    sys.dont_write_bytecode = True
-    from face_form import Portrait
-    face = Portrait(model.who,model.low,'smile' if model.her else 'rest')
-    material = textile(group,folder/'assets-src/T-char-face'/f'{model.who}.png',True)
-    for part in (face.head,face.brows):
-        mesh = bpy.data.meshes.new('Fitting reference')
-        mesh.from_pydata([(east*.001,-depth*.001,1.451+model.lift+height*.001)
-                          for east,height,depth in part.points],[],part.faces)
-        mesh.update()
-        mesh.materials.append(material)
-        uv = mesh.uv_layers.new()
-        for index,(across,down) in enumerate(part.corners):
-            uv.data[index].uv = across/1024,1-down/1024
-        for poly in mesh.polygons:
-            poly.use_smooth = True
-        obj = bpy.data.objects.new('Fit only',mesh)
-        bpy.context.scene.collection.objects.link(obj)
-        obj.vertex_groups.new(name='head').add(list(range(len(part.points))),1,'REPLACE')
-        obj.modifiers.new('Attach','ARMATURE').object = rig
+def portrait(model, export=False):
+    from face import portraits
+    level, (face, eyes), material, texture = portraits.create(model.who, model.low)
+    assert abs(model.guide['eyeLine']-level) < 1e-6
+    mesh = face.data
+    for vertices in [mesh.vertices, *(key.data for key in mesh.shape_keys.key_blocks)]:
+        for vertex in vertices:
+            vertex.co.z = face_height(model.guide, vertex.co.z-level)
+    mesh.update()
+    if export:
+        portraits.export(model.who, model.low)
+    else:
+        control = portraits.light(model.who, material, texture, False)
+        control.default_value = 36/180
+        eyes.data.materials[0] = material
+        hull = portraits.ink(face)
+        for group in face.vertex_groups:
+            target = hull.vertex_groups.new(name=group.name)
+            for vertex in mesh.vertices:
+                for weight in vertex.groups:
+                    if weight.group == group.index:
+                        target.add([vertex.index],weight.weight,'REPLACE')
+        hull.modifiers.new('Skeleton','ARMATURE').object = face.parent
+    return face.parent
 
 
 def camera_setup():
@@ -154,12 +159,11 @@ def camera_setup():
 
 def shoot(model,rig,group,apply,draft):
     camera = bpy.context.scene.camera
-    fit(model,rig,group)
     scene = bpy.context.scene
     directory = SOURCE/model.who if draft else RENDERS
     directory.mkdir(exist_ok=True, parents=True)
     def frame(label,angle,close=False):
-        center = Vector((0,-.02,1.456+model.lift if close else .84+model.lift*.5))
+        center = Vector((0,-.02,model.guide['eyeLine'] if close else model.guide['crown']*.5))
         if label.startswith('pose'):
             center.z += .117 if label=='pose0' else -.12 if label in ('pose1','pose3') else 0
         camera.location = center+Vector((sin(radians(angle))*5,-cos(radians(angle))*5,.2))

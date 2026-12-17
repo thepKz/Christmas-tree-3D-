@@ -49,9 +49,9 @@ def wing(style):
                        (east+.085,height+.045,.113)],.004,4,GOLD)
             model.star('Splinter',bone,(east,height,.13),.036,'f1fffe',GEM)
             model.stud('Prism',bone,'60dfff',(east,height,.141),.017,GOLD)
-    model.cord('Humerus',bone,BRASS,[(0,0,0),(.114,.085,.021),(.253,.226,.03),(.411,.32,-.015)],.016,6)
-    model.star('Pivot',bone,(.112,.073,.134),.104,BRASS)
-    model.stud('Core',bone,tint,(.112,.073,.158),.044,GEM)
+    model.cord('Humerus',bone,BRASS,[(-.046,.006,.132),(0,0,0),(.114,.085,.021),(.253,.226,.03),(.411,.32,-.015)],.016,6)
+    model.star('Pivot',bone,(.115,.073,.099),.094,BRASS)
+    model.stud('Core',bone,tint,(.115,.073,.119),.039,GEM)
     return model
 
 
@@ -102,4 +102,11 @@ def accessory(style):
             model.star('Aster','head',position(angle,apex),.039 if index==0 else .027,BRASS)
             model.stud('Ice chips','head','7afcff',position(angle,.194),.018,GEM)
         model.star('Kiss','head',position(0,.162),.034,'ffebb9',GEM)
+    across,rise,depth = {'muffs':(.79,.79,.85),'crown':(.70,.79,.75),
+                        'halo':(.82,.87,.82),'berry':(.94,.91,.94),'mist':(.94,.91,.94)}[style]
+    for piece in model.parts.values():
+        for point in piece.points:
+            point.x *= across
+            point.y *= rise
+            point.z *= depth
     return model

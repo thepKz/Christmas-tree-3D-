@@ -1,5 +1,5 @@
 """Closed quad sweeps, garment patterns and skinning in interchange space."""
-from math import pi, sin, cos, tau
+from math import pi, sin, cos, tau, dist
 from collections import defaultdict
 from mathutils import Vector
 from rig import skeleton
@@ -54,19 +54,21 @@ class Tailor:
     def __init__(self, who, low):
         self.parts = defaultdict(Piece)
         self.who, self.low = who, low
-        self.bones = skeleton(who)['bones']
+        contract = skeleton(who)
+        self.bones = contract['bones']
+        self.guide = contract['faceGuide']
         self.her = who == 'her'
-        self.lift = 0 if self.her else .15
+        self.lift = self.bones['leftUpperArm']['head'][1]-1.247
         self.hip = self.bones['hips']['head'][1]
         self.span = self.bones['leftUpperArm']['head'][0]
-        self.elbow = .263 if self.her else .294
-        self.wrist = self.elbow + (.224 if self.her else .255)
+        self.elbow = dist(self.bones['leftUpperArm']['head'], self.bones['leftLowerArm']['head'])
+        self.wrist = self.elbow + dist(self.bones['leftLowerArm']['head'], self.bones['leftHand']['head'])
         self.jacket = 'fff0d9' if self.her else '293f63'
         self.trim = PLUM if self.her else '192338'
         self.boot = '74233e' if self.her else '653627'
 
     def sweep(self, label, bone, tint, kind, rows, sides, *, axis=RIGHT, along=None,
-              shape=None, uv=(0,0,1,1), tile=None, ink=1., levels=None):
+              shape=None, uv=(0,0,1,1), tile=None, ink=1.):
         part = self.parts[label]
         count = sides[int(self.low)] if isinstance(sides, tuple) else sides
         first = len(part.points)
@@ -93,6 +95,13 @@ class Tailor:
                 point = center+offset
                 if shape:
                     point = Vector(shape(point, theta, progress, index))
+                if bone in (self.torso, self.skirt):
+                    if self.her:
+                        cinch = clamp(1-abs(point.y-self.hip-.13)/.137)
+                        point.x *= 1-.105*cinch
+                        point.z *= 1-.055*cinch
+                    else:
+                        point.x *= 1+.062*clamp((point.y-self.hip-.17)/.221)
                 weights = bone(point,progress) if callable(bone) else {bone:1.}
                 shade = row[5] if len(row)>5 else 1.
                 part.points.append(point)
@@ -100,8 +109,7 @@ class Tailor:
                 part.surface.append((kind,ink))
                 part.weights.append(weights)
         for index in range(len(rows)-1):
-            vertical, after = (levels[index:index+2] if levels is not None else
-                               (distances[index]/distances[-1], distances[index+1]/distances[-1]))
+            vertical, after = distances[index]/distances[-1], distances[index+1]/distances[-1]
             for step in range(count):
                 start = first+index*count+step
                 end = first+index*count+(step+1)%count
@@ -139,6 +147,9 @@ class Tailor:
         if point.y>=self.hip:
             return self.torso(point,progress)
         side = 'left' if point.x>=0 else 'right'
+        drop = self.hip-point.y
+        if drop>.105 and -.14 < point.z < .024 and abs(point.x)>.07:
+            return mix('coat_tail_'+side+'_1',side+'UpperLeg',(point.z+.14)/.164)
         if point.z<-.075:
             return blend(self.hip-point.y, [(0,'hips'),(.09,'coat_tail_'+side+'_1'),(.19,'coat_tail_'+side+'_2')])
         spread = clamp(abs(point.x)/.07)

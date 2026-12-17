@@ -148,7 +148,7 @@ export function disposeMeshes(group: THREE.Object3D) {
   group.traverse(child => {
     if (!(child instanceof THREE.Mesh)) return;
     if (child instanceof THREE.InstancedMesh) resources.add(child);
-    resources.add(child.geometry);
+    resources.add(child instanceof THREE.BatchedMesh ? child : child.geometry);
     for (const mat of [child.material].flat()) {
       resources.add(mat);
       for (const prop of Object.values(mat)) if (prop instanceof THREE.Texture) resources.add(prop);

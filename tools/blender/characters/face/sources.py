@@ -15,6 +15,11 @@ PAINTINGS = {
                    'in glass, fine irregular fibers, softly feathered radial brushwork, muted and calm.',
     'slate': IRIS + 'Cool graphite and silvery grey with a muted violet cast. Modern TV anime cel painting, '
                     'two tones of broken angular graphite reflections with fine strokes along a dusk grey arc.',
+    'veil': 'Hand-painted shading texture for a porcelain skin shader. A single full-bleed abstract wash of '
+            'dilute rose, peach and warm ivory gouache, long fine wisps of burnt rose and muted mauve pigment '
+            'sweeping diagonally down from the top left. Translucent overlapping anime brush strokes, pale '
+            'feathered transitions, subtle pigment blooms. Flat scan, no paper edges, no objects, no faces, '
+            'no eyes, no text, no dots, no splashes. Seamless tileable color field, flat even light.',
 }
 
 

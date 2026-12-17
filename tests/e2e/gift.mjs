@@ -106,14 +106,6 @@ async function gift(open, data) {
   const portrait = height > width;
   data.load = await ready(page, dev);
   assert.deepEqual([data.load.width, data.load.height], [width, height]);
-  if (portrait) {
-    await page.locator('#mobile-rotate').waitFor();
-    await shot(page, `${data.name}-rotate`);
-    data.portraitPerf = await perf(page);
-    await page.setViewportSize({ width: height, height: width });
-    await page.locator('.gs-mobile[open]').waitFor({ state: 'detached' });
-    data.checks.push('portrait, rotate');
-  }
   await shot(page, `${data.name}-intro`);
   const sound = page.locator('.gs-sound');
   for (const state of ['true', 'false']) {
@@ -122,6 +114,15 @@ async function gift(open, data) {
   }
   const fullscreen = width === 915;
   await enter(page, { mobile: data.load.mobile, fullscreen, name: data.name });
+  if (portrait) {
+    await page.locator('#mobile-rotate').waitFor();
+    await shot(page, `${data.name}-rotate`);
+    data.portraitPerf = await perf(page);
+    await page.setViewportSize({ width: height, height: width });
+    await page.locator('.gs-mobile[open]').waitFor({ state: 'detached' });
+    await page.waitForFunction(() => Math.abs(__ctx.camera.aspect - innerWidth / innerHeight) < .001);
+    data.checks.push('portrait, rotate');
+  }
   data.checks.push('mute, envelope, reveal', fullscreen ? 'fullscreen' : 'explore');
   data.explore = await perf(page);
   await shot(page, `${data.name}-explore`);

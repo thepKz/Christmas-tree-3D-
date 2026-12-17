@@ -167,7 +167,7 @@ for (const tier of [0, 1, 2]) test(`preview: animation, face, spring pose and dr
   const face = rig.root.getObjectByName('Face');
   assert.equal(face.material.shadingShiftFactor, .28);
   assert.equal(face.material.shadingToonyFactor, .86);
-  assert.deepEqual(face.material.shadeColorFactor.toArray(), [.815, .521, .646]);
+  assert.deepEqual(face.material.shadeColorFactor.toArray(), [.779, .626, .633]);
   const width = ink.outlineWidthFactor;
   const rim = materials[0].parametricRimColorFactor.clone();
   ctx.uniforms.uReveal.value = 0;

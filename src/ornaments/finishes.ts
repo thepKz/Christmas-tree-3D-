@@ -1,6 +1,6 @@
 import {
   AdditiveBlending, DataTexture, DoubleSide, MeshPhysicalMaterial, MeshStandardMaterial,
-  RepeatWrapping, ShaderMaterial, SRGBColorSpace, TextureLoader, type Matrix4,
+  RepeatWrapping, ShaderMaterial, SRGBColorSpace, TextureLoader,
 } from 'three';
 import type { Ctx } from '../types';
 
@@ -148,7 +148,7 @@ function halo(ctx: Ctx) {
   });
 }
 
-export async function finishes(ctx: Ctx, hooks: Matrix4[]) {
+export async function finishes(ctx: Ctx, hooks: DataTexture) {
   const loader = new TextureLoader();
   async function texture(name: string, fallback: number[]) {
     const map = await loader.loadAsync(`${ctx.base}textures/ornaments/${name}.webp`).catch(() => {
@@ -170,12 +170,7 @@ export async function finishes(ctx: Ctx, hooks: Matrix4[]) {
     glass: new MeshPhysicalMaterial({ ...base, metalness: 1, roughness: 0.2, clearcoat: 0.75, clearcoatRoughness: 0.1 }),
     gold: new MeshStandardMaterial({ ...base, metalness: 1, roughness: 0.235 }),
     regalia: new MeshStandardMaterial({ ...base, metalness: 1, roughness: 0.186 }),
-    bell: new MeshStandardMaterial({ ...base, metalness: 1, roughness: 0.21 }),
     keepsakes: new MeshStandardMaterial({ ...base, side: DoubleSide }),
-    mint: new MeshPhysicalMaterial({ ...base, roughness: 0.26, clearcoat: 0.65, clearcoatRoughness: 0.13 }),
-    felt: new MeshPhysicalMaterial({ ...base, ...nap, bumpMap: wool, bumpScale: 0.21,
-      roughness: 1, sheenRoughness: 0.68, sheenColor: 0xff9192 }),
-    velvet: new MeshPhysicalMaterial({ ...base, ...nap, roughness: 0.94, sheenColor: 0xe34e60, side: DoubleSide }),
     satin: new MeshPhysicalMaterial({ ...base, ...nap, roughness: 0.38, sheenColor: 0xffb377, sheen: 0.56,
       bumpScale: 0.085, side: DoubleSide, anisotropy: ctx.quality.tier ? 0.68 : 0, anisotropyRotation: Math.PI / 2 }),
     halo: halo(ctx),
@@ -183,19 +178,21 @@ export async function finishes(ctx: Ctx, hooks: Matrix4[]) {
   };
   function detail(material: MeshStandardMaterial, name: string, fragment: string) {
     const glass = material === materials.glass;
-    material.customProgramCacheKey = () => material === materials.keepsakes ? name + hooks.length : name;
+    material.customProgramCacheKey = () => name;
     material.onBeforeCompile = shader => {
       Object.assign(shader.uniforms, { uTime, uReveal, uWind, uGilt: { value: gilt }, uNap: { value: glass ? pile : wool } });
-      shader.vertexShader = `varying vec4 vDetail;\nuniform float uTime, uWind;\n${glass ? 'attribute vec2 finishBand;' : ''}\n` +
+      shader.vertexShader = `varying vec4 vDetail;\nuniform float uTime, uWind;\n` +
         shader.vertexShader.replace('#include <uv_vertex>', `#include <uv_vertex>
-          vDetail = vec4(uv, ${glass ? 'finishBand' : 'position.xy'});`);
-      if (material === materials.keepsakes) {
+          vDetail = vec4(uv, ${glass ? 'mount.yz' : 'position.xy'});`);
+      if (glass || material === materials.keepsakes) {
         shader.uniforms.uHooks = { value: hooks };
         shader.vertexShader = `attribute vec4 mount;
-          uniform mat4 uHooks[${hooks.length}];
+          uniform highp sampler2D uHooks;
           varying vec3 vCoat;\n` + shader.vertexShader
           .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
-            mat4 pivot = uHooks[int(mount.x)];
+            int row = int(mount.x);
+            mat4 pivot = mat4(texelFetch(uHooks, ivec2(0,row),0), texelFetch(uHooks, ivec2(1,row),0),
+                              texelFetch(uHooks, ivec2(2,row),0), texelFetch(uHooks, ivec2(3,row),0));
             vCoat = mount.yzw;
             objectNormal = mat3(pivot) * objectNormal;`)
           .replace('#include <begin_vertex>', 'vec3 transformed = (pivot * vec4(position, 1.)).xyz;');
@@ -212,10 +209,7 @@ export async function finishes(ctx: Ctx, hooks: Matrix4[]) {
     };
   }
   detail(materials.glass, 'mercury', lacquer);
-  detail(materials.keepsakes, 'keepsakes', keepsakes);
-  detail(materials.bell, 'engraved', engraving);
-  detail(materials.mint, 'peppermint', peppermint);
-  detail(materials.felt, 'felt', `
+  const embroidery = `
     float fiber = texture2D(uNap, vDetail.xy).r;
     vec2 weave = vDetail.zw + vec2(0., 10.94);
     float angle = atan(weave.y, weave.x + 0.0001);
@@ -228,8 +222,16 @@ export async function finishes(ctx: Ctx, hooks: Matrix4[]) {
     float stitch = max(thread, knot) * (0.73 + 0.27 * sin(23. * radius + angle) * (1. - smoothstep(0.04, 0.16, filterWidth)));
     diffuseColor.rgb = mix(diffuseColor.rgb * clamp(2.45 * fiber - 0.6, 0.32, 1.6), vec3(1., 0.71, 0.39), stitch);
     totalEmissiveRadiance += diffuseColor.rgb * uReveal * (0.10 + 0.49 * diffuseColor.g);
+  `;
+  detail(materials.keepsakes, 'keepsakes', `
+    metalnessFactor = vCoat.x;
+    roughnessFactor = vCoat.y;
+    if (vCoat.z < 2.5) { ${keepsakes} }
+    else if (vCoat.z < 3.5) { ${peppermint} }
+    else if (vCoat.z < 4.5) { ${engraving} }
+    else if (vCoat.z < 5.5) { ${embroidery} }
+    else { ${selvage} }
   `);
-  detail(materials.velvet, 'selvage', selvage);
   detail(materials.satin, 'satin', selvage);
   detail(materials.amber, 'crown', shimmer);
   detail(materials.regalia, 'scrolls', `

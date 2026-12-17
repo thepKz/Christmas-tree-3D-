@@ -9,8 +9,7 @@ from rig import ROOT, SOURCE
 PLATES = {
     'damask': 'Ivory brushed wool flannel jacquard, subtle pearl on warm ivory woven damask, exquisite small repeating symmetrical snow crystals in a fine elegant diagonal lattice of embroidered winter vines. Low contrast tone-on-tone, realistic soft fibres, subtle painterly variations. 6 motifs across.',
     'scarf': 'Wine red luxury merino scarf textile, tiny intricate braided vertical cables interleaved with stockinette stitches. One single narrow horizontal ornamental Nordic Fair Isle band of ivory eight-pointed snowflakes with tiny golden diamonds, crossing the whole image near the bottom. Real fine yarn fibres. No edges or fringe.',
-    'strands': 'Hand painted anime hair texture sheet, entire image filled to all edges with long silky auburn chestnut hair locks flowing straight vertically top to bottom, many slender dark strands and golden copper painterly streaks on dark chocolate, a broken horizontal shimmering band of fine sharply tapered angular reflective strokes across the upper third. No parting, no head, no face, no background.',
-    'indigo': 'Hand painted luxury anime hair texture atlas, seamless tileable, flat even lighting, no drop shadows, no text, NO head or face. Edge to edge, midnight indigo silk hair in parallel vertical ribbons, smooth long vertical blue black locks, fine individual hairline strokes running perfectly straight top to bottom, narrow luminous silver periwinkle angel ring of broken tapered brush strokes crossing horizontally at one third from the top, jewel blue reflections, soft value gradient, rich dark mass with delicate highlights. Premium fantasy character game albedo.',
+    'filigree': 'Macro texture of a single perfectly brushed silk hair lock, filling the entire square. Vertical flow top to bottom, extremely delicate calligraphic wisps grouped into broad soft airbrushed curves, muted warm brown monochrome, very low contrast and smooth. No hard streaks, no stripes, no shine band, no parting, no face, no edges.',
 }
 
 
@@ -31,6 +30,20 @@ if __name__ == '__main__' and 'source' in sys.argv:
     review.save(SOURCE / 'plates.jpg', quality=96)
 
 
+def silk(luma, rows, cols, her):
+    across, height = cols/495, rows/495
+    fibres = np.clip((luma-luma.mean())/max(1,luma.std()),-2,2)
+    flow = across+.004*np.sin(7*height+11*across)
+    brush = .5+.24*np.sin(74*flow)+.15*np.cos(198*flow)+.11*np.sin(353*flow)
+    offset = height-.32+.006*np.sin(56*flow)+.003*fibres
+    width = .016+.024*brush
+    ring = np.exp(-(offset/width)**2)*(.42+.58*brush)
+    ring += .23*np.exp(-((offset+.053)/.008)**2)*brush**2
+    value = 142+31*np.sin(np.pi*height)+40*height**3+4*fibres+12*(brush-.5)
+    shine = [61,75,108] if her else [82,72,105]
+    return value[...,None]+ring[...,None]*shine, np.rint(ring*255).astype('uint8')
+
+
 def bake(who):
     output = SOURCE / who
     output.mkdir(parents=True, exist_ok=True)
@@ -39,8 +52,7 @@ def bake(who):
     rng = np.random.default_rng(1712)
     rows, cols = np.mgrid[:496, :496]
     noise = rng.standard_normal(rows.shape)
-    hair = 'strands' if who == 'her' else 'indigo'
-    for index, name in enumerate(['damask', 'scarf', hair, 'grain']):
+    for index, name in enumerate(['damask', 'scarf', 'filigree', 'grain']):
         if name != 'grain':
             image = Image.open(SOURCE / (name+'.png')).convert('RGB').resize((496, 496), Image.Resampling.LANCZOS)
             luma = np.array(image.convert('L'), float)
@@ -51,10 +63,8 @@ def bake(who):
                 value = np.asarray(image, float)*[1.59, 1.45, 1.65]+[12, 12, 22]
             else:
                 value = (luma-luma.mean())*2+180
-        elif name == 'strands':
-            value = np.sqrt(luma/52)*146 + 29 + 89*np.exp(-((rows-159)/13)**2)
-        elif name == 'indigo':
-            value = 37 + luma*1.85 + 29*np.exp(-((rows-159)/13)**2)
+        elif name == 'filigree':
+            value, band = silk(luma, rows, cols, who=='her')
         else:
             value = 239 + 5*noise + 4*np.sin(cols*1.6+np.sin(rows*.5))
         if value.ndim == 2:
@@ -62,6 +72,8 @@ def bake(who):
         left, top = 512*(index % 2), 512*(index // 2)
         atlas.paste(Image.fromarray(np.pad(value.clip(0,255).astype('uint8'), ((8,8),(8,8),(0,0)), 'edge')), (left,top))
         mask.paste((index*85, (198,225,96,142)[index], 0), (left,top,left+512,top+512))
+        if name=='filigree':
+            mask.paste((170,96,255), (left+8,top+8,left+504,top+504), Image.fromarray(band))
     atlas.save(output/'paint.png')
     atlas.save(output/'paint.webp', quality=89, method=6)
     mask.save(output/'mask.webp', lossless=True)

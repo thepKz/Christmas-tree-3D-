@@ -98,7 +98,7 @@ export async function createLights(ctx: Ctx): Promise<SceneModule> {
   const total = [800, 1800, 4000][tier];
   const main = [288, 448, 576][tier];
   const wire = new THREE.Mesh(
-    new THREE.TubeGeometry(path, 2 * (main - 1), 0.0026 * TREE_SCALE, [4, 5, 7][tier], false),
+    new THREE.TubeGeometry(path, main - 1, 0.0026 * TREE_SCALE, [3, 3, 6][tier], false),
     new THREE.MeshStandardMaterial({ map: braid, color: braid ? '#aec8c2' : '#123d32', roughness: 0.58 }),
   );
   wire.name = 'Braided cord';
@@ -107,8 +107,8 @@ export async function createLights(ctx: Ctx): Promise<SceneModule> {
   const anchors: THREE.Vector3[] = [];
   const motion = lightMotion(ctx, group, anchors);
   const material = bulbMaterial(ctx, motion.uniforms, glass, braid);
-  const halo = haloMaterial(ctx, motion.uniforms, glint);
   const size = [196, 226, 248][tier];
+  const halo = haloMaterial(ctx, motion.uniforms, glint, size);
   const plane = new THREE.PlaneGeometry(size, size);
   const flareSignal = new THREE.InstancedBufferAttribute(new Float32Array(total * 3), 3);
   plane.setAttribute('aSignal', flareSignal);
@@ -124,6 +124,7 @@ export async function createLights(ctx: Ctx): Promise<SceneModule> {
   let state = 20261224;
   const random = () => ((state = (Math.imul(1664525, state) + 1013904223) >>> 0) / 4294967296);
 
+  const bulbs: THREE.InstancedMesh[] = [];
   for (const seed of [false, true]) {
     const count = seed ? total - main : main;
     const geometry = bulbGeometry(tier, seed);
@@ -156,9 +157,14 @@ export async function createLights(ctx: Ctx): Promise<SceneModule> {
       }
     }
     group.add(lamps);
+    bulbs.push(lamps);
   }
 
   const update = () => {
+    const radius = Math.hypot(ctx.camera.position.x, ctx.camera.position.z);
+    const fade = THREE.MathUtils.smoothstep(radius, 3.8, 5.4);
+    halo.uniforms.impostor.value = fade;
+    for (const lamps of bulbs) lamps.visible = fade < 1;
     spill.update(ctx.uniforms.uReveal.value);
     motion.update();
   };

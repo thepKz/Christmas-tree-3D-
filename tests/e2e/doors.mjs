@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import { run, ready, phase, startWalk, perf, shot } from './harness.mjs';
+import { run, ready, phase, startWalk, perf, shot, back } from './harness.mjs';
 
 const routes = [
   ['01', 'Vào nhà', [['s', 16], ['d', 6.25], ['s', 18.3]]],
   ['04', 'Vào tiệm bánh', [['d', 6], ['w', 0], ['d', 16], ['w', -6.3], ['d', 18.55]]],
-  ['07', 'Vào nhà mình', [['d', 6], ['w', -6], ['a', 0], ['w', -16], ['a', -6.1], ['w', -17.65]]],
+  ['07', 'Vào nhà mình', [['d', 6], ['w', -6], ['a', 0], ['w', -16], ['a', -6.1], ['w', -17.25]]],
 ];
 
 async function approach(page, route) {
@@ -22,7 +22,8 @@ async function approach(page, route) {
         await page.mouse.move(470, 150);
         await page.mouse.up();
         await page.waitForFunction(({ axis, target, direction }) =>
-          (__ctx.player.position[axis] - target) * direction >= -.28,
+          (__ctx.player.position[axis] - target) * direction >= -.28 ||
+          !!document.querySelector('.village-door:not([hidden])'),
         { axis, target, direction }, { timeout: 12000 });
       } finally { await page.keyboard.up(key); }
     }
@@ -34,7 +35,7 @@ async function exitKey(page) {
   return page.evaluate(() => {
     const { scene, player, camera } = __ctx;
     const exit = scene.getObjectByName('exit_door').getWorldPosition(player.position.clone()).sub(player.position);
-    const forward = player.position.clone().sub(camera.position).setY(0).normalize();
+    const forward = camera.getWorldDirection(player.position.clone()).setY(0).normalize();
     const ahead = forward.dot(exit), right = forward.x * exit.z - forward.z * exit.x;
     return Math.abs(ahead) > Math.abs(right) ? (ahead > 0 ? 'w' : 's') : (right > 0 ? 'd' : 'a');
   });
@@ -101,8 +102,20 @@ async function doors(open, data) {
 
   const door = page.locator('.village-door');
   const curtain = page.locator('.village-curtain');
-  const plaza = () => page.evaluate(() => ({ colliders: __ctx.world.colliders.length,
-    visible: __ctx.scene.getObjectByName('village').visible, walking: !!__ctx.player?.active }));
+  const hitTest = () => door.evaluate(button => {
+    const { x, y, width, height } = button.getBoundingClientRect();
+    const hit = document.elementFromPoint(x + width / 2, y + height / 2);
+    const top = hit?.closest('button');
+    return { x, y, width, height, reachable: button.contains(hit),
+      target: top?.ariaLabel || top?.innerText || hit?.tagName || 'none' };
+  });
+  const plaza = () => page.evaluate(() => {
+    const { scene, world, player } = __ctx;
+    const snow = scene.children.flatMap(group => group.children).find(layer =>
+      layer.isPoints && layer.renderOrder === 10 && layer.material.uniforms?.uAtmosphere);
+    return { colliders: world.colliders.length, visible: scene.getObjectByName('village').visible,
+      walking: !!player?.active, snowVisible: snow ? snow.visible && snow.parent.visible : null };
+  });
   const before = await plaza();
   assert(before.visible && before.walking && before.colliders > 0);
   data.visits = [];
@@ -113,10 +126,21 @@ async function doors(open, data) {
     try {
       await approach(page, route);
       await door.waitFor();
-      assert.equal(await door.innerText(), label);
+      assert.equal(await door.getAttribute('aria-label'), label);
       await shot(page, `enter-${number}`);
-      const interact = () => visit.input === 'E' ? page.keyboard.press('e') : door.tap();
-      await interact();
+      if (number === '01') {
+        await page.mouse.move(630, 162);
+        await page.mouse.down();
+        for (const left of [48, 630]) {
+          await page.mouse.move(left, 162, { steps: 10 });
+          await page.waitForTimeout(500);
+          if (left === 48) await shot(page, 'enter-01-reverse');
+        }
+        await page.mouse.up();
+      }
+      const interact = probe => visit.input === 'E' || !probe.reachable ? page.keyboard.press('e') : door.tap();
+      visit.entryButton = await hitTest();
+      await interact(visit.entryButton);
       await page.waitForFunction(id => !!__ctx.scene.getObjectByName(id), id, { timeout: 12000 });
       await curtain.waitFor({ state: 'hidden' });
       visit.inside = await plaza();
@@ -125,7 +149,7 @@ async function doors(open, data) {
         const room = __ctx.scene.getObjectByName(id);
         const file = performance.getEntriesByType('resource').find(entry => entry.name.endsWith(`/${id}.glb`) && entry.decodedBodySize);
         return { bytes: file?.decodedBodySize, status: file?.responseStatus, mount: room.getObjectByName('spawn_in')?.userData.mount,
-          cameraDistance: __ctx.camera.position.distanceTo(__ctx.player.position) };
+          loadMs: file && Math.round(file.duration), cameraDistance: __ctx.camera.position.distanceTo(__ctx.player.position) };
       }, id);
       assert(visit.model.status === 200 && visit.model.bytes > 0 && visit.model.mount === 'spawn', `No GLB for ${id}`);
       await shot(page, `room-${number}`);
@@ -133,16 +157,18 @@ async function doors(open, data) {
       await page.keyboard.down(visit.exitKey);
       try { await door.waitFor({ timeout: 2500 }); }
       finally { await page.keyboard.up(visit.exitKey); }
-      assert.equal(await door.innerText(), 'Ra quảng trường');
+      assert.equal(await door.getAttribute('aria-label'), 'Ra quảng trường');
+      visit.exitButton = await hitTest();
       await shot(page, `leave-${number}`);
-      await interact();
+      await interact(visit.exitButton);
       await page.waitForFunction(id => !__ctx.scene.getObjectByName(id), id);
       await curtain.waitFor({ state: 'hidden' });
       visit.outside = await plaza();
       assert.deepEqual(visit.outside, before);
       visit.events = await page.evaluate(() => qaEvents.filter(([name]) => name.startsWith('world:')).slice(-2));
       assert.deepEqual(visit.events, [['world:enter', `house_${number}`], ['world:exit', `house_${number}`]]);
-      data.checks.push(`${id} in and out (${visit.input})`);
+      const keys = [visit.entryButton, visit.exitButton].map(probe => probe.reachable ? visit.input : 'E (occluded)');
+      data.checks.push(id + ' in and out: ' + keys.join(' / '));
       console.log(id, visit.model, visit.events);
     } finally {
       visit.position = await page.evaluate(() => __ctx.player?.position.toArray());
@@ -153,9 +179,17 @@ async function doors(open, data) {
   await page.waitForTimeout(600);
   data.homeStillWalking = await page.evaluate(() => !!__ctx.player?.active);
   await shot(page, 'doors-home');
-  if (data.homeStillWalking) await page.keyboard.press('Escape');
+  if (data.homeStillWalking) await back(page, data);
   await page.locator('.gs-walk').waitFor();
+  await shot(page, 'doors-return');
   data.checks.push('story restored after doors');
+  const range = () => page.evaluate(() => Math.hypot(__ctx.camera.position.x, __ctx.camera.position.z));
+  data.far = await range();
+  await page.mouse.move(330, 174);
+  for (let step = 0; step < 8; step++) await page.mouse.wheel(0, -280);
+  await page.waitForTimeout(1500);
+  data.close = await range();
+  await shot(page, 'doors-close');
 }
 
 await run({ doors });

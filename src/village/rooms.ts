@@ -118,7 +118,7 @@ export async function loadRoom(ctx: Ctx, door: Door, maps: Paints) {
   lamp.position.set(.4,2.32,.15);
   room.root.add(lamp,fill);
   contactShadows(room.root,room.model);
-  const first = { house_01:0, house_04:2, house_07:4 }[door.house];
+  const first = { house_01:0, house_02:6, house_03:8, house_04:2, house_05:10, house_06:12, house_07:4, house_08:17 }[door.house];
   const stop = photographs(ctx,room.photos,first);
   return { ...room, capture:view.capture,
     update() { for (const light of lights) light.update(); },

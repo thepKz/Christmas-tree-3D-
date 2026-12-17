@@ -3,8 +3,8 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
-export const output = 'assets-src/V-qa';
-export const dev = 'http://127.0.0.1:5190/?debug=perf';
+export const output = 'assets-src/V-qa/r3';
+export const dev = `http://127.0.0.1:${process.env.QA_PORT ?? 5190}/?debug=perf`;
 const redact = text => text.replace(/([?#&](?:r|k|token)=)[\w-]+/g, '$1…');
 mkdirSync(output, { recursive: true });
 
@@ -36,6 +36,7 @@ export async function run(cases) {
         page.on('response', res => { if (res.status() >= 400) log('http', `${res.status()} ${res.url()}`); });
         page.on('requestfailed', req => log('request', `${req.method()} ${req.failure().errorText} ${req.url()}`));
         await page.addInitScript(() => {
+          performance.setResourceTimingBufferSize(2000);
           window.qaEvents = [];
           document.addEventListener('visibilitychange', () => qaEvents.push(document.visibilityState));
           addEventListener('scene-ready', () => {
@@ -91,11 +92,16 @@ export async function ready(page, url = dev) {
 
 export async function perf(page) {
   await page.waitForTimeout(2500);
-  await page.keyboard.press('Control+Shift+d');
-  const report = page.waitForEvent('console', msg => msg.text().startsWith('[perf]'));
-  await page.locator('[data-j]').evaluate(button => button.click());
-  const json = await (await report).args()[1].jsonValue();
-  await page.keyboard.press('Control+Shift+d');
+  const toggle = () => page.evaluate(() => {
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyD', ctrlKey: true, shiftKey: true }));
+  });
+  await toggle();
+  const [report] = await Promise.all([
+    page.waitForEvent('console', msg => msg.text().startsWith('[perf]')),
+    page.locator('[data-j]').evaluate(button => button.click()),
+  ]);
+  const json = await report.args()[1].jsonValue();
+  await toggle();
   assert(json.calls > 0 && json.triangles > 0 && json.fps > 0);
   return json;
 }
@@ -113,7 +119,7 @@ export async function enter(page, { mobile, fullscreen, name } = {}) {
     if (name) await shot(page, `${name}-prompt`);
     await page.locator(`[data-act="${fullscreen ? 'enter' : 'skip'}"]`).tap();
     if (fullscreen) await page.waitForFunction(() => !!document.fullscreenElement);
-    await page.locator('.gs-mobile[open]').waitFor({ state: 'detached' });
+    await page.locator('.gs-mobile[open][data-view="fullscreen"]').waitFor({ state: 'detached' });
   }
   await page.waitForFunction(() => __ctx.uniforms.uReveal.value > .99);
   await page.waitForTimeout(700);

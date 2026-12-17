@@ -13,6 +13,7 @@ export function panel(ctx: Ctx, signal: AbortSignal, handlers: {
   change(value: Look): void;
   close(apply: boolean): void;
 }) {
+  const recipient = ctx.config.herName.normalize('NFC').replace(/[\u00b7\u2014\s]+/gu, ' ').trim() || 'Em';
   const open = document.createElement('button');
   open.type = 'button';
   open.className = 'wardrobe-trigger walk-icon';
@@ -91,7 +92,7 @@ export function panel(ctx: Ctx, signal: AbortSignal, handlers: {
     nav.querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed',String(button.dataset.tab===next)));
     if (vrm && next==='outfit') {
       const message = document.createElement('p');
-      message.textContent = 'Giữ trang phục VRM. Anh và Em có thể đổi màu, chọn cánh và phụ kiện.';
+      message.textContent = `Giữ trang phục VRM. Anh và ${recipient} có thể đổi màu, chọn cánh và phụ kiện.`;
       items.append(message);
     } else cards(next);
     if (next==='head') cards('scarf');
@@ -120,7 +121,7 @@ export function panel(ctx: Ctx, signal: AbortSignal, handlers: {
     const current = handlers.start();
     if (!current || dialog.open) return;
     ({character,look:draft,vrm} = current);
-    dialog.querySelector('h2')!.textContent = character==='her' ? 'Tủ đồ của Em' : 'Tủ đồ của Anh';
+    dialog.querySelector('h2')!.textContent = `Tủ đồ của ${character === 'her' ? recipient : 'Anh'}`;
     show(vrm ? 'wings' : 'outfit');
     dialog.showModal();
     handlers.change(draft);

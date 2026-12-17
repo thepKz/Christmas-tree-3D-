@@ -57,17 +57,32 @@ for (const who of ['her','him']) for (const low of [false,true]) {
   assert.equal(body.material.map.colorSpace,'srgb');
   const contract = JSON.parse(readFileSync(path+'skeleton.json','utf8'));
   const bones = body.skeleton.bones;
-  assert.deepEqual(bones.map(joint=>joint.name),Object.keys(contract.bones));
+  const sideLocks = ['left','right'].flatMap(side=>[1,2].map(slot=>`hair_side_${side}_${slot}`));
+  const shared = Object.keys(contract.bones);
+  assert.deepEqual(bones.map(joint=>joint.name),shared);
   scene.updateMatrixWorld(true);
-  for (const bone of bones) {
+  for (const bone of bones.slice(0,shared.length)) {
     const bind = contract.bones[bone.name].matrixWorld;
     assert(bone.matrixWorld.elements.every((value,index)=>Math.abs(value-bind[index])<1e-6));
+  }
+  for (const name of sideLocks) {
+    const bone = scene.getObjectByName(name);
+    assert.equal(bone.parent.name,name.endsWith('_1')?'head':name.slice(0,-1)+'1');
+    assert(animations.every(clip=>clip.tracks.some(track=>track.name===name+'.quaternion')));
   }
   const geometry = body.geometry;
   const triangles = geometry.index.count/3;
   assert(triangles<=(low?12000:30000));
   const {position,skinWeight,skinIndex,_surface,_outline,_ao} = geometry.attributes;
   assert(_surface && _outline && _ao);
+  let hair = 0;
+  const springs = new Set();
+  let crown = -Infinity;
+  for (let slot=0;slot<geometry.index.count;slot+=3) {
+    const index = geometry.index.getX(slot);
+    if (_surface.getX(index)===4) hair++;
+  }
+  assert(hair>0 && hair <= (low?4500:9000));
   assert.equal(body.morphTargetInfluences.length,4);
   const rest = [], bounds = new Box3();
   for (let index=0;index<position.count;index++) {
@@ -75,11 +90,35 @@ for (const who of ['her','him']) for (const low of [false,true]) {
     assert(point.distanceTo(new Vector3().fromBufferAttribute(position,index))<1e-5);
     assert(Math.abs(skinWeight.getX(index)+skinWeight.getY(index)-1)<1e-5);
     assert(skinIndex.getX(index)<bones.length && skinIndex.getY(index)<bones.length);
+    if (_surface.getX(index)===4) {
+      crown = Math.max(crown,point.y);
+      for (let slot=0;slot<2;slot++) {
+        if (skinWeight.getComponent(index,slot)>.01) springs.add(bones[skinIndex.getComponent(index,slot)].name);
+      }
+    }
     assert(new Vector3().fromBufferAttribute(_outline,index).length()>.99);
     rest.push(point);
     bounds.expandByPoint(point);
   }
+  const required = [...sideLocks,'ahoge','hair_left_1','hair_right_1','hair_left_2','hair_right_2'];
+  if (who==='her') required.push('hair_left_3','hair_right_3','braid_right_1','braid_right_2','braid_right_3');
+  for (const name of required) assert(springs.has(name),name+' has no hair weights');
+  console.log(file,hair,'hair tris,',required.length,'weighted spring joints');
   const attachments = faces ? await fitFace(who,low,bones,triangles) : [];
+  const stature = crown-bounds.min.y;
+  assert(Math.abs(bounds.min.y)<1e-5 && Math.abs(stature-(who==='her'?1.70:1.80))<1e-5);
+  if (faces) {
+    const skin = attachments.find(({mesh})=>mesh.name==='Face').mesh;
+    const position = new Vector3();
+    let chin = Infinity;
+    for (let vertex=0;vertex<skin.geometry.attributes.position.count;vertex++) {
+      skin.getVertexPosition(vertex,position);
+      if (position.z>.07 && Math.abs(position.x)<.02) chin = Math.min(chin,position.y);
+    }
+    const heads = stature/(crown-chin);
+    assert(Math.abs(chin-contract.faceGuide.chin)<.0001 && Math.abs(heads-7.5)<.01);
+    console.log(file,'sole to hair',stature.toFixed(6),'m, chin',chin.toFixed(6),'m,',heads.toFixed(3),'heads');
+  }
   const mixer = new AnimationMixer(scene);
   const movement = {};
   let peakCorrection = 0;

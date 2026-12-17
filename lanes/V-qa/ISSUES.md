@@ -1,3 +1,5 @@
+**[Báo cáo mới: Vòng 3](#vòng-3)** | [Cách chạy và số liệu](result3.md)
+
 # QA vòng 2: Giáng sinh của hai ta
 
 **Chưa nên phát hành.** Có 2 lỗi p1, 6 lỗi p2 và 2 lỗi p3. Trên màn hình cảm ứng, người chơi không có nút quay về ngắm cây. Cả 15 mẫu tier 1 và 2 đều vượt giới hạn khung hình. Xử lý V01 và V02 trước khi tăng thêm chi tiết.
@@ -103,3 +105,74 @@ R2 có `src/social/index.ts:13` và `src/social/channel.ts:17`, nhưng danh sác
 2. Nhà 01 và 04 có `HTTP 200`, lần lượt 888.176 và 1.023.152 byte, mốc `spawn` và đủ sự kiện vào/ra. Cả hai vẫn báo `[gltf] timeout`.
 
 `src/core/gltf.ts:13` dùng `Promise.race`, nhánh hẹn giờ tại `:15` không được hủy khi tải xong. **Nghiệm thu:** ca thành công không báo hết giờ; ca cố tình chặn tải vẫn báo đúng một lần và dùng phương án dự phòng.
+
+## Vòng 3
+
+**Chưa nên phát hành.** Ưu tiên V11 (nút cửa bị che khi chơi cảm ứng) và V02 (chi phí dựng hình). Các đoạn bên trên chỉ mô tả vòng 2. Dưới đây là kết quả mới trên `main@87edcf8`, với Q và X đã ghép. Không lấy bản đối chứng làm bằng chứng đã sửa sản phẩm.
+
+- **D3** = `http://127.0.0.1:5290/?debug=perf`. **P3** = `http://localhost:5191/?debug=perf` qua Vite preview. **R3** = `http://localhost:5191/?r=<phòng>&debug=perf#k=<khóa>` ở hai phiên độc lập, phòng thử cục bộ. Không đưa khóa vào log.
+- [Cách chạy](result3.md) | [Luồng](r3/flows.json) | [Số đo](r3/perf.json) | [Lỗi mạng và console](r3/console.log). Mọi vòng đỏ và dải chú thích nằm trong ảnh QA, không thuộc UI.
+
+### p1 | Chặn phát hành
+
+#### V11 | Mới, còn mở: nút tương tác đôi chặn tâm nút vào nhà
+
+**Q-social + M-village** | D3, 667×375, cảm ứng, tier 1 | [Trước Q7](shots/r3/door-hud.webp) | [Sau khi ghép Q7](shots/r3/q7-doors.webp) | [Dữ liệu kiểm lại](r3/q7.json)
+
+1. Mở quà, chọn Để sau, Dạo làng. Về gốc cây, chạy tuyến 01 của `tests/e2e/doors.mjs:4`. Đứng gần x=6,23 và z=18,27. Khi có bạn đồng hành và các nút tương tác, chạm giữa nút **Vào nhà** phía trên nút nhảy.
+2. Nút cửa có `aria-label` đúng và có kích thước nhưng Playwright đợi 6 giây rồi hết hạn: `.qs` chặn sự kiện trỏ. Kiểm độc lập bằng `document.elementFromPoint` ở `tests/e2e/doors.mjs:105`. Không dùng `force`. Tại **cả 01, 04 và 07**, nút từ (585, 223), rộng và cao 50 px. Tâm (610, 248) chạm Ôm nhau. Dùng E để kiểm tiếp nội thất, không tính là chạm vào nhà thành công.
+3. Thử lại trên `2849f3c`, địa chỉ `http://127.0.0.1:5292/?debug=perf`. Sau khi gộp nút, cả ba tâm vẫn chạm **Cùng nhau, gợi ý: Ôm nhau**. Lúc đứng trong phòng, cùng tọa độ nhận Ra quảng trường 3/3. Đối chiếu `src/social/social.css:105` trên Q7, nút 54×54 đặt cách đáy 112 px ở màn cao tối đa 430 px. Không suy ra từ đó rằng mọi điểm bên rìa cũng bị che.
+
+`src/social/social.css:3` đặt lớp 96, `:92` và `:102` xếp nút cảm ứng vào góc phải dưới. `src/village/doors.css:3` đặt lớp 10, `:33` đặt cửa 50×50 tại cùng vùng. **Nghiệm thu:** ưu tiên cửa theo ngữ cảnh, không che Ôm nhau bằng cách đảo thứ tự lớp. Tâm và vùng chạm thực sự mở/đóng đúng nhà bằng cảm ứng ở cả ba lối, không cần E. Giữ lời mời và đồng ý khi ôm.
+
+#### V02 | Còn mở: vượt cả trần calls và tam giác
+
+**PF-perf + điều phối** | D3, 6 cấu hình | [Số đo cạnh ảnh](shots/r3/budget.webp)
+
+1. Ở Ngắm cây và Dạo làng, sau 2,5 giây lấy JSON từ bảng hiệu năng. Xem `src/core/perf.ts:32` và giới hạn tại `lanes/ROUND2.md:15`.
+2. Trong riêng ma trận 6 kích thước, **12/12** mẫu chơi đều vượt cả hai trần; tính cả 2 mẫu của ca cửa là **14/14**. 667×375: 115 / 602.937 và 134 / 667.672 so với 80 / 450.000. 1920×1080: 126 / 1.038.492 và 145 / 1.129.379 so với 95 / 900.000. Không tính hộp hướng dẫn xoay là cảnh chơi. Đo riêng sau M và Q7 ở 667×375: 111 / 575.529 và 131 / 651.371, vẫn vượt.
+
+**Nghiệm thu:** cả Ngắm cây lẫn Dạo làng đều đạt hai trần theo tier, không đánh đổi bằng mặt tiền phẳng. Đây là số toàn khung, chưa quy cho một nhóm mesh.
+
+### p2 | Mạng và giao diện
+
+#### V05 | Còn mở: cache có nhà nhưng không lên GLB ngoại tuyến
+
+**O-net + điều phối** | P3, 844×390 | [Có mạng và ngoại tuyến](shots/r3/offline.webp)
+
+1. Chờ service worker kiểm soát trang và lưu video, mở quà, ngắt mạng trong context, tải lại, mở quà ở cùng góc máy. Đối chiếu `offline.online` và `offline.offline`.
+2. Tài liệu do worker trả về. 129 mục cache, 30 GLB gồm `houses.glb`, không có `/ws`. Từ 6 instance GLB đủ chi tiết + 2 GLB giản lược xuống **0**, thay bằng 8 instance dự phòng. Bệ cây biến mất. Video vẫn tua được từ 0,263 đến 3,647 giây.
+
+`src/core/gltf.ts:11` yêu cầu HEAD trước khi tải. `public/sw.js:111` chỉ xử lý GET. Log cho thấy HEAD `houses.glb` không có kết nối. **Nghiệm thu:** giữ nhà và bệ khi cache ấm, không can thiệp socket hoặc tua video.
+
+#### V12 | Mới, còn mở: nút ảnh và âm thanh thành đĩa trống
+
+**O-net + R-mobile + U** | P3, 844×390, DPR 2 | [Hàng cuối, các vòng đỏ](shots/r3/offline.webp)
+
+1. Sau V05, mở bộ kỷ niệm bằng bàn phím, đến video 04/06. Quan sát góc trên và hai bên bộ đếm.
+2. Không còn dấu đóng, mũi tên hay loa. Log có **17** đường dẫn `/ui/` trả 503, gồm `signs@2x.webp`. Lỗi này là GET tài nguyên giao diện, khác HEAD của mô hình. Không kết luận nút mất listener.
+
+`src/net/boot.ts:15` chưa có `ui` trong danh sách làm ấm. `src/ui/winter.css:29` và `:184` dùng atlas làm mặt nạ SVG. `public/sw.js:106` trả 503 khi không có bản lưu. **Nghiệm thu:** sau lượt đầu online, tải lại offline lần đầu vẫn thấy và dùng được các nút ở DPR 1 và 2. Cần thử cả khi atlas không tải được.
+
+### p3 | Độ tin cậy của log
+
+#### V10 | Còn mở: báo hết giờ sau khi đã dựng xong nội thất
+
+**Điều phối, core** | D3, 667×375 | [Ảnh phòng với dòng log tương ứng](shots/r3/timeout.webp) | [Console dòng 179, 181, 183](r3/console.log)
+
+1. Vào lần lượt 01, 04 và 07, quay ra, tiếp tục chơi ít nhất 4,8 giây sau khi bắt đầu mỗi lần tải. Khi V11 chặn nút thì dùng E. Đối chiếu `doors.visits[].model`, `events` và console.
+2. Ba GLB đều trả 200, tương ứng **888.176 / 1.023.152 / 881.104 byte** sau 4 / 4 / 5 ms theo Resource Timing. Có mốc `spawn`, nội thất hiện trong ảnh, đủ sáu sự kiện vào/ra. Cả ba URL vẫn có cảnh báo `[gltf] timeout`. Thời gian HTTP không bao gồm giải mã và dựng phòng.
+
+`src/village/rooms.ts:96` gọi `loadGLB(url,4800)`. Trong `src/core/gltf.ts:13`, nhánh hẹn giờ tại `:15` vẫn chạy sau khi thao tác tải thắng `Promise.race`. **Nghiệm thu:** không có cảnh báo trên lượt thành công, vẫn có một cảnh báo và phương án dự phòng khi thực sự bị treo.
+
+### Đối chiếu các lỗi còn lại của vòng 2
+
+| ID, mức cũ và nhóm | Trạng thái | Cách thử và bằng chứng trên 87edcf8 |
+|---|---|---|
+| V01 p1, R + G | **Đã sửa** | D3, 6/6 kích thước. Bấm nút cây để về gốc vẫn đang đi. Chạm mũi tên riêng thì trở về ngắm cây, `walk → story`, mở thư được, không dùng Escape. [Hai nút và kết quả](shots/r3/return.webp), `src/story/index.ts:215`. |
+| V03 p2, Q + O | **Đã sửa** | R3, 844×390 và 915×412. Hai bên mỗi bên 1 chat, 1 mic. Vẫy tay, đồng ý ôm, trả lại điều khiển, gửi hai chiều, nhấn giữ gửi câu nhanh, Enter với bàn phím mô phỏng. Dòng cuối kết thúc ở 87/95 px, form 153/168 px. [Hai phiên](shots/r3/social.webp), `src/main.ts:91` và `src/net/index.ts:47`. Không dùng bản đối chứng để chấm. |
+| V04 p2, O | **Đạt lượt thử, chưa tái hiện** | P3, 844×390, không cache hoặc worker, trễ 400 ms, mỗi chiều 50.000 byte/s. Chạm Vào luôn lúc 43.610 ms, đọc được thư trước khi bỏ giới hạn mạng; đối chiếu từng đoạn sau phục hồi, `matched`, sẵn sàng ở 51.304 ms từ điều hướng. [Ba thời điểm](shots/r3/slow.webp), `src/net/boot.ts:45`. Một lượt không chứng minh đã hết lỗi chập chờn. |
+| V06 p2, M | **Đã sửa ở góc thử** | D3, 667×375 tier 1, ngắm cây. Tâm của 4 instance `/glb` và 2 `/glb-lod` trong khung, từ 36,05 đến 52,18 m; ảnh có ban công, khung gỗ, dây đèn. [Toàn cảnh và cận cảnh](shots/r3/close.webp), `src/village/architecture.ts:115`. Tâm trong khung không đồng nghĩa toàn bộ nhà không bị che. |
+| V07 p2, M | **Đã sửa ở góc thử** | D3, 667×375. Đến thềm 01, kéo từ x=630 tới 48 rồi trở lại. [Hai hướng](shots/r3/door-hud.webp) không còn cành cây che kín màn hình. Góc rất sát chuyển sang nhìn từ mắt nhân vật, `src/village/doorView.ts:71`. V11 là lỗi nút riêng. |
+| V08 p2, M + Z | **Đã sửa** | D3, 667×375. [Ba phòng](shots/r3/rooms.webp): không có tuyết bay trong phòng. Cả 3 lần vào đều có `snowVisible=false`, ra ngoài trở lại `true`. Lớp cảnh ngoài được ẩn tại `src/village/doorView.ts:103`. |
+| V09 p3, M | **Đã sửa phần che mặt** | D3, 667×375. Bước tới lối ra. [Cột cuối](shots/r3/rooms.webp) cho thấy nút Ra quảng trường ở dưới phải, không che mặt, không đè joystick; 3/3 tâm nhận đúng nút, chạm thật 01 và 07, dùng E tại 04. `src/village/doors.css:33`. |

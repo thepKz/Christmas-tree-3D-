@@ -4,7 +4,7 @@ import { bronze, gold, pale, point, radial, Surface, turn, white } from './surfa
 
 export function hanger(tier: Tier) {
   const metal = new Surface();
-  const crimps = tier === 2 ? 8 : 7;
+  const crimps = [3, 4, 6][tier];
   metal.lathe(crimps * 2, [
     [0, -4.8], [1.35, -4.8, pale], [1.58, -5.1], [1.49, -5.4, bronze], [1.82, -6.55, pale],
   ], gold, (position, angle, row) => {
@@ -14,13 +14,13 @@ export function hanger(tier: Tier) {
     position.z *= 1 + 0.087 * flute;
     if (row === 4) position.y -= 0.32 * flute;
   });
-  const sides = tier === 2 ? 4 : 3;
+  const sides = 3;
   metal.wire([point(0, 0, -18), point(0, 0, -1.5)], 0.126, 1, sides, gold);
   metal.wire([point(0, 0, -1.5), point(0, 0.8, -0.6), point(0, 0.65, 0.65),
-    point(0, -0.45, 0.68), point(0, -0.63, -0.29), point(0, -0.1, -0.56)], 0.126, tier === 2 ? 9 : 8, sides, gold);
+    point(0, -0.45, 0.68), point(0, -0.63, -0.29), point(0, -0.1, -0.56)], 0.126, tier === 2 ? 7 : 4, sides, gold);
   metal.wire([point(0, -0.55, 0), point(0, -3.83, 0)], 0.068, 1, 3, pale);
   metal.wire([point(-0.8, -4.9, 0), point(-0.67, -4, 0), point(0, -3.68, 0),
-    point(0.67, -4, 0), point(0.8, -4.9, 0)], 0.12, 6, sides, pale);
+    point(0.67, -4, 0), point(0.8, -4.9, 0)], 0.12, tier === 2 ? 5 : 3, sides, pale);
   return metal.finish();
 }
 
@@ -28,7 +28,7 @@ export type Glass = 'round' | 'drop' | 'onion' | 'fluted';
 
 export function bauble(shape: Glass, tier: Tier) {
   const blown = new Surface();
-  const sides = [16, 18, 22][tier];
+  const sides = [10, 12, 18][tier];
   if (shape === 'drop') {
     blown.lathe(sides, [
       [0, 0], [1.34, -0.1], [1.55, -2], [2.6, -4.45], [4.75, -8], [5.82, -10.6],
@@ -42,8 +42,8 @@ export function bauble(shape: Glass, tier: Tier) {
     ], white);
   } else {
     const fluted = shape === 'fluted';
-    const ribs = [6, 7, 9][tier];
-    const rings = [10, 11, 13][tier];
+    const ribs = [4, 5, 7][tier];
+    const rings = [7, 8, 11][tier];
     blown.grid(fluted ? ribs * 4 : sides, rings, (across, down) => {
       const arc = down * Math.PI, angle = (across - 0.5) * turn;
       const flute = fluted ? Math.cos((angle - 0.82 * down) * ribs) * Math.sin(arc) : 0;

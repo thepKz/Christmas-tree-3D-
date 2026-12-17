@@ -1,18 +1,20 @@
 import { Group } from 'three';
 import type { BusEvents, Ctx, SceneModule } from '../types';
 import { createCamera } from './camera';
+import { characterNames, nameplates } from './names';
 import { playOpening, warmReveal } from './opening';
 import { mountStory, trackRing, writeLetter } from './view';
 import { nearbyPhoto, roomPresence } from './walk';
 import './story.css';
 
 let loadingView: ReturnType<typeof mountStory> | undefined = mountStory();
-const visitKey = 'gift:opened';
 const display = (text: string) => text.replace(/[\u00b7\u2014]/g, ' ');
 
 export async function createStory(ctx: Ctx): Promise<SceneModule> {
   const { config, uniforms, quality } = ctx;
-  const { root, get, sound, muted } = loadingView ?? mountStory();
+  const names = characterNames(config);
+  let projectNames: (() => void) | undefined;
+  const { root, get, sound, muted, visit, welcome, stopLoad } = loadingView ?? mountStory();
   loadingView = undefined;
   const listeners = new AbortController();
   const { signal } = listeners;
@@ -21,7 +23,7 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
   const intro = get('.gs-intro');
   const envelope = get<HTMLButtonElement>('.gs-envelope');
   const start = get<HTMLButtonElement>('.gs-start');
-  const direct = get<HTMLButtonElement>('.gs-direct');
+  const reread = get<HTMLButtonElement>('.gs-reread');
   const advance = get<HTMLButtonElement>('.gs-advance');
   const input = get<HTMLInputElement>('.gs-lock input');
   const error = get('#gs-error');
@@ -44,15 +46,21 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
   let letterStart = 0;
   let inMemory = false;
   let walking = false;
+  let returning = visit.state.opened;
+  let restoreSpot = returning;
   let nextCheck = 0;
   let hud: HTMLElement | null = null;
   let stickPointer: number | undefined;
 
   root.dataset.tier = String(quality.tier);
-  const greeting = `Gửi ${display(config.herName)}`;
+  const greeting = 'Gửi ' + names.her;
+  get('.gs-read span').textContent = 'Thư gửi ' + names.her;
+  letter.setAttribute('aria-label', 'Thư gửi ' + names.her);
+  get('.gs-wish span').textContent = 'Ước cùng ' + names.him;
+  get('.gs-recipient').textContent = names.her;
   get('.gs-name').textContent = greeting;
   get('.gs-dedication').textContent = greeting;
-  envelope.setAttribute('aria-label', `Mở phong bì gửi ${display(config.herName)}`);
+  envelope.setAttribute('aria-label', `Mở phong bì gửi ${names.her}`);
   envelope.style.setProperty('--name-size', `${Math.min(8.5, 96 / greeting.length)}cqw`);
   const initials = display(config.initials);
   root.querySelectorAll<HTMLElement>('.gs-wax span').forEach(label => {
@@ -79,12 +87,21 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
   }
 
   function ready() {
+    stopLoad();
     hud = document.querySelector('.walk-controls');
     const stick = hud?.querySelector('.walk-stick');
     stick?.addEventListener('gotpointercapture', event => { stickPointer = (event as PointerEvent).pointerId; }, { signal });
     stick?.addEventListener('lostpointercapture', () => { stickPointer = undefined; }, { signal });
     walk.hidden = !hud;
-    try { direct.hidden = !hud || localStorage.getItem(visitKey) !== '1'; } catch {}
+    returning = returning && !!hud;
+    if (hud) projectNames = nameplates(ctx, names, hud, signal);
+    welcome(returning);
+    const choices = hud?.querySelector('.walk-switch');
+    choices?.querySelector<HTMLButtonElement>('[data-role="' + visit.state.character + '"]')?.click();
+    choices?.addEventListener('click', event => {
+      const role = (event.target as Element).closest('button')?.dataset.role;
+      if (role === 'her' || role === 'him') visit.save({ character: role });
+    }, { signal });
     roomPresence(ctx, get('.gs-room'), signal);
     intro.setAttribute('aria-busy', 'false');
     envelope.disabled = start.disabled = false;
@@ -92,6 +109,9 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
   if (document.documentElement.dataset.ready === '1') ready();
   else window.addEventListener('scene-ready', ready, { once: true, signal });
   enter('intro');
+  const remember = () => visit.remember(ctx.player);
+  window.addEventListener('pagehide', remember, { signal });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) remember(); }, { signal });
 
   function sfx(name: 'seal' | 'paper' | 'page' | 'sparkle' | 'tick') {
     ctx.emit('sound:sfx', { name });
@@ -141,9 +161,9 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
     input.value = '';
     input.blur();
     if (muted()) ctx.emit('sound:mute', { muted: true });
-    const straight = event.submitter === direct && !direct.hidden;
+    const letterOnly = returning && event.submitter === reread;
     const release = uniforms.uTime.value;
-    performance.mark(straight ? 'story:direct' : 'story:seal');
+    performance.mark(returning ? letterOnly ? 'story:reread' : 'story:direct' : 'story:seal');
     root.setAttribute('data-opening', '');
     enter('reveal');
     opening = playOpening(release, {
@@ -160,13 +180,17 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
         performance.mark('story:dock');
         enter('explore');
         if (instant) settleDock(true);
-        try { localStorage.setItem(visitKey, '1'); } catch {}
-        if (straight) setWalk(true);
+        visit.save({ opened: true });
+        if (returning) {
+          document.querySelector<HTMLButtonElement>('.gs-mobile[open] [data-step="fullscreen"]:not([hidden]) [data-act="skip"]')?.click();
+          if (letterOnly) { read.click(); return; }
+          setWalk(true);
+        }
         if (!walking) (walk.hidden ? read : walk).focus({ preventScroll: true });
       },
     });
-    if (!straight) sfx('seal');
-    if (straight || reduced.matches) opening.finish();
+    if (!returning) sfx('seal');
+    if (returning || reduced.matches) opening.finish();
     else {
       advance.hidden = false;
       advance.focus({ preventScroll: true });
@@ -198,8 +222,13 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
     if (active === walking || (active && (!hud?.isConnected || explore.inert))) return;
     camera.pause();
     held.clear();
+    if (!active) remember();
     ctx.emit('mode:change', { mode: active ? 'walk' : 'story' });
     walking = !!ctx.player?.active;
+    if (walking && restoreSpot) {
+      visit.restore(ctx);
+      restoreSpot = false;
+    }
     root.toggleAttribute('data-walk', walking);
     hint.hidden = true;
     walk.hidden = walking || !hud?.isConnected || active;
@@ -312,7 +341,7 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
     if (letter.inert || wish.hidden) return;
     setWalk(false);
     enter('finale');
-    ctx.emit('finale:heart', { name: config.herName });
+    ctx.emit('finale:heart', { name: names.her });
     camera.finale();
     sfx('sparkle');
     get('.gs-finale h2').focus({ preventScroll: true });
@@ -321,7 +350,8 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
     camera.pause();
     uniforms.uReveal.value = 0;
     root.removeAttribute('data-cut');
-    direct.hidden = !hud?.isConnected;
+    returning = false;
+    welcome(false);
     hint.hidden = !config.memories.length;
     enter('intro');
     start.focus({ preventScroll: true });
@@ -339,7 +369,8 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
         else opening.update(uniforms.uTime.value);
       }
       if (!walking) camera.update(dt);
-      else if (!explore.inert && uniforms.uTime.value >= nextCheck) {
+      else if (!explore.inert && projectNames && !hud?.hidden) queueMicrotask(projectNames);
+      if (walking && !explore.inert && uniforms.uTime.value >= nextCheck) {
         nextCheck = uniforms.uTime.value + .1;
         const available = !!nearby.nearest();
         if (photo.hidden === available) photo.hidden = !available;
@@ -347,6 +378,8 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
       if (type) showText(reduced.matches ? Infinity : uniforms.uTime.value - letterStart);
     },
     dispose() {
+      stopLoad();
+      remember();
       if (walking) ctx.emit('mode:change', { mode: 'story' });
       listeners.abort();
       opening?.cancel();

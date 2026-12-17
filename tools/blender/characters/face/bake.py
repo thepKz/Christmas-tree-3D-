@@ -63,6 +63,51 @@ def thresholds(design, row, col):
     return np.clip((progress*(1-back)+.05*back)*255+.5, 1, 254)
 
 
+def neck(paint, data, design, skin, pigment):
+    """Neck island below the ears. V follows distance down from the rig pivot in mm."""
+    row, col = np.indices((229, 368))
+    drop = 80+(row+744.5-784)/2
+    across = (col+656.5-832)/3.45
+    edge = abs(across)
+    contour = (122 if design.her else 131)-.79*np.hypot(across-2, 4)
+    cool = np.array([188., 165, 172])
+    shade = np.array([202., 156, 151]) if design.her else cool
+    shadow = smooth(contour+5, contour-4, drop)
+    core = smooth(115, 94, drop)
+    turn = smooth(24, 46, edge)
+    tendon = np.exp(-((edge-34+.29*(drop-117))/2.3)**2)*smooth(144, 116, drop)
+    tone = .10+.84*shadow+.28*turn+.27*core+.24*tendon
+    tone += pigment[744:973, 656:]*.08
+    paint[744:973, 656:] = skin+(shade-skin)*tone[..., None]
+    data[744:973, 656:, 1] = 255-62*tone
+
+
+def glaze(design, height, across, paint, skin, wash):
+    """Keep the painted cast shadow on the hair side, even when R is sampled in reverse."""
+    source = np.asarray(Image.open(RAW/'veil.png').convert('RGB').resize((1024, 1024)), dtype=float)
+    pigment = np.clip((source[..., 1].mean()-source[..., 1])/60, -.9, .9)
+    distance = abs(across)
+    if design.her:
+        locks = [(-88, -18), (-68, -4), (-46, -1), (-41, -4), (-31, 1), (-22, -2),
+                 (-11, 2), (1, 2), (12, 7), (23, 22), (37, 55), (59, 30), (75, 4), (88, -15)]
+    else:
+        locks = [(-90, 18), (-78, -7), (-60, 22), (-53, 11), (-43, 42), (-25, 12),
+                 (-15, 1), (-12, 22), (3, -4), (14, -10), (18, 23), (32, 7),
+                 (36, 44), (60, 39), (80, -4), (87, 18)]
+    fringe = np.interp(across, *zip(*locks))
+    penumbra = height-fringe+pigment*2
+    bangs = .72*smooth(-11, 7, penumbra)+.28*smooth(-3, 1, penumbra)
+    jawline = -100+.70*(np.hypot(distance, 8)-8)+.008*np.maximum(distance-38, 0)**2
+    jaw = smooth(16, -3, height-jawline)
+    side = smooth(60, 91, distance)
+    cavity = wash(design.center, design.eye+8, 25, 10)
+    occlusion = np.clip(.42*bangs+.29*jaw+.17*side+.16*cavity, 0, .92)
+    tone = np.array([201., 151, 148] if design.her else [181., 139, 136])
+    paint += (tone-skin)*occlusion[..., None]
+    paint += pigment[..., None]*(.08+occlusion[..., None])*[7, 13, 11]
+    return occlusion, pigment
+
+
 def bake(who):
     design = Design(who)
     row, col = np.indices((1024, 1024))
@@ -83,34 +128,43 @@ def bake(who):
         mark = np.hypot(across-54, height-cheek+.6)
         paint += ([54, 36, 38]-paint)*smooth(1.45, .67, mark)[..., None]
         lip = height-design.mouth
-        arch = np.maximum(0, 1-(distance/17)**2)
-        bow = arch*(3.35+1.15*np.exp(-((distance-6)/4)**2))
-        petal = smooth(-.5, 1.1, lip)*smooth(bow+1, bow-1.3, lip)*arch
-        paint -= petal[..., None]*[11, 39, 32]
-        paint -= (smooth(-7.2*arch, -3.2*arch+.1, lip)*smooth(2, 0, lip)*arch)[..., None]*[5, 31, 25]
-        paint -= wash(1, design.mouth-7, 9.2, 1.2)[..., None]*[16, 25, 21]
+        arch = np.maximum(0, 1-(distance/18.2)**2)
+        bow = arch*(4.55+1.85*np.exp(-((distance-6)/4.5)**2))
+        petal = smooth(-.7, 1, lip)*smooth(bow+1.35, bow-1.7, lip)*arch
+        paint -= petal[..., None]*[10, 48, 39]
+        lower = smooth(-10*arch-1, -6.6*arch, lip)*smooth(2, 0, lip)*arch
+        paint -= lower[..., None]*[3, 38, 31]
+        paint -= wash(1, design.mouth-9.3, 9.4, 1.4)[..., None]*[18, 32, 26]
+        shine = np.exp(-((across+2)/6)**2-((lip+4)/1.35)**2)
+        paint += shine[..., None]*[4, 25, 24]
+        paint -= wash(49, cheek-.9, 25, 8.2)[..., None]*[2, 12, 10]
+        paint -= wash(0, design.nose, 8.5, 6.8)[..., None]*[3, 16, 12]
     ridge = height-design.nose-1.45
     edge = across+.085*ridge
-    nose = smooth(-1.7, .9, edge)*smooth(9, 3, edge+.66*abs(ridge))
-    paint -= nose[..., None]*([18, 32, 27] if design.her else [25, 33, 30])
+    if design.her:
+        nose = smooth(-1.6, .65, edge)*smooth(10.2, 4, edge+.63*abs(ridge))
+        paint -= nose[..., None]*[18, 32, 27]
+    else:
+        plane = abs(ridge-7)+1.5*abs(edge-1)
+        nose = smooth(2.1, .7, edge)*smooth(9.5, 6.2, plane)
+        paint -= nose[..., None]*[44, 59, 52]
     paint -= wash(1, design.nose-3, 5.8, 2.6)[..., None]*[7, 13, 11]
     paint += wash(0, design.nose+1, 1.9, 1.4)[..., None]*[5, 8, 8]
     paint -= wash(design.center, design.eye+8, 24, 7)[..., None]*[9, 19, 17]
     paint -= wash(design.center, design.eye-8, 19, 3.3)[..., None]*[6, 17, 15]
-    fringe = 60-20*wash(8, 39, 14, 47)-14*wash(62, 42, 22, 51)
-    occlusion = (.11*wash(43, design.eye+11, 33, 11)+.16*smooth(60, 93, distance)
-                 +.27*smooth(fringe-8, fringe+13, height)+.23*smooth(-71, -103, height))
+    occlusion, pigment = glaze(design, height, across, paint, skin, wash)
     warm = np.array([232., 201, 192])
     shade = np.array([201., 162, 160])
-    shadow = warm if design.her else np.array([214., 193, 192])
-    paint += (shadow-skin)*np.minimum(1., 2.1*occlusion[..., None])
-    data = np.stack([thresholds(design, row, col), 255*(1-occlusion), np.full_like(row, 32)], -1)
-    paint[648:, 656:] = skin+(shadow-skin)*smooth(675, 870, row[648:, 656:])[..., None]
-    paint[648:, 656:] += ((shade if design.her else [174, 155, 158])-shadow)*smooth(870, 912, row[648:, 656:])[..., None]
+    field = thresholds(design, row, col)
+    field = np.maximum(1, field-12*(occlusion+occlusion[:, ::-1]))
+    data = np.stack([field, 255*(1-occlusion), np.full_like(row, 32)], -1)
+    paint[648:, 656:] = skin+(warm-skin)*smooth(663, 752, row[648:, 656:])[..., None]
     data[648:, 656:] = [65, 186, 32]
+    neck(paint, data, design, skin, pigment)
     paint[670:, :416] = insert(design)
     data[656:, :416] = [240, 255, 96]
-    tiles = ['160f17' if design.her else '211b26', '38232a' if design.her else '292332', 'ac7773', 'deaaa3',
+    tiles = ['160f17' if design.her else '211b26', '38232a' if design.her else '292332',
+             'ac7773' if design.her else '785958', 'deaaa3',
              'fffcf7' if design.her else 'd5d3dd', 'adb3bd', '845057' if design.her else '502f33',
              'd97881', 'fff6ec', 'ffefe9', 'fb897f', 'dc8d89', '936563', 'ab4657', 'faf0da', 'bd817d']
     for index, code in enumerate(tiles):
