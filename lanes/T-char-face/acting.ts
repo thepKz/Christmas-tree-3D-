@@ -93,6 +93,9 @@ function fringeLayer(face: SkinnedMesh, eyes: SkinnedMesh, role: Role, ctx: Ctx)
     attribute float _fringe_ink;
     void main() {
       eyePass();
+      if (uv.x < .406 && uv.y > .63) {
+        texCoord.x += (.199 - uv.x) * .14 * play * catchlight;
+      }
       if (_fringe_ink > .5) {
         float facing = eyeView.z + .46 * sign(position.x) * eyeView.x;
         float show = smoothstep(.44,.81,facing) * smoothstep(.3,.68,eyeView.z);
@@ -131,13 +134,25 @@ function performer(ctx: Ctx, role: Role, actor: Actor, partner: Actor) {
   let rig: ReturnType<typeof bind>, bound: Object3D | undefined;
   let shot: Shot | undefined, start = 0, weight = 0, yaw = 0, pitch = 0, nod = 0;
   let sound: Vowel | undefined, until = 0, speech = 0;
+  let blinkAt = 0, blinkLength = 0, nextBlink = 0;
+  let nextLook = 0, glanceX = 0, glanceY = 0, shiftX = 0, shiftY = 0, near = 0, warmth = 0;
+
+  function blinkAtTime(now: number) {
+    if (now >= nextBlink) {
+      blinkAt = nextBlink || now;
+      blinkLength = nextBlink ? .13+.045*Math.random() : 0;
+      nextBlink = (now-blinkAt > .18 ? now : blinkAt)+2+4*Math.random();
+    }
+    if (!blinkLength) return 0;
+    return pulse((now-blinkAt)/blinkLength,0,.38,.56,1);
+  }
 
   function say(key: Vowel) {
     sound = key;
     until = ctx.uniforms.uTime.value + .064;
   }
   function reset() {
-    if (rig && (weight || speech || sound)) {
+    if (rig) {
       if (actor.bones.head === rig.head) actor.relight(0);
       for (const key of vowels) if (key !== 'A') write(rig.face,key,0);
       write(rig.face,'surprised',0);
@@ -147,17 +162,30 @@ function performer(ctx: Ctx, role: Role, actor: Actor, partner: Actor) {
     for (const key of vowels) lips[key] = 0;
     shot = sound = undefined;
     weight = yaw = pitch = speech = until = nod = 0;
+    nextBlink = blinkLength = nextLook = shiftX = shiftY = near = warmth = 0;
   }
-  function update(next: Shot | undefined, dt: number, host: Vector3) {
+  function update(next: Shot | undefined, dt: number, host: Vector3, idle: boolean, proximity: number, contact: boolean) {
     if (bound !== actor.bones.head) {
       bound = actor.bones.head;
       rig = bind(actor,role,ctx);
     }
-    if (!next && !weight && !sound && !speech) return;
-    if (!actor.body.visible) return reset();
-    if (!rig) return reset();
+    if (!rig || !actor.body.visible) {
+      if (nextBlink || speech || sound) reset();
+      return;
+    }
     const { head, left, right, center, face, eyes, uniforms } = rig;
     const now = ctx.uniforms.uTime.value;
+    const base = uniforms.expression.value;
+    const spontaneous = blinkAtTime(now);
+    near = damp(near,proximity,her ? 6 : 5,dt);
+    if (near < .001) near = 0;
+    warmth = damp(warmth,Number(contact),contact ? 2.1 : 10,dt);
+    if (warmth < .001) warmth = 0;
+    if (now >= nextLook) {
+      nextLook = now+.58+1.23*Math.random();
+      glanceX = (Math.random()-.5)*.084;
+      glanceY = (Math.random()-.5)*.035;
+    }
     if (shot !== next) {
       shot = next;
       if (shot) start = now;
@@ -174,8 +202,9 @@ function performer(ctx: Ctx, role: Role, actor: Actor, partner: Actor) {
     if (weight < .001 && !shot) weight = 0;
 
     nod = damp(nod,shot === 'portrait' ? 1 : 0,14,dt);
-    if (shot) {
-      if (shot === 'portrait') aim.copy(ctx.camera.position);
+    const lens = !shot && idle && !contact && !proximity;
+    if (shot || proximity || lens) {
+      if (shot === 'portrait' || lens) aim.copy(ctx.camera.position);
       else if (shot === 'santa') aim.copy(host).y += 1.51;
       else {
         aim.setFromMatrixPosition(partner.bones.head.matrixWorld);
@@ -185,16 +214,16 @@ function performer(ctx: Ctx, role: Role, actor: Actor, partner: Actor) {
       const toward = Math.atan2(aim.x,Math.max(.03,aim.z));
       const elevation = Math.atan2(aim.y,Math.hypot(aim.z,aim.x));
       const forward = smoothstep(aim.z,-.23,.05);
-      const focus = pose.attention*forward;
-      yaw = damp(yaw,focus*clamp(toward,-.135,.135) + nod*.014*Math.sin(age*3.8),18,dt);
-      pitch = damp(pitch,-focus*clamp(elevation,-.058,.058) + nod*.006*Math.sin(age*2.6),16,dt);
+      const focus = (shot ? pose.attention : .75)*forward;
+      yaw = damp(yaw,focus*clamp(toward,-.135,.135),21,dt);
+      pitch = damp(pitch,-focus*clamp(elevation,-.058,.058),19,dt);
     }
     if (nod > .001 && (!shot || shot === 'portrait')) {
       head.rotation.y += nod*(yaw*.37 + .013*Math.sin(age*1.71));
       head.rotation.x += nod*(pitch*.49 - .008*Math.sin(age*2.17));
       head.rotation.z += nod*.009*Math.sin(age*1.23);
       head.updateWorldMatrix(true,true);
-      actor.relight(nod*(her ? .045 : .38));
+      actor.relight(nod*(her ? .28 : .5));
     }
 
     if (now >= until) sound = undefined;
@@ -204,18 +233,16 @@ function performer(ctx: Ctx, role: Role, actor: Actor, partner: Actor) {
       if (lips[key] < .002) lips[key] = 0;
       speech += lips[key];
     }
-    const base = uniforms.expression.value;
-    const cycle = (age + (her ? 0 : 1.82)) % (her ? 9.7 : 10.4);
-    const slow = pulse(cycle,1.38,1.54,1.62,1.84) + pulse(cycle,6.6,6.74,6.8,7.02);
-    const blink = Math.max(lerp(base.z,pose.lids,weight),slow*weight);
-    const smile = lerp(.19+.39*base.w,pose.smile,weight);
-    const shy = lerp(.28*base.w*(1-base.z),pose.shy,weight);
+    const blink = Math.max(spontaneous,pose.lids*weight,contact ? base.z : 0);
+    const smile = Math.min(.8,lerp(.19+.39*base.w,pose.smile,weight)+.17*smoothstep(near,.48,1));
+    const shy = Math.min(1-smile,lerp(.28*base.w*(1-blink),pose.shy,weight)+.25*warmth);
     const surprise = pose.surprised*weight;
     const mouth = 1-smoothstep(speech,0,.46)*.84;
     write(face,'smile',smile*mouth);
     write(face,'shy',shy*mouth);
     write(face,'surprised',surprise*mouth);
-    for (const key of vowels) write(face,key,lips[key]+(key === 'A' ? .48*base.w*(1-weight)*mouth : 0));
+    const openJaw = idle || contact ? 0 : .48*base.w*(1-weight)*mouth;
+    for (const key of vowels) write(face,key,lips[key]+(key === 'A' ? openJaw : 0));
     write(eyes,'smile',smile*(1-blink));
     write(eyes,'shy',shy*(1-blink));
     write(eyes,'surprised',surprise*(1-blink));
@@ -223,11 +250,15 @@ function performer(ctx: Ctx, role: Role, actor: Actor, partner: Actor) {
       write(part,'blinkLeft',blink);
       write(part,'blinkRight',blink);
     }
-    if (uniforms.blush) uniforms.blush.value = pose.blush*weight;
+    if (uniforms.blush) uniforms.blush.value = Math.max(pose.blush*weight,warmth*(her ? 1 : .69));
     uniforms.catchlight.value = 1-blink;
-    const open = 1-blink*weight;
-    left.rotation.set(clamp(lerp(-base.y*.38,pitch,weight),-.066,.066)*open,
-      clamp(lerp(base.x*.47,yaw,weight),-.139,.139)*open,0);
+    const attention = Math.max(weight,smoothstep(near,0,.5),lens ? .36 : 0);
+    const shift = !shot || shot === 'portrait' ? attention : 0;
+    shiftX = damp(shiftX,glanceX*shift,28,dt);
+    shiftY = damp(shiftY,glanceY*shift,28,dt);
+    const vertical = lerp(-base.y*.38,pitch,attention)+shiftY;
+    const lateral = lerp(base.x*.47,yaw,attention)+shiftX;
+    left.rotation.set(clamp(vertical,-.066,.066)*(1-blink),clamp(lateral,-.139,.139)*(1-blink),0);
     right.rotation.copy(left.rotation);
     left.updateWorldMatrix(false,false);
     right.updateWorldMatrix(false,false);
@@ -237,6 +268,16 @@ function performer(ctx: Ctx, role: Role, actor: Actor, partner: Actor) {
 
 export function faceActing(ctx: Ctx, actors: Record<Role,Actor>, signal: AbortSignal) {
   const cast = { her:performer(ctx,'her',actors.her,actors.him), him:performer(ctx,'him',actors.him,actors.her) };
+  let embraceUntil = 0;
+  let paired = false;
+  ctx.bus.addEventListener('vfx:cue',event => {
+    if ((event as CustomEvent).detail?.kind === 'hug') embraceUntil = ctx.uniforms.uTime.value+5;
+  },{signal});
+  ctx.bus.addEventListener('social:pair',event => {
+    const pair = (event as CustomEvent).detail;
+    paired = Boolean(pair?.active && (pair.kind === 'hug' || pair.kind === 'kiss' || pair.kiss));
+    embraceUntil = 0;
+  },{signal});
   ctx.bus.addEventListener('social:ink',event => {
     const {role,glyphs} = (event as CustomEvent<{role:Role; glyphs:string[]}>).detail;
     if (role !== 'her' && role !== 'him') return;
@@ -245,13 +286,17 @@ export function faceActing(ctx: Ctx, actors: Record<Role,Actor>, signal: AbortSi
       if (sound) cast[role].say(sound);
     }
   },{signal});
-  function reset() { cast.her.reset(); cast.him.reset(); }
+  function reset() { paired = false; embraceUntil = 0; cast.her.reset(); cast.him.reset(); }
   signal.addEventListener('abort',reset,{once:true});
   return { reset, update(dt: number, shot: Shot | undefined, role: Role, radius: number, host: Vector3) {
     const idle = (ctx.player as {anim?: string} | null)?.anim === 'idle';
-    const next = shot ?? (radius < 1.52 && idle ? 'portrait' : undefined);
+    const contact = paired || ctx.uniforms.uTime.value < embraceUntil;
+    const next = shot ?? (!contact && radius < 1.52 && idle ? 'portrait' : undefined);
     const solo = next === 'santa' || next === 'portrait';
-    cast.her.update(solo && role !== 'her' ? undefined : next,dt,host);
-    cast.him.update(solo && role !== 'him' ? undefined : next,dt,host);
+    const { her, him } = actors;
+    const near = idle && !next && !contact && her.body.visible && him.body.visible
+      ? 1-smoothstep(her.body.position.distanceToSquared(him.body.position),1.44,4.84) : 0;
+    cast.her.update(solo && role !== 'her' ? undefined : next,dt,host,idle,near,contact);
+    cast.him.update(solo && role !== 'him' ? undefined : next,dt,host,idle,near,contact);
   } };
 }

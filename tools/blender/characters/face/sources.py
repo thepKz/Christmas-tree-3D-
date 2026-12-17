@@ -11,6 +11,10 @@ IRIS = ('Original, delicate semi-realistic anime illustration, iris albedo textu
         'Round black pupil exactly centered, 34 percent of iris diameter. Matte, no catchlight, no text, '
         'no face, no lashes or eyelid, no eyeball, no objects or border. Only the flat iris design. ')
 PAINTINGS = {
+    'mica': IRIS + 'Hand-painted winter graphite, silver mica. Widely spaced long tapered dark charcoal '
+                   'spokes, breaking into small groups of pearly light silver filaments. A distinct scalloped '
+                   'mid-grey ring around the pupil. Delicate lower arc of pale grey fibres and lacunae, '
+                   'like reflected snow. Strong value contrast, desaturated, soft black outer border.',
     'pearl': IRIS + 'Smoked silver and charcoal. A single delicate ring of extremely fine tapered radial '
                     'fibres like pearlescent threads, interrupted by dark lacunae and faint cloudy arcs. '
                     'Luminous lower silver fibres, dark grey upper half, monochrome, no specular spots.',
