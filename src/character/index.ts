@@ -61,8 +61,12 @@ function actor(ctx: Ctx, name: Character, fabricsShared: ReturnType<typeof fabri
     signal.removeEventListener('abort',cancel);
   });
   return { body, get bones() { return current.bones; }, get eyeLine() { return eyeLine; },
-    relight() { if (current.baked) current.update(0); },
+    relight(weight: number) {
+      if (current.parting) current.parting.value = weight;
+      if (current.baked) current.update(0);
+    },
     update(dt: number, gait: Gait, target: THREE.Vector3, audible: boolean) {
+      if (current.parting) current.parting.value = 0;
       const position = body.position;
       const altitude = position.y - ctx.world.floorAt(position.x,position.z,position.y-.34,.1);
       shadow.position.y = .014 - altitude;
