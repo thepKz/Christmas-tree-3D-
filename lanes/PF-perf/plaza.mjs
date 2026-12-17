@@ -62,7 +62,7 @@ export function phonePlaza() {
         const boot = `<script>
           const timing = performance.getEntriesByType('navigation')[0];
           if (matchMedia('(pointer:coarse)').matches && !['1','2'].includes(new URLSearchParams(location.search).get('tier')) &&
-              (timing?.responseStart - timing?.requestStart > 350 ||
+              (timing?.responseStart - timing?.requestStart >= 140 ||
               ['slow-2g','2g','3g'].includes(navigator.connection?.effectiveType))) {
             const link = document.createElement('link');
             link.rel = 'preload'; link.as = 'fetch'; link.crossOrigin = 'anonymous';
@@ -72,7 +72,8 @@ export function phonePlaza() {
             addEventListener('scene-ready', () => { delete document.documentElement.dataset.arriving; }, {once:true});
           }
         </script>`;
-        return html.replace('<script type="module"', `<script type="module" crossorigin src="./${entry.fileName}"></script>\n  <script type="module"`)
+        return html.replace('<script type="module"', `<script type="module" fetchpriority="high" crossorigin src="./${entry.fileName}"></script>\n  <script type="module" fetchpriority="low"`)
+          .replaceAll('<link rel="modulepreload"', '<link rel="modulepreload" fetchpriority="low"')
           .replace('</head>', boot + '</head>');
       },
     },

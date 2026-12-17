@@ -6,22 +6,20 @@ import { preparePhone } from './arrival';
 import { guide } from './guide';
 import { characterNames, nameplates } from './names';
 import { playOpening, warmReveal } from './opening';
-import { mountStory, trackRing, writeLetter } from './view';
+import { takeInvitation } from '../net/invitation.ts';
+import { display, trackRing, writeLetter } from './view';
 import { nearbyPhoto, roomPresence } from './walk';
 import './lettering.css';
 import './story.css';
 import './arrival.css';
 
 void document.fonts?.load('400 24px "Great Vibes"', 'Gửi').catch(() => {});
-let loadingView: ReturnType<typeof mountStory> | undefined = mountStory();
-const display = (text: string) => text.replace(/[\u00b7\u2014]/g, ' ');
 
 export async function createStory(ctx: Ctx): Promise<SceneModule> {
   const { config, uniforms, quality } = ctx;
   const names = characterNames(config);
   let projectNames: (() => void) | undefined;
-  const { root, get, sound, muted, visit, welcome, stopLoad } = loadingView ?? mountStory();
-  loadingView = undefined;
+  const { root, get, sound, muted, visit, welcome, connect, stopLoad } = takeInvitation();
   const listeners = new AbortController();
   const { signal } = listeners;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -29,10 +27,7 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
   const intro = get('.gs-intro');
   const envelope = get<HTMLButtonElement>('.gs-envelope');
   const start = get<HTMLButtonElement>('.gs-start');
-  const reread = get<HTMLButtonElement>('.gs-reread');
   const advance = get<HTMLButtonElement>('.gs-advance');
-  const input = get<HTMLInputElement>('.gs-lock input');
-  const error = get('#gs-error');
   const explore = get('.gs-explore');
   const walk = get<HTMLButtonElement>('.gs-walk');
   const back = get<HTMLButtonElement>('.gs-back');
@@ -66,27 +61,8 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
 
   root.dataset.tier = String(quality.tier);
   if (quality.isMobile) preparePhone(root, quality.tier, signal);
-  const greeting = 'Gửi ' + names.her;
-  get('.gs-read span').textContent = 'Thư gửi ' + names.her;
-  letter.setAttribute('aria-label', 'Thư gửi ' + names.her);
-  get('.gs-wish span').textContent = 'Ước cùng ' + names.him;
-  get('.gs-recipient').textContent = names.her;
-  get('.gs-name').textContent = greeting;
-  get('.gs-dedication').textContent = greeting;
-  envelope.setAttribute('aria-label', `Mở phong bì gửi ${names.her}`);
-  envelope.style.setProperty('--name-size', `${Math.min(8.5, 96 / greeting.length)}cqw`);
-  const initials = display(config.initials);
-  root.querySelectorAll<HTMLElement>('.gs-wax span').forEach(label => {
-    label.textContent = initials;
-    label.style.fontSize = `${Math.min(4.8, 25 / Math.max(1, initials.length))}cqw`;
-  });
-  get('.gs-signature span').textContent = display(config.fromName);
   get('.gs-finale h2').textContent = display(config.finale);
   hint.hidden = !config.memories.length;
-  if (config.passcode) {
-    get('.gs-lock').hidden = false;
-    input.inputMode = /^\d+$/.test(config.passcode) ? 'numeric' : 'text';
-  }
   const ring = get('.gs-ring');
   if (matchMedia('(pointer: fine) and (hover: hover)').matches) trackRing(ring, signal);
 
@@ -100,7 +76,6 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
   }
 
   function ready() {
-    stopLoad();
     hud = document.querySelector('.walk-controls');
     if (hud) map.ready();
     const stick = hud?.querySelector('.walk-stick');
@@ -140,12 +115,12 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
       get('.gs-alone').hidden = false;
       get('.gs-label').textContent = 'Chơi một mình';
     });
-    intro.setAttribute('aria-busy', 'false');
-    envelope.disabled = start.disabled = false;
+    connect(config, reveal);
   }
+  if (!root.hasAttribute('data-lighting')) enter('intro');
+  else ctx.emit('story:phase', { phase: 'intro' });
   if (document.documentElement.dataset.ready === '1') ready();
   else window.addEventListener('scene-ready', ready, { once: true, signal });
-  enter('intro');
   const remember = () => { if (!alone) visit.remember(ctx.player); };
   window.addEventListener('pagehide', remember, { signal });
   document.addEventListener('visibilitychange', () => { if (document.hidden) remember(); }, { signal });
@@ -159,10 +134,6 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
   });
   root.querySelectorAll('.gs-action, .gs-secondary, .gs-close, .gs-back').forEach(button => {
     button.addEventListener('click', () => sfx('tick'));
-  });
-  input.addEventListener('input', () => {
-    error.textContent = '';
-    input.removeAttribute('aria-invalid');
   });
   envelope.addEventListener('animationstart', event => {
     if (!opening || event.pseudoElement) return;
@@ -185,24 +156,13 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
   root.addEventListener('click', event => {
     if (event.target === root || event.target === advance) opening?.finish();
   });
-  get<HTMLFormElement>('form').addEventListener('submit', event => {
-    event.preventDefault();
-    if (start.disabled || intro.inert) return;
-    if (config.passcode && input.value !== config.passcode) {
-      error.textContent = input.value ? 'Chưa đúng rồi, thử lại nhé.' : 'Nhập mật mã để mở quà nhé.';
-      input.setAttribute('aria-invalid', 'true');
-      input.focus();
-      input.select();
-      return;
-    }
-    input.value = '';
-    input.blur();
+  function reveal(reread: boolean, early: boolean) {
     if (muted()) ctx.emit('sound:mute', { muted: true });
-    const letterOnly = returning && event.submitter === reread;
+    const letterOnly = returning && reread;
     const direct = returning || (alone && envelope.hidden);
     const release = uniforms.uTime.value;
-    performance.mark(direct ? letterOnly ? 'story:reread' : 'story:direct' : 'story:seal');
-    root.setAttribute('data-opening', '');
+    if (direct || !early) performance.mark(direct ? letterOnly ? 'story:reread' : 'story:direct' : 'story:seal');
+    if (!early) root.setAttribute('data-opening', '');
     enter('reveal');
     opening = playOpening(release, {
       launch() {
@@ -226,14 +186,14 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
         }
         if (!walking) (walk.hidden ? read : walk).focus({ preventScroll: true });
       },
-    });
-    if (!direct) sfx('seal');
+    }, early);
+    if (!direct && !early) sfx('seal');
     if (direct || reduced.matches) opening.finish();
     else {
       advance.hidden = false;
       advance.focus({ preventScroll: true });
     }
-  });
+  }
 
   function on<EventName extends keyof BusEvents>(name: EventName, handler: (detail: BusEvents[EventName]) => void) {
     ctx.bus.addEventListener(name, event => handler((event as CustomEvent<BusEvents[EventName]>).detail), { signal });
@@ -353,7 +313,7 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
     if (!walking) setWalk(true);
   });
   window.addEventListener('keydown', event => {
-    if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || inMemory) return;
+    if (root.hasAttribute('data-lighting') || event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || inMemory) return;
     const target = event.target instanceof Element ? event.target : null;
     if (target?.closest('input, textarea, select, [contenteditable], dialog, [role="textbox"]')) return;
     if (opening && !event.repeat && (event.key === 'Escape' || event.code === 'KeyE')) {

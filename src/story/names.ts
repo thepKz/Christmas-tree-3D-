@@ -1,16 +1,11 @@
 import { Box3, MathUtils, Vector2, Vector3, type Object3D } from 'three';
 import { boomLimit } from '../character/physics';
-import type { Ctx, GiftConfig } from '../types';
+import type { Ctx } from '../types';
+export { characterNames } from './arrival.ts';
 
 const roles = ['her', 'him'] as const;
 type Names = Record<typeof roles[number], string>;
 
-export function characterNames(config: Pick<GiftConfig, 'herName'> & { hisName?: string }): Names {
-  function clean(value?: string) {
-    return typeof value === 'string' ? value.normalize('NFC').replace(/[\s\u00b7\u2014]+/gu, ' ').trim() : '';
-  }
-  return { her: clean(config.herName) || 'Công Túa', him: clean(config.hisName) || 'Anh' };
-}
 
 function labelDialogs(names: Names, hud: HTMLElement, signal: AbortSignal) {
   const selected = () => hud.querySelector('[data-role="him"][aria-pressed="true"]') ? 'him' : 'her';

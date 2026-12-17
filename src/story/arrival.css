@@ -1,3 +1,31 @@
+:root:has(#plaza-pack) .gs-start { --winter-holly: url('/ui/holly.webp'); }
+:root[data-arriving] .gs-flap::after { display: none; }
+:root[data-arriving] .gs-sheet .gs-crest svg { visibility: visible; }
+[data-lighting] .gs-invite { visibility: hidden; }
+[data-phase=reveal]:not([data-opening]) .gs-intro .gs-envelope > * { animation: none; }
+.gift-story > .gs-meter {
+  position: absolute;
+  bottom: var(--bottom);
+  right: var(--right);
+  width: clamp(64px, 13svh, 76px);
+  color: var(--champagne);
+  pointer-events: none;
+}
+.gs-lighting { display: none; }
+[data-lighting] .gs-lighting {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: var(--ivory);
+  font: 500 .9375rem/var(--leading-ui) var(--sans);
+}
+.gs-lighting .gs-meter { width: 62px; color: var(--champagne); }
+.gs-lighting .gs-meter span, .gift-story > .gs-meter span { font-size: .6875rem; }
+[data-lighting] .gs-letter { background: #05081ae6; }
+@media (prefers-reduced-motion: no-preference) {
+  .gs-meter svg { animation: gs-turn 8s linear infinite; }
+  @keyframes gs-turn { to { transform: rotate(360deg); } }
+}
 :root[data-arriving] :is(.gs-letter, .gs-finale, .gs-explore)[inert],
 :root[data-arriving] .gs-card { display: none; }
 :root:has(#plaza-pack) .gift-story .gs-envelope { --paper: var(--parcel); }
