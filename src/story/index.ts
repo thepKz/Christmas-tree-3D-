@@ -1,6 +1,5 @@
 import { Group } from 'three';
 import type { BusEvents, Ctx, SceneModule } from '../types';
-import { createScore } from './audio';
 import { createCamera } from './camera';
 import { mountStory, trackRing, writeLetter } from './view';
 import './story.css';
@@ -10,7 +9,7 @@ const display = (text: string) => text.replace(/[\u00b7\u2014]/g, ' ');
 
 export async function createStory(ctx: Ctx): Promise<SceneModule> {
   const { config, uniforms, quality } = ctx;
-  const { root, get, sound, muted, setMuted } = loadingView ?? mountStory();
+  const { root, get, sound, muted } = loadingView ?? mountStory();
   loadingView = undefined;
   const listeners = new AbortController();
   const { signal } = listeners;
@@ -28,7 +27,7 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
   const skip = get('.gs-skip');
   const wish = get('.gs-wish');
   const finale = get('.gs-finale');
-  let score: ReturnType<typeof createScore> | undefined;
+  let opening: (() => void) | undefined;
   let type: ReturnType<typeof writeLetter> | undefined;
   let letterStart = 0;
   let inMemory = false;
@@ -36,8 +35,9 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
   root.dataset.tier = String(quality.tier);
   const greeting = `Gửi ${display(config.herName)}`;
   get('.gs-name').textContent = greeting;
+  get('.gs-dedication').textContent = greeting;
   envelope.setAttribute('aria-label', `Mở phong bì gửi ${display(config.herName)}`);
-  get('.gs-name').style.fontSize = `${Math.min(8.5, 96 / greeting.length)}cqw`;
+  envelope.style.setProperty('--name-size', `${Math.min(8.5, 96 / greeting.length)}cqw`);
   const initials = display(config.initials);
   root.querySelectorAll<HTMLElement>('.gs-wax span').forEach(label => {
     label.textContent = initials;
@@ -70,11 +70,16 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
   else window.addEventListener('scene-ready', ready, { once: true, signal });
   enter('intro');
 
-  function blocked() {
-    setMuted(true);
-    score?.mute(true);
+  function sfx(name: 'seal' | 'paper' | 'page' | 'sparkle' | 'tick') {
+    ctx.emit('sound:sfx', { name });
   }
-  sound.addEventListener('click', () => score?.mute(muted()));
+  sound.addEventListener('click', () => {
+    ctx.emit('sound:mute', { muted: muted() });
+    sfx('tick');
+  });
+  root.querySelectorAll('.gs-action, .gs-secondary, .gs-close').forEach(button => {
+    button.addEventListener('click', () => sfx('tick'));
+  });
   input.addEventListener('input', () => {
     error.textContent = '';
     input.removeAttribute('aria-invalid');
@@ -91,51 +96,51 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
     }
     input.value = '';
     input.blur();
-    try {
-      score = createScore(config.music ? `${ctx.base}gift/${config.music}` : undefined, blocked);
-      score.start(muted());
-    } catch {
-      blocked();
-      sound.disabled = true;
-      sound.setAttribute('aria-label', 'Âm thanh không khả dụng');
-    }
+    if (muted()) ctx.emit('sound:mute', { muted: true });
+    root.dataset.opening = 'true';
     enter('reveal');
-    camera.reveal(() => {
-      enter('explore');
-      read.focus({ preventScroll: true });
-    });
+    sfx('seal');
+    const release = uniforms.uTime.value;
+    let unfolded = false;
+    opening = () => {
+      const elapsed = reduced.matches ? Infinity : uniforms.uTime.value - release;
+      if (!unfolded && elapsed >= 0.22) {
+        unfolded = true;
+        sfx('paper');
+      }
+      if (elapsed < 1.65) return;
+      opening = undefined;
+      delete root.dataset.opening;
+      camera.reveal(() => {
+        enter('explore');
+        read.focus({ preventScroll: true });
+      });
+    };
+    opening();
   });
 
   function on<EventName extends keyof BusEvents>(name: EventName, handler: (detail: BusEvents[EventName]) => void) {
     ctx.bus.addEventListener(name, event => handler((event as CustomEvent<BusEvents[EventName]>).detail), { signal });
   }
   const lightbox = document.querySelector('dialog.memories-view');
-  const mediaChanges = lightbox && new MutationObserver(() => score?.duck(!!lightbox.querySelector('video')));
   function leaveLightbox() {
-    mediaChanges?.disconnect();
     if (sound.parentElement !== root) root.prepend(sound, ring);
   }
-  on('memory:open', ({ index, object }) => {
+  on('memory:open', ({ object }) => {
     if (root.dataset.phase !== 'explore') return;
     inMemory = true;
     explore.inert = true;
     get('.gs-hint').hidden = true;
     if (lightbox && !lightbox.contains(sound)) {
       lightbox.append(sound, ring);
-      mediaChanges?.observe(lightbox, { childList: true, subtree: true });
     }
-    score?.duck(config.memories[index]?.type === 'video');
     camera.focusFrame(object);
   });
   on('memory:close', () => {
     if (!inMemory) return;
     inMemory = false;
     leaveLightbox();
-    score?.duck(false);
     camera.returnFromFrame(() => { explore.inert = false; });
-  });
-  on('ornament:tap', ({ pitch }) => {
-    if (!explore.inert) score?.chime(pitch);
   });
 
   function showText(elapsed: number) {
@@ -152,9 +157,10 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
     get('.gs-hint').hidden = true;
     get('.gs-signature').hidden = wish.hidden = true;
     skip.hidden = false;
-    type = writeLetter(get('.gs-copy'), config.letter.map(display));
-    letterStart = uniforms.uTime.value;
+    type = writeLetter(get('.gs-copy'), config.letter.map(display), () => sfx('page'));
+    letterStart = uniforms.uTime.value + 0.45;
     enter('letter');
+    sfx('paper');
     sheet.scrollTop = 0;
     sheet.focus({ preventScroll: true });
     showText(reduced.matches ? Infinity : 0);
@@ -175,13 +181,11 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
     enter('finale');
     ctx.emit('finale:heart', { name: config.herName });
     camera.finale();
-    score?.resolve();
+    sfx('sparkle');
     get('.gs-finale h2').focus({ preventScroll: true });
   });
   get('.gs-replay').addEventListener('click', () => {
     camera.pause();
-    score?.dispose();
-    score = undefined;
     uniforms.uReveal.value = 0;
     get('.gs-hint').hidden = !config.memories.length;
     enter('intro');
@@ -191,15 +195,15 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
   return {
     name: 'story', object: new Group(),
     update(dt) {
+      opening?.();
       camera.update(dt);
-      score?.update();
       if (type) showText(reduced.matches ? Infinity : uniforms.uTime.value - letterStart);
     },
     dispose() {
       listeners.abort();
       leaveLightbox();
       camera.dispose();
-      score?.dispose();
+      opening = type = undefined;
       root.remove();
     },
   };

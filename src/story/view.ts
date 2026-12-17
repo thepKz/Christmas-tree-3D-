@@ -7,11 +7,14 @@ const flourish = `<svg aria-hidden="true" class="gs-ink" viewBox="0 0 188 54" fi
   <path pathLength="1" d="M3 39Q38 43 64 11C77-6 41 9 41 34S73 32 81 18Q67 49 90 22Q77 43 95 27T103 28Q111 20 110 27Q102 46 133 9C137 2 119 15 116 28S122 20 126 24Q128 39 151 24C165 15 160 15 156 28C169 10 104 40 68 46Q34 51 80 45Q121 37 184 39"/>
 </svg>`;
 
-const seal = `<span class="gs-wax"><span></span></span>`;
+const seal = '<span class="gs-wax"><span></span></span>'.repeat(5);
+const crest = `<span class="gs-crest" aria-hidden="true">${star}</span>`;
+const motes = `<span class="gs-motes" aria-hidden="true">${star.repeat(8)}</span>`;
 
 export function mountStory() {
   const root = document.createElement('div');
   root.className = 'gift-story';
+  root.dataset.tier = '0';
   root.dataset.phase = 'intro';
   root.innerHTML = `
     <button class="gs-sound gs-round" type="button" aria-label="Tắt tiếng" aria-pressed="false">
@@ -21,12 +24,13 @@ export function mountStory() {
       </svg>
     </button>
     <section class="gs-intro" aria-busy="true">
+      ${motes}
       <form class="gs-invite">
         <h1>Giáng sinh <em>của hai ta</em></h1>
         <button class="gs-envelope" aria-label="Mở phong bì" disabled>
-          <span class="gs-lining"></span>
           <span class="gs-flap"><span class="gs-name"></span></span>
-          <span class="gs-seal" aria-hidden="true">${seal}${seal}</span>
+          <span class="gs-card" aria-hidden="true">${crest}<span class="gs-dedication"></span></span>
+          <span class="gs-seal" aria-hidden="true">${seal}</span>
         </button>
         <div class="gs-entry">
           <div class="gs-loader" role="status" aria-label="Đang chuẩn bị quà">${flourish}</div>
@@ -47,18 +51,23 @@ export function mountStory() {
       </button>
     </div>
     <section class="gs-letter" aria-label="Thư cho em" inert>
+      ${motes}
       <button class="gs-close gs-round" aria-label="Đóng thư">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg>
       </button>
-      <article class="gs-sheet" tabindex="0">
-        ${star}
-        <div class="gs-copy"></div>
-        <footer class="gs-signature"><span></span>${flourish}</footer>
-      </article>
+      <div class="gs-stock">
+        <article class="gs-sheet" tabindex="0">
+          ${crest}
+          <span class="gs-flower" aria-hidden="true"></span>
+          <div class="gs-copy"></div>
+          <footer class="gs-signature"><span></span>${flourish}</footer>
+        </article>
+      </div>
       <button class="gs-skip gs-secondary">Đọc hết</button>
       <button class="gs-wish gs-action" hidden>Một điều ước ${star}</button>
     </section>
     <section class="gs-finale" inert>
+      ${motes}
       <h2 tabindex="-1"></h2>
       <button class="gs-replay gs-secondary">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -77,10 +86,10 @@ export function mountStory() {
   }
   sound.addEventListener('click', () => setMuted(!muted()));
   document.querySelector('#ui')!.append(root);
-  return { root, get, sound, muted, setMuted };
+  return { root, get, sound, muted };
 }
 
-export function writeLetter(parent: HTMLElement, paragraphs: string[]) {
+export function writeLetter(parent: HTMLElement, paragraphs: string[], onPage: () => void) {
   const segmenter = typeof Intl.Segmenter === 'function' && new Intl.Segmenter('vi', { granularity: 'grapheme' });
   parent.replaceChildren();
   const lines = paragraphs.map(text => {
@@ -102,9 +111,11 @@ export function writeLetter(parent: HTMLElement, paragraphs: string[]) {
   let offset = 0;
   return (elapsed: number) => {
     const until = Math.min(count, Math.floor(elapsed * speed));
+    let startedParagraph = false;
     while (written < until) {
       const { letters, visible } = lines[line];
       const take = Math.min(letters.length - offset, until - written);
+      if (offset === 0 && take > 0) startedParagraph = true;
       visible.textContent += letters.slice(offset, offset + take).join('');
       offset += take;
       written += take;
@@ -113,6 +124,7 @@ export function writeLetter(parent: HTMLElement, paragraphs: string[]) {
         offset = 0;
       }
     }
+    if (startedParagraph && Number.isFinite(elapsed)) onPage();
     return written === count;
   };
 }
