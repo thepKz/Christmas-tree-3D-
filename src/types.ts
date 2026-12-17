@@ -1,6 +1,7 @@
 // Shared contracts between lanes. Owned by the coordinator: lanes must NOT change this file
 // (ask in result.md if you need a new field).
 import type * as THREE from 'three';
+import type { World } from './core/world';
 
 export type Tier = 0 | 1 | 2; // 0 = low phone, 1 = mid phone / laptop, 2 = desktop GPU
 
@@ -45,6 +46,8 @@ export interface BusEvents {
   'tree:touch': { point: THREE.Vector3; strength: number };
   /** Musical clock from the sound module, once per beat while music plays. */
   'sound:beat': { beat: number; bar: number; bpm: number };
+  /** Switch between the guided story camera and free walking with a character (round 3). */
+  'mode:change': { mode: 'story' | 'walk' };
   /** UI asks the sound module to mute/unmute (story lane owns the button). */
   'sound:mute': { muted: boolean };
   /** Generic one-shot SFX request from any lane, e.g. 'seal', 'paper', 'page', 'sparkle', 'tick', 'lights-on'. */
@@ -67,6 +70,10 @@ export interface Ctx {
   bus: EventTarget;
   emit<K extends keyof BusEvents>(type: K, detail: BusEvents[K]): void;
   on<K extends keyof BusEvents>(type: K, fn: (detail: BusEvents[K]) => void): void;
+  /** Static colliders + ground height for walking (see src/core/world.ts). */
+  world: World;
+  /** Set by the character lane while walking: the player's feet position (others may react to it). */
+  player: { position: THREE.Vector3; active: boolean } | null;
   /** Base URL for public assets (import.meta.env.BASE_URL). */
   base: string;
 }

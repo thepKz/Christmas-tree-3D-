@@ -4,6 +4,7 @@ import './styles/base.css';
 import type { Ctx, GiftConfig, SceneModule, BusEvents } from './types';
 import { detectQuality, DPR_CAP, AdaptiveScale, GpuTimer } from './core/quality';
 import { PerfOverlay } from './core/perf';
+import { World } from './core/world';
 import { createPost } from './render/post';
 import { createEnvironment } from './environment';
 import { createTree } from './tree';
@@ -14,6 +15,9 @@ import { createParticles } from './particles';
 import { createStory } from './story';
 import { createSound } from './sound';
 import { createProps } from './props';
+import { createVillage } from './village';
+import { createSky } from './sky';
+import { createCharacter } from './character';
 
 const base = import.meta.env.BASE_URL;
 
@@ -37,7 +41,7 @@ async function boot() {
   const ctx: Ctx = {
     renderer, scene, camera, canvas, quality, config, base, bus,
     uniforms: { uTime: { value: 0 }, uReveal: { value: 0 }, uWind: { value: 0.35 } },
-    envMap: null, interactive: [],
+    envMap: null, interactive: [], world: new World(), player: null,
     emit: <K extends keyof BusEvents>(type: K, detail: BusEvents[K]) => bus.dispatchEvent(new CustomEvent(type, { detail })),
     on: <K extends keyof BusEvents>(type: K, fn: (d: BusEvents[K]) => void) =>
       bus.addEventListener(type, (e) => fn((e as CustomEvent<BusEvents[K]>).detail)),
@@ -58,7 +62,7 @@ async function boot() {
 
   // Order matters only for envMap: environment first so materials can use ctx.envMap.
   const modules: SceneModule[] = [];
-  for (const create of [createEnvironment, createTree, createProps, createOrnaments, createLights, createMemories, createParticles, createStory, createSound]) {
+  for (const create of [createEnvironment, createVillage, createSky, createTree, createProps, createOrnaments, createLights, createMemories, createParticles, createStory, createCharacter, createSound]) {
     const m = await create(ctx);
     scene.add(m.object);
     modules.push(m);
