@@ -5,7 +5,7 @@ export async function paints(ctx: Ctx) {
   const loader = new THREE.TextureLoader();
   const textures: Record<string, THREE.IUniform<THREE.Texture>> = {};
   const colours = { cobbles: 0x918e8c, snow: 0xe5ebfa, timber: 0xb28463, window: 0xffad5e, wreath: 0x143628, ice: 0x284a66,
-    'fir-rope': 0x123d32, 'lantern-silk': 0xffbf6d, knit: 0x945463,
+    'fir-rope': 0x123d32, 'lantern-silk': 0xffbf6d, knit: 0x945463, sprig: 0x123d32,
     ...(ctx.quality.tier>0 && { flame: 0x000000 }) };
   await Promise.all(Object.entries(colours).map(async ([key, colour]) => {
     const pixel = new THREE.DataTexture(new Uint8Array([colour >> 16, colour >> 8, colour, key === 'wreath' ? 0 : 255]), 1, 1);
@@ -15,7 +15,7 @@ export async function paints(ctx: Ctx) {
     ]);
     texture.colorSpace = THREE.SRGBColorSpace;
     if (key === 'fir-rope') texture.wrapS = THREE.RepeatWrapping;
-    else if (!['window','wreath','lantern-silk','flame'].includes(key)) texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+    else if (!['window','wreath','lantern-silk','flame','sprig'].includes(key)) texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
     texture.anisotropy = [1, 2, 4][ctx.quality.tier];
     texture.needsUpdate = true;
     textures[key] = { value: texture };
