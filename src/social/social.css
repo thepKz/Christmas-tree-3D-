@@ -217,6 +217,21 @@ body:has(.qs-photo:not([hidden])) :is(#ui,.net-presence,.walk-controls,.gs-expan
 }
 .qs-log :is(header,form) { flex: none; }
 .qs-menu > button { display: flex; width: 100%; }
+.qs .qs-activities {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.qs-activities > :is(header,button:last-child) { grid-column: 1 / -1; }
+.qs .qs-activities > button { margin: 0; padding: 6px; justify-content: center; min-height: 46px; }
+.qs.qs-duet .qs-stack,
+body:has(.qs-ride) :is(.walk-actions,.walk-keys,.walk-top-left,.gs-guide,.gs-nameplate,.gs-tracks) { display: none; }
+:root .qs.qs-gift .qs-toast {
+  top: auto;
+  bottom: calc(var(--qs-bottom) + 8px);
+  max-width: min(25rem, 100% - 2 * (var(--qs-right) + 58px));
+  text-wrap: balance;
+}
 html[data-keyboard] .qs-log { padding: 6px; }
 html[data-keyboard] .qs-log header { position: absolute; right: 6px; bottom: 7px; }
 html[data-keyboard] .qs-log h2 { display: none; }

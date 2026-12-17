@@ -7,7 +7,13 @@ import './social.css';
 const titles: Record<Activity, string> = {
   hands: 'Nắm tay', hug: 'Ôm nhau', sit: 'Ngồi bên nhau', dance: 'Khiêu vũ', throw: 'Ném tuyết',
   build: 'Đắp người tuyết', lantern: 'Thả đèn trời', photo: 'Chụp ảnh', write: 'Viết lên tuyết',
+  carry: 'Cõng', gift: 'Trao quà', stars: 'Ngắm sao', kiss: 'Hôn má',
 };
+function locked(pair: Pair | undefined, offline: boolean) {
+  if (!pair?.active) return false;
+  if (pair.kind === 'carry') return !offline && pair.mine !== (pair.lead === 'him');
+  return pair.kind !== 'hands' || !pair.mine;
+}
 const phrases = ['Nhớ em', 'Lại đây nè', 'Đẹp quá', 'Giáng sinh vui vẻ', 'Ôm cái nào', 'Thương anh'];
 const icons = {
   chat: 'M6 18C0 14 1 3 12 3c13 0 13 16 0 16H9l-5 3z M8 9h8m-8 4h5',
@@ -274,7 +280,11 @@ export function hud(ctx: Ctx, commands: Commands, signal: AbortSignal, still: bo
     element(head, 'h2', '', kind === 'more' ? 'Cùng nhau' : titles[kind]);
     button(head, 'Đóng', () => open(null), 'close');
     open(menu);
+    menu.classList.toggle('qs-activities', kind === 'more');
     if (kind === 'more') {
+      for (const extra of ['carry', 'gift', 'stars', 'kiss'] as const) {
+        button(menu, titles[extra], () => propose(extra)).dataset.action = extra;
+      }
       for (const extra of ['build', 'lantern', 'write'] as const) {
         button(menu, titles[extra], () => extra === 'build' ? propose(extra) : options(extra));
       }
@@ -359,7 +369,8 @@ export function hud(ctx: Ctx, commands: Commands, signal: AbortSignal, still: bo
       if (!event.repeat) commands.press(true);
     } else if (!wheel.hidden && /^Digit[1-6]$/.test(event.code)) pick(Number(event.key) - 1);
     else if (event.code === 'Enter' && frame.hidden && !(event.target instanceof HTMLButtonElement)) open(log);
-    else if (!(pair?.active && (pair.kind !== 'hands' || !pair.mine) && /^(Key[WASDF]|Shift|Space|Arrow)/.test(event.code))) return;
+    else if (!(locked(pair, offline) && /^(Key[WASDF]|Shift|Space|Arrow)/.test(event.code)) &&
+      !(pair?.active && pair.kind === 'carry' && /^(KeyF|Space|Shift)/.test(event.code))) return;
     event.stopImmediatePropagation();
     event.preventDefault();
   }, { capture: true, signal });
@@ -406,10 +417,14 @@ export function hud(ctx: Ctx, commands: Commands, signal: AbortSignal, still: bo
       download.hidden = false;
     },
     pair(next?: Pair) {
+      if (pair?.kind === 'gift' || next?.active) toast.textContent = '';
       pair = next;
+      root.classList.toggle('qs-duet', Boolean(next?.active && ['carry','stars','gift','kiss'].includes(next.kind)));
+      root.classList.toggle('qs-gift', Boolean(next?.active && next.kind === 'gift'));
       const photo = next?.active && next.kind === 'photo';
       root.classList.toggle('qs-photo', Boolean(photo));
-      root.classList.toggle('qs-lock', Boolean(next?.active && (next.kind !== 'hands' || !next.mine)));
+      root.classList.toggle('qs-lock', locked(next, offline));
+      root.classList.toggle('qs-ride', Boolean(next?.active && next.kind === 'carry'));
       frame.hidden = !photo;
       near.hidden = true;
       detail.replaceChildren();

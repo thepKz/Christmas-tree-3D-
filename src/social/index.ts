@@ -9,6 +9,8 @@ import { audio } from './audio';
 import { hud } from './hud';
 import { motion, type Player } from './motion';
 import { effects, photograph } from './effects';
+import { dedication, parcel, shower } from './keepsake';
+import { visitFor } from '../story/visit';
 
 const lines = ['Đi thêm một vòng nhé?', 'Ở đây, tuyết rơi như những vì sao.', 'Cây thông đẹp quá!', 'Giáng sinh vui vẻ nhé!'];
 
@@ -24,6 +26,11 @@ export async function createSocial(ctx: Ctx): Promise<SceneModule> {
   const director = motion(ctx, cast, still), visuals = effects(ctx, object, still);
   const delta = new Vector3(), right = new Vector3();
   const clock = ctx.uniforms.uTime;
+  let present: ReturnType<typeof parcel> | undefined, meteors: ReturnType<typeof shower> | undefined;
+  let hasGift = visitFor(new URL(location.href)).state.moments?.includes('santa');
+  ctx.bus.addEventListener('inventory:add', event => {
+    if ((event as CustomEvent).detail?.id === 'santa-moonlight') hasGift = true;
+  }, { signal });
   let remote: Partner | null = null, paired = false, joined = false, walking = false, near = false;
   let pair: Pair | undefined, localAction = false, started = 0, triggered = false, shot = false;
   let snow: Keepsake[] = [], nextLine = Infinity, line = 0, reply = '', requestUntil = 0;
@@ -61,6 +68,9 @@ export async function createSocial(ctx: Ctx): Promise<SceneModule> {
     triggered = shot = false;
     ui.pair(pair);
     if (!pair.active) return;
+    if (pair.kind === 'kiss') director.kissShot(pair);
+    if (pair.kind === 'gift') present ??= parcel(ctx, object);
+    if (pair.kind === 'stars' && !still) meteors ??= shower(ctx, object);
     if (pair.kind === 'hug') {
       sound.effect(false);
       cueVfx(ctx, { kind:'hug', point:new Vector3(pair.x,ctx.world.groundHeight(pair.x,pair.z)+1.52,pair.z) });
@@ -72,6 +82,9 @@ export async function createSocial(ctx: Ctx): Promise<SceneModule> {
     }
   }
   function finish() {
+    director.release();
+    if (present) present.box.visible = false;
+    meteors?.update(0);
     pair = undefined;
     requestUntil = 0;
     sound.hush();
@@ -85,6 +98,10 @@ export async function createSocial(ctx: Ctx): Promise<SceneModule> {
   function invite(kind: Activity, text: string, filter: Filter) {
     const actor = ctx.player as Player | null;
     if (pair || !actor || !near || requestUntil) return;
+    if (kind === 'gift' && !hasGift) {
+      ui.notice('Gặp ông già Noel để nhận quà trước nhé.');
+      return;
+    }
     if (paired || (joined && (kind === 'write' || kind === 'build'))) {
       if (send('invite', { kind, text, filter, solo: !paired })) requestUntil = clock.value + 2;
       else ui.notice('Chưa gửi được lời mời.');
@@ -190,6 +207,16 @@ export async function createSocial(ctx: Ctx): Promise<SceneModule> {
       }
     }
     if (pair?.active) {
+      if (pair.kind === 'gift' && present) {
+        present.box.visible = true;
+        present.update(stage.parcel, stage.yaw, elapsed, still);
+        if (!triggered && elapsed >= 2.84) {
+          triggered = true;
+          ui.notice(dedication(ctx.config as { gifts?: unknown }, pair.id));
+          ctx.emit('sound:sfx', { name: 'sparkle' });
+        }
+      }
+      if (pair.kind === 'stars') meteors?.update(elapsed);
       if (pair.kind === 'build' || pair.kind === 'write') {
         visuals.snow(snow, pair, Math.min(1, elapsed / (durations[pair.kind] * .84)));
       }
@@ -222,6 +249,8 @@ export async function createSocial(ctx: Ctx): Promise<SceneModule> {
     controller.abort();
     sound.dispose();
     visuals.dispose();
+    present?.dispose();
+    meteors?.dispose();
     object.removeFromParent();
   } };
 }

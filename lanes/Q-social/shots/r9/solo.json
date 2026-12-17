@@ -1,0 +1,579 @@
+{
+  "name": "solo",
+  "chromium": "158.0.8127.18",
+  "console": [
+    {
+      "tab": 1,
+      "type": "warning",
+      "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+      "count": 1
+    },
+    {
+      "tab": 1,
+      "type": "warning",
+      "text": "[.WebGL-0x39ec003a2000] GL_INVALID_VALUE: glGetProgramiv: Program object expected.",
+      "count": 12
+    }
+  ],
+  "checks": [
+    "santa",
+    "carry",
+    "gift",
+    "stars",
+    "kiss"
+  ],
+  "carry": [
+    {
+      "time": 1,
+      "position": [
+        0,
+        0,
+        8.372
+      ],
+      "her": {
+        "position": [
+          0.025,
+          0.413,
+          8.035
+        ],
+        "head": [
+          0.072,
+          1.864,
+          8.129
+        ],
+        "blink": 0,
+        "blush": 0,
+        "visible": true
+      },
+      "him": {
+        "position": [
+          0,
+          0,
+          8.372
+        ],
+        "head": [
+          -0.015,
+          1.552,
+          8.496
+        ],
+        "blink": 0,
+        "blush": 0,
+        "visible": true
+      },
+      "camera": [
+        -1.8,
+        1.727,
+        10.256
+      ],
+      "note": ""
+    },
+    {
+      "time": 1.9,
+      "position": [
+        0,
+        0,
+        9.704
+      ],
+      "her": {
+        "position": [
+          0.025,
+          0.408,
+          9.367
+        ],
+        "head": [
+          0.07,
+          1.827,
+          9.456
+        ],
+        "blink": 0,
+        "blush": 0,
+        "visible": true
+      },
+      "him": {
+        "position": [
+          0,
+          0,
+          9.704
+        ],
+        "head": [
+          -0.015,
+          1.554,
+          9.821
+        ],
+        "blink": 0,
+        "blush": 0,
+        "visible": true
+      },
+      "camera": [
+        -1.8,
+        1.725,
+        11.588
+      ],
+      "note": ""
+    },
+    {
+      "time": 3.01,
+      "position": [
+        0,
+        0,
+        11.347
+      ],
+      "her": {
+        "position": [
+          0.025,
+          0.424,
+          11.01
+        ],
+        "head": [
+          0.072,
+          1.879,
+          11.104
+        ],
+        "blink": 0,
+        "blush": 0,
+        "visible": true
+      },
+      "him": {
+        "position": [
+          0,
+          0,
+          11.347
+        ],
+        "head": [
+          -0.015,
+          1.554,
+          11.465
+        ],
+        "blink": 0,
+        "blush": 0,
+        "visible": true
+      },
+      "camera": [
+        -1.8,
+        1.733,
+        13.231
+      ],
+      "note": ""
+    }
+  ],
+  "speed": 1.4800995024875623,
+  "gift": [
+    {
+      "time": 0.9,
+      "position": [
+        0,
+        0,
+        11.455
+      ],
+      "her": {
+        "position": [
+          0.511,
+          0,
+          11.455
+        ],
+        "head": [
+          0.532,
+          1.481,
+          11.507
+        ],
+        "blink": 0,
+        "blush": 0,
+        "visible": true
+      },
+      "him": {
+        "position": [
+          -0.511,
+          0,
+          11.455
+        ],
+        "head": [
+          -0.524,
+          1.568,
+          11.5
+        ],
+        "blink": 1,
+        "blush": 0,
+        "visible": true
+      },
+      "camera": [
+        0,
+        1.372,
+        12.671
+      ],
+      "box": true,
+      "note": ""
+    },
+    {
+      "time": 2.1,
+      "position": [
+        0,
+        0,
+        11.455
+      ],
+      "her": {
+        "position": [
+          0.511,
+          0,
+          11.455
+        ],
+        "head": [
+          0.51,
+          1.485,
+          11.468
+        ],
+        "blink": 0,
+        "blush": 0,
+        "visible": true
+      },
+      "him": {
+        "position": [
+          -0.511,
+          0,
+          11.455
+        ],
+        "head": [
+          -0.526,
+          1.569,
+          11.485
+        ],
+        "blink": 0,
+        "blush": 0,
+        "visible": true
+      },
+      "camera": [
+        0,
+        1.372,
+        12.671
+      ],
+      "box": true,
+      "note": ""
+    },
+    {
+      "time": 3.811,
+      "position": [
+        0,
+        0,
+        11.455
+      ],
+      "her": {
+        "position": [
+          0.511,
+          0,
+          11.455
+        ],
+        "head": [
+          0.501,
+          1.485,
+          11.447
+        ],
+        "blink": 0,
+        "blush": 0,
+        "visible": true
+      },
+      "him": {
+        "position": [
+          -0.511,
+          0,
+          11.455
+        ],
+        "head": [
+          -0.531,
+          1.568,
+          11.508
+        ],
+        "blink": 0,
+        "blush": 0,
+        "visible": true
+      },
+      "camera": [
+        0,
+        1.372,
+        12.671
+      ],
+      "box": true,
+      "note": "Tặng người thương cả ánh trăng đêm Noel."
+    }
+  ],
+  "stars": [
+    {
+      "time": 1.01,
+      "position": [
+        0,
+        0,
+        11.455
+      ],
+      "her": {
+        "position": [
+          0.365,
+          0.177,
+          7.05
+        ],
+        "head": [
+          0.324,
+          0.176,
+          5.568
+        ],
+        "blink": 0,
+        "blush": 0,
+        "visible": true
+      },
+      "him": {
+        "position": [
+          -0.365,
+          0.177,
+          7.05
+        ],
+        "head": [
+          -0.296,
+          0.176,
+          5.483
+        ],
+        "blink": 0,
+        "blush": 0,
+        "visible": true
+      },
+      "camera": [
+        0,
+        2.245,
+        6.208
+      ],
+      "sky": true,
+      "box": false,
+      "note": ""
+    },
+    {
+      "time": 1.91,
+      "position": [
+        0,
+        0,
+        11.455
+      ],
+      "her": {
+        "position": [
+          0.365,
+          0.177,
+          7.05
+        ],
+        "head": [
+          0.309,
+          0.172,
+          5.569
+        ],
+        "blink": 0,
+        "blush": 0,
+        "visible": true
+      },
+      "him": {
+        "position": [
+          -0.365,
+          0.177,
+          7.05
+        ],
+        "head": [
+          -0.311,
+          0.172,
+          5.482
+        ],
+        "blink": 0,
+        "blush": 0,
+        "visible": true
+      },
+      "camera": [
+        0,
+        2.245,
+        6.208
+      ],
+      "sky": true,
+      "box": false,
+      "note": ""
+    },
+    {
+      "time": 3.003,
+      "position": [
+        0,
+        0,
+        11.455
+      ],
+      "her": {
+        "position": [
+          0.365,
+          0.177,
+          7.05
+        ],
+        "head": [
+          0.301,
+          0.178,
+          5.569
+        ],
+        "blink": 0,
+        "blush": 0,
+        "visible": true
+      },
+      "him": {
+        "position": [
+          -0.365,
+          0.177,
+          7.05
+        ],
+        "head": [
+          -0.32,
+          0.178,
+          5.482
+        ],
+        "blink": 0,
+        "blush": 0,
+        "visible": true
+      },
+      "camera": [
+        0,
+        2.245,
+        6.208
+      ],
+      "sky": true,
+      "box": false,
+      "note": ""
+    }
+  ],
+  "secondMeteor": 6.06,
+  "kiss": [
+    {
+      "time": 0.85,
+      "position": [
+        0,
+        0,
+        11.455
+      ],
+      "her": {
+        "position": [
+          0.256,
+          0.005,
+          11.481
+        ],
+        "head": [
+          0.242,
+          1.487,
+          11.5
+        ],
+        "blink": 0.3235005057693294,
+        "blush": 0.3190808683200523,
+        "visible": true
+      },
+      "him": {
+        "position": [
+          -0.256,
+          0,
+          11.429
+        ],
+        "head": [
+          -0.245,
+          1.572,
+          11.431
+        ],
+        "blink": 0.24416566796693961,
+        "blush": 0.1659220515264272,
+        "visible": true
+      },
+      "camera": [
+        -0.529,
+        1.504,
+        13.821
+      ],
+      "sky": false,
+      "box": false,
+      "note": ""
+    },
+    {
+      "time": 2.022,
+      "position": [
+        0,
+        0,
+        11.455
+      ],
+      "her": {
+        "position": [
+          0.173,
+          0.038,
+          11.481
+        ],
+        "head": [
+          0.08,
+          1.509,
+          11.517
+        ],
+        "blink": 1,
+        "blush": 0.9999865759609999,
+        "visible": true
+      },
+      "him": {
+        "position": [
+          -0.173,
+          0,
+          11.429
+        ],
+        "head": [
+          -0.145,
+          1.567,
+          11.45
+        ],
+        "blink": 1,
+        "blush": 0.5199930194997201,
+        "visible": true
+      },
+      "camera": [
+        -0.461,
+        1.494,
+        13.517
+      ],
+      "sky": false,
+      "box": false,
+      "note": ""
+    },
+    {
+      "time": 4.769,
+      "position": [
+        0,
+        0,
+        11.455
+      ],
+      "her": {
+        "position": [
+          0.268,
+          0,
+          11.481
+        ],
+        "head": [
+          0.266,
+          1.482,
+          11.497
+        ],
+        "blink": 0.07500000153557859,
+        "blush": 0.9999999999999999,
+        "visible": true
+      },
+      "him": {
+        "position": [
+          -0.268,
+          0,
+          11.429
+        ],
+        "head": [
+          -0.268,
+          1.568,
+          11.444
+        ],
+        "blink": 0.07500000104550031,
+        "blush": 0.5199999999999999,
+        "visible": true
+      },
+      "camera": [
+        -0.41,
+        1.487,
+        13.287
+      ],
+      "sky": false,
+      "box": false,
+      "note": ""
+    }
+  ],
+  "completed": true
+}
