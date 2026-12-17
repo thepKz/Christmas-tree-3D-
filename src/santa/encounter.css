@@ -7,9 +7,10 @@
   pointer-events: none;
   font: 500 1rem/var(--leading-ui) var(--sans);
 }
-.noel button[hidden], .noel [hidden], body:has(.noel-talk[open]) .walk-keys,
-body:has(.qs-lock:not([hidden]), .qs-dialog:not([hidden]), dialog[open]:not(.noel-talk)) .noel,
-html[data-keyboard] .noel { display: none; }
+.noel button[hidden], .noel [hidden],
+body:has(.qs-lock:not([hidden]), .qs-dialog:not([hidden]), dialog[open]:not(.noel-talk)) .noel:not(:has(.noel-ride[open])),
+html[data-keyboard] .noel:not(:has(.noel-ride[open])),
+body:has(.noel dialog[open]) :is(.walk-controls, .qs, .winter-prompt, .winter-name) { display: none; }
 .noel button {
   min-height: 46px;
   min-width: 46px;
@@ -51,6 +52,20 @@ html[data-keyboard] .noel { display: none; }
 }
 .noel-talk[open] { display: grid; }
 .noel-talk::backdrop { background: linear-gradient(transparent 22%, #04081e80); }
+.noel-ride {
+  position: fixed;
+  inset: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) auto auto;
+  margin: 0; border: 0; padding: 4px;
+  background: none; color: var(--ivory); font: inherit;
+}
+.noel-ride::backdrop { background: transparent; }
+.noel-ride button {
+  display: flex; align-items: center; gap: 6px;
+  padding: 0 16px 0 12px; border-radius: 24px;
+  background: var(--panel); border: 1px solid var(--champagne);
+  box-shadow: inset 0 0 0 3px #08132b, inset 0 0 0 4px #b8965c55;
+}
+.noel-ride svg { color: var(--foil); }
 .noel-talk img { width: clamp(70px, 11vw, 86px); }
 .noel-talk strong { color: var(--foil); font: 600 1.5rem/var(--leading-title) var(--serif); }
 .noel-talk p { margin: .18rem 0 0; text-wrap: pretty; overflow-wrap: anywhere; }
