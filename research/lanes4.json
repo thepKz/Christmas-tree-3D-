@@ -1,0 +1,17 @@
+{
+ "preamble": "Today is 2026-12-17. You are a deep-research lane. Do not ask questions: research, then report with sources and dates.\n\nPROJECT: 'Giáng sinh của hai ta', a Three.js r187 WebGL2 + TypeScript + Vite web gift hosted on the owner's VPS over HTTPS: a 3D Christmas village with a glowing tree, two playable anime-style characters (walk/run/jump, third-person camera, virtual joystick), two-player room over WebSocket, text + WebRTC voice chat, post-processing bloom. The couple will play it mainly ON PHONES, in LANDSCAPE and FULL SCREEN. Output in Markdown: findings with citations, then a concrete checklist the implementer can follow, with code snippets where useful. Prefer 2025-2026 sources; state browser versions.",
+ "lanes": [
+  {
+   "id": 18,
+   "slug": "anime-face-design",
+   "title": "How top anime action-RPG characters get their face look (community knowledge)",
+   "task": "Research what the community (Blender/Unity/three.js artists, VRoid creators, MMD/HoYoverse-style fan analyses, GDC/CEDEC talks on anime rendering, ArtStation breakdowns, Reddit r/blender r/vroid, Bilibili/Zhihu breakdowns) has documented about how modern anime action-RPG characters (e.g. the style popularised by miHoYo/HoYoverse games) achieve their FACE look, without copying any game's assets: head and face proportions (eye size/position ratios, face shape, nose/mouth simplification, chin), eye construction (iris layers, highlights, eyelash geometry, eyes rendered over hair), face SDF shadow maps (how to author/bake them in Blender), face normals editing (transfer from sphere), outlines (smoothed normals into vertex colour/tangent), hair shading (ramp, angel ring, specular texture), skin ramp colours, expressions/blendshape sets, camera framing in dialogue vs gameplay, and how VRoid users push VRoid models toward that look (custom textures, eye presets, MToon settings). Give concrete numbers, parameter values, node setups and step lists usable by an implementer in Blender + three.js (MToon or custom shader). Cite sources."
+  },
+  {
+   "id": 19,
+   "slug": "magic-movement-vfx",
+   "title": "Game-feel: movement animation and VFX for a magical third-person walk",
+   "task": "Research best practices (GDC talks, Juicy game feel, anime action-RPG VFX breakdowns, three.js examples) for making third-person movement feel magical and polished in a web game: locomotion blending (idle/walk/run/sprint, start/stop, turn-in-place, lean, foot IK, root motion vs in-place), jump/glide with wings (glider mechanics, wing open/close animation, trails), dash, footstep snow puffs and footprints, sparkle trails when running, landing dust, camera feel (lag, FOV kick when sprinting, shake on land, collision), UI feedback. Include concrete timing values (ms), curve shapes, particle counts for mobile budgets, and how to implement with three.js (GPU particles, instancing, trails). Cite sources."
+  }
+ ]
+}
