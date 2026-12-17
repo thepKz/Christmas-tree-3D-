@@ -13,8 +13,9 @@ IRIS = ('Original, delicate semi-realistic anime illustration, iris albedo textu
 PAINTINGS = {
     'sumi': IRIS + 'Sumi ink, soft charcoal black and pearl grey, translucent pools layered like smoke '
                    'in glass, fine irregular fibers, softly feathered radial brushwork, muted and calm.',
-    'slate': IRIS + 'Cool graphite and silvery grey with a muted violet cast. Modern TV anime cel painting, '
-                    'two tones of broken angular graphite reflections with fine strokes along a dusk grey arc.',
+    'graphite': IRIS + 'Smoky graphite grey with a whisper of violet. Modern hand inked animation cel. '
+                       'Velvet black upper pool melts into smoky mid-grey with a faceted silver crescent '
+                       'at the bottom, fine tapered shard shapes and quiet broken radial drybrush strokes.',
     'veil': 'Hand-painted shading texture for a porcelain skin shader. A single full-bleed abstract wash of '
             'dilute rose, peach and warm ivory gouache, long fine wisps of burnt rose and muted mauve pigment '
             'sweeping diagonally down from the top left. Translucent overlapping anime brush strokes, pale '
