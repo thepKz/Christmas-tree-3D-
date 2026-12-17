@@ -5,7 +5,7 @@ import './codec.mjs';
 
 registerHooks({
   resolve(specifier, context, next) {
-    if (/^\.{1,2}\/\w+$/.test(specifier) && context.parentURL?.includes('/src/character/')) {
+    if (/^\.{1,2}\/(?:[\w-]+\/|\.\.\/)*[\w-]+$/.test(specifier) && context.parentURL?.includes('/src/')) {
       return next(`${specifier}.ts`, context);
     }
     return next(specifier, context);
