@@ -1,0 +1,6 @@
+lane 11 OK  302s  searches=22  chars=11218
+lane 15 OK  351s  searches=29  chars=11559
+lane 12 OK  405s  searches=39  chars=14385
+lane 13 OK  446s  searches=36  chars=12576
+lane 14 OK  538s  searches=29  chars=12472
+done: 5/5 lanes OK
