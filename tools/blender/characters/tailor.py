@@ -54,7 +54,7 @@ class Tailor:
     def __init__(self, who, low):
         self.parts = defaultdict(Piece)
         self.who, self.low = who, low
-        self.bones = skeleton(who)['bones']
+        self.bones = skeleton(who,side_locks=True)['bones']
         self.her = who == 'her'
         self.lift = 0 if self.her else .15
         self.hip = self.bones['hips']['head'][1]
@@ -66,7 +66,7 @@ class Tailor:
         self.boot = '74233e' if self.her else '653627'
 
     def sweep(self, label, bone, tint, kind, rows, sides, *, axis=RIGHT, along=None,
-              shape=None, uv=(0,0,1,1), tile=None, ink=1., levels=None):
+              shape=None, uv=(0,0,1,1), tile=None, ink=1.):
         part = self.parts[label]
         count = sides[int(self.low)] if isinstance(sides, tuple) else sides
         first = len(part.points)
@@ -100,8 +100,7 @@ class Tailor:
                 part.surface.append((kind,ink))
                 part.weights.append(weights)
         for index in range(len(rows)-1):
-            vertical, after = (levels[index:index+2] if levels is not None else
-                               (distances[index]/distances[-1], distances[index+1]/distances[-1]))
+            vertical, after = distances[index]/distances[-1], distances[index+1]/distances[-1]
             for step in range(count):
                 start = first+index*count+step
                 end = first+index*count+(step+1)%count

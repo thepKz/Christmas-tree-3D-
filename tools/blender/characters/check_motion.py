@@ -7,7 +7,7 @@ from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0,str(Path(__file__).parent))
 sys.dont_write_bytecode = True
-from face_form import Portrait
+from face.winter_face import WinterFace
 from locks import style
 from motion import DURATION, KEYS, corrective, sample
 from tailor import Tailor
@@ -44,7 +44,7 @@ def surfaces(model):
                     offsets = [(slot,delta) for slot,delta in enumerate(deltas) if delta.length]
                     points.append((point,list(weights.items()),offsets))
                 faces.extend(tuple(index[key] for key in face) for face in part.faces if all(key in index for key in face))
-    head = Portrait(model.who,model.low).head
+    head = WinterFace(model.who,model.low).head
     groups['head'] = ([(Vector((east*.001,1.451+model.lift+level*.001,depth*.001)),list(weights.items()),[])
                        for (east,level,depth),weights in zip(head.points,head.weights)],head.faces)
     return groups
