@@ -88,7 +88,7 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
     event.preventDefault();
     if (start.disabled || intro.inert) return;
     if (config.passcode && input.value !== config.passcode) {
-      error.textContent = input.value ? 'Mật mã chưa đúng. Thử lại nhé.' : 'Nhập mật mã để mở quà.';
+      error.textContent = input.value ? 'Chưa đúng rồi, thử lại nhé.' : 'Nhập mật mã để mở quà nhé.';
       input.setAttribute('aria-invalid', 'true');
       input.focus();
       input.select();

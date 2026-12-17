@@ -71,7 +71,7 @@ export function createLightbox(ctx: Ctx, prints: Print[], reducedMotion: MediaQu
   dialog.dataset.tier = String(ctx.quality.tier);
   dialog.setAttribute('aria-label', 'Kỷ niệm của hai ta');
   dialog.innerHTML = `
-    <button type="button" class="memories-close" aria-label="Đóng kỷ niệm" autofocus>
+    <button type="button" class="memories-close" aria-label="Trở về cây thông" autofocus>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19L19 5"/></svg>
     </button>
     <div class="memories-motes" aria-hidden="true"></div>
@@ -80,7 +80,7 @@ export function createLightbox(ctx: Ctx, prints: Print[], reducedMotion: MediaQu
       <p class="memories-caption"></p>
       <div class="memories-details"><span></span><span></span></div>
     </div>
-    <nav aria-label="Duyệt kỷ niệm">
+    <nav aria-label="Xem các kỷ niệm">
       <button type="button" aria-label="Kỷ niệm trước">
         <svg viewBox="0 0 32 24" aria-hidden="true"><path d="M29 12H3l9-8M3 12l9 8"/></svg>
       </button>
@@ -135,7 +135,7 @@ export function createLightbox(ctx: Ctx, prints: Print[], reducedMotion: MediaQu
     const failed = () => {
       const retry = document.createElement('button');
       retry.type = 'button';
-      retry.textContent = 'Chưa tải được. Thử lại';
+      retry.textContent = 'Chưa tải được. Thử lại nhé';
       retry.onclick = () => show(index);
       mat.replaceChildren(retry);
     };
