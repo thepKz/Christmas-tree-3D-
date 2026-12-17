@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { io, pack, sharp } from './codec.mjs';
 import { fixture } from './fixture.mjs';
 import { mergeMaterials, optimize } from './optimize.mjs';
@@ -54,6 +55,35 @@ test('desktop preserves 2048 face and caps clothing at 1024, mobile caps both', 
   }
 });
 
+test('MToon: keep the painted shade at face resolution and preserve UV mask pixels', async () => {
+  const { json, resources } = await io.binaryToJSON(bytes);
+  const toon = json.materials.find(material => material.name === 'FacePaint').extensions.VRMC_materials_mtoon;
+  let data = Buffer.from(resources['@glb.bin']);
+  function texture(png) {
+    const byteOffset = (data.length + 3) & ~3;
+    const bufferView = json.bufferViews.push({ buffer: 0, byteOffset, byteLength: png.length }) - 1;
+    data = Buffer.concat([data, Buffer.alloc(byteOffset - data.length), png]);
+    const source = json.images.push({ bufferView, mimeType: 'image/png' }) - 1;
+    return { index: json.textures.push({ source }) - 1 };
+  }
+  const shade = await sharp({ create: { width: 2150, height: 64, channels: 3, background: '#e9a2a1' } }).png().toBuffer();
+  const mask = Buffer.from(Array.from({ length: 16 * 16 * 3 }, (_, index) => index * 53 % 256));
+  toon.shadeMultiplyTexture = texture(shade);
+  toon.uvAnimationMaskTexture = texture(await sharp(mask, { raw: { width: 16, height: 16, channels: 3 } }).png().toBuffer());
+  json.buffers[0].byteLength = data.length;
+  const { output } = await optimize(pack(json, data), 2048);
+  const ctx = context(2);
+  const studio = stage(ctx);
+  const rig = await parseVrm(array(output), 'her', ctx);
+  studio.mount(rig);
+  const material = rig.root.getObjectByName('Face').material;
+  assert.equal(material.shadeMultiplyTexture.image.width, 2048);
+  assert.deepEqual(material.shadeColorFactor.toArray(), toon.shadeColorFactor);
+  const pixels = material.uvAnimationMaskTexture.image.data;
+  assert.deepEqual(pixels.filter((_, index) => index % 4 !== 3), mask);
+  studio.dispose();
+});
+
 test('deduplicate only identical materials outside expression bindings', () => {
   const json = {
     extensions: { VRMC_vrm: { expressions: { preset: { happy: { materialColorBinds: [{ material: 1 }] } } } } },
@@ -72,20 +102,41 @@ test('production: subdirectory, valid GLB, 404, SPA HTML, truncated or wrong GLB
     return next(url, options);
   });
   const ctx = context(0);
+  const info = testCase.mock.method(console, 'info', () => {});
   let path;
   next = url => { path = url; return new Response(bytes); };
   const rig = await loadVrmCharacter('him', ctx);
   assert.equal(path, '/gift/characters/vrm/him.vrm');
   assert.equal(rig?.version, '1');
   rig.dispose();
-  for (const response of [new Response(null, { status: 404 }), new Response('HTML', { headers: { 'content-type': 'text/html' } }),
-    new Response(bytes.subarray(0, 24)), new Response('x'.repeat(80))]) {
+  assert.equal(info.mock.callCount(), 0);
+  const parse = testCase.mock.method(GLTFLoader.prototype, 'parseAsync');
+  const html = '<!doctype html><html><body>SPA fallback</body></html>';
+  const badChunk = Buffer.from(bytes);
+  badChunk.write('HTML', 16);
+  const failures = [new Response(null, { status: 404 }), new Response(bytes, { status: 206 }),
+    new Response(html, { headers: { 'content-type': 'Text/HTML; charset=UTF-8' } }),
+    new Response(bytes, { headers: { 'content-type': 'application/xhtml+xml' } }),
+    new Response(html, { headers: { 'content-type': 'application/octet-stream' } }),
+    new Response(bytes.subarray(0, 24)), new Response(badChunk), new Response(new Uint8Array(0))];
+  for (const response of failures) {
     next = () => response;
     assert.equal(await loadVrmCharacter('her', ctx), null);
   }
+  assert.equal(failures[2].bodyUsed, false);
+  assert.equal(parse.mock.callCount(), 0);
+  assert.equal(info.mock.callCount(), failures.length);
   next = () => { throw new TypeError('offline'); };
   assert.equal(await loadVrmCharacter('her', ctx), null);
   await assert.rejects(loadVrmCharacter('her', ctx, AbortSignal.abort()), { name: 'AbortError' });
+  assert.equal(info.mock.callCount(), failures.length + 1);
+  next = () => new Response(bytes, { headers: { 'content-type': 'model/gltf-binary' } });
+  parse.mock.mockImplementationOnce(async () => { throw new SyntaxError('invalid JSON'); });
+  assert.equal(await loadVrmCharacter('her', ctx), null);
+  assert.equal(info.mock.callCount(), failures.length + 2);
+  const recovered = await loadVrmCharacter('her', ctx);
+  assert.equal(recovered.version, '1');
+  recovered.dispose();
 });
 
 for (const tier of [0, 1, 2]) test(`preview: animation, face, spring pose and draw budget, tier ${tier}`, async () => {
@@ -105,6 +156,8 @@ for (const tier of [0, 1, 2]) test(`preview: animation, face, spring pose and dr
   assert.ok(budget.calls <= 6 && budget.triangles <= 25000);
   assert.deepEqual(budget, { calls: rig.calls + 1, triangles: rig.triangles + 2 });
   const materials = [rig.root.getObjectByName('herBody').material].flat();
+  assert.equal(materials[0].ignoreVertexColor, false);
+  assert.match(materials[0].fragmentShader, /diffuseColor\.rgb \*= vColor\.rgb;/);
   const ink = materials.find(material => material.isOutline);
   assert.equal(ink.visible, tier > 0);
   const shade = materials[0].shadeColorFactor;
@@ -112,6 +165,19 @@ for (const tier of [0, 1, 2]) test(`preview: animation, face, spring pose and dr
   const eyes = rig.root.getObjectByName('leftEye');
   const initialLook = eyes.quaternion.clone();
   const face = rig.root.getObjectByName('Face');
+  assert.equal(face.material.shadingShiftFactor, .28);
+  assert.equal(face.material.shadingToonyFactor, .86);
+  assert.deepEqual(face.material.shadeColorFactor.toArray(), [.815, .521, .646]);
+  const width = ink.outlineWidthFactor;
+  const rim = materials[0].parametricRimColorFactor.clone();
+  ctx.uniforms.uReveal.value = 0;
+  ctx.camera.position.z += 12;
+  rig.update(1 / 60);
+  if (tier) assert.ok(width > 0 && ink.outlineWidthFactor === 0);
+  assert.ok(materials[0].parametricRimColorFactor.r < rim.r);
+  pose();
+  const eyesLayer = rig.root.getObjectByName('eye_over') ?? rig.root.getObjectByName('FaceBrows');
+  assert.ok(eyesLayer?.isSkinnedMesh);
   const weight = name => face.morphTargetInfluences[face.morphTargetDictionary[name]];
   for (const [mood, name] of [['happy', 'smile'], ['surprised', 'surprised'], ['shy', 'shy']]) {
     rig.mood = mood;
@@ -122,6 +188,10 @@ for (const tier of [0, 1, 2]) test(`preview: animation, face, spring pose and dr
   rig.blink();
   for (let frame = 0; frame < 8; frame++) pose();
   assert.ok(weight('blinkLeft') > .9 && weight('blinkRight') > .9);
+  for (const key of ['blinkLeft', 'blinkRight']) {
+    const index = eyesLayer.morphTargetDictionary[key];
+    if (index != null) assert.ok(eyesLayer.morphTargetInfluences[index] > .9);
+  }
   studio.speed(1.6);
   assert.equal(pose(), 'walk');
   studio.speed(4.25);
@@ -161,6 +231,12 @@ for (const name of ['fleur', 'vulpek']) {
       assert.equal(rig.version, '0');
       assert.equal(rig.calls, before.calls);
       assert.equal(rig.triangles, before.triangles);
+      const materials = [];
+      rig.root.traverse(node => { if (node.isMesh) materials.push(...[node.material].flat()); });
+      const hair = materials.find(material => /_HAIR/i.test(material.name));
+      assert.equal(hair.shadingShiftFactor, .03);
+      assert.equal(hair.shadingToonyFactor, .92);
+      assert.equal(materials.find(material => /Face_00_SKIN/i.test(material.name)).shadingShiftFactor, .28);
       studio.dispose();
     }
   });

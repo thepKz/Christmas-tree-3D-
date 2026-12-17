@@ -2,6 +2,7 @@ import { Color, DirectionalLight, Group, Mesh, PlaneGeometry, ShaderMaterial, Ve
 import type { Ctx } from '../../types';
 import { animate, type Gait } from '../animation';
 import { follow } from '../camera';
+import { tuneMToon } from '../mtoon';
 import { locomotion } from '../physics';
 import type { VrmRig } from './index';
 
@@ -32,6 +33,7 @@ export function stage(ctx: Ctx) {
     object, body,
     mount(rig: VrmRig) {
       actor?.dispose();
+      tuneMToon(rig.root);
       body.add(rig.root);
       faceHeight = rig.bones.head.getWorldPosition(gaze).y - body.position.y + .085;
       actor = animate(ctx, body, rig, {}, 0);
