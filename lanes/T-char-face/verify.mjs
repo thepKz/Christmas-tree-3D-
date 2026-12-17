@@ -59,7 +59,7 @@ function verifyLids(eyes, who) {
   const keys = eyes.morphTargetDictionary;
   const span = who === 'her' ? .0398 : .0384;
   const gap = (who === 'her' ? .0782 : .0788)-span;
-  const aperture = who === 'her' ? .0161 : .0134;
+  const aperture = who === 'her' ? .0161 : .01235;
   for (const sign of [1,-1]) {
     const lid = Array.from({length:position.count}, (_, index) => index).filter(index =>
       Math.sign(position.getX(index)) === sign && uv.getX(index) < 416/1024);
@@ -71,7 +71,8 @@ function verifyLids(eyes, who) {
       return rim.reduce((sum, index) => sum+position.getY(index), 0)/rim.length;
     });
     const tilt = Math.atan2(corners[1]-corners[0], span)*180/Math.PI;
-    assert(Math.abs(tilt-(who === 'her' ? 4.8 : 2.8)) < .07, 'outer corner at 99.9% span');
+    assert(Math.abs(tilt-(who === 'her' ? 5.8 : 2.8)) < .07, 'outer corner at 99.9% span');
+    assert(tilt >= (who === 'her' ? 3 : 2) && tilt <= (who === 'her' ? 6 : 5));
     const center = lid.filter(index => Math.abs(uv.getX(index)*1024-208) < .01);
     const height = () => {
       const vertical = center.map(index => eyes.getVertexPosition(index,point).y);
@@ -248,6 +249,9 @@ for (const who of ['her','him']) {
   assert(threshold(242) > 185 && threshold(512) > 120 && threshold(512) < 145 && threshold(782) < 88);
   const gloss = field[((who === 'her' ? 537 : 528)*1024+501)*4+2];
   assert(gloss > 32 && gloss <= 60, 'wet lower lip');
+  const tipRow = who === 'her' ? 451 : 444;
+  const tip = field[(tipRow*1024+512)*4+2];
+  assert(tip > 49 && tip < 60 && field[(tipRow*1024+545)*4+2] === 32, 'isolated nose reflection');
   assert(field[(402*1024+479)*4]-field[(402*1024+545)*4] > 50, 'bridge shadow');
   for (const sign of [1,-1]) {
     let previous = Infinity;
@@ -258,7 +262,9 @@ for (const who of ['her','him']) {
           const offset = (row*1024+(sign > 0 ? 1023-column : column))*4;
           const mask = field[offset+2];
           assert(mask >= 32 && mask <= 60, 'skin threshold ID');
-          if (mask !== 32) assert(row >= 491 && row <= 545 && Math.abs(column-512) < 78, 'lip mask bounds');
+          const lip = row >= 491 && row <= 545 && Math.abs(column-512) < 78;
+          const nose = Math.abs(row-tipRow) <= 15 && Math.abs(column-512) <= 32;
+          if (mask !== 32) assert(lip || nose, 'reflection outside lips or nose');
           if (field[offset]/255 > step/8) lit++;
         }
       }
