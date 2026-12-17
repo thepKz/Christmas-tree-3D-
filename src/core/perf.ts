@@ -9,7 +9,6 @@ export class PerfOverlay {
   private times: number[] = [];
   private hitches = 0;
   private frames = 0;
-  private start = performance.now();
   private worst = 0;
   private gpuMs: number | null = null;
 
@@ -35,7 +34,8 @@ export class PerfOverlay {
     const sorted = [...this.times].sort((a, b) => a - b);
     const pct = (p: number) => +(sorted[Math.floor(sorted.length * p)] ?? 0).toFixed(2);
     return {
-      fps: +(this.frames / ((performance.now() - this.start) / 1000)).toFixed(1),
+      // rolling fps over the last ~2 s of real frames (the old since-load average counted hidden-tab time)
+      fps: +(1000 / (this.times.slice(-120).reduce((a, b) => a + b, 0) / Math.max(1, Math.min(120, this.times.length)))).toFixed(1),
       p50: pct(0.5), p95: pct(0.95), worst: +this.worst.toFixed(1), hitches50ms: this.hitches,
       calls: info.render.calls, triangles: info.render.triangles, textures: info.memory.textures, geometries: info.memory.geometries,
       tier: this.q.tier, scale: this.q.scale, dpr: this.renderer.getPixelRatio(),
@@ -46,6 +46,7 @@ export class PerfOverlay {
   frame(ms: number, gpuMs: number | null = null) {
     this.gpuMs = gpuMs;
     this.frames++;
+    if (document.hidden || ms > 1000) return; // hidden/throttled tab: not a frame the user saw
     if (ms > 50 && this.frames > 30) this.hitches++;
     if (this.frames > 30) this.worst = Math.max(this.worst, ms);
     this.times.push(ms); if (this.times.length > 220) this.times.shift();
