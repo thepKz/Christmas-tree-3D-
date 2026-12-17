@@ -16,7 +16,8 @@ export async function fixture() {
   const { scene } = await decode(await read('her_lod1.glb'), false);
   const face = await decode(await read('face_lod1.glb'), false);
   const body = scene.getObjectByName('herBody');
-  for (const name of ['Face', 'FaceBrows']) {
+  const parts = ['Face', face.scene.getObjectByName('eye_over') ? 'eye_over' : 'FaceBrows'];
+  for (const name of parts) {
     const mesh = face.scene.getObjectByName(name);
     const joints = mesh.skeleton.bones.map(joint => scene.getObjectByName(joint.name));
     mesh.bind(new Skeleton(joints, mesh.skeleton.boneInverses), mesh.bindMatrix);
@@ -72,7 +73,7 @@ export async function fixture() {
   }
   function expression(...targets) {
     const morphTargetBinds = [];
-    for (const name of ['Face', 'FaceBrows']) {
+    for (const name of parts) {
       const node = nodeIndex(name);
       const names = json.meshes[json.nodes[node].mesh].extras.targetNames;
       for (const target of targets) {
