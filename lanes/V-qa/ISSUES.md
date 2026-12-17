@@ -365,3 +365,24 @@ Round 38 `034a16d`, nhánh kiểm `bb58ca1`, release `99c438bda6348123d307`. [H�
 
 - **V19 đóng trên round 38:** [Anh nhận lời mời và cùng bay](shots/r8/sleigh.webp). Hai sự kiện `start`, `exit` có ở bên gửi lẫn bên nhận, không chỉ có người ngồi trên xe.
 - **V20 đóng trên round 38:** [sau khi hạ](shots/r8/landing.webp), [thử cánh](shots/r8/wings.webp), [động tác đôi](shots/r8/couple.webp). Trục đứng dương và đầu cao hơn chân ở cả hai vai trên hai máy tại 13 mốc. Chuyến đủ thời lượng, chưa thử xuống sớm.
+
+## Vòng 9
+
+Round 40 `c23aa8f` với brief `c489c01`. Hai Chromium cảm ứng 667×375, DPR 2, `dist/` qua HTTPS, mỗi lượt một phòng thật. URL bên dưới chỉ ghi gốc tạm, bỏ thông tin mời. Chạy lại theo [result9](result9.md). Cột trái là Công Túa, phải là Anh trừ ảnh chợ ghi rõ trước/sau.
+
+### V21 p1 và V22 p2 đã đóng trong lượt kiểm
+
+- **V21, CT/K.** [Giữ trái](shots/r9/shared.webp), [bắt đầu và sau đoạn kết](shots/r9/spawn.webp), [trace](r9/focus.json). Cùng bấm Về gốc cây, giữ Anh đứng yên. Giữ trái 62 px: `turn90` rồi `start`, x từ 0 đến −9,588 m sau 3,419 s. Không cần đưa Anh đi trước. Cả hai vai đều đi/chạy được cả hai hướng. Bản mới tránh trùng gốc bằng khoảng lệch 0,88 m (`src/character/physics.ts:41`, `src/character/index.ts:109`); không coi hai vị trí này là một. Bài CT riêng kiểm trùng tuyệt đối.
+- **V22, K/AN.** [Ôm từ vào đến nhả](shots/r9/hug.webp) tại `https://localhost:60697/`. Chọn Ôm, máy kia nhận lời, để cảnh tự kết thúc. 169 và 180 mẫu, không có bước camera trên 2 m, lớn nhất 0,085 và 0,076 m. Nền cây không đảo sang phố ở đoạn tiếp xúc. So [7/7 bước nhảy cũ](shots/r8/hug.webp) và `src/character/framing.ts:95`.
+
+### V23 p2 | Đã sửa dáng tay, còn che nét mặt lúc ôm
+
+**AN-anim, K-character.** Cùng URL và thao tác V22. [Vùng che ở cả hai máy](shots/r9/detail.webp), [đối chứng hôn](shots/r9/kiss.webp). Hàng 1 và 2 là mẫu 2 và 3 khi ôm, hàng 3 là tay khi hôn. `scenes.hug.samples` cho thấy khoảng 1,93 và 3,26 s trên máy Công Túa. Thấy mặt nghiêng Anh và mắt Em, nhưng tay áo xanh cắt qua mũi và miệng Em, vành mũ che phía trên. Không còn mất cả hai gương mặt như vòng 8. Khi chọn Thêm rồi Hôn má, tay không còn duỗi ngang cổ; thấy mắt nhắm và nụ cười Em, Anh nghiêng lưng về máy. Có dữ liệu mắt không có nghĩa là đọc được biểu cảm.
+
+Đề nghị so đường khuỷu phía máy (`src/social/duet.ts:219`) với hướng nhìn khi tiếp xúc (`src/character/framing.ts:98`, `src/social/motion.ts:379`). Đóng khi đọc được mắt và nụ cười trong vùng ôm ở hai màn hình mà không tái hiện V22. Chưa kết luận xuyên lưới.
+
+### V24 p3 | Cảnh trí che nhân vật khi nhặt châu phía tây
+
+**M-village, phối hợp CT/K.** `https://localhost:50136/`, cùng cấu hình. [Trước và sau chạm trên máy Công Túa](shots/r9/obstruction.webp), [hành trình](shots/r9/collect.webp), [trace](r9/market.json). Đi theo `tests/e2e/round9.mjs` tới quả thứ tư, từ z gần −6 đi về nam tới (−8,68; −3,52) theo X/Z, không xoay thêm. Khối phủ tuyết và đèn ở tiền cảnh che đầu và phần lớn thân, châu xanh còn lộ một phần. Nút Nhặt châu vẫn nhận chạm, tiến độ lên 4/5.
+
+Kiểm điểm thứ tư trong `src/village/baubles.ts:7` và tầm nhìn tới châu ở `src/village/marketLights.ts:131`. Đối chiếu lại cùng hướng và chiều ngược trước khi đổi điểm đặt. Không có bằng chứng mất mesh hoặc kẹt điều khiển. Đóng khi nhìn được nhân vật và mục tiêu trước chạm, vẫn nhặt đủ năm và chỉ nhận quà một lần.
