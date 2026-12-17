@@ -11,6 +11,7 @@ export function clearApproaches(scene: THREE.Scene, doors: Door[]) {
     const radius = Math.hypot(point.x,point.z);
     if (radius > 14 && (Math.abs(radius-15.5)<1.6 || Math.min(Math.abs(point.x),Math.abs(point.z))<3.25)) return true;
     if (Math.hypot((point.x-pond.x)/pond.z,(point.z-pond.y)/pond.w)<1.2) return true;
+    if (Math.abs(point.x-26)<6 && point.z>18 && point.z<43) return true;
     if (point.x < -9 && point.z > 9 && Math.abs(point.x+point.z)<5 && radius<34) return true;
     return apron.some(({inverse,depth}) => {
       local.copy(point).applyMatrix4(inverse);

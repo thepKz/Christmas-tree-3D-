@@ -19,8 +19,13 @@ export function groundHeight(east: number, south: number) {
   const bank = .25 * Math.exp(-2.6 * (ridge - 2.1) ** 2) * (1 + .25 * waves);
   const hill = (.34 + .22 * waves) * smoothstep(radius, 17, 47) * smoothstep(road, 3, 15);
   const market = smoothstep(-east, 9, 14) * smoothstep(south, 9, 14) * (1 - smoothstep(radius, 34, 39));
-  return (bank + hill) * smoothstep(shore, 1.04, 1.34) * (1-market) + .23 * Math.exp(-64 * (shore - 1.26) ** 2);
+  const sledRun = 2.48 * smoothstep(south,21,38) * (1-smoothstep(south,39,48)) * (1-smoothstep(Math.abs(east-26),3,10));
+  const snow = (bank + hill) * smoothstep(shore, 1.04, 1.34) * (1-market) + .23 * Math.exp(-64 * (shore - 1.26) ** 2);
+  const apron = smoothstep(Math.hypot(east-pond.x,south-pond.y+7.15),2.32,3.37);
+  return sledRun + snow*apron + .041*(1-apron);
 }
+
+export const hearth = new THREE.Vector3(pond.x,groundHeight(pond.x,pond.y-7.15),pond.y-7.15);
 
 export interface Site {
   kind: string;

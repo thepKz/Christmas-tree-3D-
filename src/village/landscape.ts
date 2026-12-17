@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import type { Tier } from '../types';
-import { groundHeight, pond, type Site } from './layout';
+import type { Ctx, Tier } from '../types';
+import { groundHeight, hearth, pond, type Site } from './layout';
 import { haze, type Paints } from './materials';
 
 function relief(tier: Tier, sites: Site[]) {
@@ -43,7 +43,8 @@ function relief(tier: Tier, sites: Site[]) {
 
 export function landscape(tier: Tier, sites: Site[], maps: Paints) {
   const material = new THREE.ShaderMaterial({
-    uniforms: { ...maps, pond: { value: pond } },
+    uniforms: { ...maps, pond: { value: pond }, hearth: {value:hearth} },
+    defines: tier>0 ? { RINK:1 } : {},
     vertexShader: `
       attribute vec2 pools;
       attribute float approaches;
@@ -62,6 +63,7 @@ export function landscape(tier: Tier, sites: Site[], maps: Paints) {
       varying float porch;
       varying vec3 point, slope;
       uniform vec4 pond;
+      uniform vec3 hearth;
       uniform sampler2D snow, cobbles, ice;
       uniform float uReveal, uTime;
       ${haze}
@@ -110,9 +112,21 @@ export function landscape(tier: Tier, sites: Site[], maps: Paints) {
           float mirrored = echo(reflection,vec3(pond.x-5.6,3.3,pond.y-5.9),1030.)
             + echo(reflection,vec3(pond.x+5.6,3.3,pond.y-5.9),1030.);
           sheet += gold*(mirrored*.78+.12*streak)*(.36+.64*uReveal);
+          #ifdef RINK
+            float ribbon = clamp(.5+(ground.x-pond.x)/11.2,0.,1.);
+            vec3 source = vec3(pond.x-5.6+11.2*ribbon,2.94-2.83*ribbon*(1.-ribbon),pond.y-5.9);
+            float ripple = .5+.5*cos(37.7*ribbon+3.*drifts-.9);
+            vec3 hue = mix(vec3(.062,.54,.59),vec3(1.,.43,.092),ripple*ripple);
+            vec2 offset = ground-source.xz;
+            sheet += hue*(.27*exp(-.32*dot(offset,offset))+.42*echo(reflection,source,156.))*uReveal;
+          #endif
           sheet += vec3(.24,.37,.46)*smoothstep(.69,1.05,shore)*powder;
           colour = mix(sheet,colour,smoothstep(.94,1.075,shore));
         }
+        #ifdef RINK
+          vec2 gap = ground-hearth.xz;
+          colour += vec3(1.,.33,.068)*exp(-.97*dot(gap,gap))*(.93+.11*sin(uTime*9.))*uReveal;
+        #endif
         gl_FragColor = vec4(atmosphere(colour,length(eye)),1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -123,18 +137,29 @@ export function landscape(tier: Tier, sites: Site[], maps: Paints) {
   return ground;
 }
 
-export function footprints(tier: Tier) {
-  const steps = 16 + tier * 2;
+export function footprints(ctx: Ctx, terrain: THREE.BufferGeometry) {
+  const {tier} = ctx.quality;
+  const steps = 16+tier*2, fixed = steps*2, capacity = tier===0 ? fixed : fixed+64;
+  const arrival = { value: -1 };
+  const clock = ctx.uniforms.uTime;
   const tracks = new THREE.InstancedMesh(new THREE.PlaneGeometry(.189,.347).rotateX(-Math.PI/2),new THREE.ShaderMaterial({
     transparent: true, depthWrite: false,
+    uniforms: {uTime:clock, arrival},
     vertexShader: `
+      uniform float uTime, arrival;
+      varying float visibility;
       varying vec2 tread;
       void main() {
         tread = uv*2.-1.;
-        gl_Position = projectionMatrix * viewMatrix * instanceMatrix * vec4(position,1.);
+        float birth = instanceMatrix[0].w;
+        float age = birth<0. ? (arrival<0. ? 0. : uTime-arrival+3.) : uTime-birth;
+        visibility = 1.-smoothstep(3.,10.,age);
+        vec3 world = (instanceMatrix*vec4(position,1.)).xyz;
+        gl_Position = projectionMatrix * viewMatrix * vec4(world,1.);
       }`,
     fragmentShader: `
       varying vec2 tread;
+      varying float visibility;
       void main() {
         vec2 toe = (tread-vec2(0.,.29))*vec2(1.23,1.58);
         vec2 heel = (tread+vec2(0.,.584))*vec2(1.49,3.12);
@@ -142,11 +167,14 @@ export function footprints(tier: Tier) {
         float light = smoothstep(.64,.94,edge)*smoothstep(-.54,.56,tread.x);
         float stripe = smoothstep(.13,.55,sin(45.*tread.y+3.*abs(tread.x)));
         gl_FragColor = vec4(mix(vec3(.018,.034,.061),vec3(.47,.61,.81),light),
-          (.63+.21*stripe)*(1.-smoothstep(.87,1.075,edge)));
+          visibility*(.63+.21*stripe)*(1.-smoothstep(.87,1.075,edge)));
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
-  }), steps*2);
+  }), capacity);
+  tracks.count = fixed;
+  tracks.frustumCulled = false;
+  tracks.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   tracks.name = 'snow/two-trails';
   for (const side of [-1,1]) {
     for (let index = 0; index < steps; index++) {
@@ -156,8 +184,67 @@ export function footprints(tier: Tier) {
       const south = 4.58 + fraction*7.96 + .096*side;
       const pose = new THREE.Matrix4().makeRotationY(.09*side + .51*side*spread + (index%2 ? .087 : -.087));
       pose.scale(new THREE.Vector3(1,1,side > 0 ? 1 : .85)).setPosition(east,.009,south);
+      pose.elements[3] = -1;
       tracks.setMatrixAt(index + (side > 0 ? steps : 0),pose);
     }
   }
-  return tracks;
+  const start = new THREE.Vector3(), pose = new THREE.Matrix4();
+  let next = fixed, walking = false, vfx = false;
+  const vertices = terrain.attributes.position;
+  const segments = Math.sqrt(vertices.count)-1;
+  function surface(east: number, south: number) {
+    const column = (east+80)*segments/160, row = (south+80)*segments/160;
+    const across = Math.floor(column), along = Math.floor(row);
+    const left = along*(segments+1)+across, right = left+segments+2;
+    const dx = column-across, dz = row-along;
+    const first = vertices.getY(left+1), second = vertices.getY(right-1);
+    return dx+dz<=1 ? (1-dx-dz)*vertices.getY(left)+dx*first+dz*second
+      : (dx+dz-1)*vertices.getY(right)+(1-dz)*first+(1-dx)*second;
+  }
+  function trail() {
+    let previousEast = Infinity, previousSouth = Infinity, side = 1;
+    return (feet?: {x:number; y:number; z:number}) => {
+      if (!feet || Math.abs(feet.y-groundHeight(feet.x,feet.z))>.075 ||
+          Math.hypot((feet.x-pond.x)/pond.z,(feet.z-pond.y)/pond.w)<1.06 || Math.hypot(feet.x,feet.z)>71) {
+        previousEast = Infinity;
+        return;
+      }
+      const dx = feet.x-previousEast, dz = feet.z-previousSouth, step = Math.hypot(dx,dz);
+      if (step<.46) return;
+      previousEast = feet.x;
+      previousSouth = feet.z;
+      if (step>1.4) return;
+      const east = feet.x+side*.095*dz/step, south = feet.z-side*.095*dx/step;
+      side *= -1;
+      pose.makeRotationY(Math.atan2(-dx,-dz)+.086*side);
+      const values = pose.elements;
+      const gradientX = (surface(east+.08,south)-surface(east-.08,south))/.16;
+      const gradientZ = (surface(east,south+.08)-surface(east,south-.08))/.16;
+      values[1] = values[0]*gradientX+values[2]*gradientZ;
+      values[9] = values[8]*gradientX+values[10]*gradientZ;
+      values[3] = clock.value;
+      pose.setPosition(start.set(east,surface(east,south)+.013,south));
+      tracks.setMatrixAt(next++,pose);
+      tracks.count = Math.max(tracks.count,next);
+      if (next===capacity) next=fixed;
+      tracks.instanceMatrix.needsUpdate = true;
+    };
+  }
+  const local = trail(), remote = trail();
+  function partner(event: Event) {
+    const peer = (event as CustomEvent).detail;
+    remote(walking ? peer?.position : undefined);
+  }
+  if (tier>0) ctx.bus.addEventListener('net:partner',partner);
+  function update(inside: boolean) {
+    if (!tier) return;
+    const active = !!ctx.player?.active && !inside;
+    if (active && !walking) vfx = !!ctx.scene.getObjectByName('vfx');
+    walking = active;
+    if (!ctx.player?.active) arrival.value = -1;
+    else if (arrival.value<0) arrival.value = clock.value;
+    if (!walking) remote();
+    local(active && !vfx ? ctx.player?.position : undefined);
+  }
+  return {tracks,update,dispose() {ctx.bus.removeEventListener('net:partner',partner);} };
 }
