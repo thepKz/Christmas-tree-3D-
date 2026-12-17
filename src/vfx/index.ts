@@ -1,7 +1,9 @@
-import { MathUtils, Vector3 } from 'three';
+import { MathUtils, Vector3, type Object3D } from 'three';
 import type { BusEvents, Ctx, SceneModule } from '../types';
 import type { Motion } from '../character/rig';
 import type { Emote, Partner } from '../net/sync';
+import { thresholds, type House } from '../village/doors';
+import { layout } from '../village/layout';
 import { batch } from './batch';
 import { cameraFeel } from './camera';
 import type { VfxCue } from './cue';
@@ -19,6 +21,19 @@ export async function createVfx(ctx: Ctx): Promise<SceneModule> {
   const listeners = new AbortController();
   const previous = new Vector3(), velocity = new Vector3(), anchor = new Vector3(), normal = new Vector3();
   const clock = ctx.uniforms.uTime;
+  let handover = Infinity;
+  const village = ctx.scene.getObjectByName('village');
+  const models = new Map<string, Object3D>();
+  for (const node of village?.children ?? []) {
+    if (node.name.endsWith('/glb')) models.set(node.name.slice(0,-4), node);
+  }
+  const doors = village ? thresholds(layout(ctx.quality.tier), models) : [];
+  const roomSill = new Vector3();
+  const returnLight = particles.mesh.clone(false);
+  returnLight.name = 'vfx:threshold';
+  returnLight.matrixWorldAutoUpdate = false;
+  let roomYaw = 0;
+  let nearby: House | undefined;
   let tracking: Player | null = null, partner: Partner | null = null;
   let inside = false, focused = false, wings = false, airborne = false;
   let step = false, jump = false, side = 1, foot: Vector3 | undefined;
@@ -29,6 +44,10 @@ export async function createVfx(ctx: Ctx): Promise<SceneModule> {
     tracking = lastEmote = null;
     wings = airborne = step = jump = false;
     foot = undefined;
+    nearby = undefined;
+    handover = Infinity;
+    returnLight.removeFromParent();
+    returnLight.visible = false;
     side = 1;
     descent = 0;
     cooldown.wave = cooldown.hug = -1;
@@ -57,8 +76,30 @@ export async function createVfx(ctx: Ctx): Promise<SceneModule> {
     ctx.bus.addEventListener(name, event => receive((event as CustomEvent<Detail>).detail), { signal: listeners.signal });
   }
   on('mode:change', () => { reset(); focused = inside = false; partner = null; });
-  on('world:enter', () => { reset(); inside = true; });
-  on('world:exit', () => { reset(); inside = false; });
+  on<{ house: House }>('world:enter', detail => {
+    reset();
+    inside = true;
+    const player = ctx.player;
+    if (!player?.active || !detail?.house) return;
+    const room = ctx.scene.getObjectByName(detail.house.replace('house','interior'));
+    const exit = room?.getObjectByName('exit_door');
+    if (!room || !exit) return;
+    exit.getWorldPosition(roomSill);
+    roomSill.y = player.position.y;
+    normal.subVectors(player.position, roomSill);
+    roomYaw = Math.atan2(normal.x, normal.z);
+    roomSill.addScaledVector(normal.setY(0).normalize(), .17);
+    room.add(returnLight);
+  });
+  on<{ house: House }>('world:exit', detail => {
+    reset();
+    inside = false;
+    if (!ctx.player?.active) return;
+    const door = doors.find(entry => entry.house === detail?.house);
+    if (!door) return;
+    nearby = door.house;
+    art.door(door.point, door.site.yaw, .32, door.arched);
+  });
   ctx.bus.addEventListener('wings:open', event => {
     if (!ctx.player?.active || inside) return;
     event.preventDefault();
@@ -70,6 +111,7 @@ export async function createVfx(ctx: Ctx): Promise<SceneModule> {
     if (!ctx.player?.active || inside) return;
     if (name === 'step-snow') step = true;
     if (name === 'jump') jump = true;
+    if (name === 'santa') handover = clock.value + .76;
   });
   on<Partner | null>('net:partner', actor => { partner = actor; });
   on<{ emote: Emote; local: boolean; partner: boolean }>('net:emote', event => {
@@ -92,9 +134,7 @@ export async function createVfx(ctx: Ctx): Promise<SceneModule> {
       side = cue.left ? 1 : -1;
       foot = cue.point;
     } else if (cue.kind === 'door') {
-      normal.set(Math.sin(cue.yaw), 0, Math.cos(cue.yaw));
-      anchor.copy(cue.point).addScaledVector(normal,.10).y += 1.28;
-      art.pulse(anchor, normal, 2.36);
+      art.door(cue.point, cue.yaw);
     } else emote(cue.kind, cue.point);
   });
 
@@ -104,6 +144,20 @@ export async function createVfx(ctx: Ctx): Promise<SceneModule> {
       const now = clock.value, feet = player.position;
       if (tracking && (tracking !== player || now - lastTime > .25 || feet.distanceToSquared(previous) > 1)) reset();
       if (!tracking) previous.copy(feet);
+      if (now >= handover) {
+        handover = Infinity;
+        const parcel = ctx.scene.getObjectByName('Quà Noel');
+        if (parcel?.visible) art.gift(parcel.getWorldPosition(anchor));
+      }
+      for (let index = 0; index < doors.length; index++) {
+        const door = doors[index];
+        const distance = feet.distanceToSquared(door.point);
+        if (nearby === door.house && distance > 3.5 ** 2) nearby = undefined;
+        if (!nearby && distance < 2.65 ** 2) {
+          nearby = door.house;
+          art.door(door.point, door.site.yaw, 0, door.arched);
+        }
+      }
       velocity.subVectors(feet, previous).divideScalar(Math.max(dt,.0001));
       const speed = Math.hypot(velocity.x, velocity.z);
       const yaw = player.yaw ?? Math.atan2(velocity.x, velocity.z);
@@ -132,8 +186,18 @@ export async function createVfx(ctx: Ctx): Promise<SceneModule> {
       previous.copy(feet);
       step = jump = false;
       foot = undefined;
+    } else if (player?.active && returnLight.parent && !returnLight.visible) {
+      normal.subVectors(roomSill, player.position).setY(0);
+      if (normal.lengthSq() < 2.65 ** 2 && ctx.camera.getWorldDirection(anchor).dot(normal.normalize()) > .6) {
+        art.door(roomSill, roomYaw, 0, false);
+        returnLight.visible = true;
+      }
     } else if (tracking) reset();
     particles.update();
+    if (inside) {
+      if (returnLight.visible && !particles.mesh.visible) returnLight.removeFromParent();
+      particles.mesh.visible = false;
+    }
   }
 
   return { name: 'vfx', object: particles.mesh, update, dispose() {
