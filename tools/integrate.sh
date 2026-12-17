@@ -17,6 +17,7 @@ for BR in "$@"; do
 done
 npm ci --no-audit --no-fund >/dev/null 2>&1 || echo "npm ci failed"
 echo "--- typecheck"; ./node_modules/.bin/tsc --noEmit 2>&1 | tail -15; echo "exit ${PIPESTATUS[0]}"
+if git diff --name-only HEAD@{1} HEAD 2>/dev/null | grep -qE "^public/(characters|wardrobe)/"; then echo "--- models:refit"; npm run -s models:refit >/dev/null 2>&1 && git add lanes/MO-model && git commit -qm "models:refit after merges" && echo "refit committed" || echo "refit: nothing to commit or FAILED"; fi
 echo "--- check-dau"; node scripts/check-dau.mjs 2>&1 | tail -10
 echo "--- build"; ./node_modules/.bin/vite build 2>&1 | grep -E "built in|error|\.js |\.css " | tail -12
 echo "--- weight"; du -sh dist 2>/dev/null; du -sh public/textures/* public/models 2>/dev/null
