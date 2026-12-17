@@ -11,17 +11,18 @@ const digits = [
 ];
 
 export function clean(text = '') {
-  return text.replace(/\s*[\u00b7\u2014]\s*/g, ', ').trim();
+  return text.normalize('NFC').replace(/\s*[\u00b7\u2014]\s*/g, ', ').trim();
 }
 
 function inscription(brush: CanvasRenderingContext2D, label: string, size: ReturnType<typeof frameSize>) {
+  if (!label) return;
   const { width, height } = brush.canvas;
   const scale = height / size.outerHeight;
   brush.translate(width * .5, height - .032 * scale);
   brush.rotate(-.035);
   brush.fillStyle = brush.strokeStyle = '#53302c';
   if (!/^\d{1,2}[./-]\d{1,2}[./-]\d{2,4}$/.test(label)) {
-    brush.font = `italic ${.032 * scale}px 'Segoe Print', 'Bradley Hand', cursive`;
+    brush.font = captionFont(.032 * scale);
     brush.textAlign = 'center';
     brush.textBaseline = 'middle';
     brush.fillText(label, 0, 0, width * .84);
@@ -42,6 +43,11 @@ function inscription(brush: CanvasRenderingContext2D, label: string, size: Retur
     else brush.fillRect(4, 15, 2.7, 2.8);
     brush.restore();
   }
+}
+
+function captionFont(size: number) {
+  const family = getComputedStyle(document.documentElement).getPropertyValue('--serif') || 'serif';
+  return `italic 600 ${size}px ${family}`;
 }
 
 function paperStock(item: MemoryItem, stock: HTMLImageElement | null, size: ReturnType<typeof frameSize>, cap: number) {
@@ -182,14 +188,21 @@ export async function makePrints(ctx: Ctx) {
   const { tier } = ctx.quality;
   const cap = [512, 768, 1024][tier];
   const loader = new THREE.ImageLoader();
-  const load = (url: string) => loader.loadAsync(ctx.base + url).catch(() => null);
+  const load = (url: string) => {
+    let timer: ReturnType<typeof setTimeout>;
+    const timeout = new Promise<null>(resolve => { timer = setTimeout(() => resolve(null), 10000); });
+    return Promise.race([loader.loadAsync(ctx.base + url), timeout]).catch(() => null).finally(() => clearTimeout(timer));
+  };
   const items = ctx.config.memories;
+  const places = items.map(item => clean(item.date || item.place)).filter(label => /\p{L}/u.test(label)).join(' ');
   const [atlas, relief, ivory, sources] = await Promise.all([
     load('textures/memories/atelier.webp'), load('textures/memories/relief.webp'), load('textures/memories/ivory.webp'),
     Promise.all(items.map(item => {
       const file = item.type === 'video' ? item.poster : item.src;
       return file ? load('gift/' + file) : null;
     })),
+    places && document.fonts && Promise.race([document.fonts.load(captionFont(32), places).catch(() => null),
+      new Promise(resolve => setTimeout(resolve, 1200))]),
   ]);
   const isPaper = (item: MemoryItem, index: number) => item.type === 'image' && index % 2 === 1;
   const labels = items.flatMap((item, index) => isPaper(item, index) ? [] : [clean(item.date || item.place || ctx.config.initials)]);
@@ -204,28 +217,30 @@ export async function makePrints(ctx: Ctx) {
   gild(ctx, metal, false, motion);
   let row = 0;
   const invisible = new THREE.MeshBasicMaterial({ visible: false });
-  const frames = items.map((item, index) => {
-    const source = sources[index];
-    const aspect = source ? source.width / source.height : 1.5;
+  function develop(index: number, source: HTMLImageElement | null, shared?: THREE.CanvasTexture) {
+    const item = items[index];
+    const poster = shared ?? thumbnail(source, cap);
+    const aspect = source ? source.width / source.height : poster.image.width / poster.image.height;
     const video = item.type === 'video';
-    const size = frameSize(aspect, isPaper(item, index));
-    const poster = thumbnail(source, cap);
+    const size = frameSize(aspect, !!shared || isPaper(item, index));
     const photo = new THREE.Mesh(printSurface(size, tier), glaze(ctx, poster, sweep));
     const frame = new THREE.Mesh(new THREE.PlaneGeometry(size.outerWidth + .035, size.outerHeight + .035), invisible);
-    frame.name = `memory-${index}`;
+    frame.name = shared ? `attic-print-${index}` : `memory-${index}`;
     frame.userData.memoryIndex = index;
     const label = size.paper ? undefined : plateRegion(row++, labels.length);
     const hardware = new THREE.Mesh(metalwork(size, tier === 2 ? 2 : 0, video, label), metal);
     frame.add(hardware, photo);
-    const card = size.paper ? new THREE.Mesh(ivoryCard(size, tier), paperStock(item, ivory, size, cap)) : null;
+    const card = size.paper ? new THREE.Mesh(ivoryCard(size, tier), paperStock(item, ivory, size, shared ? cap / 2 : cap)) : null;
     if (card) {
+      if (shared) card.material.emissive.set(0xffe6c3).multiplyScalar(1.3);
       gild(ctx, card.material, true, motion);
       frame.add(card);
     }
     return {
-      frame, size, aspect, photo, poster, hardware, card,
+      index, frame, size, aspect, photo, poster, hardware, card,
+      available: !!item.src && !!(shared || video || source),
       dispose() {
-        poster.dispose();
+        if (!shared) poster.dispose();
         photo.material.dispose();
         card?.material.map?.dispose();
         card?.material.dispose();
@@ -235,9 +250,11 @@ export async function makePrints(ctx: Ctx) {
         frame.geometry.dispose();
       },
     };
-  });
+  }
+  const frames = sources.map((source, index) => develop(index, source));
   return {
-    frames, motion, sweep,
+    frames, motion, sweep, metal,
+    polaroid(index: number) { return develop(index, null, frames[index].poster); },
     dispose() {
       frames.forEach(print => print.dispose());
       map.dispose();

@@ -48,6 +48,7 @@ export function createSparkle(ctx: Ctx, prints: Awaited<ReturnType<typeof makePr
     let index = -1;
     for (let candidate = 0; candidate < frames.length; candidate++) {
       const { frame } = frames[candidate];
+      if (!frame.visible) continue;
       frame.getWorldPosition(center);
       const facing = frame.getWorldDirection(normal).dot(toward.subVectors(eye, center).normalize());
       if (facing < .15) continue;

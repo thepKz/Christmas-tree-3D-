@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Ctx } from '../types';
 import { clean, type Print } from './prints';
+import type { Projector } from './projector';
 
 function movieSurface(video: HTMLVideoElement, cap: number) {
   const scale = cap / Math.max(video.videoWidth, video.videoHeight);
@@ -27,7 +28,7 @@ function movieSurface(video: HTMLVideoElement, cap: number) {
   return texture;
 }
 
-function projectedRect(ctx: Ctx, { frame, size }: Print) {
+function projectedRect(ctx: Ctx, frame: THREE.Object3D, size: Pick<Print['size'], 'outerWidth' | 'outerHeight'>) {
   const canvas = ctx.canvas.getBoundingClientRect();
   const point = new THREE.Vector3();
   const rect = new THREE.Box2();
@@ -103,7 +104,18 @@ export function createLightbox(ctx: Ctx, prints: Print[], reducedMotion: MediaQu
   const [date, place] = dialog.querySelectorAll('.memories-details span');
   const count = dialog.querySelector('.memories-count')!;
   const [dismiss, previous, next] = dialog.querySelectorAll('button');
-  dialog.querySelector('nav')!.hidden = items.length < 2;
+  const nav = dialog.querySelector('nav')!;
+  const available = prints.filter(print => print.available).map(print => print.index);
+  const photos = available.filter(index => items[index].type === 'image').slice(0, 24);
+  let order = available;
+  let screen: Projector | undefined;
+  let muted = false;
+  function sound(event: Event) {
+    muted = (event as CustomEvent<{ muted: boolean }>).detail.muted;
+    const video = mat.querySelector('video');
+    if (screen && video) video.muted = muted;
+  }
+  ctx.bus.addEventListener('sound:mute', sound);
   let current = -1;
   let origin = -1;
   let release = () => {};
@@ -123,7 +135,7 @@ export function createLightbox(ctx: Ctx, prints: Print[], reducedMotion: MediaQu
     caption.textContent = clean(item.caption);
     date.textContent = clean(item.date);
     place.textContent = clean(item.place);
-    count.textContent = `${String(index + 1).padStart(2, '0')} / ${String(items.length).padStart(2, '0')}`;
+    count.textContent = `${String(order.indexOf(index) + 1).padStart(2, '0')} / ${String(order.length).padStart(2, '0')}`;
     dialog.style.setProperty('--ratio', String(aspect));
     function fit(ratio: number) {
       if (!ratio || ratio === aspect) return;
@@ -133,6 +145,11 @@ export function createLightbox(ctx: Ctx, prints: Print[], reducedMotion: MediaQu
       if (!reducedMotion.matches && !swipe?.dragging) develop(mat, before, 320, 0);
     }
     const failed = () => {
+      if (screen) {
+        screen.frame.visible = false;
+        close();
+        return;
+      }
       const retry = document.createElement('button');
       retry.type = 'button';
       retry.textContent = 'Chưa tải được. Thử lại nhé';
@@ -150,17 +167,26 @@ export function createLightbox(ctx: Ctx, prints: Print[], reducedMotion: MediaQu
       release = () => { image.onload = image.onerror = null; };
     } else {
       const video = document.createElement('video');
-      video.controls = video.muted = video.defaultMuted = video.playsInline = true;
+      video.playsInline = true;
+      video.controls = !screen;
+      video.defaultMuted = video.muted = !screen || muted;
       video.setAttribute('aria-label', clean(item.caption));
-      if (item.poster) video.poster = `${ctx.base}gift/${item.poster}`;
+      if (item.poster && !screen) video.poster = `${ctx.base}gift/${item.poster}`;
       let texture: THREE.Texture | undefined;
+      const timeout = screen ? setTimeout(close, 12000) : undefined;
+      if (screen) {
+        video.onended = close;
+        video.onpause = close;
+        video.onplaying = () => clearTimeout(timeout);
+      }
       video.onloadeddata = () => {
         if (texture || !video.videoWidth || !video.videoHeight) return;
         const ratio = video.videoWidth / video.videoHeight;
-        fit(ratio);
-        photo.scale.set(Math.min(1, ratio / aspect), Math.min(1, aspect / ratio), 1);
         texture = movieSurface(video, ctx.quality.tier === 2 ? 2048 : 1024);
         texture.colorSpace = THREE.SRGBColorSpace;
+        if (screen) return screen.display(texture, ratio);
+        fit(ratio);
+        photo.scale.set(Math.min(1, ratio / aspect), Math.min(1, aspect / ratio), 1);
         photo.material.emissiveMap = texture;
         photo.material.needsUpdate = true;
       };
@@ -168,7 +194,9 @@ export function createLightbox(ctx: Ctx, prints: Print[], reducedMotion: MediaQu
       video.src = src;
       mat.replaceChildren(video);
       void video.play().catch(error => {
-        if (error.name !== 'NotAllowedError' || !mat.contains(video)) return;
+        if (!mat.contains(video)) return;
+        if (screen) return close();
+        if (error.name !== 'NotAllowedError') return;
         const play = document.createElement('button');
         play.type = 'button';
         play.textContent = 'Phát video';
@@ -180,17 +208,22 @@ export function createLightbox(ctx: Ctx, prints: Print[], reducedMotion: MediaQu
         mat.append(play);
       });
       release = () => {
+        clearTimeout(timeout);
+        video.onended = video.onpause = null;
         video.onplaying = video.onloadeddata = video.onerror = null;
         video.pause();
-        photo.scale.setScalar(1);
-        photo.material.emissiveMap = poster;
-        photo.material.needsUpdate = true;
+        if (screen) screen.display();
+        else {
+          photo.scale.setScalar(1);
+          photo.material.emissiveMap = poster;
+          photo.material.needsUpdate = true;
+        }
         texture?.dispose();
         video.removeAttribute('src');
         video.load();
       };
     }
-    if (reducedMotion.matches) return;
+    if (screen || reducedMotion.matches) return;
     if (!direction) develop(mat, first, 630, [0, 1.5, 2.5][ctx.quality.tier]);
     else {
       const distance = direction * Math.min(180, dialog.clientWidth * .32);
@@ -211,16 +244,19 @@ export function createLightbox(ctx: Ctx, prints: Print[], reducedMotion: MediaQu
     release = () => {};
     mat.replaceChildren();
     dialog.close();
+    screen = undefined;
+    dialog.removeAttribute('data-projecting');
     const index = origin;
     origin = current = -1;
     ctx.emit('memory:close', { index });
   }
   function step(direction: number, speed = 0) {
-    if (items.length < 2 || current < 0) return;
-    show((current + direction + items.length) % items.length, direction, undefined, speed);
+    if (order.length < 2 || current < 0) return;
+    show(order[(order.indexOf(current) + direction + order.length) % order.length], direction, undefined, speed);
     ctx.emit('sound:sfx', { name: 'tick' });
   }
   dismiss.onclick = close;
+  dialog.onclick = event => { if (screen && event.target === dialog) close(); };
   previous.onclick = () => step(-1);
   next.onclick = () => step(1);
   dialog.oncancel = event => { event.preventDefault(); close(); };
@@ -247,7 +283,7 @@ export function createLightbox(ctx: Ctx, prints: Print[], reducedMotion: MediaQu
     if (swipe) resetDrag(true);
     const target = event.target as HTMLElement;
     const scrub = target instanceof HTMLVideoElement && event.clientY > target.getBoundingClientRect().bottom - 64;
-    if (items.length < 2 || event.pointerType !== 'touch' || !event.isPrimary || scrub || target.closest('button')) return;
+    if (order.length < 2 || event.pointerType !== 'touch' || !event.isPrimary || scrub || target.closest('button')) return;
     swipe = { start: event, last: event, velocity: 0, dragging: false };
   };
   dialog.onpointermove = event => {
@@ -281,24 +317,36 @@ export function createLightbox(ctx: Ctx, prints: Print[], reducedMotion: MediaQu
     } else resetDrag(true);
   };
   const pauseHidden = () => {
-    if (document.hidden) mat.querySelector('video')?.pause();
+    if (!document.hidden) return;
+    if (screen) close();
+    else mat.querySelector('video')?.pause();
   };
   document.addEventListener('visibilitychange', pauseHidden);
   return {
     get active() { return origin; },
-    open(index: number) {
-      if (origin >= 0 || !prints[index]) return;
+    close,
+    open(index: number, indoor?: THREE.Object3D, projector?: Projector) {
+      if (origin >= 0 || !prints[index]?.available) return;
+      const object = indoor ?? prints[index].frame;
+      screen = projector;
+      order = indoor ? (items[index].type === 'video' ? [index] : photos) : available;
+      nav.hidden = order.length < 2;
+      dialog.toggleAttribute('data-projecting', !!screen);
+      dismiss.setAttribute('aria-label', screen ? 'Dừng chiếu' : indoor ? 'Trở về phòng áp mái' : 'Trở về cây thông');
       origin = index;
-      const first = reducedMotion.matches ? undefined : projectedRect(ctx, prints[index]);
-      const object = prints[index].frame;
-      ctx.emit('tree:touch', { point: object.getWorldPosition(new THREE.Vector3()), strength: 1 });
+      const size = indoor instanceof THREE.Mesh && indoor.geometry instanceof THREE.PlaneGeometry ? indoor.geometry.parameters : null;
+      const first = reducedMotion.matches || screen ? undefined : projectedRect(ctx, object,
+        size ? { outerWidth: size.width, outerHeight: size.height } : prints[index].size);
+      if (!indoor) ctx.emit('tree:touch', { point: object.getWorldPosition(new THREE.Vector3()), strength: 1 });
       ctx.emit('memory:open', { index, object });
-      ctx.emit('sound:sfx', { name: 'paper' });
+      if (screen) ctx.emit('sound:sfx', { name: 'tick' });
+      else ctx.emit('sound:sfx', { name: 'paper' });
       dialog.showModal();
       show(index, 0, first);
     },
     dispose() {
       close();
+      ctx.bus.removeEventListener('sound:mute', sound);
       document.removeEventListener('visibilitychange', pauseHidden);
       dialog.remove();
     },

@@ -198,6 +198,21 @@
 
 .memories-enter:not(:focus-visible) { clip-path: inset(100%); pointer-events: none; }
 
+.memories-view[data-projecting]::backdrop {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.memories-view[data-projecting] :is(.memories-motes, .memories-description) { display: none; }
+.memories-view[data-projecting] .memories-stage {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
 @media (max-height: 525px) and (orientation: landscape) {
   .memories-view[open] {
     display: grid;
