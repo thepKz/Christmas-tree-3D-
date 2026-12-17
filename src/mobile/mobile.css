@@ -21,16 +21,39 @@ html[data-mobile]:has([data-mobile-chat]:not([hidden]):focus-within) :is(.gs-exp
 body:has(.qs-dialog:not([hidden]), .qs-photo:not([hidden])) .gs-expand { visibility: hidden; }
 html[data-mobile] .walk-controls {
   --pad-l: calc(16px + var(--safe-left));
+  --pad-r: calc(12px + var(--safe-right));
   --pad-t: calc(12px + var(--safe-top));
   --pad-b: calc(18px + var(--safe-bottom));
 }
+html[data-mobile] .qs { --qs-right: calc(12px + var(--safe-right)); }
 html[data-mobile] .qs-arc { --qs-bottom: calc(18px + var(--safe-bottom)); }
+html[data-mobile] .qs-frame {
+  inset: calc(12px + var(--safe-top)) calc(12px + var(--safe-right))
+    calc(12px + var(--safe-bottom)) calc(12px + var(--safe-left));
+}
 html[data-mobile] .qs-speech { --qs-paper: url('/textures/social/paper.webp'); }
+@media (orientation: landscape) {
+  html[data-mobile] .qs-lock .qs-stack {
+    inset: auto 0 calc(var(--safe-bottom) + 20px);
+    height: 5lh;
+  }
+  html[data-mobile] .qs-lock .qs-stack .qs-speech {
+    --lane-end: min(var(--qs-end) - 74px, 100vw - var(--safe-right) - 86px);
+    --start: var(--qs-start);
+    --place: var(--start);
+    max-width: min(37vw, 320px, var(--lane-end) - var(--start));
+  }
+  html[data-mobile] .qs-lock .qs-stack[data-side=right] .qs-speech {
+    --place: calc(var(--lane-end) - 100%);
+    --start: calc(50vw + 6px);
+  }
+  html[data-mobile] .qs-lock .qs-speech:last-child::after { display: none; }
+}
 html[data-mobile] .walk-zone {
   left: calc(18px + var(--safe-left));
   bottom: calc(18px + var(--safe-bottom));
-  width: calc(46% - 18px - var(--safe-left));
-  height: calc(72% - 18px - var(--safe-bottom));
+  width: calc((100% - var(--safe-left) - var(--safe-right)) * .46 - 18px);
+  height: calc((100% - var(--safe-top) - var(--safe-bottom)) * .72 - 18px);
 }
 html[data-mobile] .walk-stick:not(.is-active) { left: 64px; bottom: 4px; }
 html[data-mobile] [data-mobile-chat] {
@@ -74,12 +97,32 @@ html[data-mobile] [data-mobile-chat] {
   -webkit-backdrop-filter: blur(3px);
   backdrop-filter: blur(3px);
 }
-.gs-mobile section { margin: auto; width: min(100%, 26rem); padding: 14px 16px; }
+.gs-mobile section {
+  margin: auto;
+  width: min(100%, 26rem);
+  padding: 14px 16px;
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 16px;
+}
+@media (orientation: landscape) and (max-height: 430px) {
+  html[data-mobile] .gs-mobile [data-step=settings] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: min(100%, 34rem);
+    gap: 6px 12px;
+  }
+  .gs-mobile [data-step=settings] :is(h2, #mobile-fps, [data-done]),
+  .gs-mobile [data-step=settings]:not(:has(:is([data-act=exit],[data-act=help],[data-retry]):not([hidden]))) [data-act=power],
+  .gs-mobile [data-step=settings]::before { grid-column: 1 / -1; }
+  html[data-mobile] .gs-mobile [data-step=settings] button { padding-inline: 12px; }
+}
 .gs-mobile [hidden] { display: none !important; }
+html[data-mobile] .gs-mobile section:has(.gs-chimes)::before { display: none; }
 .gs-chimes {
   width: clamp(108px, 35vmin, 154px);
   aspect-ratio: 2;
-  margin: -36px auto 6px;
+  margin: 0 auto 6px;
   background: url('./chimes.webp') center / contain no-repeat;
   filter: drop-shadow(0 4px 6px #020518ad);
 }
