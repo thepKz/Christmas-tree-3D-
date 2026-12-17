@@ -9,9 +9,12 @@ const miniature = [
   [0, -3], [6, 1], [7.5, 12], [6, 14], [10.5, 22], [11, 32], [7, 42], [0, 45],
 ];
 
+// Micro-lights are a few pixels on screen and drowned in bloom: 3 segments x 4 facets = 24 triangles.
+const speck = [[0, -3], [7, 6], [9, 20], [0, 32]];
+
 export function bulbGeometry(tier: Tier, seed: boolean) {
-  const profile = seed || tier === 0 ? miniature : lantern;
-  const facets = seed ? [4, 4, 6] : [6, 8, 12];
+  const profile = seed ? speck : tier === 0 ? miniature : lantern;
+  const facets = seed ? [4, 4, 4] : [6, 8, 8];
   return new THREE.LatheGeometry(profile.map(([radius, height]) => new THREE.Vector2(radius, height)), facets[tier]);
 }
 
