@@ -1,0 +1,76 @@
+.winter-hint {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  user-select: none;
+  width: max-content;
+  max-width: min(15rem, 55vw);
+  padding: 9px 17px 9px 35px;
+  color: var(--ivory);
+  text-shadow: 0 1px 2px #030a20;
+  text-align: center;
+  text-wrap: balance;
+  font: 500 .875rem/var(--leading-ui) var(--sans);
+  border-radius: 13px;
+  background: #0b1930f7;
+  border-image: var(--winter-notice) 32% 20% fill / 14px 17px stretch;
+  box-shadow: var(--winter-depth);
+}
+.winter-hint::before {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 10px;
+  translate: 0 -50%;
+  width: 21px;
+  height: 21px;
+  background: var(--winter-north) center / contain no-repeat;
+}
+.winter-hint::after {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: var(--foil);
+  border: 2px solid #38273b;
+  rotate: 45deg;
+  box-shadow: 0 0 9px #ffc86495;
+  bottom: -7px;
+  left: calc(50% - 7px);
+}
+.winter-hint[data-step=walk] {
+  left: max(calc(var(--pad-l) + 76px), calc(var(--hud-left) + 76px));
+  bottom: calc(var(--pad-b) + 151px);
+  translate: -50% 0;
+}
+.winter-hint:is([data-step=jump],[data-step=heart]) {
+  right: calc(var(--pad-r) + 100px);
+  bottom: calc(var(--pad-b) + 41px);
+  translate: 0 50%;
+}
+.winter-hint[data-step=heart] {
+  right: calc(var(--pad-r) + 84px);
+  bottom: calc(121px + var(--pad-b));
+  max-width: 11.25rem;
+}
+.winter-hint:is([data-step=jump],[data-step=heart])::after { left: auto; right: -6px; bottom: calc(50% - 7px); }
+.winter-hint[data-step=trail] {
+  left: 50%;
+  bottom: var(--pad-b);
+  max-width: min(56vw, 23rem);
+  translate: -50% 0;
+}
+body:has(.winter-prompt:not([hidden])) .winter-hint[data-step=trail] { bottom: auto; top: calc(var(--hud-top) + 44px); }
+@media not all and (any-pointer: coarse) {
+  .winter-hint[data-step=trail] { bottom: calc(var(--pad-b) + 45px); }
+}
+.winter-hint[data-step=trail]::before { background-image: url('/textures/story/sole.webp'); }
+.winter-hint[data-step=trail]::after { content: none; }
+html[data-winter-open] .winter-hint, body:has(dialog[open], .qs-lock, .qs-dialog, .qs-together[aria-expanded=true]) .winter-hint { display: none; }
+@media not all and (any-pointer: coarse) {
+  .winter-hint:is([data-step=walk],[data-step=jump]) { left: 50%; right: auto; bottom: calc(var(--pad-b) + 65px); translate: -50% 0; }
+  .winter-hint[data-step=jump]::after { left: calc(50% - 7px); bottom: -7px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .winter-hint:not([hidden])::after { animation: winter-guide 1.25s ease-in-out 3; }
+  @keyframes winter-guide { 50% { scale: 1.22; box-shadow: 0 0 14px #ffc864; } }
+}
