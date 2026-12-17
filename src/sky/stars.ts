@@ -8,7 +8,7 @@ export function starSigns(ctx: Ctx, layers: Layers) {
   const segments = instances(count + 1);
   const points = Array.from({ length: count }, (_, index) => heart(index / count));
   const links = points.flatMap((point, index) => [...point, ...points[(index + 1) % count]]);
-  links.push(-.92, .86, .23, .42);
+  links.push(.95, .956, .06, .517);
   segments.setAttribute('link', new THREE.InstancedBufferAttribute(new Float32Array(links), 4));
   const frame = new THREE.Matrix3();
   const field = new THREE.Vector2();
@@ -28,7 +28,7 @@ export function starSigns(ctx: Ctx, layers: Layers) {
         vec2 scatter = .13 * sin(target.yx * vec2(34.,78.));
         float join = still ? 1. : smoothstep(.16, 2.4, age - .17 * target.y);
         float pulse = still ? 1. : 1. + .053 * exp(-16. * (age-2.74)*(age-2.74));
-        return field * vec2(.608,.59) + target * min(field.x*.27,field.y*.168) * pulse + scatter * (1.-join);
+        return field * vec2(.84,.824) + target * min(field.x*.22,field.y*.14) * pulse + scatter * (1.-join);
       }
       void main() {
         if ((gl_InstanceID == ${count}) != meteor) { gl_Position = vec4(2.,2.,2.,1.); return; }
@@ -47,7 +47,7 @@ export function starSigns(ctx: Ctx, layers: Layers) {
           line = brightness * (still ? 1. : smoothstep(1.45,2.6,age));
         }
         vec2 axis = normalize(tail - head + vec2(.000001));
-        float unit = max(.00064, 2. * field.y / max(pixels, 1.));
+        float unit = max(.00115, 2. * field.y / max(pixels, 1.));
         span = length(tail-head)/unit;
         offset = vec2(mix(-12.,span+12.,uv.x), 24. * position.y);
         vec2 point = head + unit * mat2(axis, vec2(-axis.y,axis.x)) * offset;
@@ -60,13 +60,14 @@ export function starSigns(ctx: Ctx, layers: Layers) {
       void main() {
         float radius = dot(offset,offset);
         float glint = exp(-.038*radius) * (.23 + exp(-2. * min(offset.x*offset.x,offset.y*offset.y)));
-        float star = 4.2 * exp(-.55*radius) + .69 * glint;
+        float star = meteor ? 8.2 * exp(-.25*radius) + 2.2 * glint : 4.2 * exp(-.55*radius) + .69 * glint;
         float thread = 0.;
         if (offset.x >= 0. && offset.x <= span) {
           float taper = 1. - offset.x / max(span,1.);
-          thread = meteor ? 2.6 * taper * taper * exp(-offset.y*offset.y) : .34 * exp(-1.7*offset.y*offset.y);
+          float side = offset.y * offset.y;
+          thread = meteor ? taper * taper * (3.7 * exp(-side) + .34 * exp(-.057*side)) : .34 * exp(-1.7*side);
         }
-        vec3 tint = meteor ? vec3(.56,.84,1.) : vec3(1.,.72,.38);
+        vec3 tint = meteor ? mix(vec3(1.,.85,.54),vec3(.24,.66,1.),smoothstep(0.,17.,offset.x)) : vec3(1.,.72,.38);
         gl_FragColor = vec4(tint * (star * brightness + line * thread),1.);
       }`,
   });
@@ -77,17 +78,18 @@ export function starSigns(ctx: Ctx, layers: Layers) {
     next = finale ? now + (layers.still.value ? .15 : 7.85) : phase === 'explore' ? now + 16 : Infinity;
     birth.value = -100;
   }
-  function update(now: number, exploring: boolean) {
+  function update(now: number, exploring: boolean, wait: boolean) {
     if (!finale && (!exploring || layers.still.value)) {
       stars.visible = false;
       return;
     }
+    if (wait && !finale) next = Math.max(next, now + 1.7);
     if (now >= next) {
       meteor.value = !finale;
       birth.value = now;
       frame.setFromMatrix4(ctx.camera.matrixWorld);
       const half = Math.tan(THREE.MathUtils.degToRad(ctx.camera.fov * .5));
-      field.set(half * Math.min(ctx.camera.aspect, 1.15), half);
+      field.set(half * Math.min(ctx.camera.aspect, meteor.value ? 1.6 : 1.15), half);
       next = finale ? Infinity : now + 52;
     }
     stars.visible = now - birth.value < (finale ? 7.4 : .9);

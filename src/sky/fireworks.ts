@@ -42,8 +42,7 @@ function aerialShells(layers: Layers, uniforms: Record<string, THREE.IUniform>) 
     uniforms,
     vertexShader: `
       uniform vec4 bursts[${slots}];
-      uniform vec3 kinds, tower;
-      uniform float spread;
+      uniform vec3 kinds, tower, spread;
       attribute vec4 outlines;
       varying vec4 radiance;
       void main() {
@@ -56,7 +55,7 @@ function aerialShells(layers: Layers, uniforms: Record<string, THREE.IUniform>) 
         float seed = fract(index * .618034 + float(slot) * .4542);
         float jitter = fract(index * .37923 + burst.w);
         bool willow = kind == 1;
-        float life = (willow ? 2.55 : 1.45) + .7 * jitter;
+        float life = (willow ? 2.55 : kind >= 2 ? 1.79 : 1.42) + .7 * jitter;
         gl_Position = vec4(2.,2.,2.,1.);
         gl_PointSize = 1.;
         radiance = vec4(0.);
@@ -67,43 +66,54 @@ function aerialShells(layers: Layers, uniforms: Record<string, THREE.IUniform>) 
           if (trail > 0. || index >= 88.) return;
           float tail = index / 88.;
           float travel = max(0., 1. + age / ${climb} - .36 * tail);
-          world = mix(tower, burst.xyz, travel) + .25 * tail * position;
-          world.y += 8. * travel * (1. - travel);
-          world.x += .079 * sin(32. * travel);
-          radiance = vec4(4.1,1.86,.53, (1.-tail) * smoothstep(0.,.12,travel));
-          size = index == 0. ? .41 : .105 + .068 * jitter;
+          vec3 launch = tower + vec3(sign(burst.x) * 3.8, 0., 0.);
+          world = mix(launch, burst.xyz, travel) + .46 * tail * position;
+          world.y += 7. * travel * (1. - travel) - tail * tail * jitter;
+          world.x += .107 * sin(24. * travel);
+          float sparkle = pow(max(0.,sin(seed * 51. + age * 18.)), 4.);
+          radiance = vec4(4.3,1.97,.49, (1.-tail) * smoothstep(0.,.12,travel));
+          size = index == 0. ? .88 : .19 + .087 * jitter + .23 * sparkle;
         } else {
-          float elapsed = age - trail * min(age, willow ? .66 : .28);
-          float distanceOut = (1. - exp(-2.82 * elapsed)) * spread;
+          if (willow && gl_VertexID % ${layers.tier ? 3 : 2} != 0) return;
+          ${layers.tier === 2 ? 'if (kind >= 2 && gl_VertexID % 2 != 0) return;' : ''}
+          float elapsed = age - trail * min(age, willow ? .89 : .39);
+          float distanceOut = (1. - exp(-3.04 * elapsed)) * spread[slot];
           vec3 path = position * (.85 + .2 * jitter);
           vec3 tint = mix(vec3(1.,.33,.14), vec3(1.,.79,.45), seed);
           if (kind == 0) {
-            if (seed < .27) { path *= .54; tint = vec3(.27,.95,1.); }
+            if (seed < .27) { path *= .54; tint = vec3(.09,.9,1.); }
           } else if (willow) {
-            path.y = abs(path.y) * .98 + .12;
-            tint = mix(vec3(1.,.32,.035),vec3(1.,.83,.46),jitter);
+            path.y = .23 + abs(path.y) * (.77 + .12 * seed);
+            path.xz *= 1.37;
+            tint = mix(vec3(1.,.22,.022),vec3(1.,.68,.23),jitter);
           } else {
             vec2 outline = kind == 2 ? outlines.xy : outlines.zw;
-            vec3 east = normalize(cross(vec3(0.,1.,0.), cameraPosition - burst.xyz));
-            path = east * outline.x + vec3(0.,outline.y,0.) + position * .044;
-            tint = kind == 2 ? vec3(1.,.11 + seed * .23,.29) : vec3(.36 + seed * .5,.57,1.);
+            path = vec3(outline,0.) * mat3(viewMatrix) + position * (.023 + .13 * trail * trail);
+            tint = kind == 2 ? vec3(1.,.035 + seed * .09,.216) : vec3(.19 + seed * .23,.51,1.);
           }
           world = burst.xyz + path * distanceOut;
-          world.y -= elapsed * elapsed * (willow ? 1.12 : .55);
-          world.x += uWind * elapsed * (.72 + .22 * seed);
+          world.y -= elapsed * elapsed * (willow ? 1.18 + .86 * seed : kind >= 2 ? .31 : .55);
+          world.x += uWind * elapsed * (.72 + .44 * seed);
           float glitter = sin(seed * 95. + trail * 62. + uTime * (13. + 18. * jitter));
           float hot = smoothstep(.69,1.,glitter);
           float loss = 1. - smoothstep(life * .42, life, age);
           float head = trail == 0. ? 1. : 0.;
-          float spark = (.24 + hot * .75 + head) * (1. - .89 * trail);
-          float ignition = exp(-age * 16.);
-          size = .063 + .043 * jitter + .085 * head + .066 * hot;
-          if (index == 0. && head > 0.) size += 3.8 * ignition;
-          radiance = vec4(mix(tint, vec3(1.,.91,.7), hot * .67 + .3 * ignition) * 2.9,
-            loss * spark * smoothstep(0.,.28,age + .045) * (.64 + seed * .36));
+          float spark = ((.16 + hot * .68) * (1. - .94 * trail) + head) * (.62 + seed * .38);
+          float ignition = exp(-age * 10.);
+          size = .098 + .069 * jitter + .18 * head + .085 * hot;
+          if (head > 0. && seed > .85) size += hot * .43;
+          vec3 gold = vec3(1.,.76,.31);
+          float intensity = kind >= 2 ? 3.5 : 3.;
+          radiance = vec4(mix(tint, gold, hot * .45 + .29 * ignition) * intensity,
+            loss * spark * smoothstep(0.,.32,age + .012));
+          if (index == 0. && head > 0.) {
+            size += 5. * ignition;
+            radiance += vec4(gold * 3.,1.) * ignition;
+          }
         }
         gl_Position = projectionMatrix * viewMatrix * vec4(world,1.);
-        gl_PointSize = clamp(size * pixels * .5 * projectionMatrix[1][1] / max(gl_Position.w, 1.), 1.45, 90.);
+        float diameter = size * pixels * .5 * projectionMatrix[1][1] / max(gl_Position.w, 1.);
+        gl_PointSize = clamp(diameter, 1.35, 90.);
       }`,
     fragmentShader: ember,
   }, true);
@@ -143,12 +153,12 @@ function vapour(layers: Layers, uniforms: Record<string, THREE.IUniform>) {
           float angle = seed + age * .12;
           vec2 axis = vec2(cos(angle),sin(angle));
           vec4 eye = viewMatrix * vec4(burst.xyz,1.);
-          eye.xy += axis * 1.47 * (1.-exp(-age * 2.)) + vec2(age * .82 * uWind,age * .21);
-          eye.xy += mat2(axis, vec2(-axis.y,axis.x)) * position.xy * vec2(1.,.46) * (3. + 2.85 * age);
+          eye.xy += axis * 1.63 * (1.-exp(-age * 2.)) + vec2(age * 1.31 * uWind,age * .28);
+          eye.xy += mat2(axis, vec2(-axis.y,axis.x)) * position.xy * vec2(1.,.59) * (4. + 3.2 * age);
           gl_Position = projectionMatrix * eye;
-          vec3 flash = kinds[slot] == 2. ? vec3(1.,.11,.3) : vec3(1.,.46,.19);
-          light = (vec3(.042,.058,.079) + flash * (.46 * exp(-age * 2.6) + .55 * exp(-age * 12.)))
-            * (1. - smoothstep(1.,4.6,age));
+          vec3 flash = kinds[slot] == 2. ? vec3(1.,.13,.36) : kinds[slot] == 3. ? vec3(.24,.59,1.) : vec3(1.,.46,.19);
+          light = (vec3(.18,.188,.29) + flash * (.59 * exp(-age * 1.85) + .83 * exp(-age * 12.)))
+            * (1. - smoothstep(.83,4.6,age));
         }
       }`,
     fragmentShader: `
@@ -164,9 +174,9 @@ function vapour(layers: Layers, uniforms: Record<string, THREE.IUniform>) {
 
 export function fireworks(ctx: Ctx, layers: Layers) {
   const bursts = Array.from({ length: slots }, () => new THREE.Vector4(0, 0, 0, -100));
-  const tower = new THREE.Vector3(0, 7.5, -38);
+  const tower = new THREE.Vector3(0, 10.5, -38);
   const kinds = new THREE.Vector3();
-  const spread = { value: 3.8 };
+  const spread = { value: new THREE.Vector3() };
   const uniforms = { bursts: { value: bursts }, tower: { value: tower }, kinds: { value: kinds }, spread };
   const shells = aerialShells(layers, uniforms);
   vapour(layers, uniforms);
@@ -197,31 +207,35 @@ export function fireworks(ctx: Ctx, layers: Layers) {
     const slot = index % slots;
     const kind = show[index % show.length];
     const narrow = ctx.camera.aspect < .8;
-    spread.value = narrow ? 2.85 : 3.95;
-    const side = (index % 2 ? -1 : 1) * (narrow ? 5.45 : 10.6);
-    target.set(tower.x + side, 15.4 + Math.sin(index * 2.4), tower.z - 2.2 * Math.cos(index * 2.));
+    const edge = finale ? 22.5 : 18.6;
+    const side = (index % 2 ? 1 : -1) * Math.min(edge, ctx.camera.aspect * (finale ? 15.8 : 13.7));
+    const radius = finale ? 3.28 : 4.85;
+    spread.value.setComponent(slot, narrow ? Math.min(2.84, Math.abs(side) * .5) : radius);
+    target.set(tower.x + side, (finale ? 17.74 : 18.87) + .33 * Math.sin(index * 2.4),
+      tower.z - (finale ? 13 : 2) - 1.4 * Math.cos(index * 2.));
     bursts[slot].set(target.x, target.y, target.z, now + climb);
     kinds.setComponent(slot, kind);
     echoes[slot] = now + climb + target.distanceTo(ctx.camera.position) / 343;
     index++;
-    next = now + (finale ? (index < show.length ? 1.67 : Infinity) : 18 + 4 * Math.sin(index * 1.7));
+    next = now + (finale ? (index < show.length ? 1.67 : Infinity) : 20 + 3 * Math.sin(index * 1.7));
   }
-  function update(now: number, enabled: boolean) {
+  function update(now: number, enabled: boolean, wait: boolean) {
     if (!enabled) {
       if (shells.visible) reset();
       return;
     }
+    if (wait && !finale) next = Math.max(next, now + 1.7);
     if (now >= next) launch(now);
     flashesOff();
     for (let slot = 0; slot < slots; slot++) {
       const age = now - bursts[slot].w;
       if (age < 3.25) shells.visible = true;
-      if (age >= 0 && age < .65) flash.intensity = Math.max(flash.intensity, .57 * Math.exp(-age * 9.6));
+      if (age >= 0 && age < .65) flash.intensity = Math.max(flash.intensity, 1.1 * Math.exp(-age * 8.6));
       if (now >= echoes[slot]) {
         if (now - echoes[slot] < .4) ctx.emit('sound:sfx', { name: 'firework' });
         echoes[slot] = Infinity;
       }
     }
   }
-  return { start, update };
+  return { start, update, get active() { return shells.visible; } };
 }
