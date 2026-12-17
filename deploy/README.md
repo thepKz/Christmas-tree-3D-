@@ -12,9 +12,13 @@ npm ci --prefix server --omit=dev --ignore-scripts
 bash deploy/release.sh build
 ```
 
-`build` chạy `npm run build` (TypeScript và Vite tạo `dist/assets/` có hash), `node deploy/prepare.mjs` rồi `node deploy/local.mjs`. Bước giữa kiểm tra quà, đóng dấu `dist/sw.js`, tạo `.gz` và `.br` cạnh tệp văn bản/wasm công khai và in MB từng thư mục. Bản nén không nằm trong danh sách offline. Sau mỗi lần chạy Vite riêng phải chạy lại `prepare.mjs`. Không xuất bản `dist/` chưa đóng dấu.
+`build` và `publish` đều chạy `npm run build` đúng một lần (kiểm TypeScript, Vite tạo `dist/assets/` có hash). Cấu hình mặc định nhúng thiệp và hai ảnh WebP vào `dist/index.html` để hiện trước JavaScript của cảnh. Phông chữ nằm trên cùng máy chủ. Không cần cấu hình riêng hay tệp trong `lanes/`. `npm run dev` không chèn thiệp này.
 
-Bước cuối mở hai cổng ngẫu nhiên trên loopback, dùng máy chủ phòng thật, thư mời tạm và HTTP mô phỏng các quy tắc tĩnh của Nginx. Nó kiểm tra cả 403 lẫn 200 của quà rồi tự đóng. Không thay thế kiểm thử TLS, WebSocket và systemd trên VPS. Vite dev/preview hoặc host tĩnh thông thường **không bảo vệ `/gift/`**.
+`VERIFY_DIST=1 node --test src/story/postcard.test.mjs` kiểm tra chính HTML vừa dựng, không build lại. Script dừng trước khi đóng gói nếu thiếu thiệp hoặc còn liên kết Google Fonts.
+
+`node deploy/prepare.mjs` kiểm tra quà, đóng dấu `dist/sw.js`, tạo `.gz` và `.br` cạnh tệp văn bản/wasm công khai và in MB từng thư mục. Bản nén không nằm trong danh sách offline. Sau mỗi lần chạy Vite riêng phải kiểm tra và đóng gói lại. Không xuất bản `dist/` chưa đóng dấu.
+
+Bước cuối `node deploy/local.mjs` mở hai cổng ngẫu nhiên trên loopback, dùng máy chủ phòng thật, thư mời tạm và HTTP mô phỏng các quy tắc tĩnh của Nginx. Nó kiểm tra cả 403 lẫn 200 của quà rồi tự đóng. Không thay thế kiểm thử TLS, WebSocket và systemd trên VPS. Vite dev/preview hoặc host tĩnh thông thường **không bảo vệ `/gift/`**.
 
 ## Chuẩn bị Ubuntu 24.04 LTS một lần
 
