@@ -48,6 +48,13 @@ async function santa(page, data, prefix) {
     santa: __ctx.world.colliders.filter(item => item.tag === 'santa').length,
   }));
   data.gift = await count();
+  await page.waitForFunction(() => document.querySelector('.noel-talk[open] .noel-next')?.innerText === 'Lên xe' ||
+    !__ctx.world.colliders.some(item => item.tag === 'santa'), null, { timeout: 18000 });
+  if (await page.locator('.noel-talk[open]').isVisible()) {
+    data.ride = await page.locator('#noel-line').innerText();
+    await shot(page, prefix + 'ride');
+    await activate(page, '.noel-talk[open] .noel-close');
+  }
   await page.waitForFunction(() => !__ctx.world.colliders.some(item => item.tag === 'santa'), null, { timeout: 18000 });
   data.departure = await count();
   assert.equal(data.gift.total - data.gift.santa, data.departure.total);
@@ -56,6 +63,7 @@ async function santa(page, data, prefix) {
 
 async function attic(page, data, prefix) {
   await page.evaluate(() => {
+    if (window.qaTouch) return;
     window.qaTouch = [];
     const track = (type, name) => qaTouch.push([type, name, Math.round(performance.now())]);
     for (const key of ['pointerdown', 'pointerup', 'click', 'playing']) {
@@ -184,6 +192,35 @@ async function chat(first, second, data, prefix) {
   await shot(first, prefix + 'chat-her');
   await shot(second, prefix + 'chat-him');
   data.checks.push('messages received by both peers');
+}
+
+export async function recheck(open, data, width, height, url, atticOnly) {
+  const page = await open(width, height, width < 1000);
+  const prefix = data.name + '-';
+  data.load = await firstVisit(page, url, prefix);
+  await startWalk(page);
+  if (atticOnly) {
+    data.rounds = [];
+    await visitRooms(page, data, prefix, { only: '06', async inside() {
+      for (let pass = 1; pass <= 5; pass++) {
+        const trial = { pass, load: data.load, checks: [] };
+        data.rounds.push(trial);
+        await attic(page, trial, prefix + pass + '-');
+        if (!trial.screen.open || !trial.prints.every(print => print.match)) break;
+      }
+    } });
+  } else {
+    for (const only of ['02', '04']) {
+      await visitRooms(page, data, prefix, { only, async inside(visit) {
+        await page.waitForFunction(() => !document.querySelector('.qs-speech'), null, { timeout: 12000 });
+        await page.waitForTimeout(450);
+        visit.afterSpeech = await page.locator('.gs-nameplate:visible').allInnerTexts();
+        await shot(page, prefix + 'quiet-' + only);
+      } });
+    }
+    await santa(page, data, prefix);
+    await shot(page, prefix + 'after');
+  }
 }
 
 export async function journey(open, data, width, height, url) {

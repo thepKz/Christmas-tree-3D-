@@ -284,3 +284,26 @@ J5: `http://localhost:5191/?debug=perf` kèm lời mời phòng tạm do `server
 
 1. Chọn Gặp ông già Noel, để camera vào cận cảnh, đọc cả ba câu. Ở 667, nút chat góc trên phải che chữ trong nhãn Công Túa, hai khung giao nhau tới 46×26 px. 844 không giao. Desktop chỉ giao mép 2 đến 3 px chiều cao, không khẳng định che chữ như 667. Không cản nhận quà.
 2. `src/ui/walk-hud.css:208`, `src/story/names.ts:122`, `src/character/moments.ts:93`: kiểm vùng dành cho HUD khi chiếu tên, hoặc ẩn nhãn cảnh trong lúc hộp thoại chiếm tương tác. Sau khi đóng, nhãn và chat phải trở lại đúng trạng thái.
+
+## Vòng 6
+
+[Chi tiết, lệnh chạy và giới hạn](result6.md) | [Trước khi sửa, 667×375](shots/r6/before.webp) | [Trace](r6/before.json) | [Dữ liệu mới](r6/flows.json)
+
+Đã xác nhận lại ở 667×375, 844×390 và 1366×768, theo thứ tự ưu tiên. Không thay đổi các kết luận lịch sử phía trên.
+
+| Mã | Bản main | Thao tác và kết quả |
+|---|---|---|
+| V17 p1, F | bbaa5917 | [Vào 06, bấm phát, kiểm video, đóng](shots/r6/attic.webp). Hết lỗi tự đóng sau 24 ms. 15/15 lần đúng ngay lần bấm đầu, gồm 10 chạm. |
+| V15 p2, F | bbaa5917 | [Năm tâm ảnh, lặp năm lần mỗi cỡ](shots/r6/attic.webp). Đúng 75/75, không bấm lệch vùng cần điều khiển. |
+| V13 p3, G | bbaa5917 | [Tải lại khi mất mạng](shots/r6/fonts.webp). Đúng phông 3/3, vào làng trực tiếp. |
+| V14 p3, G | bbaa5917 | [Hiệu sách 02 và tiệm bánh 04](shots/r6/labels.webp). 6/6 góc không có tên Anh xuyên tường sau khi hết thoại. |
+| V16 p3, G và U | bbaa5917 | [Gặp ông già Noel](shots/r6/labels.webp). Không còn giao giữa chat và nhãn trong 9 khung. Đã xác minh trên bản có cả F4, G8, U5 và F5. |
+
+Không có p1 mới trong đợt này. [Đi bộ](shots/r6/walk.webp) có 854 khung trên 50 ms; p95 cuối lượt kém hơn đầu lượt trên PC chia sẻ GPU. Cần đo riêng trên máy thật trước khi cam kết 60 fps. Không suy ra lỗi quá nhiệt từ kết quả này.
+
+### V18 p3 | Bạn đồng hành che giữa khung tại lối ra gác mái
+
+**M-village và K-character** | `bbaa5917`, preview `http://localhost:5299/?debug=perf` kèm lời mời tạm | [Khoanh tại 667](shots/r6/exit.webp) và [hàng cuối cả ba cỡ](shots/r6/attic.webp)
+
+1. Vào phòng 06, mở năm ảnh và máy chiếu, đóng, lặp đủ năm lần. Đi tới cửa theo `exitKey` trong `r6-attic-667.visits`, dừng ngay khi nút Ra quảng trường xuất hiện. Tại cả ba khung đã chụp, vai và khăn bạn đồng hành án giữa cảnh, đỉnh đầu ngoài khung. Không kết luận thời lượng che. Nút vẫn nhận chạm hoặc chuột và ra ngoài 3/3.
+2. Điểm cần đối chiếu: `src/village/doorView.ts:99` chỉnh camera phòng, `src/character/index.ts:170` xét khoảng cách người còn lại với camera. Chưa xác nhận nguyên nhân. Nghiệm thu: giữ rõ tâm cảnh khi sát cửa mà không mất nút hay ẩn người vĩnh viễn.

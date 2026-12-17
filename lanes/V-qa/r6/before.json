@@ -1,0 +1,253 @@
+{
+  "revision": "4f2b13d24f4f9425e1ce7ccbe90bf2bb22320358",
+  "load": {
+    "readyMs": 3424,
+    "width": 667,
+    "height": 375,
+    "dpr": 2,
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "mobile": true,
+    "memories": 6
+  },
+  "prints": [
+    {
+      "src": "m1.jpg",
+      "x": 151.85387567637414,
+      "y": 108.30701311692047,
+      "input": "tap",
+      "match": false,
+      "hit": "walk-zone",
+      "events": [
+        [
+          "pointerdown",
+          "walk-zone",
+          30990
+        ],
+        [
+          "pointerup",
+          "walk-zone",
+          30992
+        ],
+        [
+          "click",
+          "walk-zone",
+          30993
+        ]
+      ]
+    },
+    {
+      "src": "m2.jpg",
+      "x": 206.93325586883512,
+      "y": 106.95653189674933,
+      "input": "tap",
+      "match": false,
+      "hit": "walk-zone",
+      "events": [
+        [
+          "pointerdown",
+          "walk-zone",
+          32891
+        ],
+        [
+          "pointerup",
+          "walk-zone",
+          32892
+        ],
+        [
+          "click",
+          "walk-zone",
+          32893
+        ]
+      ]
+    },
+    {
+      "src": "m3.jpg",
+      "x": 303.1375481080771,
+      "y": 110.90281810129294,
+      "input": "tap",
+      "match": false,
+      "hit": "walk-zone",
+      "events": [
+        [
+          "pointerdown",
+          "walk-zone",
+          34751
+        ],
+        [
+          "pointerup",
+          "walk-zone",
+          34751
+        ],
+        [
+          "click",
+          "walk-zone",
+          34753
+        ]
+      ]
+    },
+    {
+      "src": "m5.jpg",
+      "x": 363.7676862275578,
+      "y": 112.76312299722596,
+      "input": "tap",
+      "match": true,
+      "hit": "CANVAS",
+      "events": [
+        [
+          "pointerdown",
+          "CANVAS",
+          35930
+        ],
+        [
+          "pointerup",
+          "CANVAS",
+          35931
+        ],
+        [
+          "memory:open",
+          4,
+          35932
+        ],
+        [
+          "click",
+          "IMG",
+          35947
+        ]
+      ]
+    },
+    {
+      "src": "m6.jpg",
+      "x": 456.489792093304,
+      "y": 108.48208819360819,
+      "input": "tap",
+      "match": true,
+      "hit": "CANVAS",
+      "events": [
+        [
+          "pointerdown",
+          "CANVAS",
+          37558
+        ],
+        [
+          "pointerup",
+          "CANVAS",
+          37558
+        ],
+        [
+          "memory:open",
+          5,
+          37559
+        ],
+        [
+          "click",
+          "memories-description",
+          37578
+        ]
+      ]
+    }
+  ],
+  "screen": {
+    "name": "attic-cinema",
+    "src": "v1.mp4",
+    "x": 594.79896247927,
+    "y": 187.89548761193504,
+    "depth": 0.9751755927944282,
+    "hit": "CANVAS",
+    "input": "tap",
+    "open": false,
+    "events": [
+      [
+        "pointerdown",
+        "CANVAS",
+        38881
+      ],
+      [
+        "pointerup",
+        "CANVAS",
+        38881
+      ],
+      [
+        "memory:open",
+        3,
+        38882
+      ],
+      [
+        "click",
+        "memories-view",
+        38898
+      ],
+      [
+        "memory:close",
+        3,
+        38906
+      ]
+    ]
+  },
+  "rooms": [
+    {
+      "id": "interior_02",
+      "tags": []
+    },
+    {
+      "id": "interior_04",
+      "tags": [
+        {
+          "name": "Anh",
+          "x": 95.484375,
+          "y": 89,
+          "width": 51.03125,
+          "height": 26,
+          "opacity": "1"
+        },
+        {
+          "name": "Công Túa",
+          "x": 263.8046875,
+          "y": 91,
+          "width": 84.390625,
+          "height": 26,
+          "opacity": "1"
+        }
+      ]
+    }
+  ],
+  "overlap": [
+    [
+      {
+        "name": "Công Túa",
+        "x": 609,
+        "y": 12,
+        "width": 2.1953125,
+        "height": 24
+      }
+    ],
+    [
+      {
+        "name": "Công Túa",
+        "x": 609,
+        "y": 12,
+        "width": 5.1953125,
+        "height": 25
+      }
+    ],
+    []
+  ],
+  "online": {
+    "online": true,
+    "name": "Công Túa",
+    "width": 204.125,
+    "family": "\"Great Vibes\", \"Noto Serif\", \"Times New Roman\", serif",
+    "loaded": true,
+    "cached": 0,
+    "fromWorker": true
+  },
+  "offline": {
+    "online": false,
+    "name": "Công Túa",
+    "width": 225.203125,
+    "family": "\"Great Vibes\", \"Noto Serif\", \"Times New Roman\", serif",
+    "loaded": false,
+    "cached": 0,
+    "fromWorker": true
+  },
+  "probe": "net::ERR_INTERNET_DISCONNECTED"
+}

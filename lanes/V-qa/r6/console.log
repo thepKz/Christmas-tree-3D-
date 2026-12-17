@@ -1,0 +1,44 @@
+warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.
+  r6-walk/1×1, r6-peers/1×4, r6-peers/2×3, r6-tree-0/1×1, r6-tree-1/1×1, r6-tree-2/1×1, r6-phone-568/1×4, r6-phone-667/1×4, r6-phone-844/1×4, r6-phone-915/1×4, r6-attic-667/1×1, r6-labels-667/1×1, r6-font-667/1×3, r6-attic-844/1×1, r6-labels-844/1×1, r6-font-844/1×3, r6-attic-1366/1×1, r6-labels-1366/1×1, r6-font-1366/1×3
+warning: [.WebGL-0xbe401e49a00] GL_INVALID_VALUE: glGetProgramiv: Program object expected.
+  r6-walk/1×12
+warning: [.WebGL-0x3dc00391a00] GL_INVALID_VALUE: glGetProgramiv: Program object expected.
+  r6-peers/1×12
+warning: [.WebGL-0x4d2400397800] GL_INVALID_VALUE: glGetProgramiv: Program object expected.
+  r6-peers/2×12
+request: GET net::ERR_ABORTED http://localhost:5191/models/santa/santa_lod1.glb
+  r6-peers/2×1
+request: GET net::ERR_ABORTED http://localhost:5191/models/santa/deer_lod1.glb
+  r6-peers/2×1
+request: GET net::ERR_ABORTED http://localhost:5191/models/santa/sleigh_lod1.glb
+  r6-peers/2×1
+request: GET net::ERR_ABORTED http://localhost:5191/models/santa/present.glb
+  r6-peers/2×1
+request: GET net::ERR_ABORTED http://localhost:5191/models/santa/noel.webp
+  r6-peers/2×1
+request: GET net::ERR_ABORTED http://localhost:5191/wardrobe/winter.webp
+  r6-peers/2×1
+warning: [.WebGL-0x627c00d29800] GL_INVALID_VALUE: glGetProgramiv: Program object expected.
+  r6-tree-0/1×12
+warning: [.WebGL-0x611c00d36600] GL_INVALID_VALUE: glGetProgramiv: Program object expected.
+  r6-tree-1/1×12
+warning: [.WebGL-0x50cc00396c00] GL_INVALID_VALUE: glGetProgramiv: Program object expected.
+  r6-attic-667/1×12
+warning: [.WebGL-0x4a4c003a2000] GL_INVALID_VALUE: glGetProgramiv: Program object expected.
+  r6-labels-667/1×12
+warning: [.WebGL-0x45bc003aba00] GL_INVALID_VALUE: glGetProgramiv: Program object expected.
+  r6-font-667/1×12
+request: GET net::ERR_INTERNET_DISCONNECTED https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500&family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Great+Vibes&display=swap
+  r6-font-667/1×1, r6-font-844/1×1, r6-font-1366/1×1
+error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+  r6-font-667/1×2, r6-font-844/1×2, r6-font-1366/1×2
+http: 503 http://localhost:5295/characters/vrm/her.vrm
+  r6-font-667/1×1, r6-font-844/1×1, r6-font-1366/1×1
+error: Failed to load resource: the server responded with a status of 503 ()
+  r6-font-667/1×2, r6-font-844/1×2, r6-font-1366/1×2
+http: 503 http://localhost:5295/characters/vrm/him.vrm
+  r6-font-667/1×1, r6-font-844/1×1, r6-font-1366/1×1
+request: GET net::ERR_INTERNET_DISCONNECTED http://localhost:5295/qa-outside-cache
+  r6-font-667/1×1, r6-font-844/1×1, r6-font-1366/1×1
+warning: [.WebGL-0xebc0039ae00] GL_INVALID_VALUE: glGetProgramiv: Program object expected.
+  r6-attic-1366/1×12
