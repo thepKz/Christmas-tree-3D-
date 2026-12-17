@@ -188,10 +188,13 @@ async function offline(open, data) {
   });
   assert(!data.cache.hasSocket);
   data.checks.push('SW and media cached');
-  const countHouses = () => page.evaluate(() => __ctx.scene.getObjectByName('village').children
-    .filter(mesh => mesh.name.startsWith('house_') && mesh.name.endsWith('/glb')).reduce((total, mesh) => total + mesh.count, 0));
+  const countHouses = () => page.evaluate(() => {
+    const houses = __ctx.scene.getObjectByName('village').children.filter(mesh => mesh.name.startsWith('house_'));
+    const count = suffix => houses.filter(mesh => mesh.name.endsWith(suffix)).reduce((total, mesh) => total + mesh.count, 0);
+    return { full: count('/glb'), reduced: count('/glb-lod'), fallback: count('/lod') + count('/craft') };
+  });
   await enter(page, { mobile: true });
-  data.onlineGLB = await countHouses();
+  data.online = await countHouses();
   await shot(page, 'offline-baseline');
   await page.context().setOffline(true);
   const documentResponse = await page.reload({ waitUntil: 'domcontentloaded', timeout: 30000 });
@@ -199,7 +202,7 @@ async function offline(open, data) {
   data.second = await ready(page, null);
   assert(data.fromWorker && data.second.memories === data.load.memories && data.second.memories > 0);
   await enter(page, { mobile: true });
-  data.offlineGLB = await countHouses();
+  data.offline = await countHouses();
   await shot(page, 'offline-explore');
   data.checks.push('offline reload and reveal');
   await page.locator('.memories-enter').focus();
@@ -211,8 +214,18 @@ async function offline(open, data) {
     await page.waitForTimeout(500);
   }
   await page.waitForFunction(() => document.querySelector('.memories-view video')?.currentTime > .2);
+  data.video = await page.locator('.memories-view video').evaluate(video => {
+    const before = video.currentTime, target = video.duration * .6;
+    video.currentTime = target;
+    return { before, target };
+  });
+  await page.waitForFunction(target => {
+    const video = document.querySelector('.memories-view video');
+    return !video.seeking && video.readyState >= 2 && video.currentTime >= target;
+  }, data.video.target);
+  data.video.after = await page.locator('.memories-view video').evaluate(video => video.currentTime);
   await shot(page, 'offline-video');
-  data.checks.push('offline video');
+  data.checks.push('offline video and seek');
 }
 
 async function slow(open, data) {
@@ -236,12 +249,15 @@ async function slow(open, data) {
   await skip.tap();
   await page.locator('.net-letter[open]').waitFor();
   await page.waitForFunction(() => !document.querySelector('.net-letter p')?.textContent.includes('Đang mở'), null, { timeout: 12000 });
-  data.letter = await page.locator('.net-letter p').innerText();
+  const letter = await page.locator('.net-letter p').textContent();
   await shot(page, 'slow-letter');
   data.checks.push('3G loading, skip, quick letter response');
   await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
   await page.locator('.net-letter button[type="button"]').tap();
   data.recovery = await ready(page, null);
+  const matches = await page.evaluate(message => __ctx.config.letter.length > 0 &&
+    __ctx.config.letter.every(line => message.includes(line.replace(/[\u00b7\u2014]/g, ' '))), letter);
+  data.letterStatus = matches ? 'matched' : 'unavailable';
   await shot(page, 'slow-recovered');
   data.checks.push('network recovery');
 }
@@ -261,9 +277,11 @@ try {
       name: 'qa-social-control', enforce: 'pre',
       transform(code, id) {
         if (id.endsWith('/src/main.ts') && !code.includes('createSocial')) {
-          return `import { createSocial } from './social';\n` + code.replace('createCharacter, createNet,', 'createCharacter, createNet, createSocial,');
+          assert(code.includes('createNet,'), 'Check the social control insertion point');
+          return `import { createSocial } from './social';\n` + code.replace('createNet,', 'createNet, createSocial,');
         }
         if (id.endsWith('/src/net/index.ts') && !code.includes('socialDial')) {
+          assert(code.includes('state: ui.state,'), 'Check the social control dial hook');
           return `import { socialDial } from '../social/channel';\n` + code.replace('state: ui.state,', 'state: ui.state, dial: socialDial(ctx),');
         }
       },
