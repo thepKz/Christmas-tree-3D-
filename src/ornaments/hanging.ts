@@ -1,0 +1,89 @@
+import { Raycaster, Vector2, Vector3, type Object3D } from 'three';
+import type { Ctx } from '../types';
+import { MEMORY_CLEAR_RADIUS, memorySlots, ornamentSlots } from '../tree/profile';
+import { radial } from './surface';
+
+export function layout(count: number, ribbons: Vector3[]) {
+  const frames = memorySlots(6);
+  const candidates = ornamentSlots(count * 5).map(({ position, angle, normal, h: height }) => {
+    const scale = 1.08 - 0.27 * height + 0.13 * Math.sin(angle * 4.19);
+    const yaw = Math.PI / 2 - angle;
+    const pivot = position.clone().add(radial(yaw, 0.158 * scale, 0));
+    const center = pivot.clone();
+    center.y -= 0.145 * scale;
+    return { position, pivot, normal, center, scale, yaw, distance: Infinity };
+  }).filter(({ position, center }) => frames.every(frame =>
+    position.distanceTo(frame.position) >= MEMORY_CLEAR_RADIUS &&
+    center.distanceTo(frame.position) >= MEMORY_CLEAR_RADIUS + 0.075) &&
+    ribbons.every(sample => center.distanceToSquared(sample) > 0.145 ** 2));
+
+  const selected = [];
+  for (let index = 0; index < count; index++) {
+    const slot = candidates.reduce((best, current) => best.distance >= current.distance ? best : current);
+    selected.push(slot);
+    for (const candidate of candidates) {
+      const spacing = candidate.center.distanceToSquared(slot.center) / (candidate.scale + slot.scale) ** 2;
+      candidate.distance = Math.min(candidate.distance, spacing);
+    }
+  }
+  return selected;
+}
+
+export interface Chime {
+  target: Object3D;
+  normal: Vector3;
+  pitch: number;
+  strike: number;
+  amplitude: number;
+}
+
+export function listen(ctx: Ctx, chimes: Chime[]) {
+  const { canvas, interactive, camera } = ctx;
+  const ray = new Raycaster();
+  const byTarget = new Map(chimes.map(chime => [chime.target, chime]));
+  interactive.push(...byTarget.keys());
+  const start = new Vector2(), pointer = new Vector2();
+  let tracking = -1;
+
+  function press(event: PointerEvent) {
+    tracking = event.isPrimary && event.button === 0 ? event.pointerId : -1;
+    start.set(event.clientX, event.clientY);
+  }
+
+  function move(event: PointerEvent) {
+    pointer.set(event.clientX, event.clientY);
+    if (pointer.distanceToSquared(start) > 64) tracking = -1;
+  }
+
+  function cancel() { tracking = -1; }
+
+  function release(event: PointerEvent) {
+    move(event);
+    if (tracking !== event.pointerId) return;
+    cancel();
+    const bounds = canvas.getBoundingClientRect();
+    pointer.set((event.clientX - bounds.left) / bounds.width * 2 - 1,
+      1 - (event.clientY - bounds.top) / bounds.height * 2);
+    ray.setFromCamera(pointer, camera);
+    const hit = ray.intersectObjects(interactive, false)[0];
+    const chime = hit && byTarget.get(hit.object);
+    if (!chime || ray.ray.direction.dot(chime.normal) > 0.04) return;
+    chime.strike = ctx.uniforms.uTime.value;
+    chime.amplitude = 0.43 + 0.026 * Math.abs(event.clientX - start.x);
+    ctx.emit('ornament:tap', { object: chime.target, pitch: chime.pitch });
+  }
+
+  canvas.addEventListener('pointerdown', press);
+  canvas.addEventListener('pointermove', move);
+  canvas.addEventListener('pointercancel', cancel);
+  canvas.addEventListener('pointerup', release);
+  return () => {
+    canvas.removeEventListener('pointerdown', press);
+    canvas.removeEventListener('pointermove', move);
+    canvas.removeEventListener('pointercancel', cancel);
+    canvas.removeEventListener('pointerup', release);
+    for (let index = interactive.length - 1; index >= 0; index--) {
+      if (byTarget.has(interactive[index])) interactive.splice(index, 1);
+    }
+  };
+}

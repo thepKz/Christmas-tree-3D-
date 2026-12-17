@@ -1,11 +1,61 @@
-// STUB (lane E replaces): static snow points.
 import * as THREE from 'three';
 import type { Ctx, SceneModule } from '../types';
+import { createSnow } from './snow';
+import { createDust, createTrail } from './sparks';
+import { createFinale } from './finale';
 
-export async function createParticles(_ctx: Ctx): Promise<SceneModule> {
-  const n = 1500, pos = new Float32Array(n * 3);
-  for (let i = 0; i < n * 3; i += 3) { pos[i] = (Math.random() - 0.5) * 24; pos[i + 1] = Math.random() * 10; pos[i + 2] = (Math.random() - 0.5) * 24; }
-  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.03, color: '#ffffff' }));
-  return { name: 'particles', object: pts };
+function storyState(ctx: Ctx) {
+  const state = { memory: false, letter: false, pending: null as string | null };
+  ctx.on('memory:open', () => { state.memory = true; });
+  ctx.on('memory:close', () => { state.memory = false; });
+  ctx.on('story:phase', ({ phase }) => { state.letter = phase === 'letter'; });
+  ctx.on('finale:heart', ({ name }) => { state.pending = name; });
+  return state;
+}
+
+export async function createParticles(ctx: Ctx): Promise<SceneModule> {
+  const group = new THREE.Group();
+  const state = storyState(ctx);
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const uniforms = {
+    ...ctx.uniforms,
+    uMotion: { value: Number(!reduceMotion.matches) },
+    uAtmosphere: { value: 1 },
+    uViewport: { value: new THREE.Vector3() },
+  };
+  const { flurry, ice, atlas } = createSnow(ctx, uniforms);
+  const dust = createDust(ctx, uniforms);
+  const trail = createTrail(ctx, uniforms);
+  const finale = createFinale(ctx, uniforms);
+  const layers = [flurry, ice, dust, trail.points, finale.points];
+  layers.forEach((layer, index) => {
+    layer.frustumCulled = false;
+    layer.renderOrder = 10 + index;
+    group.add(layer);
+  });
+  return {
+    name: 'particles', object: group,
+    update() {
+      if (state.pending !== null) {
+        finale.play(state.pending);
+        state.pending = null;
+      }
+      const focus = finale.update();
+      group.visible = !state.memory;
+      uniforms.uMotion.value = Number(!reduceMotion.matches);
+      uniforms.uViewport.value.set(ctx.canvas.width, ctx.canvas.height, ctx.renderer.getPixelRatio());
+      uniforms.uAtmosphere.value = state.memory ? 0 : state.letter ? 0.2 : 1 - 0.95 * focus;
+      dust.visible = ctx.uniforms.uReveal.value > 0 && !state.letter;
+      trail.update();
+    },
+    dispose() {
+      trail.dispose();
+      atlas.dispose();
+      for (const layer of layers) {
+        layer.geometry.dispose();
+        layer.material.dispose();
+      }
+      group.clear();
+    },
+  };
 }
