@@ -52,3 +52,6 @@ polished stylised-realistic 3D look of modern Chinese/Korean beauty and idol vis
   jumps; collision with head, shoulders and coat collar. Clothes: scarf, coat hems, capes, skirt hems with physics.
 Acceptance: side-by-side front/30°/60°/profile beauty shots under soft studio light AND in game at 667x375; a
 profile shot must show a real nose bridge and lips; hair must visibly move in a walk/turn sequence.
+
+Every lane exporting character or wardrobe GLBs must run `npm run models:refit` after export (set `BLENDER_PATH` to the Blender executable if needed).
+Commit the regenerated MO audit CSVs, both `lanes/MO-model/geometry/*.bin` fits and any updated MO atlases together with the GLBs.

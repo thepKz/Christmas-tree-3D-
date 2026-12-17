@@ -78,15 +78,15 @@ def contact(who, index, is_pose):
 
 
 def compare(who):
-    board = plate(2192,920)
+    board = plate(3576,920)
     heading(board,NAMES[who],'CHÂN DUNG    /    ÁNH TRĂNG')
-    for slot,title in enumerate(('Ảnh tham chiếu','Chính diện 0°','Góc nghiêng 30°')):
+    for slot,title in enumerate(('Ảnh tham chiếu','Chính diện 0°','Góc nghiêng 30°','Góc nghiêng 60°','Nhìn ngang 90°')):
         left = 64+slot*692
         if not slot:
             reference = Image.open(LANE.parent / f'review/ref-{who}.jpg')
             board.paste(reference.resize((680,680),Image.Resampling.LANCZOS),(left,145))
         else:
-            subject = asset(who,'face0' if slot==1 else 'face30').resize((680,680),Image.Resampling.LANCZOS)
+            subject = asset(who,f'face{(slot-1)*30}').resize((680,680),Image.Resampling.LANCZOS)
             board.paste(subject,(left,145),subject)
         label(board,(left+340,865),title,26,WHITE,anchor='mm')
     board.save(OUT/'look'/f'{who}.webp',quality=95)

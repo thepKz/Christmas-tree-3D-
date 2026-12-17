@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "models:refit": "node lanes/MO-model/refit.mjs",
     "typecheck": "tsc --noEmit",
     "preview": "vite preview",
     "check:dau": "node scripts/check-dau.mjs"

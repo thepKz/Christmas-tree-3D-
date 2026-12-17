@@ -101,7 +101,7 @@ def shoot(who, draft, costume='base'):
     for piece in hat:
         piece.hide_render = False
     apply_pose(rig, frame(model, 'Idle_01', .12))
-    for angle in (0, 30):
+    for angle in (0, 30, 60, 90):
         snap(f'face{angle}', angle, model.guide['eyeLine'], .435 if model.her else .344, 1024, 1024)
     for angle in (0, 30, 90, 180):
         snap(f'view{angle}', angle, .91, 2.05)

@@ -16,7 +16,7 @@ async function paint(path) {
 }
 
 const detail = `${destination}/cashmere.webp`;
-if (existsSync(`${raw}/cashmere.png`)) {
+if (!existsSync(detail)) {
   await sharp(`${raw}/cashmere.png`).resize(512,512).greyscale().webp({quality:89}).toFile(detail);
 }
 const weave = await sharp(detail).greyscale().raw().toBuffer();
@@ -26,11 +26,11 @@ for (const who of ['her','him']) {
   const face = await paint(`${base}/face.glb`);
   await face.png().toFile(`${raw}/${who}.png`);
   const cloth = await paint(`${base}/${who}.glb`);
-  const {data,info} = await cloth.removeAlpha().raw().toBuffer({resolveWithObject:true});
-  if (info.width !== 1024 || info.height !== 1024 || info.channels !== 3) throw Error('Unexpected winter atlas');
+  const {data,info} = await cloth.ensureAlpha().raw().toBuffer({resolveWithObject:true});
+  if (info.width !== 1024 || info.height !== 1024 || info.channels !== 4) throw Error('Unexpected winter atlas');
   for (let row=0; row<512; row++) for (let col=0; col<512; col++) {
     const gain = 1 + (weave[row*512+col]-average)/290;
-    const offset = (row*1024+col)*3;
+    const offset = (row*1024+col)*info.channels;
     for (let channel=offset; channel<offset+3; channel++) data[channel] = Math.min(255,Math.round(data[channel]*gain));
   }
   const result = await sharp(data,{raw:info}).webp({quality:87}).toFile(`${destination}/${who}.webp`);

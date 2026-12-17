@@ -1,22 +1,38 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { readFileSync, readdirSync } from 'node:fs';
 import { Matrix4, Vector3, Quaternion, AnimationMixer } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import sharp from 'sharp';
 import { MeshoptSimplifier } from 'meshoptimizer';
 import { fitting, distanceRig, sleeveClearance } from './distance.mjs';
+import { brokenFans } from './topology.mjs';
 
 await MeshoptSimplifier.ready;
+const digest = bytes => createHash('sha256').update(bytes).digest('hex');
+const alpha = async image => digest(await sharp(image).extractChannel('alpha').raw().toBuffer());
 globalThis.self = globalThis;
 globalThis.createImageBitmap = async blob => {
-  const {info} = await sharp(await blob.arrayBuffer()).raw().toBuffer({resolveWithObject:true});
+  const image = await blob.arrayBuffer();
+  const {info} = await sharp(image).raw().toBuffer({resolveWithObject:true});
   assert(Math.max(info.width,info.height)<=2048);
+  if (info.channels===4) info.alpha = await alpha(image);
   return info;
 };
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const binary = file => Uint8Array.from(readFileSync(file)).buffer;
+
+test('welded fans reject boundaries, flipped faces and two shells pinched only at one vertex',()=>{
+  const tetra = [0,2,1, 0,1,3, 0,3,2, 1,2,3];
+  const vertex = [0,1,2,3,4,5,6,0];
+  assert.equal(brokenFans(tetra,vertex).size,0);
+  assert.equal(brokenFans(tetra.slice(3),vertex).size,3);
+  assert.equal(brokenFans([0,1,2,...tetra.slice(3)],vertex).size,3);
+  const second = tetra.map(index=>index===0?7:index+3);
+  assert.deepEqual([...brokenFans([...tetra,...second],vertex)],[0]);
+});
 
 test('wide sleeves: mirrored 7 degree clearance only when arms are lowered',()=>{
   const adjust = sleeveClearance(), rest = new Quaternion(), output = new Quaternion();
@@ -70,6 +86,7 @@ function closed(mesh) {
   }
   const bad = [...edges.values()].filter(([forward,reverse])=>forward!==1 || reverse!==1);
   assert.equal(bad.length,0,`${mesh.name} ${index.count/3}: open or non-manifold edges: ${bad.length}`);
+  assert.equal(brokenFans(index.array,vertex).size,0,`${mesh.name}: pinched vertices`);
 }
 
 function measure(meshes) {
@@ -100,10 +117,23 @@ function measure(meshes) {
 }
 
 for (const who of ['her','him']) {
-  const fit = fitting(binary(`lanes/MO-model/geometry/${who}.bin`));
+  const bytes = binary(`lanes/MO-model/geometry/${who}.bin`);
+  const fit = fitting(bytes);
+  test(`${who}: refit matches every exported GLB, including weights, masks and morphs`,()=>{
+    const {sources} = JSON.parse(Buffer.from(bytes,4,new DataView(bytes).getUint32(0,true)));
+    const parts = [who,'face'].flatMap(name=>['','_lod1'].map(suffix=>`public/characters/${who}/${name}${suffix}.glb`));
+    const outfits = readdirSync('public/wardrobe').filter(file=>file.startsWith(`${who}-`) && file.endsWith('.glb'));
+    const paths = [...parts,...outfits.map(file=>`public/wardrobe/${file}`)];
+    const message = `Stale model fitting: ${who}; run npm run models:refit`;
+    assert.deepEqual(Object.keys(sources ?? {}).sort(),paths.sort(),message);
+    for (const path of paths) assert.equal(sources[path],digest(readFileSync(path)),`${message} (${path})`);
+  });
+
   test(`${who}: shared binds, morphs, thresholds and all five outfits`,async()=>{
     const medium = await pair(who,'_lod1'), close = await pair(who,'');
     const meshes = medium.meshes, body = meshes[0];
+    const mask = await alpha(`public/textures/MO-model/${who}.webp`);
+    for (const mesh of [body,close.meshes[0]]) assert.equal(mask,mesh.material.map.image.alpha);
     const base = meshes.map(mesh=>mesh.geometry);
     const before = measure(meshes);
     const rig = distanceRig({who,tier:2,fitting:fit,medium:meshes,close:close.meshes});
@@ -138,7 +168,7 @@ for (const who of ['her','him']) {
       const {position} = dress.geometry.attributes;
       const originalX = position.getX(0);
       position.setX(0,originalX+.001);
-      assert.throws(()=>fit(style,dress),{message:`Stale model fitting: ${style}`});
+      assert.throws(()=>fit(style,dress),{message:`Stale model fitting: ${style}; run npm run models:refit`});
       position.setX(0,originalX);
       fit(style,dress).edit();
       const stats = measure([dress]);
@@ -162,7 +192,7 @@ for (const who of ['her','him']) {
 
   test(`${who}: phone far LOD and mismatched sources`,async()=>{
     const {meshes} = await pair(who,'_lod1');
-    assert.throws(()=>fit(`lod0:${who}Body`,meshes[0]), /Stale/);
+    assert.throws(()=>fit(`lod0:${who}Body`,meshes[0]), /Stale model fitting: .*; run npm run models:refit/);
     const rig = distanceRig({who,tier:0,fitting:fit,medium:meshes});
     assert.equal(rig.update(1),1);
     assert.equal(rig.update(6.1),2);
