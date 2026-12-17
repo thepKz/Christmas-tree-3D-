@@ -2,6 +2,7 @@ export type Point = { x: number; y: number; z: number };
 export type Emote = 'wave' | 'hug';
 export type Action = Emote | 'gift' | 'lantern' | 'fireworks';
 export type Sleigh = { phase: 'start' | 'exit'; id: string };
+export type Baubles = { picked: number; hung: number };
 export type Status = 'solo' | 'connected' | 'wrong' | 'full' | 'replaced';
 export type Pose = {
   position: Point;
@@ -19,6 +20,7 @@ type Hooks = {
   event: (action: Action, self: boolean) => void;
   wardrobe?: (character: Pose['character'], look: unknown) => void;
   sleigh?: (ride: Sleigh & { elapsed: number }) => void;
+  baubles?: (snapshot: Baubles) => void;
   history?: (rows: ChatRow[]) => void;
   dial?: (url: string) => WebSocket;
   now?: () => number;
@@ -112,6 +114,11 @@ export class Track {
   }
 }
 
+function validBaubles({ picked, hung }: Baubles) {
+  return Number.isInteger(picked) && picked >= 0 && picked <= 31 &&
+    Number.isInteger(hung) && hung >= 0 && hung <= 31 && (hung & picked) === hung;
+}
+
 export function connect(link: Invitation, id: string, hooks: Hooks) {
   const now = hooks.now ?? (() => performance.now());
   const dial = hooks.dial ?? (endpoint => new WebSocket(endpoint));
@@ -119,10 +126,18 @@ export function connect(link: Invitation, id: string, hooks: Hooks) {
   let socket: WebSocket | undefined;
   let joined = false, stopped = false, hidden = false, walking = false, offline = false;
   let outfit: { character: Pose['character']; look: unknown } | undefined;
+  let pendingBaubles: Baubles | undefined;
   let retryAt = 0, delay = 1000, deadline = 0, nextPing = 0, nextPose = 0;
 
   function send(message: object) {
-    if (socket?.readyState === 1 && socket.bufferedAmount < 16384) socket.send(JSON.stringify(message));
+    if (socket?.readyState !== 1 || socket.bufferedAmount >= 16384) return false;
+    socket.send(JSON.stringify(message));
+    return true;
+  }
+  function flushBaubles() {
+    if (pendingBaubles && joined && !hidden && send({ type: 'event', action: 'baubles', ...pendingBaubles })) {
+      pendingBaubles = undefined;
+    }
   }
   function lost(code = 0) {
     const previous = socket;
@@ -168,6 +183,7 @@ export function connect(link: Invitation, id: string, hooks: Hooks) {
           nextPing = time + 3000;
           deadline = time + 9500;
           hooks.state('connected');
+          flushBaubles();
         }
         return;
       }
@@ -175,6 +191,9 @@ export function connect(link: Invitation, id: string, hooks: Hooks) {
       if (message.type === 'pong') deadline = time + 9500;
       if (message.type === 'pose') remote.push(message, time);
       if (message.type === 'away') remote.away(time);
+      if (message.type === 'event' && message.action === 'baubles' && message.self === false && validBaubles(message)) {
+        hooks.baubles?.({ picked: message.picked, hung: message.hung });
+      }
       if (message.type==='event' && message.action==='wardrobe' && message.self===false) {
         hooks.wardrobe?.(message.character,message.look);
       }
@@ -197,6 +216,7 @@ export function connect(link: Invitation, id: string, hooks: Hooks) {
       send({ type: 'ping' });
       nextPing = time + 3000;
     }
+    flushBaubles();
   }
 
   if (!valid(link)) lost(4403);
@@ -219,6 +239,14 @@ export function connect(link: Invitation, id: string, hooks: Hooks) {
         const { position, velocity, yaw, anim, character } = pose;
         send({ type: 'pose', position, velocity, yaw: angle(yaw), anim, character });
       }
+    },
+    baubles(snapshot: Baubles) {
+      if (stopped || !validBaubles(snapshot)) return;
+      pendingBaubles = {
+        picked: (pendingBaubles?.picked ?? 0) | snapshot.picked,
+        hung: (pendingBaubles?.hung ?? 0) | snapshot.hung,
+      };
+      flushBaubles();
     },
     wardrobe(character: Pose['character'], look: unknown) {
       outfit = { character, look };

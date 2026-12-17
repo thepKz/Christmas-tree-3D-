@@ -1,7 +1,7 @@
 import { Group, Vector3 } from 'three';
 import type { Ctx, SceneModule } from '../types';
 import { socialDial } from '../social/channel';
-import { connect, identity, invitation, type Action, type Emote, type Pose, type Sleigh } from './sync';
+import { connect, identity, invitation, type Action, type Baubles, type Emote, type Pose, type Sleigh } from './sync';
 import { presence } from './presence';
 import './boot';
 
@@ -57,6 +57,9 @@ export async function createNet(ctx: Ctx): Promise<SceneModule> {
     },
     history: ui.history,
     dial: socialDial(ctx),
+    baubles(snapshot) {
+      ctx.bus.dispatchEvent(new CustomEvent('net:event', { detail: { action: 'baubles', ...snapshot, self: false } }));
+    },
     sleigh(ride) {
       ctx.bus.dispatchEvent(new CustomEvent('net:event', { detail: { action: 'sleigh', ...ride, self: false } }));
     },
@@ -84,9 +87,11 @@ export async function createNet(ctx: Ctx): Promise<SceneModule> {
   }, { signal });
   ctx.bus.addEventListener('net:send', event => {
     const detail = (event as CustomEvent<{ remote?: boolean } & ({ action: Action } |
-      { action: 'wardrobe'; character: Pose['character']; look: unknown } | ({ action: 'sleigh' } & Sleigh))>).detail;
+      { action: 'wardrobe'; character: Pose['character']; look: unknown } | ({ action: 'sleigh' } & Sleigh) |
+      ({ action: 'baubles' } & Baubles))>).detail;
     if (!detail || detail.remote) return;
-    if (detail.action === 'sleigh') session.sleigh(detail);
+    if (detail.action === 'baubles') session.baubles(detail);
+    else if (detail.action === 'sleigh') session.sleigh(detail);
     else if (detail.action === 'wardrobe') session.wardrobe(detail.character, detail.look);
     else session.action(detail.action);
   }, { signal });

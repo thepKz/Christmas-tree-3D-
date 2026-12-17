@@ -126,6 +126,7 @@ export function createRoomServer({ directory, origin, clock = () => performance.
         if (other.wardrobe?.character === other.pose.character) send(socket, other.wardrobe);
         inviteRider(other, player, now);
       } else send(socket, { type: 'away' });
+      if (members.baubles) send(socket, members.baubles);
     }
     async function authenticate({ room, id, proof }) {
       if (typeof room !== 'string' || !roomId.test(room) || typeof id !== 'string' || !/^[\w-]{16,64}$/.test(id) ||
@@ -206,6 +207,17 @@ export function createRoomServer({ directory, origin, clock = () => performance.
         }
         case 'event': {
           const { action } = message;
+          if (action === 'baubles') {
+            const { picked, hung } = message;
+            if (!Number.isInteger(picked) || picked < 0 || picked > 31 || !Number.isInteger(hung) ||
+                hung < 0 || hung > 31 || (hung & picked) !== hung) return;
+            const current = members.baubles;
+            const nextPicked = (current?.picked ?? 0) | picked;
+            const nextHung = (current?.hung ?? 0) | hung;
+            if (current?.picked === nextPicked && current.hung === nextHung) return;
+            members.baubles = { type: 'event', action, picked: nextPicked, hung: nextHung, self: false };
+            return send(other?.socket, members.baubles);
+          }
           if (action === 'sleigh') {
             const { phase, id } = message;
             if (typeof id !== 'string' || !/^[a-zA-Z0-9-]{1,64}$/.test(id)) return;
