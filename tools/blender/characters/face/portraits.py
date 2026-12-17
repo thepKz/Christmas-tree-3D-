@@ -36,11 +36,12 @@ def transfer(obj, rest):
         across, height, depth = rest.head.points[index]
         normal = vertex.normal.copy()
         if index < rest.neck_start or rest.neck_end <= index < rest.ear_start and rest.head.uv[index][1] < 648:
-            proxy = Vector((across/(rest.width*.5)**2, -depth/110**2, (height-18)/122**2)).normalized()
-            strength = .75 if height < -64 else .98
-            if abs(across) < 8 and abs(height-rest.nose) < 10:
-                strength = .72
-            normal = normal.lerp(proxy, strength).normalized()
+            plane = max(0., min(1., (depth-20)/54))
+            plane = plane*plane*(3-2*plane)
+            proxy = Vector((across*(1-.23*plane)/(rest.width*.5)**2,
+                            -depth/110**2, (height-18)*(1-.2*plane)/122**2)).normalized()
+            jaw = max(0., min(1., (-height-68)/28))
+            normal = normal.lerp(proxy, 1-.24*jaw).normalized()
         normals.append(normal)
     mesh.color_attributes.active_color = colours
     mesh.normals_split_custom_set_from_vertices(normals)
@@ -64,7 +65,9 @@ def create(who, low):
     eyes['throughHair'], eyes['renderOrder'] = True, 3
     eyes['eyeLine'] = level+.001*rest.eye
     glint = eyes.data.attributes.new('_GLINT', 'FLOAT', 'POINT')
+    mask = eyes.data.attributes.new('_FRINGE_INK', 'FLOAT', 'POINT')
     for index, uv in enumerate(rest.overlay.uv):
+        mask.data[index].value = float(index in rest.fringe_ink)
         glint.data[index].value = float(uv == (452, 784))
     return level, [face, eyes], material, texture
 
