@@ -119,7 +119,7 @@ export function shower(ctx: Ctx, parent: THREE.Group) {
         last = cycle;
       }
       layers.pixels.value = ctx.canvas.height;
-      signs.update(now, true, false);
+      signs.update(now, true, false, -1);
     },
     dispose() { layers.group.removeFromParent(); layers.dispose(); },
   };
