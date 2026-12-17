@@ -19,13 +19,13 @@ export function lightPool(ctx: Ctx, motion: LightUniforms, dapple: THREE.Texture
     fragmentShader: `
       uniform sampler2D dapple;
       uniform float uTime, uReveal;
-      uniform vec2 uRhythm;
+      uniform vec3 uRhythm;
       varying vec2 ground;
       void main() {
         float radius = length(ground);
         float pool = smoothstep(0.38, 1.64, radius) * (1.0 - smoothstep(1.64, 3.34, radius));
         float gold = texture2D(dapple, ground / 6.7 + 0.5).r;
-        float pulse = 1.0 + 0.057 * sin(uTime * 1.07 + 3.0 * ground.x - 1.7 * ground.y) + uRhythm.x;
+        float pulse = 1.0 + 0.057 * sin(uTime * 1.07 + 3.0 * ground.x - 1.7 * ground.y) + 0.18 * uRhythm.x;
         vec3 spill = vec3(0.18, 0.048, 0.016) + vec3(0.68, 0.30, 0.071) * gold;
         gl_FragColor = vec4(spill * pool * pulse * smoothstep(0.0, 0.34, uReveal), 1.0);
       }
@@ -90,7 +90,7 @@ export function lightSilk(ctx: Ctx, motion: LightUniforms, frames: Slot[]) {
     `,
     fragmentShader: `
       uniform float uTime;
-      uniform vec2 uRhythm;
+      uniform vec3 uRhythm;
       varying vec4 vBand;
       void main() {
         float phase = vBand.x * 39.0 + vBand.z * 2.17 - uTime * 1.18;
@@ -103,7 +103,7 @@ export function lightSilk(ctx: Ctx, motion: LightUniforms, frames: Slot[]) {
         vec3 silk = mix(vec3(1.0, 0.17, 0.13), vec3(1.0, 0.59, 0.16), 0.5 + 0.5 * sin(phase * 0.47));
         vec3 veil = silk * (core * (1.3 + 3.4 * glimmer) + 0.27 * exp2(-5.0 * across * across));
         veil += vec3(0.47, 0.27, 0.65) * fringe * (0.16 + 0.51 * glimmer);
-        float energy = (0.44 + 0.53 * crest + uRhythm.x) * (1.0 - 0.22 * vBand.z);
+        float energy = (0.44 + 0.53 * crest + 0.18 * uRhythm.x) * (1.0 - 0.22 * vBand.z);
         gl_FragColor = vec4(veil * (vBand.w * energy * (1.0 - smoothstep(0.72, 1.0, abs(vBand.y)))), 1.0);
       }
     `,

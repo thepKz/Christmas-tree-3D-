@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import type { Ctx, SceneModule, Tier } from '../types';
 import {
-  garlandPoint, MEMORY_CLEAR_RADIUS, memorySlots, surfacePoint, TREE_HEIGHT, TREE_SCALE, TRUNK_HEIGHT,
+  BASE_RADIUS, garlandPoint, MEMORY_CLEAR_RADIUS, memorySlots, surfacePoint, TREE_HEIGHT, TREE_SCALE, TRUNK_HEIGHT,
 } from '../tree/profile';
-import { bulbGeometry, bulbMaterial, haloMaterial } from './bulbs';
+import { bulbGeometry, bulbMaterial, bulbReach, haloMaterial } from './bulbs';
 import { lightMotion } from './motion';
 import { lightPool, lightSilk } from './silk';
 
@@ -124,13 +124,15 @@ export async function createLights(ctx: Ctx): Promise<SceneModule> {
   let state = 20261224;
   const random = () => ((state = (Math.imul(1664525, state) + 1013904223) >>> 0) / 4294967296);
 
-  const bulbs: THREE.InstancedMesh[] = [];
+  const bulbs: { lamps: THREE.InstancedMesh; signal: THREE.InstancedBufferAttribute; first: number; count: number }[] = [];
   for (const seed of [false, true]) {
     const count = seed ? total - main : main;
     const geometry = bulbGeometry(tier, seed);
     const signal = new THREE.InstancedBufferAttribute(new Float32Array(count * 3), 3);
     geometry.setAttribute('aSignal', signal);
     const lamps = new THREE.InstancedMesh(geometry, material, count);
+    lamps.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(count * 3), 3);
+    lamps.frustumCulled = false;
     lamps.name = seed ? 'Branch seeds' : 'Garland';
     for (let index = 0; index < count; index++) {
       const distance = index / (count - 1);
@@ -141,30 +143,50 @@ export async function createLights(ctx: Ctx): Promise<SceneModule> {
       transform.quaternion.setFromUnitVectors(up, axis);
       transform.scale.setScalar(TREE_SCALE * (seed ? 0.00041 + random() * 0.00026 : 0.00092 + random() * 0.00016));
       transform.updateMatrix();
-      lamps.setMatrixAt(index, transform.matrix);
       const hue = random();
       const power = seed ? 4.6 + random() * 2.2 : 7.3 + random() * 3.4;
       color.set(hue < 0.028 ? '#ff4968' : hue < 0.16 ? '#ff922d' : '#ffb86d');
-      lamps.setColorAt(index, color.multiplyScalar(power));
-      signal.setXYZ(index, distance, random() * turn, 0.7 + random() * 0.54);
       const flareIndex = seed ? main + index : index;
       flares.setMatrixAt(flareIndex, transform.matrix);
-      flares.setColorAt(flareIndex, color);
-      flareSignal.copyAt(flareIndex, signal, index);
+      flares.setColorAt(flareIndex, color.multiplyScalar(power));
+      flareSignal.setXYZ(flareIndex, distance, random() * turn, 0.7 + random() * 0.54);
       if (!seed) {
         anchors.push(point);
         spill.add(point, distance, power);
       }
     }
     group.add(lamps);
-    bulbs.push(lamps);
+    bulbs.push({ lamps, signal, first: seed ? main : 0, count });
   }
 
+  const previous = new THREE.Vector3(Infinity, Infinity, Infinity);
+  const position = new THREE.Vector3();
+  const step = 0.12;
+  function selectBulbs(eye: THREE.Vector3) {
+    if (previous.distanceToSquared(eye) < step * step) return;
+    previous.copy(eye);
+    const outside = Math.hypot(eye.x, eye.z) > BASE_RADIUS * 1.02 + bulbReach + step;
+    for (const { lamps, signal, first, count } of bulbs) {
+      let visible = 0;
+      for (let index = first; !outside && index < first + count; index++) {
+        position.fromArray(flares.instanceMatrix.array, index * 16 + 12);
+        if (position.distanceToSquared(eye) > (bulbReach + step) ** 2) continue;
+        lamps.instanceMatrix.copyAt(visible, flares.instanceMatrix, index);
+        lamps.instanceColor!.copyAt(visible, flares.instanceColor!, index);
+        signal.copyAt(visible++, flareSignal, index);
+      }
+      lamps.count = visible;
+      lamps.visible = visible > 0;
+      if (!visible) continue;
+      for (const attribute of [lamps.instanceMatrix, lamps.instanceColor!, signal]) {
+        attribute.clearUpdateRanges();
+        attribute.addUpdateRange(0, visible * attribute.itemSize);
+        attribute.needsUpdate = true;
+      }
+    }
+  }
   const update = () => {
-    const radius = Math.hypot(ctx.camera.position.x, ctx.camera.position.z);
-    const fade = THREE.MathUtils.smoothstep(radius, 3.8, 5.4);
-    halo.uniforms.impostor.value = fade;
-    for (const lamps of bulbs) lamps.visible = fade < 1;
+    selectBulbs(ctx.camera.position);
     spill.update(ctx.uniforms.uReveal.value);
     motion.update();
   };
