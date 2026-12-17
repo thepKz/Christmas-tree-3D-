@@ -26,6 +26,7 @@ export async function forest(ctx: Ctx, group: THREE.Group, sites: PineSite[], pi
   cards.name = 'Fir: skyline';
   cards.frustumCulled = false;
   group.add(cards);
+  const limit = [3, 6, 12][ctx.quality.tier];
   const close: { mesh: THREE.InstancedMesh; offset: THREE.Matrix4 }[] = [];
   if (pine) {
     const bounds = new THREE.Box3().setFromObject(pine);
@@ -33,7 +34,8 @@ export async function forest(ctx: Ctx, group: THREE.Group, sites: PineSite[], pi
     const unit = 1 / (bounds.max.y - bounds.min.y);
     pine.traverseVisible(child => {
       if (!(child instanceof THREE.Mesh)) return;
-      const mesh = new THREE.InstancedMesh(child.geometry, child.material, sites.length);
+      const mesh = new THREE.InstancedMesh(child.geometry, child.material, limit);
+      mesh.count = 0;
       mesh.name = `Fir: ${child.material.name || child.name}`;
       mesh.frustumCulled = false;
       group.add(mesh);
@@ -56,7 +58,7 @@ export async function forest(ctx: Ctx, group: THREE.Group, sites: PineSite[], pi
   const pose = new THREE.Matrix4(), placed = new THREE.Matrix4(), scale = new THREE.Vector3();
   const batches = [cards, ...close.map(part => part.mesh)];
   for (const mesh of batches) mesh.setColorAt(0, choices[0].tint);
-  const limit = [3, 6, 12][ctx.quality.tier];
+  const nearest = (first: typeof choices[number], second: typeof choices[number]) => first.range - second.range;
   return () => {
     if (initial) {
       choices.forEach((item, index) => {
@@ -70,11 +72,11 @@ export async function forest(ctx: Ctx, group: THREE.Group, sites: PineSite[], pi
     frustum.setFromProjectionMatrix(view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     for (const mesh of batches) mesh.count = 0;
     for (const item of choices) item.range = camera.position.distanceTo(item.sphere.center);
-    choices.sort((first, second) => first.range - second.range);
+    choices.sort(nearest);
     for (const {position, width, height, angle, sphere, range, tint} of choices) {
       if (range > 55 || !frustum.intersectsSphere(sphere)) continue;
       scale.set(width, 1, width).multiplyScalar(height);
-      if (close.length && (!sprite || (range < 14 && close[0].mesh.count < limit))) {
+      if (close.length && close[0].mesh.count < limit && (!sprite || range < 14)) {
         pose.makeRotationY(angle).scale(scale).setPosition(position);
         for (const {mesh, offset} of close) {
           mesh.setMatrixAt(mesh.count, placed.multiplyMatrices(pose, offset));

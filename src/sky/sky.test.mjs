@@ -5,6 +5,7 @@ import * as THREE from 'three';
 
 const hooks = registerHooks({
   resolve(specifier, context, next) {
+    if (specifier === './closing.css') return { shortCircuit: true, url: 'data:text/javascript,' };
     if (context.parentURL?.includes('/src/sky/') && specifier.startsWith('.') && !specifier.endsWith('.ts')) {
       return next(specifier + '.ts', context);
     }
@@ -12,7 +13,13 @@ const hooks = registerHooks({
   },
 });
 const { createSky } = await import('./index.ts');
+const { inscription } = await import('./closing.ts');
 hooks.deregister();
+
+test('closing text is plain Vietnamese NFC without forbidden separators', () => {
+  assert.equal(inscription('  Giáng sinh\u00b7an lành\u2014Ước  '.normalize('NFD')), 'Giáng sinh an lành Ước');
+  assert.equal(inscription(undefined), '');
+});
 
 for (const tier of [0, 1, 2]) {
   async function setup(context) {
@@ -53,7 +60,9 @@ for (const tier of [0, 1, 2]) {
   }
 
   test('sky tier ' + tier + ': orbit, independent bursts, sound, replay and reduced motion', async context => {
-    const { sky, find, tick, phase, camera, media, sounds, model, moonDirection } = await setup(context);
+    const { sky, ctx, find, tick, phase, camera, media, sounds, model, moonDirection } = await setup(context);
+    const cues = [];
+    ctx.bus.addEventListener('sound:cue', event => cues.push(event.detail.name));
     const shells = find('Pháo hoa');
     const { bursts, kinds } = shells.material.uniforms;
     const lamp = sky.object.children.find(child => child.isAmbientLight);
@@ -71,35 +80,75 @@ for (const tier of [0, 1, 2]) {
     assert.ok(Math.abs(moonDirection.value.clone().add(camera.position).project(camera).x) < .9);
     camera.position.set(0, 5.7, 18.84);
     camera.lookAt(0, 3.5, 0);
+    const initial = camera.position.clone();
     phase('finale');
     const times = new Map();
-    for (let frame = 0; frame < 16 * 60; frame++) {
+    for (let frame = 0; frame <= 54 * 60; frame++) {
       tick(17 + frame / 60);
-      assert.ok(!flight.visible);
+      if (frame < 22 * 60) assert.ok(!shells.visible);
+      if (frame === 34 * 60) {
+        assert.ok(flight.visible && find('Bụi vàng').visible);
+        const centre = moonDirection.value.clone().add(camera.position).project(camera);
+        assert.ok(Math.abs(centre.x) < .01 && Math.abs(centre.y) < .5);
+      }
+      if (frame === 49 * 60) assert.ok(find('Cánh hoa').visible && !flight.visible);
       for (const [slot, burst] of bursts.value.entries()) {
         if (burst.w < 0 || times.has(burst.w)) continue;
         const point = new THREE.Vector3().copy(burst);
         const projected = point.clone().project(camera);
-        assert.ok(Math.abs(projected.x) > .3 && Math.abs(projected.x) < .8 && projected.y > .7 && projected.y < .9);
+        assert.ok(Math.abs(projected.x) > .3 && Math.abs(projected.x) < .8 && projected.y > .4 && projected.y < .75);
         times.set(burst.w, { kind: kinds.value.getComponent(slot), echo: burst.w + point.distanceTo(camera.position) / 343 });
       }
-      if (frame === 74) assert.ok(lamp.intensity > .5);
-      if (frame === 600) assert.ok(find('Chòm sao').visible);
+      if (frame === 24 * 60 + 2) assert.ok(lamp.intensity > .5);
+      if (frame === 600) {
+        const sign = find('Chòm sao');
+        assert.ok(sign.visible && sign.material.uniforms.sequence.value && sign.material.uniforms.crown.value.z > 0);
+      }
     }
-    assert.deepEqual(Array.from(times.values(), event => event.kind), [0, 1, 3, 2]);
+    assert.deepEqual(cues, ['finale']);
+    assert.ok(camera.position.equals(initial) && !find('Cánh hoa').visible);
+    assert.deepEqual(Array.from(times.values(), event => event.kind), [0, 2, 2, 2]);
     assert.equal(sounds.length, 4);
     [...times.values()].forEach(({ echo }, index) => assert.ok(sounds[index] >= echo && sounds[index] - echo < 1 / 60));
     phase('intro');
     media.matches = true;
-    tick(34);
+    tick(72);
     phase('finale');
-    tick(35);
+    tick(73);
     assert.ok(find('Chòm sao').visible && !shells.visible && !flight.visible);
     assert.equal(lamp.intensity, 0);
+    tick(82);
+    assert.ok(!find('Cánh hoa').visible && !flight.visible && !shells.visible);
+    tick(86);
+    assert.ok(camera.position.equals(initial));
+    assert.deepEqual(cues, ['finale', 'finale']);
     assert.equal(sounds.length, 4);
     sky.dispose();
     assert.equal(sky.object.children.length, 0);
     assert.ok(model.layers.test(camera.layers));
+  });
+
+  test('sky tier ' + tier + ': dim village and dissolve snow without losing the live uniforms', async context => {
+    const { sky, ctx, phase, tick } = await setup(context);
+    const village = new THREE.Group();
+    village.name = 'village';
+    const lamps = { uReveal: ctx.uniforms.uReveal };
+    const atmosphere = { value: 1 };
+    const snow = { uAtmosphere: atmosphere };
+    village.add(new THREE.Mesh(undefined, new THREE.ShaderMaterial({ uniforms: lamps })));
+    ctx.scene.add(village, new THREE.Points(undefined, new THREE.ShaderMaterial({ uniforms: snow })));
+    phase('finale');
+    tick(12);
+    assert.equal(ctx.uniforms.uReveal.value, 1);
+    assert.ok(lamps.uReveal.value < .1);
+    snow.uAtmosphere.value = .7;
+    tick(46);
+    assert.equal(snow.uAtmosphere.value, 0);
+    phase('explore');
+    assert.equal(snow.uAtmosphere, atmosphere);
+    assert.equal(atmosphere.value, .7);
+    assert.equal(lamps.uReveal, ctx.uniforms.uReveal);
+    sky.dispose();
   });
 
   test('sky tier ' + tier + ': beat, stationary player, hug above tree and tier budget', async context => {
@@ -111,13 +160,14 @@ for (const tier of [0, 1, 2]) {
     const send = (key, detail) => ctx.bus.dispatchEvent(new CustomEvent(key, { detail }));
     assert.equal(!!motes, tier > 0);
     assert.equal(!!light.defines.MOON_SHAFTS, tier > 0);
-    assert.equal(sky.object.children.filter(child => child.material).length, tier ? 9 : 8);
+    assert.equal(sky.object.children.filter(child => child.material).length, tier ? 10 : 9);
     const lanterns = find('Đèn trời');
     assert.ok(lanterns.material.premultipliedAlpha);
     const { uv } = lanterns.geometry.attributes;
     const halo = Array.from(lanterns.geometry.index.array.slice(-6));
     assert.equal(new Set(halo).size, 4);
     assert.ok(halo.every(vertex => uv.getY(vertex) === 3));
+    assert.equal(find('Cánh hoa').visible, false);
     camera.position.set(0, 4, 16);
     camera.lookAt(0, 1, 0);
     ctx.player = { position: new THREE.Vector3(0, 0, 7), active: true };

@@ -1,5 +1,6 @@
 import { MathUtils, Quaternion, Vector3, type Group, type Object3D } from 'three';
 import type { Ctx } from '../types';
+import { faceActing } from '../../lanes/T-char-face/acting';
 import { shortest } from './camera';
 import { softFocus } from './focus';
 import { boomLimit } from './physics';
@@ -34,6 +35,7 @@ export function moments(ctx: Ctx, cast: Group, actors: Record<Character,Subject>
   const blur = softFocus(ctx,cast);
   const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const clock = ctx.uniforms.uTime;
+  const faces = faceActing(ctx,actors,signal);
   const { her, him } = actors;
   const poseHer = releasePose(her), poseHim = releasePose(him);
   const host = new Vector3(), focus = new Vector3(), pivot = new Vector3(), ray = new Vector3();
@@ -164,6 +166,7 @@ export function moments(ctx: Ctx, cast: Group, actors: Record<Character,Subject>
         walkDistance = .08;
       }
       present();
+      faces.update(step,cancelled ? undefined : shot,role,walkDistance,host);
       step = 0;
     }
   };
@@ -179,6 +182,7 @@ export function moments(ctx: Ctx, cast: Group, actors: Record<Character,Subject>
     returning = cancelled = false;
     progress = step = hugUntil = talkingUntil = 0;
     dialogue = null;
+    faces.reset();
     blur?.set(0,0);
   }
   return {

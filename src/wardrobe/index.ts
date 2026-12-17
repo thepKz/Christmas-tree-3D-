@@ -3,7 +3,10 @@ import type { Ctx, SceneModule } from '../types';
 import type { Character } from '../character/rig';
 import type { Partner } from '../net/sync';
 import { stock } from './assets';
-import { flight, type Walker } from './flight';
+import { banking, flight, type Walker } from './flight';
+import { flightCamera } from './flightCamera';
+import { liftControl } from './lift';
+import { trail } from './trail';
 import { inspect, prepare, type Fitting, type Model } from './rig';
 import { panel } from './panel';
 import { load, room, save, winter, type Look } from './style';
@@ -18,11 +21,14 @@ export async function createWardrobe(ctx: Ctx): Promise<SceneModule> {
   const control = new AbortController(), {signal} = control;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const assets = stock(ctx.base,ctx.quality.tier), glide = flight(ctx,object);
+  const lift = liftControl(ctx.bus,signal), follow = flightCamera(ctx);
+  const banks = {her:banking(),him:banking()};
+  const second = trail(ctx,object);
   const characters: Partial<Record<Character,Mannequin>> = {};
   let remote: Look | null = null;
   const local = { her:load('her'), him:load('him') };
   let walker: Character = 'her', editing: Character | null = null;
-  let scene: Object3D | undefined, remoteAir = false;
+  let scene: Object3D | undefined, remoteAir: Partner | null = null;
   let draft: Look = winter;
   const desired = (who: Character) => who===editing ? draft : who===walker ? local[who] : remote ?? local[who];
   const publish = room(ctx.bus,signal,() => ({character:walker,look:local[walker]}),(_who,look) => {
@@ -32,7 +38,7 @@ export async function createWardrobe(ctx: Ctx): Promise<SceneModule> {
   });
   ctx.bus.addEventListener('net:partner',event => {
     const pose = (event as CustomEvent<Partner | null>).detail;
-    remoteAir = pose?.anim==='jump' || pose?.anim==='air';
+    remoteAir = pose?.anim==='jump' || pose?.anim==='air' ? pose : null;
     const peer = actorRoots[walker==='her' ? 'him' : 'her'];
     const player = ctx.player;
     if (!pose || !player?.active || !peer || event.defaultPrevented || social) return;
@@ -136,7 +142,11 @@ export async function createWardrobe(ctx: Ctx): Promise<SceneModule> {
       if (!player?.active) {
         if (editing) ui.close();
         if (!ui.open.hidden) ui.open.hidden = true;
-        glide.update(null,false,reduced.matches);
+        glide.update(null,false,reduced.matches,dt);
+        follow(dt,null,false,reduced.matches);
+        lift.update(false,false,1);
+        second.reset();
+        remoteAir = null;
         return;
       }
       if (player.character!==walker) {
@@ -148,16 +158,28 @@ export async function createWardrobe(ctx: Ctx): Promise<SceneModule> {
       refresh();
       const actor = characters[walker];
       if (ui.open.hidden===!!actor) ui.open.hidden = !actor;
-      const flying = glide.update(player,Boolean(actor?.applied?.wings && !editing),reduced.matches);
+      const enabled = Boolean(actor?.applied?.wings && !editing && lift.outside);
+      const flying = glide.update(player,enabled,reduced.matches,dt,lift.held);
+      lift.update(enabled,glide.showMeter,glide.energy);
+      follow(dt,editing || !lift.outside ? null : player.position,flying,reduced.matches);
       for (const who of people) {
-        const open = who===walker ? flying || editing===who : remoteAir;
-        characters[who]?.applied?.animate(dt,open,reduced.matches);
+        const localActor = who===walker;
+        const dressed = characters[who]?.applied;
+        const flyer = !dressed?.wings || !lift.outside ? null : localActor ? (flying ? player : null) : remoteAir;
+        const {roll,beat} = banks[who](dt,flyer,reduced.matches);
+        const root = actorRoots[who];
+        if (root) root.rotation.z = flyer ? roll*.64 : 0;
+        dressed?.animate(dt,!!flyer || editing===who,reduced.matches,roll,beat);
+        const draw = localActor ? glide.draw : second.update;
+        draw(flyer,characters[who]?.look?.wings ?? 'none',reduced.matches,dressed?.pair,localActor ? undefined : root);
       }
       if (actor && editing && !document.hidden) ui.preview.draw(actor.model.root,walker,actor.look,reduced.matches);
     },
     dispose() {
       control.abort();
       glide.dispose();
+      second.dispose();
+      for (const root of Object.values(actorRoots)) root.rotation.z = 0;
       for (const who of people) characters[who]?.applied?.dispose();
       assets.dispose();
       object.removeFromParent();

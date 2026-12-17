@@ -1,0 +1,122 @@
+[
+  {
+    "name": "r5-667",
+    "stage": "explore",
+    "viewport": "667x375",
+    "report": {
+      "fps": 50.4,
+      "p50": 18.9,
+      "p95": 28.9,
+      "worst": 422.5,
+      "hitches50ms": 15,
+      "calls": 63,
+      "triangles": 358416,
+      "textures": 102,
+      "geometries": 64,
+      "tier": 1,
+      "scale": 1,
+      "dpr": 1.6,
+      "gpuMs": 0.79
+    }
+  },
+  {
+    "name": "r5-667",
+    "stage": "walk",
+    "viewport": "667x375",
+    "report": {
+      "fps": 58,
+      "p50": 19.6,
+      "p95": 35.1,
+      "worst": 595.8,
+      "hitches50ms": 19,
+      "calls": 80,
+      "triangles": 439282,
+      "textures": 120,
+      "geometries": 83,
+      "tier": 1,
+      "scale": 1,
+      "dpr": 1.6,
+      "gpuMs": 7.21
+    }
+  },
+  {
+    "name": "r5-844",
+    "stage": "explore",
+    "viewport": "844x390",
+    "report": {
+      "fps": 54.8,
+      "p50": 18.7,
+      "p95": 31,
+      "worst": 372.1,
+      "hitches50ms": 5,
+      "calls": 63,
+      "triangles": 365236,
+      "textures": 97,
+      "geometries": 64,
+      "tier": 1,
+      "scale": 0.974364570725401,
+      "dpr": 1.5589833131606416,
+      "gpuMs": 3.13
+    }
+  },
+  {
+    "name": "r5-844",
+    "stage": "walk",
+    "viewport": "844x390",
+    "report": {
+      "fps": 51.7,
+      "p50": 19.1,
+      "p95": 36.6,
+      "worst": 372.1,
+      "hitches50ms": 10,
+      "calls": 80,
+      "triangles": 441430,
+      "textures": 121,
+      "geometries": 83,
+      "tier": 1,
+      "scale": 0.974364570725401,
+      "dpr": 1.5589833131606416,
+      "gpuMs": 9.35
+    }
+  },
+  {
+    "name": "r5-1366",
+    "stage": "explore",
+    "viewport": "1366x768",
+    "report": {
+      "fps": 79.5,
+      "p50": 10,
+      "p95": 22.1,
+      "worst": 109.6,
+      "hitches50ms": 5,
+      "calls": 73,
+      "triangles": 655073,
+      "textures": 115,
+      "geometries": 65,
+      "tier": 2,
+      "scale": 1,
+      "dpr": 1,
+      "gpuMs": 2.66
+    }
+  },
+  {
+    "name": "r5-1366",
+    "stage": "walk",
+    "viewport": "1366x768",
+    "report": {
+      "fps": 81.8,
+      "p50": 10,
+      "p95": 19.1,
+      "worst": 429.8,
+      "hitches50ms": 11,
+      "calls": 90,
+      "triangles": 753449,
+      "textures": 133,
+      "geometries": 84,
+      "tier": 2,
+      "scale": 1,
+      "dpr": 1,
+      "gpuMs": 1.51
+    }
+  }
+]

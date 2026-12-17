@@ -1,0 +1,395 @@
+{
+  "name": "online",
+  "chromium": "158.0.8127.18",
+  "console": [
+    {
+      "tab": 1,
+      "type": "warning",
+      "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+      "count": 1
+    },
+    {
+      "tab": 2,
+      "type": "warning",
+      "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+      "count": 1
+    }
+  ],
+  "checks": [
+    "carry",
+    "gift",
+    "stars",
+    "kiss"
+  ],
+  "carry": [
+    {
+      "time": 1.917,
+      "position": [
+        -0.98,
+        0,
+        8.776
+      ],
+      "her": {
+        "position": [
+          -0.955,
+          0.411,
+          8.439
+        ],
+        "head": [
+          -0.892,
+          1.885,
+          8.519
+        ],
+        "blink": 0,
+        "blush": 0,
+        "visible": true
+      },
+      "him": {
+        "position": [
+          -0.98,
+          0,
+          8.776
+        ],
+        "head": [
+          -0.995,
+          1.553,
+          8.896
+        ],
+        "blink": 0,
+        "blush": 0,
+        "visible": true
+      },
+      "camera": [
+        -2.757,
+        1.723,
+        10.634
+      ],
+      "note": ""
+    },
+    {
+      "time": 1.912,
+      "position": [
+        -0.98,
+        0,
+        8.92
+      ],
+      "her": {
+        "position": [
+          -0.955,
+          0.405,
+          8.583
+        ],
+        "head": [
+          -0.892,
+          1.878,
+          8.663
+        ],
+        "blink": 0,
+        "blush": 0,
+        "visible": true
+      },
+      "him": {
+        "position": [
+          -0.98,
+          0,
+          8.92
+        ],
+        "head": [
+          -0.979,
+          1.497,
+          9.047
+        ],
+        "blink": 0,
+        "blush": 0,
+        "visible": true
+      },
+      "camera": [
+        -2.78,
+        1.723,
+        10.804
+      ],
+      "note": ""
+    }
+  ],
+  "gift": [
+    {
+      "time": 3.808,
+      "position": [
+        -0.98,
+        0,
+        8.934
+      ],
+      "her": {
+        "position": [
+          -1.491,
+          0,
+          8.956
+        ],
+        "head": [
+          -1.481,
+          1.482,
+          8.923
+        ],
+        "blink": 0,
+        "blush": 0,
+        "visible": true
+      },
+      "him": {
+        "position": [
+          -0.469,
+          0,
+          8.956
+        ],
+        "head": [
+          -0.47,
+          1.572,
+          8.955
+        ],
+        "blink": 0,
+        "blush": 0,
+        "visible": true
+      },
+      "camera": [
+        -0.98,
+        1.372,
+        10.172
+      ],
+      "box": true,
+      "note": "Bên nhau qua bao mùa tuyết nhé!"
+    },
+    {
+      "time": 3.809,
+      "position": [
+        -0.98,
+        0,
+        8.978
+      ],
+      "her": {
+        "position": [
+          -1.491,
+          0,
+          8.956
+        ],
+        "head": [
+          -1.481,
+          1.482,
+          8.922
+        ],
+        "blink": 0,
+        "blush": 0,
+        "visible": true
+      },
+      "him": {
+        "position": [
+          -0.469,
+          0,
+          8.956
+        ],
+        "head": [
+          -0.469,
+          1.572,
+          8.956
+        ],
+        "blink": 0,
+        "blush": 0,
+        "visible": true
+      },
+      "camera": [
+        -0.98,
+        1.372,
+        10.172
+      ],
+      "box": true,
+      "note": "Bên nhau qua bao mùa tuyết nhé!"
+    }
+  ],
+  "stars": [
+    {
+      "time": 1.87,
+      "position": [
+        -0.98,
+        0,
+        8.934
+      ],
+      "her": {
+        "position": [
+          -0.404,
+          0.177,
+          7.048
+        ],
+        "head": [
+          -0.285,
+          0.175,
+          5.57
+        ],
+        "blink": 0,
+        "blush": 0,
+        "visible": true
+      },
+      "him": {
+        "position": [
+          -1.13,
+          0.177,
+          6.968
+        ],
+        "head": [
+          -0.89,
+          0.176,
+          5.418
+        ],
+        "blink": 0,
+        "blush": 0,
+        "visible": true
+      },
+      "camera": [
+        -0.675,
+        2.245,
+        6.171
+      ],
+      "sky": true,
+      "box": false,
+      "note": ""
+    },
+    {
+      "time": 1.87,
+      "position": [
+        -0.98,
+        0,
+        8.978
+      ],
+      "her": {
+        "position": [
+          -0.404,
+          0.177,
+          7.048
+        ],
+        "head": [
+          -0.284,
+          0.175,
+          5.57
+        ],
+        "blink": 0,
+        "blush": 0,
+        "visible": true
+      },
+      "him": {
+        "position": [
+          -1.13,
+          0.177,
+          6.968
+        ],
+        "head": [
+          -0.89,
+          0.176,
+          5.418
+        ],
+        "blink": 0,
+        "blush": 0,
+        "visible": true
+      },
+      "camera": [
+        -0.675,
+        2.245,
+        6.171
+      ],
+      "sky": true,
+      "box": false,
+      "note": ""
+    }
+  ],
+  "kiss": [
+    {
+      "time": 1.97,
+      "position": [
+        -0.98,
+        0,
+        8.934
+      ],
+      "her": {
+        "position": [
+          -0.807,
+          0.038,
+          8.93
+        ],
+        "head": [
+          -0.838,
+          1.522,
+          8.937
+        ],
+        "blink": 1,
+        "blush": 0.9999691842860157,
+        "visible": true
+      },
+      "him": {
+        "position": [
+          -1.153,
+          0,
+          8.982
+        ],
+        "head": [
+          -1.047,
+          1.555,
+          9.02
+        ],
+        "blink": 1,
+        "blush": 0.5199839758287282,
+        "visible": true
+      },
+      "camera": [
+        -0.451,
+        1.504,
+        11.322
+      ],
+      "sky": false,
+      "box": false,
+      "note": ""
+    },
+    {
+      "time": 2.036,
+      "position": [
+        -0.98,
+        0,
+        8.978
+      ],
+      "her": {
+        "position": [
+          -0.807,
+          0.038,
+          8.93
+        ],
+        "head": [
+          -0.839,
+          1.522,
+          8.937
+        ],
+        "blink": 1,
+        "blush": 0.999941254847121,
+        "visible": true
+      },
+      "him": {
+        "position": [
+          -1.153,
+          0,
+          8.982
+        ],
+        "head": [
+          -1.048,
+          1.556,
+          9.02
+        ],
+        "blink": 1,
+        "blush": 0.5199694525205029,
+        "visible": true
+      },
+      "camera": [
+        -0.451,
+        1.504,
+        11.322
+      ],
+      "sky": false,
+      "box": false,
+      "note": ""
+    }
+  ],
+  "completed": true
+}

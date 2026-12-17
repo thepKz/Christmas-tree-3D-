@@ -23,10 +23,12 @@ export function bulbGeometry(tier: Tier, seed: boolean) {
   return geometry;
 }
 
+export const bulbReach = 3.4;
+
 const ignition = `
   uniform float uTime, uReveal;
   uniform vec4 uTouch, uWave;
-  uniform vec2 uRhythm;
+  uniform vec3 uRhythm;
   attribute vec3 aSignal;
   varying vec3 vPower;
 
@@ -41,7 +43,8 @@ const ignition = `
       ripple = uWave.y * (1.0 - smoothstep(0.0, uWave.w, abs(travel - uWave.x)));
     }
     vec3 gold = dot(instanceColor, vec3(0.331, 1.112, 0.112)) * vec3(1.0, 0.59, 0.12);
-    vec3 light = instanceColor * (1.0 + uRhythm.x) + gold * (chase + ripple);
+    float glimmer = smoothstep(0.12, 0.98, cos(aSignal.y + uRhythm.z));
+    vec3 light = instanceColor + gold * (chase + ripple + uRhythm.x * (0.12 + 1.48 * glimmer));
     return light * breath * smoothstep(start, start + 0.06, uReveal);
   }
 `;
@@ -119,13 +122,15 @@ export function bulbMaterial(ctx: Ctx, motion: LightUniforms, glass: THREE.Textu
 
 export function haloMaterial(ctx: Ctx, motion: LightUniforms, glint: THREE.Texture | null, diameter: number) {
   return new THREE.ShaderMaterial({
-    uniforms: { ...ctx.uniforms, ...motion, glint: { value: glint }, impostor: { value: 1 } },
+    uniforms: { ...ctx.uniforms, ...motion, glint: { value: glint } },
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: ignition + `
       varying vec2 vUv;
       varying vec3 vAxis;
+      varying float impostor;
       void main() {
         mat4 frame = modelViewMatrix * instanceMatrix;
+        impostor = smoothstep(2.42, ${bulbReach}, length(frame[3].xyz));
         float size = length(frame[0].xyz);
         bool seed = size < ${0.0008 * TREE_SCALE};
         vec4 center = frame * vec4(0.0, seed ? 20.0 : 28.0, 0.0, 1.0);
@@ -138,7 +143,7 @@ export function haloMaterial(ctx: Ctx, motion: LightUniforms, glint: THREE.Textu
     `,
     fragmentShader: `
       uniform sampler2D glint;
-      uniform float impostor;
+      varying float impostor;
       varying vec3 vAxis;
       varying vec2 vUv;
       varying vec3 vPower;
@@ -153,7 +158,8 @@ export function haloMaterial(ctx: Ctx, motion: LightUniforms, glint: THREE.Textu
         float filterSize = max(width, .55 * fwidth(offset.x));
         float radius = length(offset - vAxis.xy * along) / filterSize;
         float core = .8 * impostor * pow(width / filterSize, 2.) * (1. - smoothstep(.22, 1.22, radius));
-        gl_FragColor = vec4(vPower * (core + halo * gain * (1.0 - smoothstep(0.64, 1.0, radiusSq))), 1.0);
+        float closeGain = mix(0.57, 1.0, impostor);
+        gl_FragColor = vec4(vPower * (core + halo * gain * closeGain * (1.0 - smoothstep(0.64, 1.0, radiusSq))), 1.0);
       }
     `,
   });

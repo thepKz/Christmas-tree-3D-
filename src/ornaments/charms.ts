@@ -6,7 +6,8 @@ const ruby = new Color(0xcb1235), spruce = new Color(0x106353), ink = new Color(
 const cream = new Color(0xffefcf), ice = new Color(0xa6f4ff), teal = new Color(0x289ba0);
 
 function bead(surface: Surface, center: Vector3, radius: number, color: Color, sides = 6) {
-  surface.lathe(sides, [[0, 1], [0.91, 0.5], [0.91, -0.5], [0, -1]], color,
+  surface.lathe(sides, sides > 8 ? [[0, 1], [0.67, 0.74], [1, 0], [0.67, -0.74], [0, -1]]
+    : [[0, 1], [0.91, 0.5], [0.91, -0.5], [0, -1]], color,
     pos => pos.multiplyScalar(radius).add(center));
 }
 
@@ -77,7 +78,15 @@ export function nutcracker(tier: Tier) {
   lozenge(toy, point(0, -0.29, 3.56), point(0, -3.93, 3.55), 1.25, gold, bronze);
   lozenge(toy, point(0, -4.97, 3.03), point(0, -7.03, 3.75), 0.61, peach, bronze);
   lozenge(toy, point(0, -12.54, 2.81), point(0, -13.97, 2.81), 1.0, gold, pale);
+  for (const height of [-9.74, -11.46, -12.26]) bead(toy, point(0, height, 3.01), 0.23, gold, 5);
   for (const side of [-1, 1]) {
+    toy.wire([point(0, -1.91, 3.65), point(side * 1.62, -2.76, 3.17), point(side * 3.28, -1.49, 1.52)], 0.105, 6, 3, gold);
+    bead(toy, point(1.08 * side, -5.63, 3.25), 0.095, cream, 4);
+    bead(toy, point(2.02 * side, -6.21, 2.39), 0.35, new Color(0xee7955), 6);
+    for (const offset of [-0.68, 0, 0.68]) {
+      const right = side * 3.85 + offset;
+      toy.wire([point(right, -9.22, 1.31), point(right, -10.16, 1.14)], 0.094, 1, 3, pale);
+    }
     bead(toy, point(1.19 * side, -5.74, 2.89), 0.39, ink, 5);
     toy.wire([point(0, -6.88, 3.31), point(0.81 * side, -6.66, 3.22), point(1.82 * side, -6.99, 2.78),
       point(2.6 * side, -6.46, 2.19)], 0.34, 5, 4, ink);
@@ -120,14 +129,22 @@ export function gingerbread(tier: Tier) {
     dough.facet(bottom[third], bottom[second], bottom[first], biscuit);
   }
   const icing = Array.from({ length: count + 1 }, (_, index) => inset(index, 0.74, 1.25));
-  dough.wire(icing, 0.149, 37 + 7 * tier, 3, cream);
+  dough.wire(icing, 0.158, 44 + 8 * tier, 4, cream);
   for (const side of [-1, 1]) {
-    bead(dough, point(side * 1.27, -2.83, 1.3), 0.43, ink, 5);
+    bead(dough, point(side * 1.27, -2.83, 1.3), 0.43, ink, 9);
+    bead(dough, point(side * 1.27 - 0.095, -2.68, 1.69), 0.112, cream, 4);
+    bead(dough, point(side * 1.86, -3.68, 1.19), 0.34, new Color(0xef7654));
+    dough.wire([point(side * 1.78, -15.54, 1.3), point(side * 2.62, -14.66, 1.32),
+      point(side * 3.17, -15.13, 1.32), point(side * 4.08, -14.47, 1.3)], 0.17, 6, 3, cream);
     dough.wire([point(side * 5.35, -6.43, 1.29), point(side * 4.91, -7.58, 1.32),
       point(side * 5.38, -8, 1.32), point(side * 4.87, -9.17, 1.29)], 0.196, 5, 3, cream);
   }
   dough.wire([point(-1.46, -4.01, 1.31), point(0, -4.83, 1.33), point(1.46, -4.01, 1.31)], 0.195, 6, 4, cream);
-  for (let index = 0; index < 3; index++) bead(dough, point(0, -7.63 - index * 2.25, 1.36), 0.74, [ruby, gold, spruce][index]);
+  for (let index = 0; index < 3; index++) {
+    const height = -7.63 - index * 2.25;
+    bead(dough, point(0, height, 1.36), 0.74, [ruby, gold, spruce][index], 10);
+    bead(dough, point(-0.21, height + 0.25, 1.97), 0.123, pale, 4);
+  }
   return dough.finish();
 }
 
@@ -186,7 +203,7 @@ export function snowflake(tier: Tier) {
   return snow.finish();
 }
 
-export function parcel(tier: Tier) {
+export function parcel(tier: Tier, wrapping = spruce, lid = teal, ribbon = ruby) {
   const gift = new Surface();
   const sidePoint = (side: number, span: number, height: number, depth: number) => {
     const angle = side * turn / 4;
@@ -197,7 +214,7 @@ export function parcel(tier: Tier) {
       [5.75, -14.39], [5.43, -14.69], [0, -14.69]];
     gift.grid(1, profile.length - 1, (across, _, row) => {
       const [width, height] = profile[row];
-      return [sidePoint(side, width * (2 * across - 1), height, width), row === 4 ? ink : row < 4 ? teal : spruce];
+      return [sidePoint(side, width * (2 * across - 1), height, width), row === 4 ? ink : row < 4 ? lid : wrapping];
     });
     gift.grid(3, profile.length - 1, (across, _, row) => {
       const [width, height] = profile[row];
@@ -216,9 +233,24 @@ export function parcel(tier: Tier) {
       const angle = turn * down;
       const arc = 1 - Math.cos(angle);
       return [sidePoint(side, (across - 0.5) * (1.59 + 0.65 * arc),
-        -3.47 + 0.79 * arc + Math.sin(angle) * 1.54, 2.45 * arc), across === 0 || across === 1 ? gold : ruby];
+        -3.47 + 0.79 * arc + Math.sin(angle) * 1.54, 2.45 * arc), across === 0 || across === 1 ? gold : ribbon];
     });
   }
-  bead(gift, point(0, -2.08, 0), 1.64, ruby, 8);
+  bead(gift, point(0, -2.08, 0), 1.64, ribbon, 8);
   return gift.finish();
+}
+
+export function parcelsUnderTree(tier: Tier) {
+  const papers = [[spruce, teal, ruby], [new Color(0x82192b), ruby, cream], [new Color(0x172448), new Color(0x32436d), gold]];
+  return [
+    [-1.44, -0.11, 0.38, 0.30, -0.22, 2], [-1.06, -0.57, 0.62, 0.57, 0.22, 1],
+    [-0.52, -1.12, 0.44, 0.31, 0.18, 0], [0.08, -0.9, 0.57, 0.51, -0.12, 2],
+    [0.72, -1.08, 0.39, 0.25, 0.46, 1], [1.07, -0.4, 0.58, 0.54, 0.24, 0],
+    [1.39, 0.42, 0.54, 0.43, -0.24, 1], [1.23, 1.01, 0.34, 0.24, 0.12, 2],
+  ].map(([east, south, width, height, yaw, paper]) => {
+    const box = parcel(tier, ...papers[paper]);
+    box.translate(0, 14.69, 0);
+    box.scale(width / 12.08, height / 10.19, width / 12.08);
+    return box.rotateY(yaw).translate(east, 0.015, south);
+  });
 }

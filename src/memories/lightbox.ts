@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Ctx } from '../types';
 import { clean, type Print } from './prints';
+import { withinTap } from './input';
 import type { Projector } from './projector';
 
 function movieSurface(video: HTMLVideoElement, cap: number) {
@@ -238,6 +239,8 @@ export function createLightbox(ctx: Ctx, prints: Print[], reducedMotion: MediaQu
 
   function close() {
     if (origin < 0) return;
+    press = undefined;
+    tapped = null;
     resetDrag();
     stopMotion();
     release();
@@ -255,8 +258,17 @@ export function createLightbox(ctx: Ctx, prints: Print[], reducedMotion: MediaQu
     show(order[(order.indexOf(current) + direction + order.length) % order.length], direction, undefined, speed);
     ctx.emit('sound:sfx', { name: 'tick' });
   }
+  let press: PointerEvent | undefined;
+  let tapped: EventTarget | null = null;
+  dialog.addEventListener('click', event => {
+    const target = tapped;
+    tapped = null;
+    if (event.detail && !target) {
+      event.preventDefault();
+      event.stopPropagation();
+    } else if (screen && target === dialog && event.target === dialog) close();
+  }, true);
   dismiss.onclick = close;
-  dialog.onclick = event => { if (screen && event.target === dialog) close(); };
   previous.onclick = () => step(-1);
   next.onclick = () => step(1);
   dialog.oncancel = event => { event.preventDefault(); close(); };
@@ -280,6 +292,8 @@ export function createLightbox(ctx: Ctx, prints: Print[], reducedMotion: MediaQu
     }
   }
   dialog.onpointerdown = event => {
+    press = event.isPrimary && event.button === 0 ? event : undefined;
+    tapped = null;
     if (swipe) resetDrag(true);
     const target = event.target as HTMLElement;
     const scrub = target instanceof HTMLVideoElement && event.clientY > target.getBoundingClientRect().bottom - 64;
@@ -287,6 +301,7 @@ export function createLightbox(ctx: Ctx, prints: Print[], reducedMotion: MediaQu
     swipe = { start: event, last: event, velocity: 0, dragging: false };
   };
   dialog.onpointermove = event => {
+    if (press && !withinTap(press, event)) press = undefined;
     if (!swipe || event.pointerId !== swipe.start.pointerId) return;
     const delta = event.clientX - swipe.start.clientX;
     const vertical = Math.abs(event.clientY - swipe.start.clientY);
@@ -304,8 +319,14 @@ export function createLightbox(ctx: Ctx, prints: Print[], reducedMotion: MediaQu
       mat.style.transform = `translateX(${distance}px) rotate(${distance * .012}deg)`;
     }
   };
-  dialog.onpointercancel = () => resetDrag(true);
+  dialog.onpointercancel = () => {
+    press = undefined;
+    tapped = null;
+    resetDrag(true);
+  };
   dialog.onpointerup = event => {
+    tapped = press && withinTap(press, event) && (press.target !== dialog || event.target === dialog) ? press.target : null;
+    press = undefined;
     if (!swipe || event.pointerId !== swipe.start.pointerId) return;
     const delta = event.clientX - swipe.start.clientX;
     const vertical = Math.abs(event.clientY - swipe.start.clientY);

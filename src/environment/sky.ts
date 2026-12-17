@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Ctx } from '../types';
 import { randomSequence, type Landscape } from './assets';
+import { horizon } from './horizon';
 
 function firmament(ctx: Ctx, maps: Landscape, moonDirection: THREE.Vector3, radius: number) {
   const material = new THREE.ShaderMaterial({
@@ -30,7 +30,7 @@ function firmament(ctx: Ctx, maps: Landscape, moonDirection: THREE.Vector3, radi
         vec2 folds = texture2D(noiseMap, vec2(2. * longitude + drift * .046, .43 + .12 * ray.y)).rg - .5;
         float curve = longitude * 8. + .056 * curl + folds.x * .037 + .15 * ray.y - drift * .073;
         vec2 ribs = texture2D(noiseMap, vec2(curve, .63 + .17 * ray.y + drift * .018)).rg;
-        float base = .166 + .045 * curl + .068 * folds.x + .022 * ribs.x;
+        float base = .177 + .13 * smoothstep(.14,.55,abs(ray.x + .13)) + .05 * curl + .068 * folds.x + .022 * ribs.x;
         float height = ray.y - base;
         float trailing = height - .044 + folds.y * .093 - .032 * curl;
         float front = smoothstep(-.014, .009, height) * exp(-15. * max(height, 0.));
@@ -132,28 +132,7 @@ export function sky(ctx: Ctx, group: THREE.Group, maps: Landscape) {
   const moon = new THREE.DirectionalLight('#bdd6ff', 1.28);
   moon.position.copy(direction).setY(.87);
   const fill = new THREE.HemisphereLight('#b3cbff', '#809bc1', 1.04);
-  const horizon = new THREE.Mesh(mergeGeometries([
-    new THREE.CylinderGeometry(46, 46, 11, 88, 1, true).translate(0, 2.65, 0),
-    new THREE.CylinderGeometry(76, 76, 22, 96, 1, true).translate(0, 3.3, 0),
-  ]), new THREE.ShaderMaterial({
-    name: 'Alpine skyline', side: THREE.BackSide,
-    uniforms: { ridge: { value: maps.ridge }, spruce: { value: maps.spruce } },
-    vertexShader: `varying vec3 sheet;
-      void main() {
-        bool farBank = length(position.xz) > 60.;
-        sheet = vec3(farBank ? 5. * uv.x - .17 : 9. * uv.x + .08, uv.y, farBank ? .42 : .44);
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.);
-      }`,
-    fragmentShader: `uniform sampler2D ridge, spruce;
-      varying vec3 sheet;
-      void main() {
-        vec4 color = sheet.z < .43 ? texture2D(ridge, sheet.xy) : texture2D(spruce, sheet.xy);
-        if (color.a < sheet.z) discard;
-        gl_FragColor = vec4(color.rgb, 1.);
-        #include <colorspace_fragment>
-      }`,
-  }));
-  horizon.renderOrder = 97;
-  group.add(dome, stars(ctx, direction, radius), horizon, moon, fill);
+  group.add(dome, stars(ctx, direction, radius), moon, fill);
+  horizon(ctx, group, maps, direction);
   return { reflection, direction };
 }

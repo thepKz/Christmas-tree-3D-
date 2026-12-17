@@ -1,0 +1,3503 @@
+{
+  "r5-667": {
+    "name": "r5-667",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "interior_01 in and out: tap / tap",
+      "interior_02 in and out: tap / tap",
+      "interior_03 in and out: tap / tap",
+      "interior_04 in and out: tap / tap",
+      "interior_05 in and out: tap / tap",
+      "interior_06 in and out: tap / tap",
+      "interior_07 in and out: tap / tap",
+      "interior_08 in and out: tap / tap",
+      "3 lines and inventory:add",
+      "attic photo decoded, projector playing, back to room",
+      "interior_06 in and out: tap / tap",
+      "snow selected after reopening wardrobe",
+      "messages received by both peers"
+    ],
+    "load": {
+      "readyMs": 3486,
+      "width": 667,
+      "height": 375,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "visits": [
+      {
+        "id": "interior_01",
+        "label": "Vào nhà",
+        "threshold": [
+          6.223247017605426,
+          0.0012752902269370376,
+          18.00811957308172
+        ],
+        "entryButton": {
+          "x": 264.7734375,
+          "y": 311,
+          "width": 137.453125,
+          "height": 46,
+          "reachable": true,
+          "gap": 178.7734375,
+          "target": "Vào nhà",
+          "input": "tap"
+        },
+        "inside": {
+          "colliders": 13,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 888176,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 13,
+          "cameraDistance": 3.5254642252073665
+        },
+        "tags": [
+          {
+            "name": "Anh",
+            "x": 336.484375,
+            "y": 93,
+            "width": 51.03125,
+            "height": 26,
+            "opacity": "1"
+          },
+          {
+            "name": "Công Túa",
+            "x": 268.8046875,
+            "y": 65,
+            "width": 84.390625,
+            "height": 26,
+            "opacity": "1"
+          }
+        ],
+        "exitKey": "w",
+        "exitButton": {
+          "x": 233.875,
+          "y": 311,
+          "width": 199.25,
+          "height": 46,
+          "reachable": true,
+          "gap": null,
+          "target": "Ra quảng trường",
+          "input": "tap"
+        },
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_01"
+          ],
+          [
+            "world:exit",
+            "house_01"
+          ]
+        ],
+        "position": [
+          6.140215393061977,
+          0.0036673181101232522,
+          17.832480335803115
+        ]
+      },
+      {
+        "id": "interior_02",
+        "label": "Vào hiệu sách",
+        "threshold": [
+          13.001057941414036,
+          0.20867470825641102,
+          12.351403407281397
+        ],
+        "entryButton": {
+          "x": 243.53125,
+          "y": 311,
+          "width": 179.9375,
+          "height": 46,
+          "reachable": true,
+          "gap": 157.53125,
+          "target": "Vào hiệu sách",
+          "input": "tap"
+        },
+        "inside": {
+          "colliders": 17,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 651040,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 2,
+          "cameraDistance": 1.49
+        },
+        "tags": [
+          {
+            "name": "Anh",
+            "x": 366.484375,
+            "y": 74,
+            "width": 51.03125,
+            "height": 26,
+            "opacity": "1"
+          }
+        ],
+        "exitKey": "a",
+        "exitButton": {
+          "x": 233.875,
+          "y": 311,
+          "width": 199.25,
+          "height": 46,
+          "reachable": true,
+          "gap": null,
+          "target": "Ra quảng trường",
+          "input": "tap"
+        },
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_02"
+          ],
+          [
+            "world:exit",
+            "house_02"
+          ]
+        ],
+        "position": [
+          12.593571772932412,
+          0.247608009863354,
+          12.593571772932414
+        ]
+      },
+      {
+        "id": "interior_03",
+        "label": "Vào xưởng đồ chơi",
+        "threshold": [
+          17.461968651826304,
+          0.023590341765311423,
+          6.230467046994853
+        ],
+        "entryButton": {
+          "x": 226.3046875,
+          "y": 311,
+          "width": 214.390625,
+          "height": 46,
+          "reachable": true,
+          "gap": 140.3046875,
+          "target": "Vào xưởng đồ chơi",
+          "input": "tap"
+        },
+        "inside": {
+          "colliders": 11,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 520868,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 1,
+          "cameraDistance": 2.869525494745997
+        },
+        "tags": [
+          {
+            "name": "Anh",
+            "x": 52.484375,
+            "y": 71,
+            "width": 51.03125,
+            "height": 26,
+            "opacity": "1"
+          },
+          {
+            "name": "Công Túa",
+            "x": 268.8046875,
+            "y": 67,
+            "width": 84.390625,
+            "height": 26,
+            "opacity": "1"
+          }
+        ],
+        "exitKey": "a",
+        "exitButton": {
+          "x": 233.875,
+          "y": 311,
+          "width": 199.25,
+          "height": 46,
+          "reachable": true,
+          "gap": null,
+          "target": "Ra quảng trường",
+          "input": "tap"
+        },
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_03"
+          ],
+          [
+            "world:exit",
+            "house_03"
+          ]
+        ],
+        "position": [
+          17.37863141951544,
+          0.047829472801859785,
+          5.983942678922541
+        ]
+      },
+      {
+        "id": "interior_04",
+        "label": "Vào tiệm bánh",
+        "threshold": [
+          18.22915690097819,
+          0.0017834131369804398,
+          -6.265670534196331
+        ],
+        "entryButton": {
+          "x": 241.546875,
+          "y": 311,
+          "width": 183.90625,
+          "height": 46,
+          "reachable": true,
+          "gap": 155.546875,
+          "target": "Vào tiệm bánh",
+          "input": "tap"
+        },
+        "inside": {
+          "colliders": 14,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 1023152,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 3,
+          "cameraDistance": 3.4651741736923873
+        },
+        "tags": [
+          {
+            "name": "Anh",
+            "x": 103.484375,
+            "y": 90,
+            "width": 51.03125,
+            "height": 26,
+            "opacity": "1"
+          },
+          {
+            "name": "Công Túa",
+            "x": 263.8046875,
+            "y": 91,
+            "width": 84.390625,
+            "height": 26,
+            "opacity": "1"
+          }
+        ],
+        "exitKey": "a",
+        "exitButton": {
+          "x": 233.875,
+          "y": 311,
+          "width": 199.25,
+          "height": 46,
+          "reachable": true,
+          "gap": null,
+          "target": "Ra quảng trường",
+          "input": "tap"
+        },
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_04"
+          ],
+          [
+            "world:exit",
+            "house_04"
+          ]
+        ],
+        "position": [
+          18.068859979702946,
+          0.002029259970199805,
+          -6.221607431676265
+        ]
+      },
+      {
+        "id": "interior_05",
+        "label": "Vào bếp bánh",
+        "threshold": [
+          12.610584560084948,
+          0.11954356648597204,
+          -13.074827101461931
+        ],
+        "entryButton": {
+          "x": 243.6875,
+          "y": 311,
+          "width": 179.625,
+          "height": 46,
+          "reachable": true,
+          "gap": 157.6875,
+          "target": "Vào bếp bánh",
+          "input": "tap"
+        },
+        "inside": {
+          "colliders": 10,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 637492,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 75,
+          "cameraDistance": 1.49
+        },
+        "tags": [],
+        "exitKey": "s",
+        "exitButton": {
+          "x": 233.875,
+          "y": 311,
+          "width": 199.25,
+          "height": 46,
+          "reachable": true,
+          "gap": null,
+          "target": "Ra quảng trường",
+          "input": "tap"
+        },
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_05"
+          ],
+          [
+            "world:exit",
+            "house_05"
+          ]
+        ],
+        "position": [
+          12.77034846822905,
+          0.15862821428842525,
+          -12.770348468229049
+        ]
+      },
+      {
+        "id": "interior_06",
+        "label": "Vào phòng áp mái",
+        "threshold": [
+          6.3326730508432565,
+          0.0022575188823098905,
+          -17.975464016037566
+        ],
+        "entryButton": {
+          "x": 228.0625,
+          "y": 311,
+          "width": 210.875,
+          "height": 46,
+          "reachable": true,
+          "gap": 142.0625,
+          "target": "Vào phòng áp mái",
+          "input": "tap"
+        },
+        "inside": {
+          "colliders": 11,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 500036,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 2,
+          "cameraDistance": 1.49
+        },
+        "tags": [],
+        "exitKey": "s",
+        "exitButton": {
+          "x": 233.875,
+          "y": 311,
+          "width": 199.25,
+          "height": 46,
+          "reachable": true,
+          "gap": null,
+          "target": "Ra quảng trường",
+          "input": "tap"
+        },
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_06"
+          ],
+          [
+            "world:exit",
+            "house_06"
+          ]
+        ],
+        "position": [
+          6.123936985339115,
+          0.007070797958094636,
+          -17.785204407023148
+        ]
+      },
+      {
+        "id": "interior_07",
+        "label": "Vào nhà mình",
+        "threshold": [
+          -6.1252390715903156,
+          0.08396561065433715,
+          -17.233315511791854
+        ],
+        "entryButton": {
+          "x": 245.4140625,
+          "y": 311,
+          "width": 176.171875,
+          "height": 46,
+          "reachable": true,
+          "gap": 159.4140625,
+          "target": "Vào nhà mình",
+          "input": "tap"
+        },
+        "inside": {
+          "colliders": 13,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 881104,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 4,
+          "cameraDistance": 1.49
+        },
+        "tags": [],
+        "exitKey": "s",
+        "exitButton": {
+          "x": 233.875,
+          "y": 311,
+          "width": 199.25,
+          "height": 46,
+          "reachable": true,
+          "gap": null,
+          "target": "Ra quảng trường",
+          "input": "tap"
+        },
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_07"
+          ],
+          [
+            "world:exit",
+            "house_07"
+          ]
+        ],
+        "position": [
+          -5.896039277219103,
+          0.14654730541478894,
+          -17.12334140410363
+        ]
+      },
+      {
+        "id": "interior_08",
+        "label": "Vào nhà thờ",
+        "threshold": [
+          -1.450078789075666,
+          0.0000015943546952787918,
+          -31.18404749612051
+        ],
+        "entryButton": {
+          "x": 250.4765625,
+          "y": 311,
+          "width": 166.046875,
+          "height": 46,
+          "reachable": true,
+          "gap": 164.4765625,
+          "target": "Vào nhà thờ",
+          "input": "tap"
+        },
+        "inside": {
+          "colliders": 22,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 666552,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 2,
+          "cameraDistance": 1.49
+        },
+        "tags": [],
+        "exitKey": "s",
+        "exitButton": {
+          "x": 233.875,
+          "y": 311,
+          "width": 199.25,
+          "height": 46,
+          "reachable": true,
+          "gap": null,
+          "target": "Ra quảng trường",
+          "input": "tap"
+        },
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_08"
+          ],
+          [
+            "world:exit",
+            "house_08"
+          ]
+        ],
+        "position": [
+          -1.4444,
+          0.0000015111082532313035,
+          -30.96
+        ]
+      },
+      {
+        "id": "interior_06",
+        "label": "Vào phòng áp mái",
+        "threshold": [
+          6.5114524403438985,
+          0.002819069329325126,
+          -17.85535263470197
+        ],
+        "entryButton": {
+          "x": 228.0625,
+          "y": 311,
+          "width": 210.875,
+          "height": 46,
+          "reachable": true,
+          "gap": 142.0625,
+          "target": "Vào phòng áp mái",
+          "input": "tap"
+        },
+        "inside": {
+          "colliders": 11,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 500036,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 2,
+          "cameraDistance": 1.49
+        },
+        "tags": [],
+        "exitKey": "s",
+        "exitButton": {
+          "x": 233.875,
+          "y": 311,
+          "width": 199.25,
+          "height": 46,
+          "reachable": true,
+          "gap": 147.875,
+          "target": "Ra quảng trường",
+          "input": "tap"
+        },
+        "outside": {
+          "colliders": 338,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_06"
+          ],
+          [
+            "world:exit",
+            "house_06"
+          ]
+        ],
+        "position": [
+          6.123936985339115,
+          0.007070797958094636,
+          -17.785204407023148
+        ]
+      }
+    ],
+    "santa": [
+      "Công Túa ơi, ông có quà cho con đây!",
+      "Ông gói một chút ánh trăng vào chiếc hộp này.",
+      "Lúc nhớ nhau, hai đứa cùng nhìn lên trăng nhé!"
+    ],
+    "overlap": [
+      [
+        {
+          "name": "Công Túa",
+          "x": 609,
+          "y": 12,
+          "width": 46,
+          "height": 26
+        }
+      ],
+      [
+        {
+          "name": "Công Túa",
+          "x": 609,
+          "y": 12,
+          "width": 46,
+          "height": 26
+        }
+      ],
+      [
+        {
+          "name": "Công Túa",
+          "x": 609,
+          "y": 12,
+          "width": 43.1953125,
+          "height": 26
+        }
+      ]
+    ],
+    "gift": {
+      "total": 350,
+      "santa": 12
+    },
+    "departure": {
+      "total": 338,
+      "santa": 0
+    },
+    "targets": [
+      {
+        "name": "attic-cinema",
+        "src": "v1.mp4",
+        "x": 590.6797380086807,
+        "y": 187.88925298232363,
+        "depth": 0.9751755927944282,
+        "hit": "CANVAS"
+      },
+      {
+        "name": "attic-print-0",
+        "src": "m1.jpg",
+        "x": 151.78921313571462,
+        "y": 108.26374060836173,
+        "depth": 0.9742743322822093,
+        "hit": "walk-zone"
+      },
+      {
+        "name": "attic-print-1",
+        "src": "m2.jpg",
+        "x": 207.96933467678673,
+        "y": 107.73732821853382,
+        "depth": 0.974240915185982,
+        "hit": "walk-zone"
+      },
+      {
+        "name": "attic-print-2",
+        "src": "m3.jpg",
+        "x": 304.10070564211145,
+        "y": 112.57831621244432,
+        "depth": 0.9743033983098152,
+        "hit": "walk-zone"
+      },
+      {
+        "name": "attic-print-4",
+        "src": "m5.jpg",
+        "x": 364.56353823926844,
+        "y": 112.55690972105833,
+        "depth": 0.9743037215615055,
+        "hit": "CANVAS"
+      },
+      {
+        "name": "attic-print-5",
+        "src": "m6.jpg",
+        "x": 454.9409856746246,
+        "y": 107.71065543517412,
+        "depth": 0.9742411713303056,
+        "hit": "CANVAS"
+      }
+    ],
+    "prints": [
+      {
+        "name": "attic-print-0",
+        "src": "m1.jpg",
+        "x": 149.35017344377948,
+        "y": 107.19234867003902,
+        "depth": 0.9742740184953755,
+        "hit": "walk-zone",
+        "input": "tap",
+        "open": false,
+        "events": [
+          [
+            "pointerdown",
+            "walk-zone",
+            151493
+          ],
+          [
+            "pointerup",
+            "walk-zone",
+            151494
+          ],
+          [
+            "click",
+            "walk-zone",
+            151497
+          ]
+        ],
+        "match": false,
+        "upper": {
+          "name": "attic-print-0",
+          "src": "m1.jpg",
+          "x": 151.23056781782654,
+          "y": 94.07648966062419,
+          "depth": 0.9742426318743935,
+          "hit": "CANVAS",
+          "input": "tap",
+          "open": true,
+          "events": [
+            [
+              "pointerdown",
+              "CANVAS",
+              152620
+            ],
+            [
+              "pointerup",
+              "CANVAS",
+              152620
+            ],
+            [
+              "memory:open",
+              0,
+              152623
+            ],
+            [
+              "click",
+              "IMG",
+              152654
+            ]
+          ],
+          "match": true
+        }
+      },
+      {
+        "name": "attic-print-1",
+        "src": "m2.jpg",
+        "x": 206.93408463135526,
+        "y": 107.16724261718979,
+        "depth": 0.9742983818320341,
+        "hit": "walk-zone",
+        "input": "tap",
+        "open": false,
+        "events": [
+          [
+            "pointerdown",
+            "walk-zone",
+            153929
+          ],
+          [
+            "pointerup",
+            "walk-zone",
+            153929
+          ],
+          [
+            "click",
+            "walk-zone",
+            153931
+          ]
+        ],
+        "match": false,
+        "upper": {
+          "name": "attic-print-1",
+          "src": "m2.jpg",
+          "x": 208.87878611172806,
+          "y": 94.5458957337145,
+          "depth": 0.9743047845197773,
+          "hit": "CANVAS",
+          "input": "tap",
+          "open": true,
+          "events": [
+            [
+              "pointerdown",
+              "CANVAS",
+              154550
+            ],
+            [
+              "pointerup",
+              "CANVAS",
+              154550
+            ],
+            [
+              "memory:open",
+              1,
+              154551
+            ],
+            [
+              "click",
+              "IMG",
+              154600
+            ]
+          ],
+          "match": true
+        }
+      },
+      {
+        "name": "attic-print-2",
+        "src": "m3.jpg",
+        "x": 304.4794917450308,
+        "y": 111.06547112406349,
+        "depth": 0.9742778540892549,
+        "hit": "walk-zone",
+        "input": "tap",
+        "open": false,
+        "events": [
+          [
+            "pointerdown",
+            "walk-zone",
+            155908
+          ],
+          [
+            "pointerup",
+            "walk-zone",
+            155909
+          ],
+          [
+            "click",
+            "walk-zone",
+            155912
+          ]
+        ],
+        "match": false,
+        "upper": {
+          "name": "attic-print-2",
+          "src": "m3.jpg",
+          "x": 305.473869542408,
+          "y": 98.48480359527315,
+          "depth": 0.9742998479753328,
+          "hit": "CANVAS",
+          "input": "tap",
+          "open": false,
+          "events": [
+            [
+              "pointerdown",
+              "walk-zone",
+              156529
+            ],
+            [
+              "pointerup",
+              "walk-zone",
+              156531
+            ],
+            [
+              "click",
+              "walk-zone",
+              156532
+            ]
+          ]
+        }
+      },
+      {
+        "name": "attic-print-4",
+        "src": "m5.jpg",
+        "x": 363.32031635364467,
+        "y": 111.1025778874461,
+        "depth": 0.9742889076893397,
+        "hit": "CANVAS",
+        "input": "tap",
+        "open": true,
+        "events": [
+          [
+            "pointerdown",
+            "CANVAS",
+            157107
+          ],
+          [
+            "pointerup",
+            "CANVAS",
+            157108
+          ],
+          [
+            "memory:open",
+            4,
+            157110
+          ],
+          [
+            "click",
+            "IMG",
+            157130
+          ]
+        ],
+        "match": true
+      },
+      {
+        "name": "attic-print-5",
+        "src": "m6.jpg",
+        "x": 457.6028777447856,
+        "y": 107.16178270612818,
+        "depth": 0.9743029094281129,
+        "hit": "CANVAS",
+        "input": "tap",
+        "open": true,
+        "events": [
+          [
+            "pointerdown",
+            "CANVAS",
+            158770
+          ],
+          [
+            "pointerup",
+            "CANVAS",
+            158770
+          ],
+          [
+            "memory:open",
+            5,
+            158771
+          ],
+          [
+            "click",
+            "memories-description",
+            158791
+          ]
+        ],
+        "match": true
+      }
+    ],
+    "photo": {
+      "name": "attic-print-4",
+      "src": "m5.jpg",
+      "x": 363.32031635364467,
+      "y": 111.1025778874461,
+      "depth": 0.9742889076893397,
+      "hit": "CANVAS",
+      "input": "tap",
+      "open": true,
+      "events": [
+        [
+          "pointerdown",
+          "CANVAS",
+          157107
+        ],
+        [
+          "pointerup",
+          "CANVAS",
+          157108
+        ],
+        [
+          "memory:open",
+          4,
+          157110
+        ],
+        [
+          "click",
+          "IMG",
+          157130
+        ]
+      ],
+      "match": true
+    },
+    "screen": {
+      "name": "attic-cinema",
+      "src": "v1.mp4",
+      "x": 595.5071033299572,
+      "y": 187.8965594146368,
+      "depth": 0.9751755927944282,
+      "hit": "CANVAS",
+      "input": "tap",
+      "open": false,
+      "events": [
+        [
+          "pointerdown",
+          "CANVAS",
+          161472
+        ],
+        [
+          "pointerup",
+          "CANVAS",
+          161472
+        ],
+        [
+          "memory:open",
+          3,
+          161472
+        ],
+        [
+          "click",
+          "memories-view",
+          161489
+        ],
+        [
+          "memory:close",
+          3,
+          161499
+        ]
+      ]
+    },
+    "retry": {
+      "name": "attic-cinema",
+      "src": "v1.mp4",
+      "x": 588.9133773798743,
+      "y": 187.886579516879,
+      "depth": 0.9751755927944282,
+      "hit": "CANVAS",
+      "input": "tap",
+      "open": false,
+      "events": [
+        [
+          "pointerdown",
+          "CANVAS",
+          162244
+        ],
+        [
+          "pointerup",
+          "CANVAS",
+          162244
+        ],
+        [
+          "memory:open",
+          3,
+          162245
+        ],
+        [
+          "click",
+          "memories-view",
+          162257
+        ],
+        [
+          "memory:close",
+          3,
+          162265
+        ]
+      ]
+    },
+    "mouse": {
+      "name": "attic-cinema",
+      "src": "v1.mp4",
+      "x": 588.9619095932803,
+      "y": 187.88665297254454,
+      "depth": 0.9751755927944282,
+      "hit": "CANVAS",
+      "input": "click",
+      "open": true,
+      "events": [
+        [
+          "pointerdown",
+          "memories-hover",
+          162993
+        ],
+        [
+          "pointerup",
+          "CANVAS",
+          162994
+        ],
+        [
+          "memory:open",
+          3,
+          162994
+        ],
+        [
+          "click",
+          "CANVAS",
+          163007
+        ],
+        [
+          "playing",
+          "VIDEO",
+          163356
+        ]
+      ]
+    },
+    "movie": [
+      {
+        "src": "/gift/v1.mp4",
+        "controls": false,
+        "time": 0.3585,
+        "width": 720,
+        "height": 720,
+        "frames": 14
+      },
+      {
+        "src": "/gift/v1.mp4",
+        "controls": false,
+        "time": 1.2577,
+        "width": 720,
+        "height": 720,
+        "frames": 41
+      }
+    ],
+    "peer": {
+      "readyMs": 3414,
+      "width": 667,
+      "height": 375,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "received": [
+      "Em vừa xem ảnh trên gác!",
+      "Anh lên cùng Em nhé!"
+    ],
+    "completed": true
+  },
+  "r5-font-667": {
+    "name": "r5-font-667",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "welcome and direct entry online then SW only"
+    ],
+    "load": {
+      "readyMs": 1954,
+      "width": 667,
+      "height": 375,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "online": {
+      "online": true,
+      "name": "Công Túa",
+      "width": 204.125,
+      "family": "\"Great Vibes\", \"Noto Serif\", \"Times New Roman\", serif",
+      "loaded": true,
+      "cached": 0,
+      "fromWorker": true
+    },
+    "offline": {
+      "online": false,
+      "name": "Công Túa",
+      "width": 225.203125,
+      "family": "\"Great Vibes\", \"Noto Serif\", \"Times New Roman\", serif",
+      "loaded": false,
+      "cached": 0,
+      "fromWorker": true
+    },
+    "probe": "net::ERR_INTERNET_DISCONNECTED",
+    "completed": true
+  },
+  "r5-844": {
+    "name": "r5-844",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "interior_01 in and out: tap / tap",
+      "interior_02 in and out: tap / tap",
+      "interior_03 in and out: tap / tap",
+      "interior_04 in and out: tap / tap",
+      "interior_05 in and out: tap / tap",
+      "interior_06 in and out: tap / tap",
+      "interior_07 in and out: tap / tap",
+      "interior_08 in and out: tap / tap",
+      "3 lines and inventory:add",
+      "attic photo decoded, projector playing, back to room",
+      "interior_06 in and out: tap / tap",
+      "snow selected after reopening wardrobe",
+      "messages received by both peers"
+    ],
+    "load": {
+      "readyMs": 2697,
+      "width": 844,
+      "height": 390,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "visits": [
+      {
+        "id": "interior_01",
+        "label": "Vào nhà",
+        "threshold": [
+          6.2764056071575824,
+          0.0006233725344165094,
+          18.286642522662287
+        ],
+        "entryButton": {
+          "x": 353.2734375,
+          "y": 326,
+          "width": 137.453125,
+          "height": 46,
+          "reachable": true,
+          "gap": 267.2734375,
+          "target": "Vào nhà",
+          "input": "tap"
+        },
+        "inside": {
+          "colliders": 13,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 888176,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 4,
+          "cameraDistance": 3.525851530355666
+        },
+        "tags": [
+          {
+            "name": "Anh",
+            "x": 420.484375,
+            "y": 98,
+            "width": 51.03125,
+            "height": 26,
+            "opacity": "1"
+          },
+          {
+            "name": "Công Túa",
+            "x": 356.8046875,
+            "y": 70,
+            "width": 84.390625,
+            "height": 26,
+            "opacity": "1"
+          }
+        ],
+        "exitKey": "w",
+        "exitButton": {
+          "x": 322.375,
+          "y": 326,
+          "width": 199.25,
+          "height": 46,
+          "reachable": true,
+          "gap": null,
+          "target": "Ra quảng trường",
+          "input": "tap"
+        },
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_01"
+          ],
+          [
+            "world:exit",
+            "house_01"
+          ]
+        ],
+        "position": [
+          6.140215393061977,
+          0.0036673181101232522,
+          17.832480335803115
+        ]
+      },
+      {
+        "id": "interior_02",
+        "label": "Vào hiệu sách",
+        "threshold": [
+          13.099880690372718,
+          0.18238499083334278,
+          12.350362176259313
+        ],
+        "entryButton": {
+          "x": 332.03125,
+          "y": 326,
+          "width": 179.9375,
+          "height": 46,
+          "reachable": true,
+          "gap": 246.03125,
+          "target": "Vào hiệu sách",
+          "input": "tap"
+        },
+        "inside": {
+          "colliders": 17,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 651040,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 145,
+          "cameraDistance": 1.49
+        },
+        "tags": [
+          {
+            "name": "Anh",
+            "x": 442.484375,
+            "y": 80,
+            "width": 51.03125,
+            "height": 26,
+            "opacity": "1"
+          }
+        ],
+        "exitKey": "a",
+        "exitButton": {
+          "x": 322.375,
+          "y": 326,
+          "width": 199.25,
+          "height": 46,
+          "reachable": true,
+          "gap": null,
+          "target": "Ra quảng trường",
+          "input": "tap"
+        },
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_02"
+          ],
+          [
+            "world:exit",
+            "house_02"
+          ]
+        ],
+        "position": [
+          12.593571772932412,
+          0.247608009863354,
+          12.593571772932414
+        ]
+      },
+      {
+        "id": "interior_03",
+        "label": "Vào xưởng đồ chơi",
+        "threshold": [
+          17.461968651826304,
+          0.02341606989364807,
+          6.235128402343154
+        ],
+        "entryButton": {
+          "x": 314.8046875,
+          "y": 326,
+          "width": 214.390625,
+          "height": 46,
+          "reachable": true,
+          "gap": 228.8046875,
+          "target": "Vào xưởng đồ chơi",
+          "input": "tap"
+        },
+        "inside": {
+          "colliders": 11,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 520868,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 4,
+          "cameraDistance": 2.8679677037628024
+        },
+        "tags": [
+          {
+            "name": "Anh",
+            "x": 139.484375,
+            "y": 77,
+            "width": 51.03125,
+            "height": 26,
+            "opacity": "1"
+          },
+          {
+            "name": "Công Túa",
+            "x": 356.8046875,
+            "y": 73,
+            "width": 84.390625,
+            "height": 26,
+            "opacity": "1"
+          }
+        ],
+        "exitKey": "a",
+        "exitButton": {
+          "x": 322.375,
+          "y": 326,
+          "width": 199.25,
+          "height": 46,
+          "reachable": true,
+          "gap": null,
+          "target": "Ra quảng trường",
+          "input": "tap"
+        },
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_03"
+          ],
+          [
+            "world:exit",
+            "house_03"
+          ]
+        ],
+        "position": [
+          17.37863141951544,
+          0.047829472801859785,
+          5.983942678922541
+        ]
+      },
+      {
+        "id": "interior_04",
+        "label": "Vào tiệm bánh",
+        "threshold": [
+          18.298141232646365,
+          0.001862306360710812,
+          -6.27771972248498
+        ],
+        "entryButton": {
+          "x": 330.046875,
+          "y": 326,
+          "width": 183.90625,
+          "height": 46,
+          "reachable": true,
+          "gap": 244.046875,
+          "target": "Vào tiệm bánh",
+          "input": "tap"
+        },
+        "inside": {
+          "colliders": 14,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 1023152,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 6,
+          "cameraDistance": 3.4651718280246744
+        },
+        "tags": [],
+        "exitKey": "a",
+        "exitButton": {
+          "x": 322.375,
+          "y": 326,
+          "width": 199.25,
+          "height": 46,
+          "reachable": true,
+          "gap": null,
+          "target": "Ra quảng trường",
+          "input": "tap"
+        },
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_04"
+          ],
+          [
+            "world:exit",
+            "house_04"
+          ]
+        ],
+        "position": [
+          18.068859979702946,
+          0.002029259970199805,
+          -6.221607431676265
+        ]
+      },
+      {
+        "id": "interior_05",
+        "label": "Vào bếp bánh",
+        "threshold": [
+          12.478638479537949,
+          0.10606284346849548,
+          -13.254137302308413
+        ],
+        "entryButton": {
+          "x": 332.1875,
+          "y": 326,
+          "width": 179.625,
+          "height": 46,
+          "reachable": true,
+          "gap": 246.1875,
+          "target": "Vào bếp bánh",
+          "input": "tap"
+        },
+        "inside": {
+          "colliders": 10,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 637492,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 2,
+          "cameraDistance": 1.49
+        },
+        "tags": [],
+        "exitKey": "s",
+        "exitButton": {
+          "x": 322.375,
+          "y": 326,
+          "width": 199.25,
+          "height": 46,
+          "reachable": true,
+          "gap": null,
+          "target": "Ra quảng trường",
+          "input": "tap"
+        },
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_05"
+          ],
+          [
+            "world:exit",
+            "house_05"
+          ]
+        ],
+        "position": [
+          12.77034846822905,
+          0.15862821428842525,
+          -12.770348468229049
+        ]
+      },
+      {
+        "id": "interior_06",
+        "label": "Vào phòng áp mái",
+        "threshold": [
+          6.334538443278498,
+          0.0032214971442263516,
+          -17.87819490139865
+        ],
+        "entryButton": {
+          "x": 316.5625,
+          "y": 326,
+          "width": 210.875,
+          "height": 46,
+          "reachable": true,
+          "gap": 230.5625,
+          "target": "Vào phòng áp mái",
+          "input": "tap"
+        },
+        "inside": {
+          "colliders": 11,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 500036,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 2,
+          "cameraDistance": 1.49
+        },
+        "tags": [],
+        "exitKey": "s",
+        "exitButton": {
+          "x": 322.375,
+          "y": 326,
+          "width": 199.25,
+          "height": 46,
+          "reachable": true,
+          "gap": null,
+          "target": "Ra quảng trường",
+          "input": "tap"
+        },
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_06"
+          ],
+          [
+            "world:exit",
+            "house_06"
+          ]
+        ],
+        "position": [
+          6.123936985339115,
+          0.007070797958094636,
+          -17.785204407023148
+        ]
+      },
+      {
+        "id": "interior_07",
+        "label": "Vào nhà mình",
+        "threshold": [
+          -6.04551348739052,
+          0.09000881410630106,
+          -17.241005978178627
+        ],
+        "entryButton": {
+          "x": 333.9140625,
+          "y": 326,
+          "width": 176.171875,
+          "height": 46,
+          "reachable": true,
+          "gap": 247.9140625,
+          "target": "Vào nhà mình",
+          "input": "tap"
+        },
+        "inside": {
+          "colliders": 13,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 881104,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 43,
+          "cameraDistance": 1.49
+        },
+        "tags": [],
+        "exitKey": "s",
+        "exitButton": {
+          "x": 322.375,
+          "y": 326,
+          "width": 199.25,
+          "height": 46,
+          "reachable": true,
+          "gap": null,
+          "target": "Ra quảng trường",
+          "input": "tap"
+        },
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_07"
+          ],
+          [
+            "world:exit",
+            "house_07"
+          ]
+        ],
+        "position": [
+          -5.896039277219103,
+          0.14654730541478894,
+          -17.12334140410363
+        ]
+      },
+      {
+        "id": "interior_08",
+        "label": "Vào nhà thờ",
+        "threshold": [
+          -1.4501481140927341,
+          0.0000015960872319370893,
+          -31.177019882725347
+        ],
+        "entryButton": {
+          "x": 338.9765625,
+          "y": 326,
+          "width": 166.046875,
+          "height": 46,
+          "reachable": true,
+          "gap": 252.9765625,
+          "target": "Vào nhà thờ",
+          "input": "tap"
+        },
+        "inside": {
+          "colliders": 22,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 666552,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 3,
+          "cameraDistance": 1.49
+        },
+        "tags": [],
+        "exitKey": "s",
+        "exitButton": {
+          "x": 322.375,
+          "y": 326,
+          "width": 199.25,
+          "height": 46,
+          "reachable": true,
+          "gap": null,
+          "target": "Ra quảng trường",
+          "input": "tap"
+        },
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_08"
+          ],
+          [
+            "world:exit",
+            "house_08"
+          ]
+        ],
+        "position": [
+          -1.4444,
+          0.0000015111082532313035,
+          -30.96
+        ]
+      },
+      {
+        "id": "interior_06",
+        "label": "Vào phòng áp mái",
+        "threshold": [
+          6.35807175658871,
+          0.002210357809787387,
+          -17.975464016037566
+        ],
+        "entryButton": {
+          "x": 316.5625,
+          "y": 326,
+          "width": 210.875,
+          "height": 46,
+          "reachable": true,
+          "gap": 230.5625,
+          "target": "Vào phòng áp mái",
+          "input": "tap"
+        },
+        "inside": {
+          "colliders": 11,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 500036,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 2,
+          "cameraDistance": 1.49
+        },
+        "tags": [],
+        "exitKey": "s",
+        "exitButton": {
+          "x": 322.375,
+          "y": 326,
+          "width": 199.25,
+          "height": 46,
+          "reachable": true,
+          "gap": 236.375,
+          "target": "Ra quảng trường",
+          "input": "tap"
+        },
+        "outside": {
+          "colliders": 338,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_06"
+          ],
+          [
+            "world:exit",
+            "house_06"
+          ]
+        ],
+        "position": [
+          6.123936985339115,
+          0.007070797958094636,
+          -17.785204407023148
+        ]
+      }
+    ],
+    "santa": [
+      "Công Túa ơi, ông có quà cho con đây!",
+      "Ông gói một chút ánh trăng vào chiếc hộp này.",
+      "Lúc nhớ nhau, hai đứa cùng nhìn lên trăng nhé!"
+    ],
+    "overlap": [
+      [],
+      [],
+      []
+    ],
+    "gift": {
+      "total": 350,
+      "santa": 12
+    },
+    "departure": {
+      "total": 338,
+      "santa": 0
+    },
+    "targets": [
+      {
+        "name": "attic-cinema",
+        "src": "v1.mp4",
+        "x": 689.3693716763482,
+        "y": 195.40467544649067,
+        "depth": 0.9751755927944282,
+        "hit": "CANVAS"
+      },
+      {
+        "name": "attic-print-0",
+        "src": "m1.jpg",
+        "x": 233.09636142723662,
+        "y": 112.62163352315844,
+        "depth": 0.9742741197455816,
+        "hit": "walk-zone"
+      },
+      {
+        "name": "attic-print-1",
+        "src": "m2.jpg",
+        "x": 291.47478359364453,
+        "y": 112.07150140628073,
+        "depth": 0.9742405290858308,
+        "hit": "walk-zone"
+      },
+      {
+        "name": "attic-print-2",
+        "src": "m3.jpg",
+        "x": 391.45737563627245,
+        "y": 117.11730719790738,
+        "depth": 0.9743040869142713,
+        "hit": "CANVAS"
+      },
+      {
+        "name": "attic-print-4",
+        "src": "m5.jpg",
+        "x": 454.2842660102823,
+        "y": 117.08046861161434,
+        "depth": 0.9743030400171496,
+        "hit": "CANVAS"
+      },
+      {
+        "name": "attic-print-5",
+        "src": "m6.jpg",
+        "x": 548.2456136200125,
+        "y": 112.05390246727835,
+        "depth": 0.9742415867703963,
+        "hit": "CANVAS"
+      }
+    ],
+    "prints": [
+      {
+        "name": "attic-print-0",
+        "src": "m1.jpg",
+        "x": 229.01831771886268,
+        "y": 110.83597006041052,
+        "depth": 0.9742738025620445,
+        "hit": "walk-zone",
+        "input": "tap",
+        "open": false,
+        "events": [
+          [
+            "pointerdown",
+            "walk-zone",
+            150749
+          ],
+          [
+            "pointerup",
+            "walk-zone",
+            150752
+          ],
+          [
+            "click",
+            "walk-zone",
+            150761
+          ]
+        ],
+        "match": false,
+        "upper": {
+          "name": "attic-print-0",
+          "src": "m1.jpg",
+          "x": 230.02564487398843,
+          "y": 97.26454099751402,
+          "depth": 0.9742567166092778,
+          "hit": "CANVAS",
+          "input": "tap",
+          "open": true,
+          "events": [
+            [
+              "pointerdown",
+              "CANVAS",
+              151424
+            ],
+            [
+              "pointerup",
+              "CANVAS",
+              151424
+            ],
+            [
+              "memory:open",
+              0,
+              151427
+            ],
+            [
+              "click",
+              "IMG",
+              151457
+            ]
+          ],
+          "match": true
+        }
+      },
+      {
+        "name": "attic-print-1",
+        "src": "m2.jpg",
+        "x": 292.3844161309571,
+        "y": 112.74657516820808,
+        "depth": 0.9742867009691297,
+        "hit": "walk-zone",
+        "input": "tap",
+        "open": false,
+        "events": [
+          [
+            "pointerdown",
+            "walk-zone",
+            152735
+          ],
+          [
+            "pointerup",
+            "walk-zone",
+            152735
+          ],
+          [
+            "click",
+            "walk-zone",
+            152737
+          ]
+        ],
+        "match": false,
+        "upper": {
+          "name": "attic-print-1",
+          "src": "m2.jpg",
+          "x": 290.3194823374498,
+          "y": 97.44718647828553,
+          "depth": 0.9743023314221281,
+          "hit": "CANVAS",
+          "input": "tap",
+          "open": true,
+          "events": [
+            [
+              "pointerdown",
+              "CANVAS",
+              153343
+            ],
+            [
+              "pointerup",
+              "CANVAS",
+              153343
+            ],
+            [
+              "memory:open",
+              1,
+              153344
+            ],
+            [
+              "click",
+              "IMG",
+              153385
+            ]
+          ],
+          "match": true
+        }
+      },
+      {
+        "name": "attic-print-2",
+        "src": "m3.jpg",
+        "x": 392.1756750706486,
+        "y": 116.99147044598854,
+        "depth": 0.974272374707071,
+        "hit": "CANVAS",
+        "input": "tap",
+        "open": false,
+        "events": [
+          [
+            "pointerdown",
+            "walk-zone",
+            154936
+          ],
+          [
+            "pointerup",
+            "walk-zone",
+            154937
+          ],
+          [
+            "click",
+            "walk-zone",
+            154938
+          ]
+        ],
+        "match": false,
+        "upper": {
+          "name": "attic-print-2",
+          "src": "m3.jpg",
+          "x": 392.27913334099946,
+          "y": 101.67897599930754,
+          "depth": 0.9742932364442101,
+          "hit": "CANVAS",
+          "input": "tap",
+          "open": false,
+          "events": [
+            [
+              "pointerdown",
+              "walk-zone",
+              155577
+            ],
+            [
+              "pointerup",
+              "walk-zone",
+              155578
+            ],
+            [
+              "click",
+              "walk-zone",
+              155586
+            ]
+          ]
+        }
+      },
+      {
+        "name": "attic-print-4",
+        "src": "m5.jpg",
+        "x": 453.35593878549207,
+        "y": 114.87418899856887,
+        "depth": 0.9742934264284558,
+        "hit": "CANVAS",
+        "input": "tap",
+        "open": true,
+        "events": [
+          [
+            "pointerdown",
+            "CANVAS",
+            156237
+          ],
+          [
+            "pointerup",
+            "CANVAS",
+            156237
+          ],
+          [
+            "memory:open",
+            4,
+            156245
+          ],
+          [
+            "click",
+            "IMG",
+            156557
+          ]
+        ],
+        "match": true
+      },
+      {
+        "name": "attic-print-5",
+        "src": "m6.jpg",
+        "x": 550.048636955574,
+        "y": 111.43681457154881,
+        "depth": 0.9743028941194947,
+        "hit": "CANVAS",
+        "input": "tap",
+        "open": true,
+        "events": [
+          [
+            "pointerdown",
+            "CANVAS",
+            158475
+          ],
+          [
+            "pointerup",
+            "CANVAS",
+            158476
+          ],
+          [
+            "memory:open",
+            5,
+            158477
+          ],
+          [
+            "click",
+            "memories-description",
+            158494
+          ]
+        ],
+        "match": true
+      }
+    ],
+    "photo": {
+      "name": "attic-print-4",
+      "src": "m5.jpg",
+      "x": 453.35593878549207,
+      "y": 114.87418899856887,
+      "depth": 0.9742934264284558,
+      "hit": "CANVAS",
+      "input": "tap",
+      "open": true,
+      "events": [
+        [
+          "pointerdown",
+          "CANVAS",
+          156237
+        ],
+        [
+          "pointerup",
+          "CANVAS",
+          156237
+        ],
+        [
+          "memory:open",
+          4,
+          156245
+        ],
+        [
+          "click",
+          "IMG",
+          156557
+        ]
+      ],
+      "match": true
+    },
+    "screen": {
+      "name": "attic-cinema",
+      "src": "v1.mp4",
+      "x": 695.0371030703444,
+      "y": 195.4132538102654,
+      "depth": 0.9751755927944282,
+      "hit": "CANVAS",
+      "input": "tap",
+      "open": false,
+      "events": [
+        [
+          "pointerdown",
+          "CANVAS",
+          159759
+        ],
+        [
+          "pointerup",
+          "CANVAS",
+          159759
+        ],
+        [
+          "memory:open",
+          3,
+          159760
+        ],
+        [
+          "click",
+          "memories-view",
+          159784
+        ],
+        [
+          "memory:close",
+          3,
+          159802
+        ]
+      ]
+    },
+    "retry": {
+      "name": "attic-cinema",
+      "src": "v1.mp4",
+      "x": 690.4775291466074,
+      "y": 195.40635269215366,
+      "depth": 0.9751755927944282,
+      "hit": "CANVAS",
+      "input": "tap",
+      "open": false,
+      "events": [
+        [
+          "pointerdown",
+          "CANVAS",
+          160562
+        ],
+        [
+          "pointerup",
+          "CANVAS",
+          160562
+        ],
+        [
+          "memory:open",
+          3,
+          160563
+        ],
+        [
+          "click",
+          "memories-view",
+          160581
+        ],
+        [
+          "memory:close",
+          3,
+          160588
+        ]
+      ]
+    },
+    "mouse": {
+      "name": "attic-cinema",
+      "src": "v1.mp4",
+      "x": 694.7648753059209,
+      "y": 195.41284178142521,
+      "depth": 0.9751755927944282,
+      "hit": "CANVAS",
+      "input": "click",
+      "open": true,
+      "events": [
+        [
+          "pointerdown",
+          "memories-hover",
+          161436
+        ],
+        [
+          "pointerup",
+          "CANVAS",
+          161437
+        ],
+        [
+          "memory:open",
+          3,
+          161437
+        ],
+        [
+          "click",
+          "CANVAS",
+          161445
+        ]
+      ]
+    },
+    "movie": [
+      {
+        "src": "/gift/v1.mp4",
+        "controls": false,
+        "time": 0.1746,
+        "width": 720,
+        "height": 720,
+        "frames": 9
+      },
+      {
+        "src": "/gift/v1.mp4",
+        "controls": false,
+        "time": 1.0854,
+        "width": 720,
+        "height": 720,
+        "frames": 36
+      }
+    ],
+    "peer": {
+      "readyMs": 3762,
+      "width": 844,
+      "height": 390,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "received": [
+      "Em vừa xem ảnh trên gác!",
+      "Anh lên cùng Em nhé!"
+    ],
+    "completed": true
+  },
+  "r5-font-844": {
+    "name": "r5-font-844",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "welcome and direct entry online then SW only"
+    ],
+    "load": {
+      "readyMs": 2170,
+      "width": 844,
+      "height": 390,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "online": {
+      "online": true,
+      "name": "Công Túa",
+      "width": 212.296875,
+      "family": "\"Great Vibes\", \"Noto Serif\", \"Times New Roman\", serif",
+      "loaded": true,
+      "cached": 0,
+      "fromWorker": true
+    },
+    "offline": {
+      "online": false,
+      "name": "Công Túa",
+      "width": 234.21875,
+      "family": "\"Great Vibes\", \"Noto Serif\", \"Times New Roman\", serif",
+      "loaded": false,
+      "cached": 0,
+      "fromWorker": true
+    },
+    "probe": "net::ERR_INTERNET_DISCONNECTED",
+    "completed": true
+  },
+  "r5-1366": {
+    "name": "r5-1366",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "interior_01 in and out: click / click",
+      "interior_02 in and out: click / click",
+      "interior_03 in and out: click / click",
+      "interior_04 in and out: click / click",
+      "interior_05 in and out: click / click",
+      "interior_06 in and out: click / click",
+      "interior_07 in and out: click / click",
+      "interior_08 in and out: click / click",
+      "3 lines and inventory:add",
+      "attic photo decoded, projector playing, back to room",
+      "interior_06 in and out: click / click",
+      "snow selected after reopening wardrobe",
+      "messages received by both peers"
+    ],
+    "load": {
+      "readyMs": 4308,
+      "width": 1366,
+      "height": 768,
+      "dpr": 1,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": false,
+      "memories": 6
+    },
+    "visits": [
+      {
+        "id": "interior_01",
+        "label": "Vào nhà",
+        "threshold": [
+          6.500005836144405,
+          0.0014995430669497533,
+          17.8911097452867
+        ],
+        "entryButton": {
+          "x": 599.6953125,
+          "y": 704,
+          "width": 166.609375,
+          "height": 46,
+          "reachable": true,
+          "gap": null,
+          "target": "Vào nhà",
+          "input": "click"
+        },
+        "inside": {
+          "colliders": 13,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 888176,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 22,
+          "cameraDistance": 3.5254640411750495
+        },
+        "tags": [
+          {
+            "name": "Anh",
+            "x": 720.484375,
+            "y": 240,
+            "width": 51.03125,
+            "height": 26,
+            "opacity": "0.99"
+          },
+          {
+            "name": "Công Túa",
+            "x": 595.8046875,
+            "y": 222,
+            "width": 84.390625,
+            "height": 26,
+            "opacity": "1"
+          }
+        ],
+        "exitKey": "w",
+        "exitButton": {
+          "x": 568.796875,
+          "y": 704,
+          "width": 228.40625,
+          "height": 46,
+          "reachable": true,
+          "gap": null,
+          "target": "Ra quảng trường",
+          "input": "click"
+        },
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_01"
+          ],
+          [
+            "world:exit",
+            "house_01"
+          ]
+        ],
+        "position": [
+          6.140215393061977,
+          0.0036673181101232522,
+          17.832480335803115
+        ]
+      },
+      {
+        "id": "interior_02",
+        "label": "Vào hiệu sách",
+        "threshold": [
+          12.928524305427763,
+          0.22552992943723196,
+          12.356647622138986
+        ],
+        "entryButton": {
+          "x": 578.453125,
+          "y": 704,
+          "width": 209.09375,
+          "height": 46,
+          "reachable": true,
+          "gap": null,
+          "target": "Vào hiệu sách",
+          "input": "click"
+        },
+        "inside": {
+          "colliders": 17,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 651040,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 2,
+          "cameraDistance": 1.49
+        },
+        "tags": [
+          {
+            "name": "Anh",
+            "x": 756.484375,
+            "y": 197,
+            "width": 51.03125,
+            "height": 26,
+            "opacity": "1"
+          }
+        ],
+        "exitKey": "a",
+        "exitButton": {
+          "x": 568.796875,
+          "y": 704,
+          "width": 228.40625,
+          "height": 46,
+          "reachable": true,
+          "gap": null,
+          "target": "Ra quảng trường",
+          "input": "click"
+        },
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_02"
+          ],
+          [
+            "world:exit",
+            "house_02"
+          ]
+        ],
+        "position": [
+          12.593571772932412,
+          0.247608009863354,
+          12.593571772932414
+        ]
+      },
+      {
+        "id": "interior_03",
+        "label": "Vào xưởng đồ chơi",
+        "threshold": [
+          17.461968651826304,
+          0.012597214544801796,
+          6.597156436682777
+        ],
+        "entryButton": {
+          "x": 561.2265625,
+          "y": 704,
+          "width": 243.546875,
+          "height": 46,
+          "reachable": true,
+          "gap": null,
+          "target": "Vào xưởng đồ chơi",
+          "input": "click"
+        },
+        "inside": {
+          "colliders": 11,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 520868,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 3,
+          "cameraDistance": 2.872169730872363
+        },
+        "tags": [
+          {
+            "name": "Anh",
+            "x": 145.484375,
+            "y": 183,
+            "width": 51.03125,
+            "height": 26,
+            "opacity": "1"
+          },
+          {
+            "name": "Công Túa",
+            "x": 596.8046875,
+            "y": 171,
+            "width": 84.390625,
+            "height": 26,
+            "opacity": "1"
+          }
+        ],
+        "exitKey": "a",
+        "exitButton": {
+          "x": 568.796875,
+          "y": 704,
+          "width": 228.40625,
+          "height": 46,
+          "reachable": true,
+          "gap": null,
+          "target": "Ra quảng trường",
+          "input": "click"
+        },
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_03"
+          ],
+          [
+            "world:exit",
+            "house_03"
+          ]
+        ],
+        "position": [
+          17.37863141951544,
+          0.047829472801859785,
+          5.983942678922541
+        ]
+      },
+      {
+        "id": "interior_04",
+        "label": "Vào tiệm bánh",
+        "threshold": [
+          18.211444243931123,
+          0.001833879480512029,
+          -6.312342806906555
+        ],
+        "entryButton": {
+          "x": 576.46875,
+          "y": 704,
+          "width": 213.0625,
+          "height": 46,
+          "reachable": true,
+          "gap": null,
+          "target": "Vào tiệm bánh",
+          "input": "click"
+        },
+        "inside": {
+          "colliders": 14,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 1023152,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 2,
+          "cameraDistance": 3.4651741736711323
+        },
+        "tags": [
+          {
+            "name": "Anh",
+            "x": 233.484375,
+            "y": 217,
+            "width": 51.03125,
+            "height": 26,
+            "opacity": "1"
+          },
+          {
+            "name": "Công Túa",
+            "x": 584.8046875,
+            "y": 220,
+            "width": 84.390625,
+            "height": 26,
+            "opacity": "1"
+          }
+        ],
+        "exitKey": "a",
+        "exitButton": {
+          "x": 568.796875,
+          "y": 704,
+          "width": 228.40625,
+          "height": 46,
+          "reachable": true,
+          "gap": null,
+          "target": "Ra quảng trường",
+          "input": "click"
+        },
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_04"
+          ],
+          [
+            "world:exit",
+            "house_04"
+          ]
+        ],
+        "position": [
+          18.068859979702946,
+          0.002029259970199805,
+          -6.221607431676265
+        ]
+      },
+      {
+        "id": "interior_05",
+        "label": "Vào bếp bánh",
+        "threshold": [
+          12.456442665599543,
+          0.1270892515251088,
+          -13.190499440704237
+        ],
+        "entryButton": {
+          "x": 578.609375,
+          "y": 704,
+          "width": 208.78125,
+          "height": 46,
+          "reachable": true,
+          "gap": null,
+          "target": "Vào bếp bánh",
+          "input": "click"
+        },
+        "inside": {
+          "colliders": 10,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 637492,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 2,
+          "cameraDistance": 1.49
+        },
+        "tags": [],
+        "exitKey": "s",
+        "exitButton": {
+          "x": 568.796875,
+          "y": 704,
+          "width": 228.40625,
+          "height": 46,
+          "reachable": true,
+          "gap": null,
+          "target": "Ra quảng trường",
+          "input": "click"
+        },
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_05"
+          ],
+          [
+            "world:exit",
+            "house_05"
+          ]
+        ],
+        "position": [
+          12.77034846822905,
+          0.15862821428842525,
+          -12.770348468229049
+        ]
+      },
+      {
+        "id": "interior_06",
+        "label": "Vào phòng áp mái",
+        "threshold": [
+          6.353350846232767,
+          0.003119245878854749,
+          -17.879877319946306
+        ],
+        "entryButton": {
+          "x": 562.984375,
+          "y": 704,
+          "width": 240.03125,
+          "height": 46,
+          "reachable": true,
+          "gap": null,
+          "target": "Vào phòng áp mái",
+          "input": "click"
+        },
+        "inside": {
+          "colliders": 11,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 500036,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 3,
+          "cameraDistance": 1.49
+        },
+        "tags": [],
+        "exitKey": "s",
+        "exitButton": {
+          "x": 568.796875,
+          "y": 704,
+          "width": 228.40625,
+          "height": 46,
+          "reachable": true,
+          "gap": null,
+          "target": "Ra quảng trường",
+          "input": "click"
+        },
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_06"
+          ],
+          [
+            "world:exit",
+            "house_06"
+          ]
+        ],
+        "position": [
+          6.123936985339115,
+          0.007070797958094636,
+          -17.785204407023148
+        ]
+      },
+      {
+        "id": "interior_07",
+        "label": "Vào nhà mình",
+        "threshold": [
+          -6.082233119049809,
+          0.08823545184927269,
+          -17.23386329686039
+        ],
+        "entryButton": {
+          "x": 580.3359375,
+          "y": 704,
+          "width": 205.328125,
+          "height": 46,
+          "reachable": true,
+          "gap": null,
+          "target": "Vào nhà mình",
+          "input": "click"
+        },
+        "inside": {
+          "colliders": 13,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 881104,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 22,
+          "cameraDistance": 1.49
+        },
+        "tags": [],
+        "exitKey": "s",
+        "exitButton": {
+          "x": 568.796875,
+          "y": 704,
+          "width": 228.40625,
+          "height": 46,
+          "reachable": true,
+          "gap": null,
+          "target": "Ra quảng trường",
+          "input": "click"
+        },
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_07"
+          ],
+          [
+            "world:exit",
+            "house_07"
+          ]
+        ],
+        "position": [
+          -5.896039277219103,
+          0.14654730541478894,
+          -17.12334140410363
+        ]
+      },
+      {
+        "id": "interior_08",
+        "label": "Vào nhà thờ",
+        "threshold": [
+          -1.4500126612678057,
+          0.0000015989624965474992,
+          -31.10223117379579
+        ],
+        "entryButton": {
+          "x": 585.3984375,
+          "y": 704,
+          "width": 195.203125,
+          "height": 46,
+          "reachable": true,
+          "gap": null,
+          "target": "Vào nhà thờ",
+          "input": "click"
+        },
+        "inside": {
+          "colliders": 22,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 666552,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 3,
+          "cameraDistance": 1.49
+        },
+        "tags": [],
+        "exitKey": "s",
+        "exitButton": {
+          "x": 568.796875,
+          "y": 704,
+          "width": 228.40625,
+          "height": 46,
+          "reachable": true,
+          "gap": null,
+          "target": "Ra quảng trường",
+          "input": "click"
+        },
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_08"
+          ],
+          [
+            "world:exit",
+            "house_08"
+          ]
+        ],
+        "position": [
+          -1.4444,
+          0.0000015111082532313035,
+          -30.96
+        ]
+      },
+      {
+        "id": "interior_06",
+        "label": "Vào phòng áp mái",
+        "threshold": [
+          6.351518532783634,
+          0.002935378348314585,
+          -17.895500865730956
+        ],
+        "entryButton": {
+          "x": 562.984375,
+          "y": 704,
+          "width": 240.03125,
+          "height": 46,
+          "reachable": true,
+          "gap": null,
+          "target": "Vào phòng áp mái",
+          "input": "click"
+        },
+        "inside": {
+          "colliders": 11,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 500036,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 3,
+          "cameraDistance": 1.49
+        },
+        "tags": [],
+        "exitKey": "s",
+        "exitButton": {
+          "x": 568.796875,
+          "y": 704,
+          "width": 228.40625,
+          "height": 46,
+          "reachable": true,
+          "gap": null,
+          "target": "Ra quảng trường",
+          "input": "click"
+        },
+        "outside": {
+          "colliders": 338,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_06"
+          ],
+          [
+            "world:exit",
+            "house_06"
+          ]
+        ],
+        "position": [
+          6.123936985339115,
+          0.007070797958094636,
+          -17.785204407023148
+        ]
+      }
+    ],
+    "santa": [
+      "Công Túa ơi, ông có quà cho con đây!",
+      "Ông gói một chút ánh trăng vào chiếc hộp này.",
+      "Lúc nhớ nhau, hai đứa cùng nhìn lên trăng nhé!"
+    ],
+    "overlap": [
+      [
+        {
+          "name": "Công Túa",
+          "x": 1250,
+          "y": 12,
+          "width": 46,
+          "height": 3
+        }
+      ],
+      [
+        {
+          "name": "Công Túa",
+          "x": 1250,
+          "y": 12,
+          "width": 44.1953125,
+          "height": 2
+        }
+      ],
+      [
+        {
+          "name": "Công Túa",
+          "x": 1250,
+          "y": 12,
+          "width": 40.1953125,
+          "height": 2
+        }
+      ]
+    ],
+    "gift": {
+      "total": 350,
+      "santa": 12
+    },
+    "departure": {
+      "total": 338,
+      "santa": 0
+    },
+    "targets": [
+      {
+        "name": "attic-cinema",
+        "src": "v1.mp4",
+        "x": 1217.3921100502412,
+        "y": 384.808826248047,
+        "depth": 0.9751755927944282,
+        "hit": "CANVAS"
+      },
+      {
+        "name": "attic-print-0",
+        "src": "m1.jpg",
+        "x": 305.6411231268264,
+        "y": 218.90871106624763,
+        "depth": 0.9742540871996477,
+        "hit": "CANVAS"
+      },
+      {
+        "name": "attic-print-1",
+        "src": "m2.jpg",
+        "x": 421.9742103627024,
+        "y": 219.37212990473262,
+        "depth": 0.9742903256293918,
+        "hit": "CANVAS"
+      },
+      {
+        "name": "attic-print-2",
+        "src": "m3.jpg",
+        "x": 622.1982920850611,
+        "y": 227.43579031521935,
+        "depth": 0.9742638403244623,
+        "hit": "CANVAS"
+      },
+      {
+        "name": "attic-print-4",
+        "src": "m5.jpg",
+        "x": 747.6640521756221,
+        "y": 228.627995372954,
+        "depth": 0.9743192531415807,
+        "hit": "CANVAS"
+      },
+      {
+        "name": "attic-print-5",
+        "src": "m6.jpg",
+        "x": 934.5623708598051,
+        "y": 218.63452060910245,
+        "depth": 0.9742606814499392,
+        "hit": "CANVAS"
+      }
+    ],
+    "prints": [
+      {
+        "name": "attic-print-0",
+        "src": "m1.jpg",
+        "x": 304.4219379690938,
+        "y": 218.36617500194924,
+        "depth": 0.9742562843786554,
+        "hit": "CANVAS",
+        "input": "click",
+        "open": true,
+        "events": [
+          [
+            "pointerdown",
+            "memories-hover",
+            156219
+          ],
+          [
+            "pointerup",
+            "CANVAS",
+            156220
+          ],
+          [
+            "memory:open",
+            0,
+            156223
+          ],
+          [
+            "click",
+            "CANVAS",
+            156261
+          ]
+        ],
+        "match": true
+      },
+      {
+        "name": "attic-print-1",
+        "src": "m2.jpg",
+        "x": 421.51751457108793,
+        "y": 218.0293571402621,
+        "depth": 0.9742388525134309,
+        "hit": "CANVAS",
+        "input": "click",
+        "open": true,
+        "events": [
+          [
+            "pointerdown",
+            "memories-hover",
+            157907
+          ],
+          [
+            "pointerup",
+            "CANVAS",
+            157908
+          ],
+          [
+            "memory:open",
+            1,
+            157909
+          ],
+          [
+            "click",
+            "CANVAS",
+            157936
+          ]
+        ],
+        "match": true
+      },
+      {
+        "name": "attic-print-2",
+        "src": "m3.jpg",
+        "x": 620.8628628149215,
+        "y": 227.87767162613443,
+        "depth": 0.9743165831240725,
+        "hit": "CANVAS",
+        "input": "click",
+        "open": true,
+        "events": [
+          [
+            "pointerdown",
+            "memories-hover",
+            159091
+          ],
+          [
+            "pointerup",
+            "CANVAS",
+            159092
+          ],
+          [
+            "memory:open",
+            2,
+            159092
+          ],
+          [
+            "click",
+            "CANVAS",
+            159105
+          ]
+        ],
+        "match": true
+      },
+      {
+        "name": "attic-print-4",
+        "src": "m5.jpg",
+        "x": 749.1617885046775,
+        "y": 228.78093149085015,
+        "depth": 0.9742951368759978,
+        "hit": "CANVAS",
+        "input": "click",
+        "open": true,
+        "events": [
+          [
+            "pointerdown",
+            "memories-hover",
+            160417
+          ],
+          [
+            "pointerup",
+            "CANVAS",
+            160417
+          ],
+          [
+            "memory:open",
+            4,
+            160418
+          ],
+          [
+            "click",
+            "CANVAS",
+            160434
+          ]
+        ],
+        "match": true
+      },
+      {
+        "name": "attic-print-5",
+        "src": "m6.jpg",
+        "x": 934.264348232117,
+        "y": 218.18936557057145,
+        "depth": 0.9742563866081559,
+        "hit": "CANVAS",
+        "input": "click",
+        "open": true,
+        "events": [
+          [
+            "pointerdown",
+            "memories-hover",
+            161642
+          ],
+          [
+            "pointerup",
+            "CANVAS",
+            161643
+          ],
+          [
+            "memory:open",
+            5,
+            161643
+          ],
+          [
+            "click",
+            "CANVAS",
+            161665
+          ]
+        ],
+        "match": true
+      }
+    ],
+    "photo": {
+      "name": "attic-print-0",
+      "src": "m1.jpg",
+      "x": 304.4219379690938,
+      "y": 218.36617500194924,
+      "depth": 0.9742562843786554,
+      "hit": "CANVAS",
+      "input": "click",
+      "open": true,
+      "events": [
+        [
+          "pointerdown",
+          "memories-hover",
+          156219
+        ],
+        [
+          "pointerup",
+          "CANVAS",
+          156220
+        ],
+        [
+          "memory:open",
+          0,
+          156223
+        ],
+        [
+          "click",
+          "CANVAS",
+          156261
+        ]
+      ],
+      "match": true
+    },
+    "screen": {
+      "name": "attic-cinema",
+      "src": "v1.mp4",
+      "x": 1218.9538096729516,
+      "y": 384.81118994994813,
+      "depth": 0.9751755927944282,
+      "hit": "CANVAS",
+      "input": "click",
+      "open": true,
+      "events": [
+        [
+          "pointerdown",
+          "memories-hover",
+          162879
+        ],
+        [
+          "pointerup",
+          "CANVAS",
+          162879
+        ],
+        [
+          "memory:open",
+          3,
+          162880
+        ],
+        [
+          "click",
+          "CANVAS",
+          162893
+        ],
+        [
+          "playing",
+          "VIDEO",
+          162962
+        ]
+      ]
+    },
+    "movie": [
+      {
+        "src": "/gift/v1.mp4",
+        "controls": false,
+        "time": 0.5482,
+        "width": 720,
+        "height": 720,
+        "frames": 20
+      },
+      {
+        "src": "/gift/v1.mp4",
+        "controls": false,
+        "time": 1.4998,
+        "width": 720,
+        "height": 720,
+        "frames": 49
+      }
+    ],
+    "peer": {
+      "readyMs": 2881,
+      "width": 1366,
+      "height": 768,
+      "dpr": 1,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": false,
+      "memories": 6
+    },
+    "received": [
+      "Em vừa xem ảnh trên gác!",
+      "Anh lên cùng Em nhé!"
+    ],
+    "completed": true
+  },
+  "r5-font-1366": {
+    "name": "r5-font-1366",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "welcome and direct entry online then SW only"
+    ],
+    "load": {
+      "readyMs": 3198,
+      "width": 1366,
+      "height": 768,
+      "dpr": 1,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": false,
+      "memories": 6
+    },
+    "online": {
+      "online": true,
+      "name": "Công Túa",
+      "width": 412.53125,
+      "family": "\"Great Vibes\", \"Noto Serif\", \"Times New Roman\", serif",
+      "loaded": true,
+      "cached": 0,
+      "fromWorker": true
+    },
+    "offline": {
+      "online": false,
+      "name": "Công Túa",
+      "width": 455.15625,
+      "family": "\"Great Vibes\", \"Noto Serif\", \"Times New Roman\", serif",
+      "loaded": false,
+      "cached": 0,
+      "fromWorker": true
+    },
+    "probe": "net::ERR_INTERNET_DISCONNECTED",
+    "completed": true
+  }
+}

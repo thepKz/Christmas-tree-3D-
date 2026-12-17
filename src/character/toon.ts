@@ -125,6 +125,9 @@ const fragmentShader = `
   uniform vec3 headLight, eyeView, glow, lightDir, warmDir;
   uniform vec2 faceLight;
   uniform vec4 expression;
+  #if defined(WINTER_FACE) && !defined(OVERLAY)
+    uniform float blush, eyeLevel;
+  #endif
   #ifdef GLB
     uniform sampler2D albedo;
   #endif
@@ -324,6 +327,11 @@ const fragmentShader = `
               }
             #endif
           }
+          #if defined(WINTER_FACE) && !defined(OVERLAY)
+            vec2 cheek = vec2(abs(rest.x)-.043, rest.y-eyeLevel+.014)/vec2(.025,.009);
+            float wash = max(0.,1.-.44*dot(cheek,cheek))*smoothstep(.044,.075,rest.z);
+            paint *= vec3(1.) - vec3(.006,.196,.137)*wash*wash*blush;
+          #endif
           result = skinRamp(delta);
         #endif
         result *= paint;

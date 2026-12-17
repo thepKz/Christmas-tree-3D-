@@ -108,11 +108,12 @@ export function glints(ctx: Ctx, station: THREE.Vector3) {
   }
   geometry.setAttribute('position', new THREE.BufferAttribute(seeds,3));
   const flight = { value: false }, trail = { value: false }, birth = { value: 0 };
+  const size = { value: 320 };
   const material = new THREE.ShaderMaterial({
-    uniforms: { ...ctx.uniforms, flight, trail, birth, station:{ value:station } },
+    uniforms: { ...ctx.uniforms, flight, trail, birth, flightSize:size, station:{ value:station } },
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: `
-      uniform float uTime, uWind, birth;
+      uniform float uTime, uWind, birth, flightSize;
       uniform bool flight, trail;
       uniform vec3 station;
       varying float gain;
@@ -136,7 +137,7 @@ export function glints(ctx: Ctx, station: THREE.Vector3) {
         }
         vec4 point = modelViewMatrix*vec4(spark,1.);
         gl_Position = projectionMatrix*point;
-        float size = trail ? 128. : flight ? 320. : 45.;
+        float size = trail ? 128. : flight ? flightSize : 45.;
         gl_PointSize = clamp(size*gain/max(.1,-point.z),1.,30.);
       }`,
     fragmentShader: `
@@ -152,7 +153,7 @@ export function glints(ctx: Ctx, station: THREE.Vector3) {
   points.name = 'Ánh sao';
   points.frustumCulled = false;
   points.visible = false;
-  return { points, flight, trail, birth };
+  return { points, flight, trail, birth, size };
 }
 
 export function grounding(positions: THREE.Vector3[]) {

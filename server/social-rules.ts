@@ -1,5 +1,6 @@
 export const durations = {
   hands: 0, hug: 5, sit: 0, dance: 24, throw: 3.6, build: 5.5, lantern: 7, photo: 6, write: 4,
+  carry: 0, gift: 8, stars: 0, kiss: 6,
 };
 export type Activity = keyof typeof durations;
 export const invitationMs = 10_000;

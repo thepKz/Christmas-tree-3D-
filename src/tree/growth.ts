@@ -71,6 +71,7 @@ function sample(path: Vector3[], along: number) {
 export function grow(tier: Tier, memories: number) {
   const wood = new Surface(), snow = new Surface();
   const sprays = new Sprigs(), shoots = new Sprigs(), tufts = new Sprigs();
+  const mantle = new Sprigs(), winter = seeded(61224);
   const slots = profile.memorySlots(memories);
   for (const slot of slots) slot.position.divideScalar(profile.TREE_SCALE);
   const offset = new Vector3();
@@ -98,7 +99,7 @@ export function grow(tier: Tier, memories: number) {
     return point;
   }
 
-  function sprig(start: Vector3, end: Vector3, roll: number, narrow = false) {
+  function sprig(start: Vector3, end: Vector3, roll: number, narrow = false, snowy = false) {
     const length = end.distanceTo(start);
     const width = Math.min(narrow ? 0.117 : 0.336, length * (narrow ? 0.349 : 0.83));
     const skirt = 1.58 * (Math.min(start.y, end.y) - TRUNK_HEIGHT);
@@ -114,10 +115,32 @@ export function grow(tier: Tier, memories: number) {
       const distanceSq = Math.min(start.distanceToSquared(slot.position), end.distanceToSquared(slot.position));
       return depth + width * 0.55 > -0.014 && distanceSq < (MEMORY_CLEAR_RADIUS + 0.18) ** 2;
     });
-    const shade = (0.23 + 0.83 * exposure(end) ** 1.6) * (0.74 + 0.39 * tint());
-    const batch = narrow ? shoots : sprays;
-    const breadth = Math.min(nearFrame ? 0.082 : maxWidth, 0.044 + outer * 0.74, skirt, width * (0.9 + tint() * 0.22));
+    const variation = snowy ? winter : tint;
+    const shade = (0.23 + 0.83 * exposure(end) ** 1.6) * (0.74 + 0.39 * variation());
+    const batch = snowy ? mantle : narrow ? shoots : sprays;
+    const breadth = Math.min(nearFrame ? 0.082 : maxWidth, 0.044 + outer * 0.74, skirt, width * (0.9 + variation() * 0.22));
     batch.add(start, end, breadth, roll, shade);
+  }
+
+  function snowFan(path: Vector3[], angle: number, side: number, reach: number) {
+    const start = sample(path, 0.79 + 0.105 * winter());
+    const heading = angle + side * (0.68 + 0.51 * winter());
+    const length = Math.min(0.48, reach * 0.49) * (0.74 + 0.33 * winter());
+    const tip = fit(start.clone().addScaledVector(new Vector3(Math.cos(heading), winter() * 0.38 - 0.19, Math.sin(heading)), length));
+    if (start.distanceTo(tip) < 0.105) return;
+    const joint = start.clone().lerp(tip, 0.52);
+    joint.y -= 0.06 * length;
+    const stem = [start, joint, tip];
+    sweep(wood, stem, 3, 0.0105, 'limb');
+    const count = [3, 4, 5][tier];
+    for (let fork = 0; fork < count; fork++) {
+      const root = sample(stem, 0.13 + fork * 0.49 / count);
+      const sign = fork % 2 ? -side : side;
+      const bend = heading + sign * (0.59 + 0.52 * winter());
+      const direction = new Vector3(Math.cos(bend), winter() * 0.69 - 0.48, Math.sin(bend));
+      const end = fork === count - 1 ? tip : fit(root.clone().addScaledVector(direction, length * (0.54 + 0.31 * winter())));
+      sprig(root, end, sign * (0.17 + 0.45 * winter()), false, true);
+    }
   }
 
   function terminal(start: Vector3, end: Vector3, roll: number) {
@@ -209,6 +232,10 @@ export function grow(tier: Tier, memories: number) {
       }
       sprig(sample(path, 0.77), end, 1.36, true);
       terminal(path[steps - 1], end, angle * 0.23);
+      if (reach > 0.21) {
+        snowFan(path, angle, limb % 2 ? -1 : 1, reach);
+        if (tier && reach > 0.44) snowFan(path, angle, limb % 2 ? 1 : -1, reach);
+      }
       const fans = (tier === 2 ? 4 : 2) + (level > 0.5 ? 1 : 0);
       for (let fan = 0; fan < fans; fan++) {
         const side = fan % 2 ? -1 : 1;
@@ -260,5 +287,5 @@ export function grow(tier: Tier, memories: number) {
       if (side && ring) lining.indices.push(bottom - 1, top, top - 1, bottom - 1, bottom, top);
     }
   }
-  return { wood, snow, sprays, shoots, tufts, lining };
+  return { wood, snow, sprays, shoots, tufts, lining, mantle };
 }

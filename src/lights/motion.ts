@@ -6,7 +6,7 @@ export function lightMotion(ctx: Ctx, group: THREE.Group, anchors: THREE.Vector3
   const clock = ctx.uniforms.uTime;
   const touch = new THREE.Vector4();
   const wave = new THREE.Vector4(0, 0, 0.12 / TREE_HEIGHT, 0);
-  const rhythm = new THREE.Vector2(0, -1);
+  const rhythm = new THREE.Vector3(0, -1, 0);
   const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
   let tapped = -Infinity, strength = 0, reach = 0;
   let pulse = -Infinity, beatDuration = 0.5, lastBar = -1;
@@ -35,9 +35,10 @@ export function lightMotion(ctx: Ctx, group: THREE.Group, anchors: THREE.Vector3
   }
 
   function onBeat(event: Event) {
-    const { bpm, bar } = (event as CustomEvent<BusEvents['sound:beat']>).detail;
+    const { bpm, bar, beat } = (event as CustomEvent<BusEvents['sound:beat']>).detail;
     if (!(bpm > 0) || !Number.isFinite(bpm) || reduced?.matches) return;
     pulse = clock.value;
+    rhythm.z = (beat % 4) * Math.PI / 2;
     beatDuration = 60 / bpm;
     if (bar !== lastBar && bar % 4 === 0) {
       chase = pulse;
@@ -56,7 +57,7 @@ export function lightMotion(ctx: Ctx, group: THREE.Group, anchors: THREE.Vector3
       wave.y = age < 1.2 ? strength * THREE.MathUtils.smoothstep(age, 0, 0.045) : 0;
       wave.x = wave.y ? (reach + wave.w) * Math.max(0, age - 0.045) / 1.155 : 0;
       const phase = (now - pulse) / beatDuration;
-      rhythm.x = 0.078 * THREE.MathUtils.smoothstep(phase, 0, 0.16) * (1 - THREE.MathUtils.smoothstep(phase, 0.16, 1));
+      rhythm.x = 0.42 * THREE.MathUtils.smoothstep(phase, 0, 0.14) * (1 - THREE.MathUtils.smoothstep(phase, 0.14, 0.85));
       const sweep = (now - chase) / chaseDuration;
       rhythm.y = sweep < 1 ? sweep * 1.32 - 0.16 : -1;
     },

@@ -14,11 +14,12 @@ const wind = `
   float bend = 0.0;
   float shed = 0.0;
   for (int slot = 0; slot < 4; slot++) {
-    if (uFirShed[slot] > 0.0) {
+    float amount = slot < 2 ? (slot == 0 ? uFirShed.x : uFirShed.y) : (slot == 2 ? uFirShed.z : uFirShed.w);
+    if (amount > 0.0) {
       vec3 offset = treePos - uFirTouch[slot].xyz;
       float influence = 1.0 - smoothstep(0.003, 0.45 * 0.45, dot(offset, offset));
       bend += influence * uFirTouch[slot].w;
-      shed = max(shed, influence * uFirShed[slot]);
+      shed = max(shed, influence * amount);
     }
   }
   vec3 moved = treePos + displacement * (0.024 * uWind * flex * flex);
@@ -52,10 +53,19 @@ const dust = `
   #elif !defined(FIR_HEART)
     float facingSky = transformNormalByInverseViewMatrix(normal, viewMatrix).y;
     #ifdef FIR_NEEDLES
+      #ifdef FIR_MANTLE
+        float snowCover = smoothstep(0.13, 0.44, diffuseColor.b);
+        float powder = smoothstep(-0.16, 0.52, facingSky) * smoothstep(0.0, 0.25, vFirFrost);
+        diffuseColor.rgb *= mix(vec3(0.79, 1.52, 1.95), vec3(0.13, 0.24, 0.17), snowCover);
+      #endif
       float tips = smoothstep(0.045, 0.18, diffuseColor.g);
       float frost = smoothstep(0.03, 0.8, facingSky) * smoothstep(0.26, 0.84, vFirFrost) * tips;
       diffuseColor.rgb *= mix(vec3(0.16, 0.63, 0.18), vec3(0.35, 1.23, 0.45), smoothstep(-0.85, 0.32, facingSky));
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.52, 0.86, 0.95), frost * 0.84);
+      #ifdef FIR_MANTLE
+        frost = max(frost, snowCover * powder);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.69, 0.83, 1.0), snowCover * powder);
+      #endif
       roughnessFactor -= 0.28 * frost;
     #else
       float frost = smoothstep(0.36, 0.89, facingSky) * smoothstep(0.49, 0.93, vFirFrost);
@@ -97,6 +107,9 @@ const spill = `
       #endif
       vec3 glint = mix(iridescence, vec3(1.9, 0.91, 0.22), smoothstep(0.018, 0.55, lit));
       totalEmissiveRadiance += glint * rim * (0.31 + 0.94 * lit);
+      #ifdef FIR_MANTLE
+        reflectedLight.indirectDiffuse += pigment * vec3(0.06, 0.18, 0.14) + vec3(0.18, 0.23, 0.32) * snowCover * powder;
+      #endif
       #if FIR_TIER > 0
         vec3 cell = floor(vCrystal);
         vec3 grain = fract(cell * vec3(0.1031, 0.1030, 0.0973));
@@ -149,6 +162,9 @@ export function firMaterial(ctx: Ctx, motion: Record<string, THREE.IUniform>, op
       .replace('#include <alphatest_fragment>', `
         #ifdef USE_ALPHATEST
           float dither = fract(52.982 * fract(dot(gl_FragCoord.xy, vec2(0.06711, 0.00584))));
+          #ifdef FIR_MANTLE
+            if (dither < smoothstep(4.35, 6.5, length(vViewPosition))) discard;
+          #endif
           diffuseColor.a += (dither - 0.5) * 0.105;
         #endif
         #include <alphatest_fragment>`)

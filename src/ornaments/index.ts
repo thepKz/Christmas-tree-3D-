@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Ctx, SceneModule } from '../types';
 import { clipSections } from '../render/ranges';
 import { STAR_Y, TREE_SCALE } from '../tree/profile';
-import { bird, gingerbread, lantern, nutcracker, parcel, snowflake } from './charms';
+import { bird, gingerbread, lantern, nutcracker, parcel, parcelsUnderTree, snowflake } from './charms';
 import { cascades, star } from './crown';
 import { finishes } from './finishes';
 import { layout, listen } from './hanging';
@@ -26,8 +26,16 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
   const fabric = cascades(tier);
   const slots = layout(count, fabric.centers, ctx.config.memories.length);
   const pieces: THREE.BufferGeometry[] = [], blown: THREE.BufferGeometry[] = [];
-  const poses = new Float32Array(count * 16);
-  const hooks = new THREE.DataTexture(poses, 4, count, THREE.RGBAFormat, THREE.FloatType);
+  const poses = new Float32Array((count + 1) * 16);
+  const hooks = new THREE.DataTexture(poses, 4, count + 1, THREE.RGBAFormat, THREE.FloatType);
+  new THREE.Matrix4().toArray(poses, count * 16);
+  for (const present of parcelsUnderTree(tier)) {
+    const vertices = present.attributes.position.count;
+    const mount = new THREE.BufferAttribute(new Float32Array(vertices * 4), 4);
+    for (let index = 0; index < vertices; index++) mount.setXYZW(index, count, 0.18, 0.38, -4);
+    present.setAttribute('mount', mount);
+    pieces.push(present);
+  }
   const materials = await finishes(ctx, hooks);
   const satin = new THREE.Mesh(fabric.geometry, materials.satin);
   satin.name = 'satin';
@@ -47,7 +55,7 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
   halo.position.y = STAR_Y;
   group.add(halo);
 
-  const order = slots.map((_, index) => sequence[(index * 7 + Math.floor(index / sequence.length)) % sequence.length]);
+  const order = slots.map(({ kind }, index) => kind ?? sequence[(index * 7 + Math.floor(index / sequence.length)) % sequence.length]);
   const cap = hanger(tier);
   for (let index = 0; index < count; index++) {
     const part = cap.clone();
@@ -69,10 +77,11 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
       const piece = geometry.clone();
       const vertices = piece.attributes.position.count;
       const mount = new THREE.BufferAttribute(new Float32Array(vertices * 4), 4);
-      const motif = name === 'round' && instance % 11 === 4 ? 3 : (instance + 1) % 3;
+      const featured = slots[index].kind === 'round';
+      const motif = featured ? 1 : name === 'round' && instance % 11 === 4 ? 3 : (instance + 1) % 3;
       const band = motif + (instance % 4 === 1 ? 4 : 0);
       const offset = name === 'drop' ? .65 : name === 'onion' ? .37 : .5;
-      const tint = new THREE.Color(colors[(instance * 3 + index + 1) % colors.length]);
+      const tint = new THREE.Color(featured ? 0xb00629 : colors[(instance * 3 + index + 1) % colors.length]);
       const color = piece.attributes.color;
       for (let vertex = 0; vertex < vertices; vertex++) {
         if (coat) mount.setXYZW(vertex, index, ...coat);
@@ -95,7 +104,7 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
     icicle: body('icicle', icicle(tier), [0.63, 0.115, 1]),
     pinecone: body('pinecone', pinecone(tier), [0.18, 0.71, 0]),
     bird: body('bird', bird(tier), [0.39, 0.18, 1]),
-    nutcracker: body('nutcracker', nutcracker(tier), [0.18, 0.36, 0]),
+    nutcracker: body('nutcracker', nutcracker(tier), [0.14, 0.34, -3]),
     gingerbread: body('gingerbread', gingerbread(tier), [0, 0.78, -2]),
     snowflake: body('snowflake', snowflake(tier), [0.54, 0.16, 2]),
     parcel: body('parcel', parcel(tier), [0.23, 0.39, 0]),
@@ -109,10 +118,12 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
     const mesh = new THREE.Mesh(mergeGeometries(parts), material);
     let end = 0;
     clipSections(mesh, parts.map(part => {
-      const { pivot, scale } = slots[part.attributes.mount.getX(0)];
+      const row = part.attributes.mount.getX(0);
       part.computeBoundingSphere();
-      const { center, radius } = part.boundingSphere!;
       end += part.index!.count;
+      if (row === count) return { end, bounds: part.boundingSphere! };
+      const { pivot, scale } = slots[row];
+      const { center, radius } = part.boundingSphere!;
       return { end, bounds: new THREE.Sphere(pivot, (center.length() + radius) * scale * .01) };
     }));
     mesh.frustumCulled = false;
@@ -141,8 +152,10 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
   });
   const unlisten = listen(ctx, chimes);
   const mount = new THREE.Object3D();
+  const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
   function update() {
     const now = uTime.value;
+    frame.rotation.y = reduced?.matches ? 0 : 0.52 * Math.sin(now * 0.18);
     for (let index = 0; index < chimes.length; index++) {
       const { pivot, yaw, scale, phase, strike, amplitude, shape, target } = chimes[index];
       const elapsed = now - strike;

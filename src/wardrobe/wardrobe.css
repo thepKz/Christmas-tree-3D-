@@ -12,6 +12,26 @@ body > .wardrobe-trigger, body:has(.qs-bar:not([hidden])) .wardrobe-trigger {
 }
 :root .wardrobe-trigger.walk-icon > svg { width: 27px; height: 27px; background: none; mask: none; vertical-align: middle; }
 .walk-controls .wardrobe-trigger[hidden], html[data-keyboard] .wardrobe-trigger { display: none; }
+
+.wardrobe-stamina {
+  --light: #b3faff;
+  position: absolute;
+  pointer-events: none;
+  left: var(--pad-l);
+  bottom: var(--pad-b);
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: conic-gradient(var(--light), #fff2d7 var(--lift), #071028aa var(--lift));
+  mask: radial-gradient(closest-side, transparent calc(100% - 4px), #000 calc(100% - 3px), #000 calc(100% - 1px), transparent);
+  box-shadow: 0 0 0 1px #0b1930;
+}
+.wardrobe-stamina.is-low { --light: #ff8878; }
+.walk-stick i .wardrobe-stamina { inset: -7px; width: auto; height: auto; }
+.walk-controls:has(.wardrobe-stamina:not([hidden])) .gs-nameplate { translate: 0 -42px; }
+@media (prefers-reduced-motion: no-preference) {
+  .walk-controls:has(.wardrobe-stamina) .gs-nameplate { transition: translate .18s ease-out; }
+}
 .wardrobe.ui-panel {
   --edge-size: 25px;
   --gold: var(--foil, #ebc783);

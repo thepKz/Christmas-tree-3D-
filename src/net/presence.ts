@@ -1,6 +1,6 @@
 import { Sprite, SpriteMaterial, SRGBColorSpace, TextureLoader, type Group } from 'three';
 import type { Ctx } from '../types';
-import type { Action, Emote, Partner, Pose, Status } from './sync';
+import type { Action, ChatRow, Emote, Partner, Pose, Status } from './sync';
 import atlas from './travellers.webp';
 import embrace from './hug.webp';
 
@@ -36,7 +36,7 @@ const messages: Record<Status, string> = {
   solo: 'Đang chơi một mình', connected: 'Đã kết nối với phòng riêng',
   wrong: 'Khóa phòng không đúng. Bạn vẫn có thể dạo làng một mình.',
   full: 'Phòng đã đủ hai người. Bạn vẫn có thể dạo làng một mình.',
-  replaced: 'Bạn đã mở phòng ở thẻ khác.',
+  replaced: 'Bạn đã mở phòng ở thẻ khác. Thẻ này chơi một mình.',
 };
 
 export function presence(ctx: Ctx, object: Group, send: (action: Emote) => void) {
@@ -44,6 +44,7 @@ export function presence(ctx: Ctx, object: Group, send: (action: Emote) => void)
   panel.className = 'net-presence';
   panel.dataset.tier = String(ctx.quality.tier);
   panel.innerHTML = `<span class="net-dot" role="img"></span>
+    <span role="status" class="net-waiting" hidden></span>
     <span role="status" class="net-message"></span>
     <div class="net-emotes" hidden><button type="button">Vẫy tay</button><button type="button">Ôm</button></div>`;
   document.body.append(panel);
@@ -60,6 +61,9 @@ export function presence(ctx: Ctx, object: Group, send: (action: Emote) => void)
   let timer: number | undefined;
   let fallback: ReturnType<typeof traveller> | undefined;
   let present = false;
+  const recipient = ctx.config.herName.normalize('NFC').replace(/[\u00b7\u2014\s]+/gu, ' ').trim() || 'Em';
+  const room = panel.querySelector<HTMLElement>('.net-waiting')!;
+  let waiting = '';
 
   function notice(text: string, duration = 6000) {
     clearTimeout(timer);
@@ -67,6 +71,7 @@ export function presence(ctx: Ctx, object: Group, send: (action: Emote) => void)
     timer = window.setTimeout(() => { message.textContent = ''; art.remove(); }, duration);
   }
   function state(status: Status) {
+    waiting = '';
     dot.dataset.state = status;
     dot.title = messages[status];
     dot.setAttribute('aria-label', messages[status]);
@@ -75,6 +80,19 @@ export function presence(ctx: Ctx, object: Group, send: (action: Emote) => void)
   state('solo');
   return {
     state,
+    history(rows: ChatRow[]) {
+      const log = document.querySelector<HTMLElement>('.qs-history');
+      if (!log || !rows.length) return;
+      log.replaceChildren(...rows.map(({ character, text }) => {
+        const row = document.createElement('p');
+        const name = document.createElement('strong'), body = document.createElement('span');
+        name.textContent = character === 'her' ? recipient : 'Anh';
+        body.textContent = text;
+        row.append(name, body);
+        return row;
+      }));
+      log.scrollTop = log.scrollHeight;
+    },
     announce(action: Action, self: boolean) {
       if (action === 'hug') {
         art.src = embrace;
@@ -86,6 +104,15 @@ export function presence(ctx: Ctx, object: Group, send: (action: Emote) => void)
       }
     },
     draw(local: Pose | null, remote: Partner | null, time: number) {
+      if (!local || remote) {
+        waiting = '';
+        if (!room.hidden) room.hidden = true;
+      } else if (waiting !== local.character) {
+        waiting = local.character;
+        const partner = local.character === 'her' ? 'Anh' : recipient;
+        room.hidden = false;
+        room.textContent = dot.dataset.state === 'replaced' ? messages.replaced : `${partner} đang trên đường tới`;
+      }
       if (!remote && !present) return;
       present = Boolean(remote);
       const unhandled = ctx.bus.dispatchEvent(new CustomEvent('net:partner', { cancelable: true, detail: remote }));

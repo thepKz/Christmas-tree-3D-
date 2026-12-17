@@ -26,6 +26,12 @@ function signaling(signal) {
 
 export function socialRoom({ members, directory, room, send, consume, distance, clock }) {
   const file = join(directory, `${room}.snow`);
+  const history = [];
+  function replay(player) {
+    const rows = history.filter(row => row.from === player.id || row.to === player.id)
+      .map(row => ({ text: row.text, character: row.character, mine: row.from === player.id }));
+    if (rows.length) send(player.socket, { type: 'history', rows });
+  }
   let snow = [], pair, timer, call, failed = false;
   const ready = (async () => {
     await pending.get(file);
@@ -123,6 +129,8 @@ export function socialRoom({ members, directory, room, send, consume, distance, 
       const text = cleanText(message.text);
       if (!text || !fresh(other)) return;
       if (!consume(player.social.chat, 1, 4, now)) return deliver(player, 'slow');
+      history.push({ from: player.id, to: other.id, text, character: player.pose.character });
+      if (history.length > 50) history.shift();
       deliver(player, 'chat', { text, mine: true });
       return deliver(other, 'chat', { text, mine: false });
     }
@@ -159,5 +167,5 @@ export function socialRoom({ members, directory, room, send, consume, distance, 
       x: (position.x + target.x) / 2, z: (position.z + target.z) / 2 } };
     publish();
   }
-  return { receive, leave, presence, tick };
+  return { receive, leave, presence, tick, replay };
 }

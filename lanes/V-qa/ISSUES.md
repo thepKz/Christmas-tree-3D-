@@ -227,3 +227,60 @@ R2 có `src/social/index.ts:13` và `src/social/channel.ts:17`, nhưng danh sác
 | V09 p3 M | Đạt góc thử | [Tám lối ra](shots/r4/exits.webp), nút ở dưới phải, không che mắt ở các khung có người. 16/16 lần chạm ra đúng, không dùng E. |
 | V10 p3 PF + core | Đã sửa trong lượt thử | 16/16 phòng đúng ID, một mục Resource Timing cho mỗi GLB, 200 và có spawn. [Log](r4/console.log) không có `[gltf] timeout`. `src/core/gltf.ts:35` hủy timer. |
 | V12 p2 O + U + R | Đã sửa trong cache ấm | [Video 04 và các nút](shots/r4/offline.webp). P4 1366×768 DPR 1 và 844×390 DPR 2, signs 13.670 và 29.208 byte, HTTP 200. Chạm âm thanh, tiếp theo, đóng đều được; không có 503 từ UI. Chưa ép mất riêng atlas. |
+
+## Vòng 5
+
+**Không phát hành bản `e1a8918` cho điện thoại.** V11 đã qua. V17 mới chặn chiếu video bằng chạm, V15 cản mở ảnh. V13 và V14 còn tái hiện, thêm V16 khi camera chuyển cận cảnh. [Báo cáo và cách chạy](result5.md) | [Tọa độ, sự kiện, lượt vào phòng](r5/flows.json) | [Console](r5/console.log).
+
+J5: `http://localhost:5191/?debug=perf` kèm lời mời phòng tạm do `server/room.mjs` tạo. Không lưu khóa phòng. Mở quà, Dạo làng, qua 01 đến 08, nhận quà Noel, vào lại 06, mở ảnh và chiếu video, tủ đồ, hai người nhắn tin. F5: cùng URL không có lời mời, một hồ sơ riêng cho mỗi cỡ, tải lại có mạng rồi chỉ còn service worker. Chromium cảm ứng 667×375 và 844×390, chuột 1366×768.
+
+### p1 | Chặn phát hành
+
+#### V17 | Mới: một lần chạm vừa mở vừa đóng máy chiếu
+
+**F-memories** | J5, cả hai cỡ cảm ứng | [Khoanh nút phát và hai mốc đối chứng chuột](shots/r5/projector.webp)
+
+1. Tại phòng áp mái, đóng ảnh, chạm vào tam giác phát bên phải piano. Chạm lần nữa khi poster hiện lại. Không chạm nút đóng.
+2. Cả **4/4** lần đều có `pointerup` tại canvas, `memory:open` số 3, `click` trên `memories-view`, rồi `memory:close` số 3. Mở đến đóng mất 27 và 20 ms ở 667, 42 và 25 ms ở 844. Kiểm `screen.events` và `retry.events` trong J5. Với chuột trên cùng trang, `click` vẫn vào canvas và có `playing`. Cả ba cỡ đều giải mã được video. Không coi chuột là cách sửa cho điện thoại.
+3. `src/memories/index.ts:143` mở ngay ở `pointerup`; `src/memories/lightbox.ts:259` đóng khi `click` trúng nền. Kiểm nguồn của lần nhấn: chỉ đóng bằng nền khi cử chỉ bắt đầu trên nền đang mở. Giữ nút Dừng chiếu, Escape, hết video và thao tác chạm mới để đóng. Nghiệm thu bằng hai lần mở độc lập, không dùng chuột, video phải tăng thời gian và số khung ở mỗi lần.
+
+#### V11 | Đã sửa: tim không chặn cửa
+
+**U-ui-art + M-village + Q-social** | J5 [667](shots/r5/doors-667.webp), [844](shots/r5/doors-844.webp), [1366](shots/r5/doors-1366.webp)
+
+1. Từ gốc cây chạy đến từng ngưỡng. Đo `elementFromPoint`, chạm hoặc nhấp đúng tâm nút, đi đến cửa ra và làm lại. Xác nhận cặp `world:enter` và `world:exit` đúng mã nhà. Không nhấn E, không bấm mép, không thêm CSS.
+2. Qua 24/24 lượt vào và 24/24 lượt ra của tám nhà. Thêm ba lượt vào lại áp mái và ra đều đúng. Khe hở ngang nhỏ nhất giữa tim và lối vào là 140,30 px và 228,80 px ở hai cỡ cảm ứng. Desktop là cụm hành động, không gán cho nó số đo tim. Giữ bài kiểm tâm nút khi đổi HUD.
+
+### p2 | Cản thao tác
+
+#### V15 | Mới: vùng cần điều khiển nhận chạm trên ba ảnh trái
+
+**K-character + F-memories + U-ui-art** | J5, 667×375 và 844×390 | [Tâm năm ảnh](shots/r5/attic.webp) | [Đối chứng cao hơn 14 px](shots/r5/upper.webp)
+
+1. Vào lại 06, để nguyên camera, chạm tâm từng ảnh treo từ trái sang phải. Đóng ảnh đã mở trước khi thử tấm kế. Xem `prints[].events` và `prints[].upper`.
+2. Tại mỗi cỡ cảm ứng, ba ảnh m1, m2, m3 không mở: `pointerdown` và `pointerup` vào `walk-zone`. Hai ảnh m5, m6 mở đúng. Chạm cao hơn tâm 14 px mở được m1 và m2, không mở m3. Đặc biệt tại 844, m3 có `elementFromPoint` là canvas nhưng sự kiện thực vào `walk-zone`. Desktop mở đúng 5/5.
+3. `src/character/walk.css:62` dành 46% chiều rộng và 72% chiều cao cho cần điều khiển. `src/character/input.ts:108` bắt con trỏ, trong khi `src/memories/index.ts:133` đợi chạm canvas. Phân biệt chạm ngắn trúng ảnh với kéo cần. Kiểm đủ 5/5 tâm mỗi cỡ, không làm nhân vật trượt, không mất thao tác kéo và quay camera.
+
+### p3 | Hiển thị
+
+#### V13 | Còn mở: lời chào mất phông viết tay
+
+**P-type + O-net + điều phối** | F5 cả ba cỡ | [Cùng hồ sơ trước và sau khi ngắt mạng](shots/r5/welcome.webp)
+
+1. Sau lượt đầu vào làng, tải lại online. Tắt cache HTTP, ngắt mạng bằng context và CDP, tải lại. Xác nhận tài liệu do worker trả, `navigator.onLine=false`, GET ngoài cache trả `net::ERR_INTERNET_DISCONNECTED`.
+2. Tên vẫn là Công Túa, vẫn vào thẳng làng. Great Vibes tải được 3/3 online, 0/3 offline. Bề rộng tên lần lượt từ 204,13 lên 225,20 px, 212,30 lên 234,22 px và 412,53 lên 455,16 px. Không có URL phông trong cache đã đếm.
+3. `index.html:17` nạp CSS từ Google. `public/sw.js:9` và `:13` không xử lý nguồn ngoài, cũng chưa liệt kê `fonts/`. Khi duyệt tự lưu phông theo `lanes/TYPE.md`, phải đưa cả stylesheet và WOFF2 tiếng Việt vào phạm vi worker, đóng dấu lại, thử với hồ sơ sạch.
+
+#### V14 | Còn mở: nhãn Anh khi không thấy người
+
+**G-story + M-village + K-character** | J5 cả ba cỡ | [Hiệu sách và tiệm bánh](shots/r5/names.webp)
+
+1. Vào hiệu sách 02, giữ nguyên góc khi rèm tan. Nhãn Anh đứng bên đèn và tranh trên tường ở cả ba cỡ, không thấy người. Tại 04, nhãn nằm cạnh cửa ở 667 và 1366. Khung 844 của 04 có bong bóng thoại nên không dùng để kết luận nhãn. Đây là nhãn trong cảnh, khác với nút chọn vai.
+2. `src/story/names.ts:95` xét phép chiếu và khoảng cách; `src/village/doorView.ts:99` còn chỉnh camera trước khi dựng. Kiểm độ che khuất theo camera cuối và vị trí bạn đồng hành khi đổi phòng. Chưa khẳng định nguyên nhân duy nhất. Cần ẩn khi khuất, hiện lại khi thấy người, giữ tên tại HUD.
+
+#### V16 | Mới: nút chat đè lên tên khi nói chuyện với ông già Noel
+
+**U-ui-art + G-story + K-character** | J5 [Các góc cận thoại và nhận quà](shots/r5/santa.webp)
+
+1. Chọn Gặp ông già Noel, để camera vào cận cảnh, đọc cả ba câu. Ở 667, nút chat góc trên phải che chữ trong nhãn Công Túa, hai khung giao nhau tới 46×26 px. 844 không giao. Desktop chỉ giao mép 2 đến 3 px chiều cao, không khẳng định che chữ như 667. Không cản nhận quà.
+2. `src/ui/walk-hud.css:208`, `src/story/names.ts:122`, `src/character/moments.ts:93`: kiểm vùng dành cho HUD khi chiếu tên, hoặc ẩn nhãn cảnh trong lúc hộp thoại chiếm tương tác. Sau khi đóng, nhãn và chat phải trở lại đúng trạng thái.
