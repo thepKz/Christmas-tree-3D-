@@ -97,6 +97,8 @@ def bake(name):
     if '-' in name:
         who, texture = name.split('-')
         model = outfit(who,texture)
+        if name=='him-winter':
+            texture = 'duffle'
     else:
         texture = 'plume' if pair or name in ('halo','crown','glasses') else 'wool' if name=='rose' else 'winter'
         model = wing(name) if pair else accessory(name)
@@ -120,9 +122,16 @@ def bake(name):
             else:
                 offset,span = 9,782
             part.loops = [(east,(offset+span*down)/1024) for east,down in part.loops]
-        elif texture=='winter' and label in ('Cuffs','Ermine','Fly','Sleeves'):
-            width,height = {'Cuffs':(.5,.11),'Ermine':(2,.1),'Fly':(.15,1),'Sleeves':(.52,.78)}[label]
+        elif texture in ('winter','duffle'):
+            width,height = {'Cuffs':(.5,.11),'Ermine':(2,.1),'Fly':(.15,1),'Sleeves':(.52,.78)}.get(label,(1,1))
             part.loops = [(east*width,down*height) for east,down in part.loops]
+            if texture=='duffle':
+                if label=='Scarf train':
+                    part.loops = [(east+.25,(455+307*down/.94)/768) for east,down in part.loops]
+                elif label=='Cable scarf':
+                    part.loops = [(east*2,(456+300*down)/768) for east,down in part.loops]
+                else:
+                    part.loops = [(east,(6+434*down)/768) for east,down in part.loops]
     data = assemble(model,armature(model),shader(texture))
     for label, part in model.parts.items():
         if name=='ice' and label=='Remiges':
@@ -139,7 +148,7 @@ def bake(name):
         data['cuts'] = dict(source_cut(who,low) for low in [True,False])
         if who == 'her':
             data['bareCuts'] = dict(source_cut(who,low,True) for low in [True,False])
-        if texture in ('winter','wool'):
+        if texture in ('winter','duffle','wool'):
             offset = 0
             for label,part in model.parts.items():
                 if label=='Cable scarf':
