@@ -59,6 +59,57 @@ html[data-walking] .memories-enter:focus-visible {
   translate: -50% 0;
 }
 html[data-walking] .walk-controls .winter-menu { display: none; }
+.winter-tools { display: none; }
+html[data-winter-open] .winter-tools {
+  display: flex;
+  position: fixed;
+  right: calc(var(--hud-right) + 8px);
+  bottom: var(--hud-bottom);
+  gap: 10px;
+}
+html[data-walking] .walk-controls .winter-tools button {
+  display: flex;
+  gap: 6px;
+  width: auto;
+  height: auto;
+  min-height: 46px;
+  padding: 9px 16px;
+  border-radius: 13px;
+  background: #0b1930;
+  color: var(--ivory);
+  font: 500 .875rem/var(--leading-ui) var(--sans);
+  border-image: var(--winter-notice) 32% 20% fill / 14px 18px stretch;
+  box-shadow: var(--winter-depth);
+}
+.winter-tools button::before {
+  content: '';
+  width: 20px;
+  height: 20px;
+  background: var(--winter-north) center / contain no-repeat;
+}
+@media (min-height: 431px) and (min-width: 961px), (min-height: 431px) and (not (any-pointer: coarse)) {
+  html[data-winter-hud] .walk-controls button.winter-menu {
+    display: grid;
+    position: fixed;
+    left: var(--hud-left);
+    bottom: var(--hud-bottom);
+    background: var(--winter-north) center / contain no-repeat, #0b1930;
+  }
+  .winter-menu .winter-name { display: none; }
+  html[data-winter-open] .winter-tools { left: calc(var(--hud-left) + 56px); right: auto; bottom: calc(var(--hud-bottom) + 50px); }
+}
+@media (min-width: 561px) and (max-height: 430px) {
+  html[data-winter-open] .gift-story .gs-guide[data-radial] { top: auto; bottom: calc(var(--hud-bottom) + 56px); }
+  html[data-winter-open] .gift-story #gs-map { max-height: calc(100dvh - var(--hud-top) - var(--hud-bottom) - 145px); }
+}
+@media (max-width: 620px) {
+  html[data-walking] .walk-controls .winter-tools button { padding-inline: 11px; font-size: .8125rem; }
+  .winter-tools button::before { display: none; }
+}
+@media (max-width: 560px) {
+  html[data-winter-open] .winter-tools { right: 50%; translate: 50% 0; width: max-content; }
+  html[data-winter-open] .gift-story .gs-guide[data-radial] { bottom: calc(var(--hud-bottom) + 56px); top: auto; }
+}
 .winter-name {
   position: absolute;
   left: 50%;

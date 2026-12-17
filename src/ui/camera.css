@@ -1,0 +1,124 @@
+body:has(.winter-camera[open]) > :not(#scene, dialog) { visibility: hidden !important; }
+.winter-tools .winter-shoot::before { display: none; }
+.winter-tools .winter-shoot svg { width: 21px; height: 21px; color: var(--foil); }
+.winter-camera {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  background: transparent;
+  overflow: clip;
+  color: var(--ivory);
+  font: 500 .875rem/var(--leading-ui) var(--sans);
+  user-select: none;
+}
+.winter-camera::backdrop { background: transparent; }
+.winter-camera canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+.winter-camera canvas:active { cursor: grabbing; }
+.winter-camera :is(div, .cam-date, .cam-exit) { position: absolute; }
+.winter-camera button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: none;
+  padding: 0 11px;
+  min-width: 46px;
+  min-height: 46px;
+  cursor: pointer;
+  color: inherit;
+  background: transparent;
+  border-radius: 11px;
+  font: inherit;
+  white-space: nowrap;
+}
+.winter-camera button:focus-visible { outline: 3px solid #fff5ce; outline-offset: 2px; }
+.winter-camera button:enabled:hover { color: var(--foil); }
+.winter-camera button:active { transform: scale(.95); }
+.winter-camera button:disabled { cursor: progress; opacity: .65; }
+.winter-camera svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.winter-camera :is(.cam-frames,.cam-poses,.cam-date,.cam-status) {
+  display: flex;
+  align-items: stretch;
+  padding: 4px;
+  border-radius: 15px;
+  border: 1px solid #f2cb82;
+  background: #08142df5;
+  box-shadow: var(--winter-depth), inset 0 0 0 2px #06102b, inset 0 0 0 3px #edbe7147;
+}
+.winter-camera :is(.cam-frames,.cam-zoom) {
+  top: calc((100% + var(--hud-top) - var(--hud-bottom)) / 2);
+  translate: 0 -50%;
+  flex-direction: column;
+}
+.cam-frames { left: var(--hud-left); }
+.cam-frames button { justify-content: flex-start; padding-inline: 9px; font-size: .8125rem; }
+.cam-frames button::before {
+  content: '';
+  width: 28px;
+  height: 22px;
+  box-sizing: border-box;
+  border-radius: 3px;
+  background: url('/textures/story/starlight.webp') center / cover, #0c2343;
+  border: 1px solid #ecdcb2;
+}
+.cam-frames [data-choice=polaroid]::before { border-width: 2px 2px 5px; rotate: -6deg; }
+.cam-frames [data-choice=gold]::before { border: 2px solid #dea346; background-image: url('/ui/yuletide.webp'); }
+.cam-frames [data-choice=plain]::before { background: var(--winter-chalet) 50% 45% / cover; }
+.cam-frames [data-choice=globe]::before { border-radius: 50%; width: 23px; height: 23px; margin-inline: 2.5px; box-shadow: inset 2px 2px 6px #d1fbff; }
+.winter-camera button[aria-pressed=true] {
+  background: linear-gradient(#972c42, #54132c);
+  box-shadow: inset 0 0 0 1px #efbf73, inset 0 2px 5px #ffb55250;
+  color: #fff4d7;
+}
+.cam-zoom { display: flex; gap: 10px; align-items: center; right: var(--hud-right); }
+.winter-camera :is(.cam-zoom button,.cam-exit) {
+  padding: 0;
+  border-radius: 50%;
+  background: #0b1930 var(--winter-crests) 0 0 / 400% 200% no-repeat;
+  box-shadow: var(--winter-depth);
+}
+.winter-camera .cam-save {
+  width: 74px;
+  height: 74px;
+  background-position: 33.333% 0;
+  flex-direction: column;
+  font-size: .75rem;
+  gap: 1px;
+}
+.cam-save svg { width: 27px; height: 27px; color: var(--foil); }
+.winter-camera .cam-date { top: var(--hud-top); right: var(--hud-right); align-items: center; padding-inline: 12px; }
+.cam-status:empty { visibility: hidden; }
+.winter-camera:has(.cam-date[aria-pressed=false]) .cam-date svg path { stroke-dasharray: 62 30; }
+.cam-exit { top: var(--hud-top); left: var(--hud-left); }
+.cam-poses, .cam-status { left: 50%; translate: -50% 0; }
+.cam-poses { bottom: var(--hud-bottom); }
+.winter-camera .cam-status:not(:empty) { top: var(--hud-top); padding: 6px 16px; text-align: center; }
+@media (max-height: 340px), (max-width: 560px) {
+  .cam-frames button { width: 46px; font-size: 0; gap: 0; }
+  .winter-camera .cam-status { display: none; }
+  .winter-camera .cam-zoom { gap: 5px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .winter-camera button { transition: color .14s, transform .14s; }
+}

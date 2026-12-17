@@ -2,6 +2,8 @@ import { Group } from 'three';
 import type { Ctx, SceneModule } from '../types';
 import { characterNames } from '../story/names';
 import { mountPrompts } from './prompts';
+import { firstSteps } from './firstSteps';
+import { cameraTool } from './camera';
 import './feedback';
 
 function closeMenuFirst(event: KeyboardEvent) {
@@ -40,6 +42,14 @@ export async function createWalkHud(ctx: Ctx): Promise<SceneModule> {
   menu.className = 'winter-menu walk-icon';
   const tag = nameTag(menu, '');
   mountPrompts(ctx, signal);
+  const hints = firstSteps(ctx, controls, signal);
+  const tools = document.createElement('div');
+  tools.className = 'winter-tools';
+  tools.innerHTML = '<button type="button" class="winter-replay">Xem lại hướng dẫn</button>';
+  tools.querySelector('button')!.onclick = () => {
+    hints.replay();
+    menu.focus({ preventScroll: true });
+  };
   ctx.canvas.addEventListener('touchend', event => {
     if (event.cancelable && document.querySelector('.memories-view[open][data-projecting]')) event.preventDefault();
   }, { passive: false, signal });
@@ -57,7 +67,8 @@ export async function createWalkHud(ctx: Ctx): Promise<SceneModule> {
     setOpen(false);
   }
   syncCrest();
-  controls.prepend(menu);
+  const camera = cameraTool(ctx, tools, menu, signal);
+  controls.prepend(menu, tools);
   root.setAttribute('data-winter-hud', '');
   const observer = new MutationObserver(syncCrest);
   for (const crest of crests) observer.observe(crest, { attributeFilter: ['aria-pressed'] });
@@ -76,11 +87,15 @@ export async function createWalkHud(ctx: Ctx): Promise<SceneModule> {
     if (button && button !== menu && !button.closest('[hidden], [inert], :disabled')) close();
   }, { signal, capture: true });
 
-  return { ...module, dispose() {
+  return { ...module, update(dt: number) {
+    hints.update(dt);
+    camera(dt);
+  }, dispose() {
     controller.abort();
     observer.disconnect();
     close();
     root.removeAttribute('data-winter-hud');
     menu.remove();
+    tools.remove();
   } };
 }
