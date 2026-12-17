@@ -100,6 +100,18 @@ test('GLB uses the final passenger transform and camera once per render, even wh
   renderer.info.render.frame++;
   face.onBeforeRender(renderer);
   assert.ok(play.value > .9);
+
+  const {albedo,distanceMap} = face.material.uniforms;
+  assert.equal(albedo.value.colorSpace,THREE.SRGBColorSpace);
+  assert.equal(distanceMap.value.colorSpace,THREE.NoColorSpace);
+  assert.equal(distanceMap.value.flipY,false);
+  assert.equal(eyes.material.uniforms.albedo.value.colorSpace,THREE.SRGBColorSpace);
+  assert.equal(eyes.material.defines.GLINT,1);
+  for (const blink of [0,.5,1,0]) {
+    rig.expression.z = blink;
+    rig.update(0);
+    assert.equal(eyes.material.uniforms.catchlight.value,1-blink);
+  }
 });
 
 test('shared atlas survives a single VRM swap; expressions are independent, tier zero has no ink', context => {

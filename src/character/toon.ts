@@ -23,6 +23,9 @@ const vertexShader = `
   varying vec3 normalView, tint, positionView, rest;
   varying vec2 texCoord;
   flat varying int kind;
+  #if defined(WINTER_FACE) && !defined(OVERLAY) && !defined(INK)
+    varying float portraitFill;
+  #endif
   void main() {
     mat4 skin = skinWeight.x * getBoneMatrix(skinIndex.x) + skinWeight.y * getBoneMatrix(skinIndex.y);
     vec3 transformed = position;
@@ -30,6 +33,9 @@ const vertexShader = `
     #ifdef GLB
       #include <morphtarget_vertex>
       #include <morphnormal_vertex>
+      #if defined(WINTER_FACE) && !defined(OVERLAY) && !defined(INK)
+        portraitFill = dot(objectNormal,vec3(-.44,.54,.717));
+      #endif
       #ifndef TWO_WEIGHTS
         skin += skinWeight.z * getBoneMatrix(skinIndex.z) + skinWeight.w * getBoneMatrix(skinIndex.w);
       #endif
@@ -42,7 +48,8 @@ const vertexShader = `
         kind = int(_surface.x + .5);
         if (kind == 0 && uv.x > .5 && uv.y > .5 && color.g > .29) kind = 8;
         float pen = _surface.y;
-        if (kind == 4 && (parting > 0. || play > 0. || sidePart > 0.)) {
+        float minimumLift = max(.46*(1.-female),.6*sidePart);
+        if (kind == 4 && (parting > 0. || play > 0. || minimumLift > 0.)) {
           float height = position.y-eyeLevel;
           float fringe = smoothstep(.057,.09,position.z)*(1.-smoothstep(.066,.105,abs(position.x)));
           float sweep = .032+.004*sin(216.*position.x)+.002*cos(381.*position.x);
@@ -50,7 +57,7 @@ const vertexShader = `
           float overhead = smoothstep(.18,.55,eyeView.y);
           float sockets = smoothstep(.009,.036,abs(position.x));
           float opening = max(.52+.48*overhead,(.65+.35*sockets)*(1.-female));
-          transformed.y += max(max(parting,play*opening),.6*sidePart)*fringe*lift*mix(.85,1.,female);
+          transformed.y += max(max(parting,play*opening),minimumLift)*fringe*lift*mix(.85,1.,female);
           float temple = smoothstep(.018,.072,position.x*eyeView.x)*smoothstep(.008,.089,position.z);
           float profile = sidePart*(1.-smoothstep(.033,.062,height));
           float tuck = mix(.54,1.,female)*max(play,profile)*temple*(1.-smoothstep(.061,.19,abs(height)));
@@ -139,6 +146,9 @@ const fragmentShader = `
   varying vec3 normalView, tint, positionView, rest;
   varying vec2 texCoord;
   flat varying int kind;
+  #if defined(WINTER_FACE) && !defined(OVERLAY) && !defined(INK)
+    varying float portraitFill;
+  #endif
   uniform sampler2D portrait, textile, palette, distanceMap, matcap;
   uniform float gilded;
   #ifndef LOW
@@ -243,6 +253,41 @@ const fragmentShader = `
     float width = .035 + .045*play;
     return ramp(5.,.5+.5*delta/width);
   }
+  #if defined(WINTER_FACE) && !defined(OVERLAY) && !defined(INK)
+  vec3 porcelain(vec3 paint, float shade, float reflection) {
+    float softness = mix(.035,.045,female)+.02*play;
+    float weight = 0., delta = 0.;
+    float occlusion = 1., lipMask = 0.;
+    if (texCoord.y < .63) {
+      #ifndef NO_SDF
+        vec3 field = texture2D(distanceMap,texCoord).rgb;
+        float terminator = field.r;
+        if (faceLight.y < .5) terminator = texture2D(distanceMap,vec2(1.-texCoord.x,texCoord.y)).r;
+        delta = terminator-faceLight.x;
+        weight = mix(.55,.65,female)*(1.-smoothstep(.93,1.,abs(headLight.y)));
+        occlusion = field.g;
+        lipMask = clamp((255.*field.b-32.)/28.,0.,1.);
+      #endif
+      vec2 cheek = vec2(abs(rest.x)-.043,rest.y-eyeLevel+.017)/vec2(.029,.013);
+      float wash = max(0.,1.-.44*dot(cheek,cheek))*smoothstep(.044,.075,rest.z);
+      paint *= vec3(1.) - vec3(.01,.17,.10)*wash*wash*(mix(.27,.52,female)+blush);
+      vec2 underLip = (texCoord-vec2(.5,mix(.529,.525,female)))/vec2(.049,.009);
+      paint *= 1.-.20*max(0.,1.-dot(underLip,underLip));
+    } else if (texCoord.x < .63) {
+      return paint*vec3(.81,.77,.78);
+    }
+    float softKey = smoothstep(-mix(.32,.40,female),1.08,shade);
+    vec3 direction = mix(vec3(softKey),ramp(5.,.5+.5*delta/softness),weight);
+    float fill = smoothstep(-.42,1.08,portraitFill);
+    float floorLight = mix(.59,.63,female);
+    vec3 light = (.405+.297*fill)*mix(vec3(floorLight),vec3(1.),direction);
+    vec3 scatter = vec3(.205,.057,.042)*(1.-.50*fill);
+    vec3 diffuse = light + scatter;
+    diffuse *= mix(vec3(1.075,1.,1.),keyColor,.155*softKey);
+    float gloss = lipMask*(.12+.31*smoothstep(.48,1.,reflection))*mix(.42,1.,female);
+    return mix(paint*diffuse*(.8+.2*occlusion),vec3(.96,.75,.69),gloss);
+  }
+  #endif
   #ifndef PAINT
   float castShadow(vec3 key) {
     vec3 offset = shadowHead-positionView;
@@ -310,7 +355,8 @@ const fragmentShader = `
       vec3 facing = normalize(-positionView);
       vec3 normalDir = normalize(normalView);
       vec3 key = mat3(viewMatrix) * lightDir;
-      vec3 halfway = normalize(key + facing);
+      vec3 halfSum = key + facing;
+      vec3 halfway = halfSum*inversesqrt(max(dot(halfSum,halfSum),1.e-5));
       float shade = dot(normalDir,key);
       vec2 point = texCoord;
       #ifdef PAINT
@@ -321,7 +367,9 @@ const fragmentShader = `
       #endif
       #ifdef GLB
         vec3 paint = texture2D(albedo,point,-.86).rgb;
-        #ifdef PAINT
+        #if defined(WINTER_FACE) && !defined(OVERLAY)
+          result = porcelain(paint,shade,dot(normalDir,halfway));
+        #elif defined(PAINT)
           float delta = .24*shade;
           if (point.y < .63) {
             #if !defined(NO_SDF) && !defined(OVERLAY)
@@ -357,9 +405,9 @@ const fragmentShader = `
                 paint = mix(paint,eye,walk*.92);
                 #ifdef GLINT
                   vec2 offset = vec2(-.037+.011*eyeView.x,-.009*eyeView.y);
-                  vec2 wet = (point-vec2(.203,.765)-offset*vec2(sign(rest.x),1.))/max(span,vec2(.009,.014));
-                  float gleam = mix(.94,mix(.12,.21,female),walk)*exp(-mix(1.52,3.45,walk)*dot(wet,wet))*catchlight;
-                  paint = mix(paint,vec3(.98,.993,1.),gleam);
+                  vec2 wet = (point-vec2(.203,.765)-offset*vec2(sign(rest.x),1.))/max(span,vec2(.015,.021));
+                  float gleam = mix(.94,mix(.16,.23,female),walk)*exp(-mix(1.20,3.45,walk)*dot(wet,wet))*catchlight;
+                  paint = mix(paint,vec3(.88,.94,1.),gleam);
                 #endif
               }
             #else
@@ -375,18 +423,14 @@ const fragmentShader = `
               }
             #endif
           }
-          #if defined(WINTER_FACE) && !defined(OVERLAY)
-            vec2 cheek = vec2(abs(rest.x)-.043, rest.y-eyeLevel+.014)/vec2(.025,.009);
-            float wash = max(0.,1.-.44*dot(cheek,cheek))*smoothstep(.044,.075,rest.z);
-            paint *= vec3(1.) - vec3(.006,.196,.137)*wash*wash*blush;
-          #endif
           #ifdef OVERLAY
-            result = vec3(1.);
+            result = paint;
           #else
-            result = skinRamp(delta);
+            result = paint * skinRamp(delta);
           #endif
+        #else
+          result *= paint;
         #endif
-        result *= paint;
       #else
         vec3 paint = vec3(.45);
         if (kind == 5) {
@@ -453,11 +497,13 @@ const fragmentShader = `
         #if defined(WINTER_FACE) && !defined(OVERLAY)
           if (point.y < .63) {
             float wrap = (.35+.65*warm)*glow.r;
-            result *= vec3(1.) + vec3(.29,-.014,-.18)*wrap;
-            result *= 1.-.32*play*grazing;
-            result += vec3(.108,.046,.019)*play*(1.-grazing);
+            result *= vec3(1.) + vec3(.082,.012,-.067)*wrap;
+            result *= 1.-.22*play*grazing;
+            result += vec3(.050,.037,.029)*play*(1.-grazing);
             vec2 lips = (point-vec2(.5,.51))/vec2(.076,.017);
             result = mix(result,vec3(.18,.04,.07),play*.82*max(0.,1.-dot(lips,lips)));
+            float skinLuma = dot(result,vec3(.2126,.7152,.0722));
+            result /= 1.+1.35*max(0.,skinLuma-.63);
           }
         #endif
         #ifndef PAINT
