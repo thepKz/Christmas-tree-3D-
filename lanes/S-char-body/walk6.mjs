@@ -7,8 +7,9 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const browser = await chromium.launch({ executablePath: process.env.QA_CHROME });
 const root = resolve('dist');
 const origin = 'http://127.0.0.1:5190';
-const adult = process.argv.includes('--round7');
-const folder = 'lanes/S-char-body/renders/'+(adult?'round7':'look');
+const round = process.argv.includes('--round8') ? 8 : 7;
+const adult = round === 8 || process.argv.includes('--round7');
+const folder = 'lanes/S-char-body/renders/'+(adult?'round'+round:'look');
 try {
   const page = await browser.newPage({viewport:{width:667,height:375}, isMobile:true,
     hasTouch:true, deviceScaleFactor:2, locale:'vi-VN', serviceWorkers:'block'});
@@ -59,6 +60,24 @@ try {
     await page.screenshot({path:`${folder}/${who}-667.jpg`,quality:96,scale:'css'});
     if (!adult) continue;
     await page.keyboard.up('w');
+    if (round === 8) {
+      const turn = direction => page.evaluate(sign=>{
+        const canvas = __ctx.canvas;
+        const send = (type,clientX) => canvas.dispatchEvent(new PointerEvent(type,{pointerId:88,clientX,clientY:176}));
+        send('pointerdown',333-291*sign);
+        send('pointermove',333+291*sign);
+        send('lostpointercapture',333+291*sign);
+        canvas.dispatchEvent(new WheelEvent('wheel',{deltaY:-760*sign}));
+      },direction);
+      await turn(1);
+      await page.waitForFunction(()=>{
+        const {camera,player} = __ctx;
+        const delta = camera.position.clone().sub(player.position);
+        return delta.z < -1 && Math.abs(delta.x)<.06 && Math.hypot(delta.x,delta.z)<1.48;
+      },null,{timeout:8000});
+      await page.screenshot({path:`${folder}/${who}-front-667.jpg`,quality:96,scale:'css'});
+      await turn(-1);
+    }
     await page.locator('.wardrobe-trigger').tap();
     const ready = page.locator('.wardrobe[open] .wardrobe-apply:enabled');
     for (const [outfit,wings,head,scarf] of [['winter','none','none','none'],['snow','ice','crown','mist'],
@@ -70,7 +89,7 @@ try {
       }
       await page.locator('[data-tab="outfit"]').tap();
       await page.waitForTimeout(450);
-      await page.screenshot({path:'assets-src/S-char-body/r7/'+who+'-'+outfit+'.jpg',quality:97});
+      await page.screenshot({path:`assets-src/S-char-body/r${round}/${who}-${outfit}.jpg`,quality:97});
       console.log(who,outfit,wings,head,scarf);
     }
     await page.locator('.wardrobe header button').tap();
