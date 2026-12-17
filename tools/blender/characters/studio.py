@@ -173,6 +173,7 @@ def shoot(model,rig,group,apply,draft):
     if draft:
         scene.render.resolution_percentage = 65
         scene.eevee.taa_render_samples = 3
+    apply(rig,pose(model,'Idle_01',.12))
     for label,angle in [('front',0),('quarter',-36),('side',90),('back',180),('close',12)]:
         if not draft or label in ('front','close','back'):
             frame(label,angle,label=='close')

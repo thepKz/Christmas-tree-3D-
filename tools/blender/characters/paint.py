@@ -10,6 +10,7 @@ PLATES = {
     'damask': 'Ivory brushed wool flannel jacquard, subtle pearl on warm ivory woven damask, exquisite small repeating symmetrical snow crystals in a fine elegant diagonal lattice of embroidered winter vines. Low contrast tone-on-tone, realistic soft fibres, subtle painterly variations. 6 motifs across.',
     'scarf': 'Wine red luxury merino scarf textile, tiny intricate braided vertical cables interleaved with stockinette stitches. One single narrow horizontal ornamental Nordic Fair Isle band of ivory eight-pointed snowflakes with tiny golden diamonds, crossing the whole image near the bottom. Real fine yarn fibres. No edges or fringe.',
     'strands': 'Hand painted anime hair texture sheet, entire image filled to all edges with long silky auburn chestnut hair locks flowing straight vertically top to bottom, many slender dark strands and golden copper painterly streaks on dark chocolate, a broken horizontal shimmering band of fine sharply tapered angular reflective strokes across the upper third. No parting, no head, no face, no background.',
+    'indigo': 'Hand painted luxury anime hair texture atlas, seamless tileable, flat even lighting, no drop shadows, no text, NO head or face. Edge to edge, midnight indigo silk hair in parallel vertical ribbons, smooth long vertical blue black locks, fine individual hairline strokes running perfectly straight top to bottom, narrow luminous silver periwinkle angel ring of broken tapered brush strokes crossing horizontally at one third from the top, jewel blue reflections, soft value gradient, rich dark mass with delicate highlights. Premium fantasy character game albedo.',
 }
 
 
@@ -24,7 +25,7 @@ if __name__ == '__main__' and 'source' in sys.argv:
     SOURCE.mkdir(parents=True, exist_ok=True)
     with ThreadPoolExecutor(3) as pool:
         list(pool.map(request, PLATES))
-    review = Image.new('RGB', (1536, 512))
+    review = Image.new('RGB', (512*len(PLATES), 512))
     for index, name in enumerate(PLATES):
         review.paste(Image.open(SOURCE / f'{name}.png').resize((512, 512)), (index*512, 0))
     review.save(SOURCE / 'plates.jpg', quality=96)
@@ -38,7 +39,8 @@ def bake(who):
     rng = np.random.default_rng(1712)
     rows, cols = np.mgrid[:496, :496]
     noise = rng.standard_normal(rows.shape)
-    for index, name in enumerate([*PLATES, 'grain']):
+    hair = 'strands' if who == 'her' else 'indigo'
+    for index, name in enumerate(['damask', 'scarf', hair, 'grain']):
         if name != 'grain':
             image = Image.open(SOURCE / (name+'.png')).convert('RGB').resize((496, 496), Image.Resampling.LANCZOS)
             luma = np.array(image.convert('L'), float)
@@ -50,7 +52,9 @@ def bake(who):
             else:
                 value = (luma-luma.mean())*2+180
         elif name == 'strands':
-            value = np.sqrt(luma/52)*156 + 25
+            value = np.sqrt(luma/52)*146 + 29 + 89*np.exp(-((rows-159)/13)**2)
+        elif name == 'indigo':
+            value = 37 + luma*1.85 + 29*np.exp(-((rows-159)/13)**2)
         else:
             value = 239 + 5*noise + 4*np.sin(cols*1.6+np.sin(rows*.5))
         if value.ndim == 2:
