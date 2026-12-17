@@ -1,0 +1,466 @@
+{
+  "main": "2849f3c",
+  "pf": "031649b",
+  "before": {
+    "completed": true,
+    "layoutPreview": false,
+    "requests": [
+      [
+        "HEAD",
+        "interior_01.glb"
+      ],
+      [
+        "GET",
+        "interior_01.glb"
+      ],
+      [
+        "HEAD",
+        "interior_04.glb"
+      ],
+      [
+        "GET",
+        "interior_04.glb"
+      ],
+      [
+        "HEAD",
+        "interior_07.glb"
+      ],
+      [
+        "GET",
+        "interior_07.glb"
+      ]
+    ],
+    "visits": [
+      {
+        "id": "interior_01",
+        "label": "Vào nhà",
+        "input": "E",
+        "inside": {
+          "colliders": 13,
+          "visible": false,
+          "walking": true
+        },
+        "model": {
+          "bytes": 888176,
+          "status": 200,
+          "mount": "spawn",
+          "cameraDistance": 3.525464025285019
+        },
+        "exitKey": "w",
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_01"
+          ],
+          [
+            "world:exit",
+            "house_01"
+          ]
+        ],
+        "position": [
+          6.140215393061977,
+          0.0036673181101232522,
+          17.832480335803115
+        ]
+      },
+      {
+        "id": "interior_04",
+        "label": "Vào tiệm bánh",
+        "input": "E",
+        "inside": {
+          "colliders": 14,
+          "visible": false,
+          "walking": true
+        },
+        "model": {
+          "bytes": 1023152,
+          "status": 200,
+          "mount": "spawn",
+          "cameraDistance": 3.465174174788372
+        },
+        "exitKey": "a",
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_04"
+          ],
+          [
+            "world:exit",
+            "house_04"
+          ]
+        ],
+        "position": [
+          18.068859979702946,
+          0.002029259970199805,
+          -6.221607431676265
+        ]
+      },
+      {
+        "id": "interior_07",
+        "label": "Vào nhà mình",
+        "input": "E",
+        "inside": {
+          "colliders": 13,
+          "visible": false,
+          "walking": true
+        },
+        "model": {
+          "bytes": 881104,
+          "status": 200,
+          "mount": "spawn",
+          "cameraDistance": 1.49
+        },
+        "exitKey": "s",
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_07"
+          ],
+          [
+            "world:exit",
+            "house_07"
+          ]
+        ],
+        "position": [
+          -5.896039277219103,
+          0.14654730541478894,
+          -17.12334140410363
+        ]
+      }
+    ],
+    "checks": [
+      "switch him and her",
+      "interior_01 in and out (E)",
+      "interior_04 in and out (E)",
+      "interior_07 in and out (E)",
+      "story restored after doors"
+    ],
+    "roomTimeouts": [
+      {
+        "text": "[gltf] timeout /models/village/interior_01.glb",
+        "count": 1
+      },
+      {
+        "text": "[gltf] timeout /models/village/interior_04.glb",
+        "count": 1
+      },
+      {
+        "text": "[gltf] timeout /models/village/interior_07.glb",
+        "count": 1
+      }
+    ]
+  },
+  "after": {
+    "completed": true,
+    "layoutPreview": false,
+    "requests": [
+      [
+        "GET",
+        "interior_01.glb"
+      ],
+      [
+        "GET",
+        "interior_04.glb"
+      ],
+      [
+        "GET",
+        "interior_07.glb"
+      ]
+    ],
+    "visits": [
+      {
+        "id": "interior_01",
+        "label": "Vào nhà",
+        "input": "E",
+        "inside": {
+          "colliders": 13,
+          "visible": false,
+          "walking": true
+        },
+        "model": {
+          "bytes": 888176,
+          "status": 200,
+          "mount": "spawn",
+          "cameraDistance": 3.5254640251412956
+        },
+        "exitKey": "w",
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_01"
+          ],
+          [
+            "world:exit",
+            "house_01"
+          ]
+        ],
+        "position": [
+          6.140215393061977,
+          0.0036673181101232522,
+          17.832480335803115
+        ]
+      },
+      {
+        "id": "interior_04",
+        "label": "Vào tiệm bánh",
+        "input": "E",
+        "inside": {
+          "colliders": 14,
+          "visible": false,
+          "walking": true
+        },
+        "model": {
+          "bytes": 1023152,
+          "status": 200,
+          "mount": "spawn",
+          "cameraDistance": 3.465174174577254
+        },
+        "exitKey": "a",
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_04"
+          ],
+          [
+            "world:exit",
+            "house_04"
+          ]
+        ],
+        "position": [
+          18.068859979702946,
+          0.002029259970199805,
+          -6.221607431676265
+        ]
+      },
+      {
+        "id": "interior_07",
+        "label": "Vào nhà mình",
+        "input": "E",
+        "inside": {
+          "colliders": 13,
+          "visible": false,
+          "walking": true
+        },
+        "model": {
+          "bytes": 881104,
+          "status": 200,
+          "mount": "spawn",
+          "cameraDistance": 1.49
+        },
+        "exitKey": "s",
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_07"
+          ],
+          [
+            "world:exit",
+            "house_07"
+          ]
+        ],
+        "position": [
+          -5.896039277219103,
+          0.14654730541478894,
+          -17.12334140410363
+        ]
+      }
+    ],
+    "checks": [
+      "switch him and her",
+      "interior_01 in and out (E)",
+      "interior_04 in and out (E)",
+      "interior_07 in and out (E)",
+      "story restored after doors"
+    ],
+    "roomTimeouts": []
+  },
+  "previewOnly": {
+    "completed": true,
+    "layoutPreview": true,
+    "requests": [
+      [
+        "GET",
+        "interior_01.glb"
+      ],
+      [
+        "GET",
+        "interior_04.glb"
+      ],
+      [
+        "GET",
+        "interior_07.glb"
+      ]
+    ],
+    "visits": [
+      {
+        "id": "interior_01",
+        "label": "Vào nhà",
+        "input": "tap",
+        "inside": {
+          "colliders": 13,
+          "visible": false,
+          "walking": true
+        },
+        "model": {
+          "bytes": 888176,
+          "status": 200,
+          "mount": "spawn",
+          "cameraDistance": 3.525464025425706
+        },
+        "exitKey": "w",
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_01"
+          ],
+          [
+            "world:exit",
+            "house_01"
+          ]
+        ],
+        "position": [
+          6.140215393061977,
+          0.0036673181101232522,
+          17.832480335803115
+        ]
+      },
+      {
+        "id": "interior_04",
+        "label": "Vào tiệm bánh",
+        "input": "E",
+        "inside": {
+          "colliders": 14,
+          "visible": false,
+          "walking": true
+        },
+        "model": {
+          "bytes": 1023152,
+          "status": 200,
+          "mount": "spawn",
+          "cameraDistance": 3.4651741735163317
+        },
+        "exitKey": "a",
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_04"
+          ],
+          [
+            "world:exit",
+            "house_04"
+          ]
+        ],
+        "position": [
+          18.068859979702946,
+          0.002029259970199805,
+          -6.221607431676265
+        ]
+      },
+      {
+        "id": "interior_07",
+        "label": "Vào nhà mình",
+        "input": "tap",
+        "inside": {
+          "colliders": 13,
+          "visible": false,
+          "walking": true
+        },
+        "model": {
+          "bytes": 881104,
+          "status": 200,
+          "mount": "spawn",
+          "cameraDistance": 1.49
+        },
+        "exitKey": "s",
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_07"
+          ],
+          [
+            "world:exit",
+            "house_07"
+          ]
+        ],
+        "position": [
+          -5.896039277219103,
+          0.14654730541478894,
+          -17.12334140410363
+        ]
+      }
+    ],
+    "checks": [
+      "switch him and her",
+      "interior_01 in and out (tap)",
+      "interior_04 in and out (E)",
+      "interior_07 in and out (tap)",
+      "story restored after doors"
+    ],
+    "roomTimeouts": []
+  },
+  "blockedByTouchHUD": [
+    {
+      "label": "doorsBefore2",
+      "requests": [],
+      "issue": "- <path d=\"M12 21C9 18 1 13 1 7.8A5.9 5.9 0 0 1 12 5 5.9 5.9 0 0 1 23 7.8C23 13 15 18 12 21Z\"></path> from <section lang=\"vi\" class=\"qs\" data-tier=\"1\" aria-label=\"Chuyện hai ta\">…</section> subtree intercepts pointer events"
+    },
+    {
+      "label": "doorsAfter2",
+      "requests": [],
+      "issue": "- <path d=\"M12 21C9 18 1 13 1 7.8A5.9 5.9 0 0 1 12 5 5.9 5.9 0 0 1 23 7.8C23 13 15 18 12 21Z\"></path> from <section lang=\"vi\" class=\"qs\" data-tier=\"1\" aria-label=\"Chuyện hai ta\">…</section> subtree intercepts pointer events"
+    }
+  ],
+  "stall": {
+    "room": {
+      "model": "handmade",
+      "exit": true,
+      "spawn": true
+    },
+    "output": "{ model: 'handmade', exit: true, spawn: true } [ 'GET' ] timeouts: 1\nstall RECORDED  console groups: 4"
+  }
+}

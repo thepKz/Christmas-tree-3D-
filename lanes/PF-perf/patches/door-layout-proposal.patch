@@ -1,0 +1,13 @@
+diff --git a/src/village/doors.css b/src/village/doors.css
+--- a/src/village/doors.css
++++ b/src/village/doors.css
+@@ -40,4 +40,9 @@
+ }
++@media (max-height: 430px) {
++  body:has(.qs:not([hidden]) .qs-together:not([hidden])) .village-door {
++    right: calc(max(16px, env(safe-area-inset-right)) + 82px);
++  }
++}
+ .village-curtain {
+   position: fixed;
+   z-index: 40;
