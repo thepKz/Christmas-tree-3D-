@@ -6,7 +6,7 @@ const vertical = new THREE.Vector3(0,1,0);
 export const heading = -Math.PI;
 export const duration = 18;
 
-export function route(ctx: Ctx, home: THREE.Vector3, coach: THREE.Group, eclipse: { value: number }) {
+export function moonFrame(ctx: Ctx) {
   const moon = new THREE.Vector3(ctx.camera.aspect < .8 ? -.244 : -.114,.193,-1).normalize();
   let radius = .07;
   ctx.scene.traverse(object => {
@@ -19,6 +19,11 @@ export function route(ctx: Ctx, home: THREE.Vector3, coach: THREE.Group, eclipse
   });
   const east = new THREE.Vector3().crossVectors(moon,vertical).normalize();
   const up = new THREE.Vector3().crossVectors(east,moon);
+  return { moon, radius, east, up };
+}
+
+export function route(ctx: Ctx, home: THREE.Vector3, coach: THREE.Group, eclipse: { value: number }) {
+  const { moon, radius, east, up } = moonFrame(ctx);
   const orbit = new THREE.CatmullRomCurve3([home, new THREE.Vector3(-7.4,2.8,.4),
     new THREE.Vector3(-6.4,4.9,-6.5),new THREE.Vector3(2.2,5.8,-8.5),new THREE.Vector3(8,5.4,-2.1),
     new THREE.Vector3(6.6,5.1,4.3),new THREE.Vector3(.5,5.45,6.4),new THREE.Vector3(-7.4,6.1,4.3),

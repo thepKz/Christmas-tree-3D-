@@ -21,6 +21,9 @@ function overlay(next: () => void, cancel: () => void) {
       <button class="noel-next" autofocus></button>
       <button class="noel-close" aria-label="Để sau"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
     </dialog>
+    <dialog class="noel-ride" aria-label="Chuyến xe tuần lộc">
+      <button autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13m-6-6 6 6 6-6M4 19q8 3 16 0"/></svg>Xuống xe</button>
+    </dialog>
     <div class="noel-pocket" hidden role="status">
       <svg viewBox="0 0 40 40" aria-hidden="true">
         <path fill="#872438" d="M14 12 10 5Q14 7 20 4T29 6L25 12C39 25 37 35 20 35S1 26 14 12Z"/>
@@ -30,6 +33,8 @@ function overlay(next: () => void, cancel: () => void) {
     </div>
     <div class="noel-dust" hidden aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>`;
   const dialog = root.querySelector('dialog')!;
+  const ride = root.querySelector<HTMLDialogElement>('.noel-ride')!;
+  const exit = ride.querySelector('button')!;
   const line = dialog.querySelector('p')!;
   const advance = dialog.querySelector<HTMLButtonElement>('.noel-next')!;
   const pocket = root.querySelector<HTMLElement>('.noel-pocket')!;
@@ -44,11 +49,16 @@ function overlay(next: () => void, cancel: () => void) {
     event.stopPropagation();
     if (event.repeat && (event.key === 'Enter' || event.key === ' ')) event.preventDefault();
   };
+  ride.onkeydown = dialog.onkeydown;
   document.body.append(root);
-  return { dialog,pocket,dust,
-    say(text: string, last: boolean) {
+  return { dialog,ride,pocket,dust,
+    board(stop: () => void) {
+      exit.onclick = ride.oncancel = stop;
+      ride.showModal();
+    },
+    say(text: string, button: string) {
       line.textContent = text;
-      advance.textContent = last ? 'Nhận quà' : 'Tiếp';
+      advance.textContent = button;
       if (!dialog.open) dialog.showModal();
     },
     receive() {
@@ -75,6 +85,7 @@ export function encounter(ctx: Ctx, accept: () => void) {
     'Lúc nhớ nhau, hai đứa cùng nhìn lên trăng nhé!',
   ];
   let offered = false, line = -1;
+  let invitation: ((yes: boolean) => void) | undefined;
   const ui = overlay(next,cancel);
   const prompt = promptSource(ctx.bus, { id, icon:portrait, key:'G', priority:20, action });
   function offer(show: boolean) {
@@ -85,30 +96,43 @@ export function encounter(ctx: Ctx, accept: () => void) {
     if (!offered || !ctx.player?.active) return;
     offer(false);
     line = 0;
-    ui?.say(lines[line],false);
+    ui?.say(lines[line],'Tiếp');
     ctx.emit('sound:sfx',{name:'santa'});
     return { next,cancel };
   }
-  function cancel() {
+  function answer(yes: boolean) {
     line = -1;
+    const reply = invitation;
+    invitation = undefined;
     ui?.dialog.close();
+    reply?.(yes);
   }
+  function cancel() { answer(false); }
   function next() {
+    if (invitation) return answer(true);
     if (line < 0) return;
-    if (++line < lines.length) ui?.say(lines[line],line === lines.length-1);
+    if (++line < lines.length) ui?.say(lines[line],line === lines.length-1 ? 'Nhận quà' : 'Tiếp');
     else {
       cancel();
       accept();
     }
   }
-  function reset() {
+  function hide() {
     offer(false);
+    invitation = undefined;
     cancel();
+    ui?.ride.close();
     ui?.reset();
-    inventory.length = 0;
   }
   return {
-    inventory, reset,
+    inventory, hide,
+    reset() { hide(); inventory.length = 0; },
+    invite(reply: (yes: boolean) => void) {
+      hide();
+      invitation = reply;
+      ui?.say('Ngồi xe tuần lộc nhé?', 'Lên xe');
+    },
+    board(stop: () => void) { hide(); ui?.board(stop); },
     proximity(near: boolean) {
       if (!near && line >= 0) cancel();
       offer(near && line < 0);
@@ -126,7 +150,6 @@ export function encounter(ctx: Ctx, accept: () => void) {
       ctx.bus.dispatchEvent(new CustomEvent('inventory:add',{detail:gift}));
       ctx.emit('sound:sfx',{name:'sparkle'});
     },
-    hide() { ui?.reset(); },
-    dispose() { reset(); ui?.dispose(); },
+    dispose() { hide(); inventory.length = 0; ui?.dispose(); },
   };
 }

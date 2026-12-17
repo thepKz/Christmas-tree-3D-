@@ -5,6 +5,7 @@ import { encounter, pocketTarget } from './encounter';
 import { atelier, glints, grounding } from './finish';
 import { performer, reindeer } from './formation';
 import { duration, heading, route } from './route';
+import { ride, rideSeconds } from './ride';
 
 const { smoothstep } = THREE.MathUtils;
 
@@ -104,9 +105,25 @@ export async function visit(ctx: Ctx) {
   let start = -1, greeted = -1, giving = -1, departureYaw = facing;
   const meeting = encounter(ctx,() => { giving = ctx.uniforms.uTime.value; });
   let last = ctx.uniforms.uTime.value;
-  function park() {
+  let journey: ReturnType<typeof ride> | undefined;
+  let boarding = 0, asked = false, returned = false, hosting = false;
+  let flightId = '', pending = '', lastInvitation = '';
+  function signal(phase: 'start' | 'exit') {
+    ctx.bus.dispatchEvent(new CustomEvent('net:send',{detail:{action:'sleigh',phase,id:flightId}}));
+  }
+  function park(landed = false) {
+    if (journey) {
+      journey.dispose();
+      journey = undefined;
+      wagon.add(santa.root);
+      if (hosting) signal('exit');
+    }
+    asked = false;
+    returned = landed && meeting.inventory.length > 0;
+    flightId = pending = '';
     start = greeted = giving = -1;
-    meeting.reset();
+    if (landed) meeting.hide();
+    else meeting.reset();
     object.visible = true;
     present.visible = sparkle.points.visible = sparkle.flight.value = sparkle.trail.value = false;
     sparkle.points.quaternion.identity();
@@ -123,8 +140,12 @@ export async function visit(ctx: Ctx) {
   function leave() {
     if (start < 0 || giving >= 0) park();
   }
+  function bells() {
+    const bells = new CustomEvent('sound:sfx',{detail:{name:'sleigh-bells'},cancelable:true});
+    if (ctx.bus.dispatchEvent(bells)) ctx.bus.dispatchEvent(new CustomEvent('sound:sfx',{detail:{name:'sleigh'}}));
+  }
   function launch() {
-    if (start >= 0) return;
+    if (start >= 0 || journey) return;
     if (giving < 0) meeting.reset();
     else meeting.hide();
     start = ctx.uniforms.uTime.value;
@@ -132,11 +153,67 @@ export async function visit(ctx: Ctx) {
     departureYaw = Math.atan2(Math.sin(santa.root.rotation.y),Math.cos(santa.root.rotation.y));
     present.visible = false;
     sparkle.birth.value = start;
+    sparkle.size.value = 320;
     sparkle.trail.value = false;
     sparkle.flight.value = true;
     clear();
-    const bells = new CustomEvent('sound:sfx',{detail:{name:'sleigh-bells'},cancelable:true});
-    if (ctx.bus.dispatchEvent(bells)) ctx.bus.dispatchEvent(new CustomEvent('sound:sfx',{detail:{name:'sleigh'}}));
+    bells();
+  }
+  function pair() {
+    const actors = ctx.scene.getObjectByName('character');
+    const her = actors?.getObjectByName('her'), him = actors?.getObjectByName('him');
+    return her && him ? {her,him} : undefined;
+  }
+  function board(remote = '') {
+    const actors = pair();
+    if (!actors || !ctx.player?.active || journey) return;
+    const now = ctx.uniforms.uTime.value;
+    if (!remote) boarding = now;
+    hosting = !remote;
+    flightId = remote || THREE.MathUtils.generateUUID();
+    journey = ride(ctx,wagon,home,actors.her,actors.him);
+    meeting.board(() => park(true));
+    clear();
+    present.visible = false;
+    object.attach(santa.root);
+    sparkle.trail.value = false;
+    sparkle.flight.value = true;
+    sparkle.birth.value = boarding;
+    sparkle.size.value = 139;
+    journey.move(now-boarding);
+    bells();
+    if (!remote) signal('start');
+  }
+  function receive(event: Event) {
+    const message = (event as CustomEvent).detail;
+    if (message?.action !== 'sleigh' || message.self !== false || !ctx.player?.active || journey) return;
+    const {id,phase,elapsed = 0} = message;
+    if (typeof id !== 'string' || !/^[a-zA-Z0-9-]{1,64}$/.test(id)) return;
+    if (phase === 'exit' && pending === id) {
+      pending = '';
+      meeting.hide();
+      return;
+    }
+    if (phase !== 'start' || id === lastInvitation || pending || start >= 0 || giving >= 0 || !pair()) return;
+    if (!Number.isFinite(elapsed) || elapsed < 0 || elapsed >= rideSeconds-2) return;
+    if (globalThis.document?.querySelector('dialog[open],.qs-lock:not([hidden]),.qs-dialog:not([hidden])')) return;
+    lastInvitation = pending = id;
+    boarding = ctx.uniforms.uTime.value-elapsed;
+    meeting.invite(yes => {
+      pending = '';
+      if (yes && ctx.uniforms.uTime.value-boarding < rideSeconds) board(id);
+    });
+  }
+  ctx.bus.addEventListener('net:event',receive);
+  function travel(now: number, delta: number) {
+    const age = now-boarding;
+    if (!journey || !ctx.player?.active || age >= rideSeconds) return park(true);
+    journey.move(age);
+    const lift = Math.min(age,rideSeconds-age);
+    santa.play(lift < 5 ? 'Wave' : 'Idle',delta);
+    shadow.visible = false;
+    sparkle.points.visible = lift > .9;
+    team.draw(delta,now,lift);
   }
   function deliver(player: Walker, age: number) {
     present.visible = age >= .2 && age < 3.2;
@@ -185,7 +262,11 @@ export async function visit(ctx: Ctx) {
       const age = now-giving;
       santa.play(age < 2 ? 'Give_Gift' : age < 3.2 ? 'Idle' : 'Wave',delta);
       deliver(player,age);
-      if (age >= 5.2) launch();
+      if (age >= 4.4 && !asked && distance < 3.8 && pair()) {
+        asked = true;
+        meeting.invite(yes => yes ? board() : launch());
+      }
+      if (age >= 5.2 && !asked) launch();
     } else {
       const age = greeted < 0 ? Infinity : now-greeted;
       santa.play(age < 2 ? 'Wave' : age < 3.5 ? 'Laugh' : 'Idle',delta);
@@ -205,8 +286,15 @@ export async function visit(ctx: Ctx) {
       }
       park();
     }
-    if (start < 0) {
-      greet(now,delta);
+    if (journey) {
+      travel(now,delta);
+    } else if (start < 0) {
+      if (pending && now-boarding >= rideSeconds) {
+        pending = '';
+        meeting.hide();
+      }
+      if (returned || pending) santa.play('Idle',delta);
+      else greet(now,delta);
     } else {
       const board = smoothstep(elapsed,0,.89);
       santa.root.position.lerpVectors(host,seat,board);
@@ -216,15 +304,19 @@ export async function visit(ctx: Ctx) {
       fly(elapsed);
       shadow.visible = elapsed < .99;
       sparkle.points.visible = elapsed >= .96 && elapsed < 16.7;
+    }
+    if (journey || start >= 0) {
       sparkle.points.position.copy(takeoff).applyQuaternion(wagon.quaternion).add(wagon.position);
       sparkle.points.quaternion.copy(wagon.quaternion);
     }
-    team.draw(delta,now,start < 0 ? -1 : elapsed);
+    if (!journey) team.draw(delta,now,start < 0 ? -1 : elapsed);
   }
   park();
   team.draw(0,last,-1);
   return { object,update,launch,park,leave,inventory:meeting.inventory,
     dispose() {
+      ctx.bus.removeEventListener('net:event',receive);
+      if (journey) park();
       meeting.dispose();
       clear();
       santa.dispose();
