@@ -105,6 +105,7 @@ export async function visit(ctx: Ctx) {
   let start = -1, greeted = -1, giving = -1, departureYaw = facing;
   const meeting = encounter(ctx,() => { giving = ctx.uniforms.uTime.value; });
   let last = ctx.uniforms.uTime.value;
+  const idleInterval = [1/12,1/20,1/30][tier];
   let journey: ReturnType<typeof ride> | undefined;
   let boarding = 0, asked = false, returned = false, hosting = false;
   let flightId = '', pending = '', lastInvitation = '';
@@ -277,7 +278,8 @@ export async function visit(ctx: Ctx) {
     const elapsed = start < 0 ? -1 : now-start;
     const far = ctx.camera.position.distanceToSquared(station) > 15**2;
     const delta = now-last;
-    if (start < 0 && far && !ctx.player?.active && !present.visible && delta < [1/12,1/20,1/30][tier]) return;
+    if (start < 0 && far && delta < idleInterval && !journey && !pending && giving < 0 && greeted < 0 &&
+        !sparkle.trail.value && (!ctx.player?.active || ctx.player.position.distanceToSquared(station) > 13**2)) return;
     last = now;
     if (elapsed >= duration) {
       if (giving >= 0) {

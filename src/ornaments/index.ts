@@ -88,7 +88,8 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
       (coat ? pieces : blown).push(piece);
       instance++;
     });
-    return { name, size, center, next: 0 };
+    const hitBox = new THREE.Matrix4().makeScale(size.x, size.y, size.z).setPosition(center);
+    return { name, size, hitBox, next: 0 };
   }
   const shapesByName = {
     round: body('round', bauble('round', tier)),
@@ -143,12 +144,14 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
     const target = new THREE.Mesh(proxy, invisible);
     target.name = `${shape.name}-${instance}`;
     target.scale.copy(shape.size).multiplyScalar(scale * 0.01);
+    target.matrixAutoUpdate = false;
     targets.add(target);
-    return { shape, target, pivot, normal, yaw, scale, pitch: pitches[index % 5],
+    const anchor = new THREE.Matrix4().makeRotationY(yaw).scale(new THREE.Vector3().setScalar(scale * 0.01)).setPosition(pivot);
+    return { anchor, hitBox: shape.hitBox, target, normal, scale, pitch: pitches[index % 5],
       phase: yaw * 3.7, strike: -10, amplitude: 0 };
   });
   const unlisten = listen(ctx, chimes);
-  const mount = new THREE.Object3D();
+  const mount = new THREE.Matrix4(), swing = new THREE.Matrix4();
   const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
   function update() {
     const now = uTime.value;
@@ -156,17 +159,15 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
     frame.updateMatrix();
     frame.matrix.toArray(poses, starRow * 16);
     for (let index = 0; index < chimes.length; index++) {
-      const { pivot, yaw, scale, phase, strike, amplitude, shape, target } = chimes[index];
+      const { anchor, hitBox, scale, phase, strike, amplitude, target } = chimes[index];
       const elapsed = now - strike;
       const tap = elapsed < 3 ? amplitude * Math.exp(-3 * elapsed) * Math.sin(9 * elapsed) : 0;
       const breeze = uWind.value * 0.072 * Math.sin(now * (1.32 + 0.2 * scale) + phase);
-      mount.position.copy(pivot);
-      mount.scale.setScalar(scale * 0.01);
-      mount.rotation.set(0, yaw, breeze + tap, 'YXZ');
-      mount.updateMatrix();
-      mount.matrix.toArray(poses, index * 16);
-      target.position.copy(shape.center).applyMatrix4(mount.matrix);
-      target.quaternion.copy(mount.quaternion);
+      mount.multiplyMatrices(anchor, swing.makeRotationZ(breeze + tap));
+      mount.toArray(poses, index * 16);
+      target.matrix.multiplyMatrices(mount, hitBox);
+      target.position.setFromMatrixPosition(target.matrix);
+      target.matrixWorldNeedsUpdate = true;
     }
     hooks.needsUpdate = true;
   }

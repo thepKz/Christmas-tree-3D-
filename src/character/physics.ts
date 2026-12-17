@@ -8,16 +8,17 @@ export function locomotion(world: World, position: Vector3) {
   const safe = new Vector3(0,0,7), velocity = new Vector3();
   let overlap = 0, stopped = 0, grace = 0, queued = 0, grounded = true;
 
-  function clear(east: number, north: number, height: number) {
+  function clear(east: number, north: number, height: number, padding = radius-margin) {
     if (!Number.isFinite(east+north+height) || east*east+north*north > boundary**2) return false;
     for (const collider of world.colliders) {
       if (height >= collider.top - .05) continue;
       if (collider.kind === 'circle') {
-        if ((east-collider.x)**2+(north-collider.z)**2 < (radius+collider.r-margin)**2) return false;
+        if ((east-collider.x)**2+(north-collider.z)**2 < (padding+collider.r)**2) return false;
       } else {
+        if (east < collider.minX-padding || east > collider.maxX+padding) continue;
         const width = east - MathUtils.clamp(east,collider.minX,collider.maxX);
         const depth = north - MathUtils.clamp(north,collider.minZ,collider.maxZ);
-        if (width**2 + depth**2 < (radius-margin)**2) return false;
+        if (width**2 + depth**2 < padding**2) return false;
       }
     }
     return true;
@@ -88,20 +89,24 @@ export function locomotion(world: World, position: Vector3) {
     east /= limit;
     north /= limit;
     const step = grounded ? stepHeight : 0;
-    const corrected = world.resolve(east,north,position.y+step-.05,radius);
-    const level = world.groundHeight(corrected.x,corrected.z);
-    const displacement = (corrected.x-originalX)**2 + (corrected.z-originalZ)**2;
-    if (level - position.y <= stepHeight && displacement <= .36**2) {
-      position.x = corrected.x;
-      position.z = corrected.z;
+    const stationary = grounded && east === originalX && north === originalZ && clear(east,north,position.y,radius);
+    if (!stationary) {
+      const corrected = world.resolve(east,north,position.y+step-.05,radius);
+      const level = world.groundHeight(corrected.x,corrected.z);
+      const displacement = (corrected.x-originalX)**2 + (corrected.z-originalZ)**2;
+      if (level - position.y <= stepHeight && displacement <= .36**2) {
+        position.x = corrected.x;
+        position.z = corrected.z;
+      }
     }
+    const previousHeight = position.y;
     const floor = world.floorAt(position.x,position.z,position.y+step-stepHeight,radius);
     velocity.y -= 17.8*dt;
     position.y += velocity.y*dt;
     grounded = position.y <= floor || (grounded && position.y-floor < .085);
     if (grounded) { position.y = floor; velocity.y = 0; }
     let speed = Math.hypot(position.x-originalX,position.z-originalZ) / Math.max(.00001,dt);
-    const free = clear(position.x,position.z,position.y);
+    const free = (stationary && position.y >= previousHeight) || clear(position.x,position.z,position.y);
     overlap = free || distance > boundary ? 0 : overlap+dt;
     stopped = speed < .02 && distance < boundary-1 && Math.hypot(targetX,targetZ) > .1 ? stopped+dt : 0;
     if (free && grounded && stopped === 0 && position.distanceToSquared(safe) > .49) safe.copy(position);

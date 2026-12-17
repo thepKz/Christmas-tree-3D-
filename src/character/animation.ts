@@ -103,7 +103,10 @@ export function animate(ctx: Ctx, body: THREE.Group, rig: Rig, clips: ClipSlots,
         1-THREE.MathUtils.smoothstep(blink,.044,.14), smile);
     }
     if (baked) {
-      for (const [index,pose] of played.entries()) bones[joints[index]].quaternion.copy(pose);
+      for (let index = 0; index < played.length; index++) {
+        const joint = bones[joints[index]].quaternion;
+        if (!joint.equals(played[index])) joint.copy(played[index]);
+      }
       mixer.update(dt);
       for (const [index,pose] of played.entries()) pose.copy(bones[joints[index]].quaternion);
       if (body.name === 'her' && ctx.camera) {
