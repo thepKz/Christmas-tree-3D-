@@ -2,6 +2,8 @@
   --edge: clamp(14px, 3vmin, 36px);
   --top: calc(env(safe-area-inset-top) + var(--edge));
   --bottom: calc(env(safe-area-inset-bottom) + var(--edge));
+  --left: calc(env(safe-area-inset-left) + var(--edge));
+  --right: calc(env(safe-area-inset-right) + var(--edge));
   --soften: 3px;
   --velvet: url('/textures/story/velvet.webp');
   --portrait: url('/textures/story/velvet-tall.webp');
@@ -20,6 +22,7 @@
 }
 
 #ui > .gift-story[data-phase="explore"] { pointer-events: none; }
+#ui:has(> .gift-story[data-phase="letter"]) { z-index: 97; }
 .gift-story [hidden], .gs-ring[hidden] { display: none; }
 .gift-story ::selection { background: var(--burgundy); color: var(--ivory); }
 .gift-story button, .gs-lock input {
@@ -61,7 +64,7 @@
 .gift-story .gs-round {
   position: absolute;
   top: var(--top);
-  right: calc(var(--edge) + env(safe-area-inset-right));
+  right: var(--right);
   color: var(--champagne);
 }
 .gs-sound { z-index: 100; }
@@ -370,43 +373,112 @@ dialog .gs-sound svg { width: 22px; }
 @keyframes gs-sheen { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 @keyframes gs-lift { from { transform: rotate(-4deg); } to { transform: translateY(35%) rotate(-1deg); } }
 
-.gs-explore, .gs-letter, .gs-finale {
+.gs-letter, .gs-finale {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
   gap: clamp(12px, 2.4svh, 24px);
-  padding: var(--top) var(--edge) var(--bottom);
+  padding: var(--top) var(--right) var(--bottom) var(--left);
 }
 .gs-explore {
-  flex-direction: row;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 0 max(var(--edge), env(safe-area-inset-right)) max(10px, 2vmin, env(safe-area-inset-bottom)) max(var(--edge), env(safe-area-inset-left));
+  --foot: max(10px, 2vmin, env(safe-area-inset-bottom));
+  --return-offset: 0px;
+  --return-row: 0px;
+  inset: var(--top) var(--right) var(--foot) var(--left);
+  outline: none;
+  pointer-events: none;
 }
-.gs-explore .gs-read { flex: none; margin-left: auto; }
-@media (max-height: 520px) and (orientation: portrait) {
-  .gs-explore { padding-bottom: max(4px, env(safe-area-inset-bottom)); }
+body:has(.net-presence) .gs-explore { --return-offset: 26px; }
+body:has(.gs-expand:not([hidden])) .gs-explore { --return-offset: 56px; }
+body:has(.qs:not([hidden])) .gs-explore { --return-offset: 0px; --return-row: 60px; }
+.gs-explore > * { position: absolute; white-space: nowrap; }
+.gs-explore .gs-walk, .gs-explore .gs-photo {
+  bottom: 0;
+  left: 0;
+  padding: 12px 20px;
+  min-height: 50px;
 }
-.gs-hint {
-  margin-bottom: 7px;
-  line-height: var(--leading-ui);
-  text-wrap: balance;
-  font-size: 14px;
+.gs-explore .gs-walk {
+  padding-left: 64px;
+  gap: .66em;
+  background: linear-gradient(115deg, #dfaa5d, #ffe7b0 38%, #efc687 85%, #e3b36d), url('/textures/story/paper.webp') center / cover;
+  background-blend-mode: multiply;
+  box-shadow: inset 0 0 0 3px #ffe6ad6b, inset 0 0 0 4px #82552194, 0 6px 20px #03091a99, 0 0 26px #ffbc5733;
+}
+.gs-explore .gs-walk svg { width: 18px; }
+.gs-lantern {
+  position: absolute;
+  left: 10px;
+  bottom: 3px;
+  width: 46px;
+  height: 63px;
+  background: url('./lantern.webp') center / contain no-repeat;
+  filter: drop-shadow(0 3px 3px #50211b75);
+  transform-origin: 50% 9%;
+}
+.gs-explore:not([inert]) .gs-lantern { animation: gs-swing 1.6s ease-out; }
+@keyframes gs-swing {
+  0% { transform: rotate(-14deg); }
+  32% { transform: rotate(8deg); }
+  61% { transform: rotate(-4deg); }
+  82% { transform: rotate(1.5deg); }
+}
+.gs-explore .gs-read { right: 0; bottom: 0; }
+.gs-explore .gs-back { left: var(--return-offset); top: var(--return-row); }
+[data-walk] .gs-read { right: 56px; top: 0; bottom: auto; }
+.gs-photo kbd {
+  color: var(--ink);
+  font: inherit;
+  padding: 0 .38em;
+  border: 1px solid currentColor;
+  border-radius: 5px;
+  box-shadow: 0 1px var(--ink);
+}
+.gs-room, .gs-hint {
+  font: 400 .875rem/var(--leading-ui) var(--sans);
   padding: 7px 14px;
   border-radius: 24px;
-  background: rgb(8 17 28 / 76%);
-  color: var(--ivory);
+  background: rgb(6 17 32 / 88%);
 }
+.gs-room { left: 0; bottom: 76px; }
+[data-walk] .gs-room { bottom: auto; top: calc(var(--return-row) + 58px); }
+.gs-room[data-together] { color: var(--foil); }
+.gs-room[data-together]::before {
+  content: '';
+  display: inline-block;
+  margin-right: .65em;
+  width: .55em;
+  height: .55em;
+  border-radius: 50%;
+  background: #affadb;
+  box-shadow: 0 0 9px #78ffcc9c;
+}
+@media (max-height: 520px) and (orientation: portrait) {
+  .gs-explore { --foot: max(4px, env(safe-area-inset-bottom)); }
+}
+.gs-hint { bottom: 7px; left: 50%; transform: translateX(-50%); }
 .gs-explore:not([inert]) .gs-hint { animation: gs-hint 7s both; }
-@media (max-width: 420px), (max-height: 580px) {
-  .gs-explore .gs-read { font-size: 15px; padding: 10px 16px; }
-  .gs-hint { font-size: 13px; padding: 6px 10px; }
+@media (any-pointer: coarse), (max-width: 720px) {
+  .gs-explore .gs-photo { right: 0; left: auto; bottom: 112px; }
+  .gs-photo kbd { display: none; }
 }
-@media (max-width: 350px) {
-  .gs-hint { padding: 4px 8px; margin-bottom: 0; }
-  .gs-explore .gs-read { padding-inline: 12px; gap: 8px; }
+@media (max-width: 650px), (max-height: 580px) {
+  .gs-explore button:is(.gs-secondary, .gs-action) { padding: 10px 15px; min-height: 46px; gap: 8px; font-size: .9375rem; }
+  .gs-explore button.gs-walk.gs-action { padding-left: 52px; }
+  .gs-lantern { left: 8px; height: 54px; width: 39px; }
+  .gs-hint, .gs-room { font-size: .8125rem; padding: 6px 10px; bottom: 62px; }
+  .gs-hint { left: auto; right: 0; transform: none; }
+}
+@media (max-width: 570px) {
+  .gs-explore .gs-photo { bottom: 214px; }
+  [data-walk] .gs-read { right: 0; top: 60px; }
+  [data-walk] .gs-room { top: 118px; }
+}
+@media (max-width: 365px) {
+  .gs-explore .gs-walk svg { display: none; }
+  .gs-explore button.gs-read { padding-inline: 10px; }
+  .gs-explore button.gs-back { padding-inline: 9px; }
 }
 @keyframes gs-hint { 0%, 100% { opacity: 0; } 15%, 84% { opacity: 1; } }
 .gs-letter {
@@ -414,7 +486,7 @@ dialog .gs-sound svg { width: 22px; }
   padding-top: calc(var(--top) + 60px);
   justify-content: center;
 }
-.gift-story .gs-close { left: calc(var(--edge) + env(safe-area-inset-left)); right: auto; }
+.gift-story .gs-close { left: var(--left); right: auto; }
 .gs-stock {
   position: relative;
   width: min(100%, 610px);
@@ -451,6 +523,9 @@ dialog .gs-sound svg { width: 22px; }
   overflow: auto;
   overflow-wrap: anywhere;
   overscroll-behavior: contain;
+  touch-action: pan-y;
+  user-select: text;
+  -webkit-user-select: text;
   scrollbar-color: #97633f transparent;
   scrollbar-width: thin;
   padding: clamp(22px, 3.5svh, 42px) clamp(25px, 6vw, 58px);
@@ -479,7 +554,7 @@ dialog .gs-sound svg { width: 22px; }
 }
 .gs-copy p { margin: 0 0 .48em; white-space: pre-line; text-wrap: pretty; }
 .gs-copy p:first-child { font-size: 1.34em; color: var(--ink-red); }
-.gs-letter:not([inert]) .gs-stock, .gs-explore:not([inert]) .gs-read { animation: gs-appear 520ms ease-out both; }
+.gs-letter:not([inert]) .gs-stock, .gs-explore:not([inert]) :is(.gs-read, .gs-walk) { animation: gs-appear 520ms ease-out; }
 .gs-signature {
   clear: both;
   text-align: right;
@@ -511,7 +586,8 @@ dialog .gs-sound svg { width: 22px; }
 @media (pointer: fine) and (hover: hover) {
   .gift-story .gs-envelope:enabled:hover { transform: translateY(-1.5%) rotate(-2.5deg) scale(1.025); }
   .gift-story .gs-action:enabled:hover { box-shadow: inset 0 0 0 3px #fff0cf66, 0 8px 32px #d4944170; }
-  .gs-action:hover svg { transform: rotate(90deg); }
+  :is(.gs-start, .gs-wish):hover svg { transform: rotate(90deg); }
+  .gs-walk:hover svg { transform: translateX(3px); }
   .gift-story :is(.gs-round, .gs-secondary):hover { background-color: #1a3450; }
   .gs-ring { display: block; position: fixed; inset: 0 auto auto 0; z-index: 101; pointer-events: none; }
   .gs-ring::after {
@@ -540,7 +616,7 @@ dialog .gs-sound svg { width: 22px; }
   .gift-story .gs-envelope { width: min(45vw, 62svh); }
   .gs-invite h1 { font-size: clamp(23px, 8svh, 36px); }
   .gs-entry { display: flex; align-items: flex-start; }
-  .gs-letter { padding: 14px calc(64px + var(--edge)) var(--bottom); }
+  .gs-letter { padding: var(--top) calc(60px + var(--right)) var(--bottom) calc(60px + var(--left)); }
   .gs-sheet { padding: 20px 30px; }
   .gs-finale h2 { font-size: 7.2svh; }
 }
@@ -553,45 +629,4 @@ dialog .gs-sound svg { width: 22px; }
   }
   .gift-story .gs-envelope:enabled:hover { transform: rotate(-4deg); }
   .gift-story button:not(:disabled):active { transform: none; }
-}
-
-/* "Mở quà": the one call to action of the intro. Same display serif as the title, symmetric sparkles so the label is
-   optically centred, room for Vietnamese marks (ở, à), a real disabled state; passcode field and error match it. */
-.gift-story .gs-start {
-  gap: .55em;
-  min-width: 11.5rem;
-  min-height: 56px;
-  padding: 10px 30px 12px;
-  font: 600 1.42rem/1.32 var(--serif);
-  letter-spacing: .015em;
-  font-feature-settings: "kern", "liga";
-  text-rendering: optimizeLegibility;
-}
-.gs-start .gs-label { display: block; padding-top: .06em; }
-.gs-start svg { width: .62em; height: .62em; flex: none; opacity: .82; color: #6b3a1f; }
-.gs-start svg:last-child { transform: scaleX(-1); }
-.gift-story .gs-start:enabled:hover svg:first-child { transform: rotate(-90deg); }
-.gift-story .gs-start:enabled:hover svg:last-child { transform: scaleX(-1) rotate(-90deg); }
-.gift-story .gs-start:disabled {
-  background: linear-gradient(115deg, #c9b590, #a98f63);
-  color: #31191a99;
-  box-shadow: inset 0 0 0 1px #f5daa955, 0 4px 14px #0004;
-  filter: saturate(.6);
-}
-.gs-lock input {
-  width: 13.5rem;
-  min-height: 48px;
-  font: 500 1rem/1.4 var(--sans);   /* 16 px: iOS does not zoom the page on focus */
-  letter-spacing: .04em;
-  color: var(--ivory);
-  border-radius: 28px;
-  padding: .55em 1.1em;
-}
-.gs-lock input:focus-visible { border-color: var(--champagne); box-shadow: 0 0 0 3px #ebc78333; }
-#gs-error { font-size: .9rem; color: #ffd8cc; }
-@media (max-height: 430px) {
-  .gift-story .gs-start { min-height: 48px; padding: 7px 26px 9px; font-size: 1.28rem; min-width: 10rem; }
-}
-@media (min-height: 640px) and (min-width: 900px) {
-  .gift-story .gs-start { min-height: 62px; min-width: 13.5rem; padding: 12px 38px 14px; font-size: 1.72rem; }
 }

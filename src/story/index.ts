@@ -2,6 +2,7 @@ import { Group } from 'three';
 import type { BusEvents, Ctx, SceneModule } from '../types';
 import { createCamera } from './camera';
 import { mountStory, trackRing, writeLetter } from './view';
+import { nearbyPhoto, roomPresence } from './walk';
 import './story.css';
 
 let loadingView: ReturnType<typeof mountStory> | undefined = mountStory();
@@ -21,6 +22,11 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
   const input = get<HTMLInputElement>('.gs-lock input');
   const error = get('#gs-error');
   const explore = get('.gs-explore');
+  const walk = get<HTMLButtonElement>('.gs-walk');
+  const back = get<HTMLButtonElement>('.gs-back');
+  const photo = get<HTMLButtonElement>('.gs-photo');
+  const hint = get('.gs-hint');
+  const nearby = nearbyPhoto(ctx);
   const read = get('.gs-read');
   const letter = get('.gs-letter');
   const sheet = get('.gs-sheet');
@@ -31,6 +37,10 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
   let type: ReturnType<typeof writeLetter> | undefined;
   let letterStart = 0;
   let inMemory = false;
+  let walking = false;
+  let nextCheck = 0;
+  let hud: HTMLElement | null = null;
+  let stickPointer: number | undefined;
 
   root.dataset.tier = String(quality.tier);
   const greeting = `Gửi ${display(config.herName)}`;
@@ -45,7 +55,7 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
   });
   get('.gs-signature span').textContent = display(config.fromName);
   get('.gs-finale h2').textContent = display(config.finale);
-  get('.gs-hint').hidden = !config.memories.length;
+  hint.hidden = !config.memories.length;
   if (config.passcode) {
     get('.gs-lock').hidden = false;
     input.inputMode = /^\d+$/.test(config.passcode) ? 'numeric' : 'text';
@@ -63,6 +73,12 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
   }
 
   function ready() {
+    hud = document.querySelector('.walk-controls');
+    const stick = hud?.querySelector('.walk-stick');
+    stick?.addEventListener('gotpointercapture', event => { stickPointer = (event as PointerEvent).pointerId; }, { signal });
+    stick?.addEventListener('lostpointercapture', () => { stickPointer = undefined; }, { signal });
+    walk.hidden = !hud;
+    roomPresence(ctx, get('.gs-room'), signal);
     intro.setAttribute('aria-busy', 'false');
     envelope.disabled = start.disabled = false;
   }
@@ -113,7 +129,7 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
       delete root.dataset.opening;
       camera.reveal(() => {
         enter('explore');
-        read.focus({ preventScroll: true });
+        (walk.hidden ? read : walk).focus({ preventScroll: true });
       });
     };
     opening();
@@ -123,6 +139,48 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
     ctx.bus.addEventListener(name, event => handler((event as CustomEvent<BusEvents[EventName]>).detail), { signal });
   }
   const lightbox = document.querySelector('dialog.memories-view');
+  const held = new Set<string>();
+  window.addEventListener('keyup', event => held.delete(event.code), { signal });
+  window.addEventListener('blur', () => held.clear(), { signal });
+  function suspendWalk() {
+    if (!walking || !hud) return;
+    const stick = hud.querySelector('.walk-stick');
+    if (stickPointer !== undefined && stick?.hasPointerCapture(stickPointer)) stick.releasePointerCapture(stickPointer);
+    hud.hidden = true;
+    for (const code of held) window.dispatchEvent(new KeyboardEvent('keyup', { code }));
+    held.clear();
+    photo.hidden = true;
+  }
+  function resumeWalk() {
+    if (hud) hud.hidden = false;
+    nextCheck = 0;
+    explore.focus({ preventScroll: true });
+  }
+  function setWalk(active: boolean) {
+    if (active === walking || (active && (!hud?.isConnected || explore.inert))) return;
+    camera.pause();
+    held.clear();
+    ctx.emit('mode:change', { mode: active ? 'walk' : 'story' });
+    walking = !!ctx.player?.active;
+    root.toggleAttribute('data-walk', walking);
+    hint.hidden = true;
+    walk.hidden = walking || !hud?.isConnected || active;
+    back.hidden = !walking;
+    photo.hidden = true;
+    if (walking) resumeWalk();
+    else if (!explore.inert) {
+      camera.orbit();
+      (walk.hidden ? read : walk).focus({ preventScroll: true });
+    }
+  }
+  walk.addEventListener('click', () => setWalk(true));
+  back.addEventListener('click', () => setWalk(false));
+  photo.addEventListener('click', () => {
+    if (!walking || explore.inert || !hud) return;
+    hud.hidden = true;
+    try { nearby.open(); }
+    finally { if (!inMemory) hud.hidden = false; }
+  });
   function leaveLightbox() {
     if (sound.parentElement !== root) root.prepend(sound, ring);
   }
@@ -130,17 +188,21 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
     if (root.dataset.phase !== 'explore') return;
     inMemory = true;
     explore.inert = true;
-    get('.gs-hint').hidden = true;
+    hint.hidden = true;
     if (lightbox && !lightbox.contains(sound)) {
       lightbox.append(sound, ring);
     }
-    camera.focusFrame(object);
+    if (walking) suspendWalk();
+    else camera.focusFrame(object);
   });
   on('memory:close', () => {
     if (!inMemory) return;
     inMemory = false;
     leaveLightbox();
-    camera.returnFromFrame(() => { explore.inert = false; });
+    if (walking) {
+      explore.inert = false;
+      resumeWalk();
+    } else camera.returnFromFrame(() => { explore.inert = false; });
   });
 
   function showText(elapsed: number) {
@@ -154,7 +216,8 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
   read.addEventListener('click', () => {
     if (explore.inert) return;
     camera.pause();
-    get('.gs-hint').hidden = true;
+    suspendWalk();
+    hint.hidden = true;
     get('.gs-signature').hidden = wish.hidden = true;
     skip.hidden = false;
     type = writeLetter(get('.gs-copy'), config.letter.map(display), () => sfx('page'));
@@ -168,16 +231,42 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
   skip.addEventListener('click', () => showText(Infinity));
   function closeLetter() {
     type = undefined;
-    camera.orbit();
     enter('explore');
-    read.focus({ preventScroll: true });
+    if (walking) resumeWalk();
+    else {
+      camera.orbit();
+      read.focus({ preventScroll: true });
+    }
   }
   get('.gs-close').addEventListener('click', closeLetter);
   window.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !letter.inert) closeLetter();
-  }, { signal });
+    if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || inMemory) return;
+    const target = event.target instanceof Element ? event.target : null;
+    if (target?.closest('input, textarea, select, [contenteditable], dialog, [role="textbox"]')) return;
+    if (walking && !explore.inert) {
+      if (/^(Key[WASDQE]|Arrow)/.test(event.code)) held.add(event.code);
+      if ((event.key === 'Escape' || event.key === 'Enter' || event.code === 'KeyE') &&
+          document.querySelector('.qs:not([hidden]) :is(.qs-sheet, .qs-wheel, .qs-frame):not([hidden])')) return;
+    }
+    if (event.key === 'Escape' && !event.repeat) {
+      if (!letter.inert) closeLetter();
+      else if (walking && !explore.inert) back.click();
+      else return;
+    } else if (event.code === 'KeyE' || event.key === 'Enter') {
+      if (event.key === 'Enter' && target?.closest('button, a')) return;
+      if (!intro.inert && !event.repeat) start.click();
+      else if (!letter.inert && !event.repeat) (wish.hidden ? skip : wish).click();
+      else if (!explore.inert && !walking && !walk.hidden && !event.repeat) walk.click();
+      else if (!explore.inert && walking && nearby.nearest()) {
+        if (!event.repeat) photo.click();
+      } else return;
+    } else return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }, { capture: true, signal });
   wish.addEventListener('click', () => {
     if (letter.inert || wish.hidden) return;
+    setWalk(false);
     enter('finale');
     ctx.emit('finale:heart', { name: config.herName });
     camera.finale();
@@ -187,7 +276,7 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
   get('.gs-replay').addEventListener('click', () => {
     camera.pause();
     uniforms.uReveal.value = 0;
-    get('.gs-hint').hidden = !config.memories.length;
+    hint.hidden = !config.memories.length;
     enter('intro');
     start.focus({ preventScroll: true });
   });
@@ -196,10 +285,16 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
     name: 'story', object: new Group(),
     update(dt) {
       opening?.();
-      camera.update(dt);
+      if (!walking) camera.update(dt);
+      else if (!explore.inert && uniforms.uTime.value >= nextCheck) {
+        nextCheck = uniforms.uTime.value + .1;
+        const available = !!nearby.nearest();
+        if (photo.hidden === available) photo.hidden = !available;
+      }
       if (type) showText(reduced.matches ? Infinity : uniforms.uTime.value - letterStart);
     },
     dispose() {
+      if (walking) ctx.emit('mode:change', { mode: 'story' });
       listeners.abort();
       leaveLightbox();
       camera.dispose();
