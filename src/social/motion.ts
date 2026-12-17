@@ -68,7 +68,7 @@ export function motion(ctx: Ctx, cast: Object3D, still: boolean) {
   const head = new Vector3(), partnerHead = new Vector3(), target = new Vector3(), goal = new Vector3();
   const focus = new Vector3(), eye = new Vector3(), original = new Quaternion();
   const stage = { local, other, center, head, partnerHead, near: false, blocked: false, wave: false, yaw: 0 };
-  let following = false, waving = false, waveUntil = 0, phase = 0, stuck = 0, lastId = '';
+  let following = false, buddyYaw = 0, waving = false, waveUntil = 0, phase = 0, stuck = 0, lastId = '';
   let seat: typeof benches[number] | undefined;
   function floor(point: Vector3) {
     point.y = world.floorAt(point.x, point.z, world.groundHeight(point.x, point.z), .18);
@@ -76,11 +76,12 @@ export function motion(ctx: Ctx, cast: Object3D, still: boolean) {
   function frame(kind: Pair['kind'], yaw: number, elapsed: number) {
     const view = kind === 'dance' ? Math.atan2(center.x, center.z) : yaw;
     const writing = kind === 'write' || kind === 'build';
-    const angle = writing ? yaw + Math.PI : kind === 'hug' ? yaw + .68 : view;
+    const angle = writing ? yaw + Math.PI : kind === 'hug' ? yaw + Math.PI + .17 : view;
     focus.copy(center);
-    focus.y += writing ? .65 : kind === 'lantern' ? 1 + Math.max(0, elapsed - 3) * .4 : kind === 'sit' ? .7 : .97;
-    const distance = Math.max(3.1, (kind === 'throw' || writing ? 1.92 : 1.39) / camera.aspect);
-    eye.set(Math.sin(angle) * distance, writing ? 3.1 : kind === 'photo' ? .21 : .65, Math.cos(angle) * distance).add(focus);
+    if (writing) focus.addScaledVector(target.set(Math.sin(yaw), 0, Math.cos(yaw)), .56);
+    focus.y += writing ? .4 : kind === 'throw' ? 1.08 : kind === 'lantern' ? 1 + Math.max(0, elapsed - 3) * .4 : kind === 'sit' ? .7 : .97;
+    const distance = Math.max(writing ? 1.45 : 3.1, (kind === 'throw' || writing ? 1.92 : 1.39) / camera.aspect);
+    eye.set(Math.sin(angle) * distance, writing ? 3.7 : kind === 'photo' ? .21 : .65, Math.cos(angle) * distance).add(focus);
     const blend = still ? 1 : MathUtils.smootherstep(elapsed, 0, .85);
     original.copy(camera.quaternion);
     camera.position.lerp(eye, blend);
@@ -112,10 +113,11 @@ export function motion(ctx: Ctx, cast: Object3D, still: boolean) {
     } else {
       const heading = player.yaw;
       target.set(Math.cos(heading), 0, -Math.sin(heading)).multiplyScalar(.98).add(local);
-      target.x -= Math.sin(heading) * .51;
-      target.z -= Math.cos(heading) * .51;
+      target.x += Math.sin(heading) * .76;
+      target.z += Math.cos(heading) * .76;
       if (!following || buddy.distanceTo(local) > 8 || stuck > 1.6) {
         companion.spawn(target.x, target.z);
+        buddyYaw = Math.atan2(local.x - buddy.x, local.z - buddy.z);
         following = true;
         stuck = 0;
       }
@@ -126,7 +128,10 @@ export function motion(ctx: Ctx, cast: Object3D, still: boolean) {
       other.copy(buddy);
       if (stage.wave) waveUntil = time + 1.85;
       if (speed < .12) target.subVectors(local, other);
-      them.rotation.y = Math.atan2(target.x, target.z);
+      const facing = Math.atan2(target.x, target.z);
+      const turn = facing - buddyYaw;
+      buddyYaw += Math.atan2(Math.sin(turn), Math.cos(turn)) * (still ? 1 : 1 - Math.exp(-12 * dt));
+      them.rotation.y = buddyYaw;
     }
     me.position.copy(local);
     them.position.copy(other);
@@ -188,7 +193,7 @@ export function motion(ctx: Ctx, cast: Object3D, still: boolean) {
         }
         floor(center);
         const across = kind === 'throw' || kind === 'dance' || kind === 'hug';
-        const half = kind === 'throw' ? 1.06 : kind === 'hug' ? .191 : kind === 'dance' ? .34 : kind === 'photo' ? .255 : .41;
+        const half = kind === 'throw' ? 1.06 : kind === 'hug' ? .191 : kind === 'dance' ? .34 : kind === 'photo' ? .275 : kind === 'build' ? .55 : .41;
         const beat = elapsed * Math.PI * 2 / 1.8;
         const sway = kind === 'dance' && !still ? Math.sin(beat) * .11 : 0;
         for (const body of [lead, follower]) {
@@ -228,9 +233,12 @@ export function motion(ctx: Ctx, cast: Object3D, still: boolean) {
               reach(body, side, goal);
             }
           } else if (kind === 'throw' || kind === 'photo') {
-            const swing = MathUtils.smootherstep(elapsed, .48, .94) - MathUtils.smootherstep(elapsed, 1.12, 1.53);
-            goal.set(-.24, 1.41 + .12 * Math.sin(beat), kind === 'photo' ? .1 : -.23 + swing * .59).applyAxisAngle(up, facing).add(position);
-            reach(body, 'right', goal);
+            const photo = kind === 'photo';
+            const windup = elapsed - (sign < 0 ? .3 : 0);
+            const swing = MathUtils.smootherstep(windup, .48, .94) - MathUtils.smootherstep(windup, 1.12, 1.53);
+            goal.set(photo ? sign * .35 : -.24, 1.41 + .12 * Math.sin(beat), photo ? .18 : -.23 + swing * .59)
+              .applyAxisAngle(up, facing).add(position);
+            reach(body, photo && sign > 0 ? 'left' : 'right', goal);
           } else if (kind === 'lantern' || kneel > 0) {
             goal.copy(center).y += kneel ? .59 : 1.08 + .36 * MathUtils.smootherstep(elapsed, 1.1, 2.9);
             reach(body, sign > 0 ? 'right' : 'left', goal);

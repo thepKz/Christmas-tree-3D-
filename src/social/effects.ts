@@ -32,6 +32,10 @@ export function photograph(source: HTMLCanvasElement, filter: Filter, receive: (
   });
 }
 
+export function snowPaper() {
+  return new THREE.PlaneGeometry(2.65, 1.325, 4, 2);
+}
+
 function inscription(text: string, tier: number) {
   const canvas = document.createElement('canvas');
   canvas.width = tier ? 1024 : 512;
@@ -80,7 +84,7 @@ function inscription(text: string, tier: number) {
     map.needsUpdate = true;
   }
   void document.fonts.load(font, text).then(draw, draw);
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2.65, 1.325), new THREE.MeshBasicMaterial({
+  const mesh = new THREE.Mesh(snowPaper(), new THREE.MeshBasicMaterial({
     map, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, toneMapped: false,
   }));
   mesh.rotation.x = -Math.PI / 2;
@@ -157,6 +161,23 @@ export function effects(ctx: Ctx, group: THREE.Group, still: boolean) {
     if (entry.kind === 'write') mesh.rotation.set(-Math.PI / 2, entry.yaw + Math.PI, 0, 'YXZ');
     else mesh.rotation.y = entry.yaw + Math.PI;
   }
+  function fitSnow(mesh: THREE.Mesh) {
+    const drifts: THREE.Mesh[] = [];
+    ctx.scene.traverse(child => {
+      if (child instanceof THREE.Mesh && child.geometry.attributes.sunlight) drifts.push(child);
+    });
+    const ray = new THREE.Raycaster();
+    ray.ray.direction.set(0, -1, 0);
+    const positions = mesh.geometry.attributes.position;
+    mesh.updateMatrix();
+    for (let index = 0; index < positions.count; index++) {
+      const sample = ray.ray.origin.fromBufferAttribute(positions, index).applyMatrix4(mesh.matrix);
+      sample.y += 3;
+      const drift = ray.intersectObjects(drifts, false)[0]?.point.y ?? 0;
+      const ground = ctx.world.groundHeight(sample.x, sample.z);
+      positions.setZ(index, Math.max(ground, drift) + .034 - mesh.position.y);
+    }
+  }
   function snow(entries: Keepsake[], preview?: Pair, progress = 1) {
     const build = preview?.kind === 'build' ? preview : entries.find(entry => entry.kind === 'build');
     if (doll) {
@@ -171,6 +192,7 @@ export function effects(ctx: Ctx, group: THREE.Group, still: boolean) {
     for (const entry of preview?.kind === 'write' ? [...entries, preview] : entries) {
       if (entry.kind !== 'write') continue;
       const key = `${entry.x}/${entry.z}/${entry.yaw}`;
+      if (preview?.kind === 'write' && entry !== preview && entry.x === preview.x && entry.z === preview.z && entry.yaw === preview.yaw) continue;
       present.add(key);
       let mark = marks.get(key);
       if (!mark || mark.mesh.name !== entry.text) {
@@ -180,6 +202,7 @@ export function effects(ctx: Ctx, group: THREE.Group, still: boolean) {
         mark.mesh.name = entry.text;
         marks.set(key, mark);
         place(mark.mesh, entry);
+        fitSnow(mark.mesh);
         group.add(mark.mesh);
       }
       mark.mesh.material.opacity = entry === preview ? progress : 1;
