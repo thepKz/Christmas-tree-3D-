@@ -5,7 +5,7 @@ import { readFileSync, statSync } from 'node:fs';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { World } from '../core/world.ts';
-import { layout, register } from '../village/layout.ts';
+import { layout, register, walls } from '../village/layout.ts';
 import { setTimeout as delay } from 'node:timers/promises';
 
 registerHooks({
@@ -54,7 +54,7 @@ function checkAsset(model, name) {
 
 for (const tier of [0,1,2]) test(`tier ${tier}: village, handoff, moon and teardown`,async context => {
   const world = new World(), scene = new THREE.Scene(), bus = new EventTarget();
-  register(world,layout(tier),[],new Map());
+  register(world,layout(tier),walls([]),new Map());
   const fixtures = world.colliders.slice();
   const camera = new THREE.PerspectiveCamera(40,tier===0 ? .56 : 1.78,.05,400);
   camera.position.set(0,5.7,18);
@@ -130,6 +130,21 @@ for (const tier of [0,1,2]) test(`tier ${tier}: village, handoff, moon and teard
   assert.ok(palette.every(Number.isFinite));
   assert.equal(present.visible,false);
   const station = circles[2];
+  for (let step=0; step<=35; step++) {
+    const east = -step/10, south = 7+east;
+    assert.deepEqual(world.resolve(east,south,0,.276),{x:east,z:south});
+  }
+  const matrix = new THREE.Matrix4();
+  const harness = Array.from({length:4},(_,index)=>{
+    herd.getMatrixAt(index,matrix);
+    return coach.localToWorld(new THREE.Vector3().setFromMatrixPosition(matrix));
+  });
+  for (const target of [home, ...harness]) {
+    const sign = target.x<home.x ? -1 : 1;
+    let next = {x:target.x+sign*1.65,z:target.z};
+    for (let step=0;step<42;step++) next = world.resolve(next.x-sign*.05,next.z,0,.276);
+    assert.ok(sign*(next.x-target.x)>.35,'sleigh and deer block movement');
+  }
   const character = new THREE.Group(), actor = new THREE.Group(), hand = new THREE.Bone();
   character.name = 'character'; actor.name = 'her'; hand.name = 'leftHand';
   actor.position.set(station.x+1.45,0,station.z);
@@ -173,5 +188,16 @@ for (const tier of [0,1,2]) test(`tier ${tier}: village, handoff, moon and teard
   ctx.emit('story:phase',{phase:'finale'});
   assert.deepEqual(world.colliders,fixtures);
   assert.equal(object.parent,null);
-  console.log(JSON.stringify({tier,bytes,triangles,baseline,peak,flight}));
+  const bytesPerVisit = bytes;
+  const loaded = GLTFLoader.prototype.loadAsync.mock.callCount();
+  ctx.player = null;
+  const direct = await createSanta(ctx);
+  ctx.emit('story:phase',{phase:'finale'});
+  for (let attempt=0; !direct.object.children.length && attempt<200; attempt++) await delay(10);
+  assert.equal(GLTFLoader.prototype.loadAsync.mock.callCount(),loaded+4);
+  assert.equal(direct.object.getObjectByName('Ánh sao').material.uniforms.flight.value,true);
+  assert.deepEqual(world.colliders,fixtures);
+  direct.dispose();
+  assert.equal(bytes,bytesPerVisit*2);
+  console.log(JSON.stringify({tier,bytes:bytesPerVisit,triangles,baseline,peak,flight}));
 });
