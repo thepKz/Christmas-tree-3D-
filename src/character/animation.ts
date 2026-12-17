@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Ctx } from '../types';
+import { cueVfx } from '../vfx/cue';
 import { sides, type Motion, type ClipSlots, type Rig } from './rig';
 
 const clamp = THREE.MathUtils.clamp;
@@ -80,6 +81,7 @@ export function animate(ctx: Ctx, body: THREE.Group, rig: Rig, clips: ClipSlots,
     const step = (speed / (1.46 + run * .99) + Math.min(1,Math.abs(turn)) * .26) * dt * Math.PI * 2;
     const next = phase + step;
     if (audible && grounded && speed > .23 && Math.floor((phase+1.57)/Math.PI) !== Math.floor((next+1.57)/Math.PI)) {
+      cueVfx(ctx, { kind:'step', left:Math.sin(next) > 0 });
       ctx.emit('sound:sfx',{name:'step-snow'});
     }
     phase = next % (Math.PI * 2);
