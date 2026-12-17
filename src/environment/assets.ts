@@ -13,14 +13,14 @@ export async function texture(ctx: Ctx, name: string, color = true, repeat = fal
 
 export async function landscape(ctx: Ctx) {
   const variant = ctx.quality.tier === 2 ? '-hd' : '';
-  const [moon, dust, ridge, wind, snow, treads, spruce] = await Promise.all([
+  const [moon, dust, ridge, wind, snow, treads, spruce, ice, afterglow] = await Promise.all([
     texture(ctx, 'moon', false), texture(ctx, `dust${variant}`), texture(ctx, `ridge${variant}`),
     texture(ctx, 'wind', false, true), texture(ctx, 'snow-nrg', false, true), texture(ctx, 'treads', false),
-    texture(ctx, 'spruce'),
+    texture(ctx, 'spruce'), texture(ctx, 'ice', false), texture(ctx, 'afterglow'),
   ]);
   ridge.wrapS = spruce.wrapS = treads.wrapT = THREE.RepeatWrapping;
-  snow.anisotropy = treads.anisotropy = [1, 2, 4][ctx.quality.tier];
-  return { moon, dust, ridge, wind, snow, treads, spruce };
+  snow.anisotropy = ice.anisotropy = treads.anisotropy = [1, 2, 4][ctx.quality.tier];
+  return { moon, dust, ridge, wind, snow, treads, spruce, ice, afterglow };
 }
 
 export type Landscape = Awaited<ReturnType<typeof landscape>>;

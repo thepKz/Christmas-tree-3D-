@@ -5,7 +5,7 @@ import type { Ctx, SceneModule } from '../types';
 import { disposeWorld, landscape } from './assets';
 import { mist, parcelShadow, pineSites, smoke, snowfield } from './clearing';
 import { cost, forest } from './forest';
-import { logHouse, parcels } from './props';
+import { candlelight, logHouse, parcels } from './props';
 import { sky } from './sky';
 
 function fit(model: THREE.Group, width: number, clearance = Infinity) {
@@ -38,8 +38,8 @@ function chimneyOutlet(house: THREE.Group) {
     }
     for (const material of [child.material].flat()) {
       if (/window_emissive/i.test(material.name) && material instanceof THREE.MeshStandardMaterial) {
-        material.emissive.set('#ffc373');
-        material.emissiveIntensity = 4.8;
+        material.emissive.set('#ffdb9c');
+        material.emissiveIntensity = 6.8;
       }
     }
   });
@@ -78,21 +78,25 @@ export async function createEnvironment(ctx: Ctx): Promise<SceneModule> {
     prop(ctx, 'cabin', logHouse, 6, 15000), prop(ctx, 'gifts', parcels, 8, 30000),
   ]);
   const group = new THREE.Group();
-  const house = fit(cabin, 6.4);
-  house.position.set(ctx.camera.aspect < .8 ? 5.5 : 8.6, -.04, -21);
-  house.rotation.y = -.39;
+  candlelight(ctx, cabin);
+  const framing = THREE.MathUtils.smoothstep(ctx.camera.aspect, .52, 1.34);
+  const house = fit(cabin, THREE.MathUtils.lerp(4.7, 6.4, framing));
+  house.position.set(THREE.MathUtils.lerp(-4.08, 1.8, framing), -.04, -21);
+  house.rotation.y = THREE.MathUtils.lerp(.08, -.16, framing);
   const presents = fit(gifts, BASE_RADIUS * 1.84, TRUNK_HEIGHT - .024);
   lightParcels(ctx, presents);
   const shadow = parcelShadow(presents);
   const sites = pineSites(ctx.quality.tier, house.position);
-  const reflection = sky(ctx, group, maps);
-  group.add(house, presents, smoke(ctx, maps, chimneyOutlet(house)), mist(ctx, maps),
-    snowfield(ctx, maps, sites, house.position, shadow));
+  const { reflection, direction } = sky(ctx, group, maps);
+  const plume = smoke(ctx, maps, chimneyOutlet(house));
+  plume.scale.setScalar(THREE.MathUtils.lerp(.74, 1, framing));
+  group.add(house, presents, plume, mist(ctx, maps, direction),
+    snowfield(ctx, maps, sites, house, shadow));
   await forest(ctx, group, sites, pine?.scene);
 
   const { scene } = ctx;
   const previous = { fog: scene.fog, environment: scene.environment, intensity: scene.environmentIntensity, map: ctx.envMap };
-  const fog = new THREE.Fog('#344e71', 12, 55);
+  const fog = new THREE.Fog('#1b3762', 12, 50);
   scene.fog = fog;
   ctx.envMap = scene.environment = reflection.texture;
   scene.environmentIntensity = .59;

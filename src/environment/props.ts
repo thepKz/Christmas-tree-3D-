@@ -8,7 +8,7 @@ class Batch {
   pieces: THREE.BufferGeometry[] = [];
   transform = new THREE.Matrix4();
 
-  add(shape: THREE.BufferGeometry, tint: string, east: number, height: number, south: number) {
+  add(shape: THREE.BufferGeometry, tint: string | THREE.Color, east: number, height: number, south: number) {
     const piece = shape.index ? shape.toNonIndexed() : shape;
     piece.translate(east, height, south).applyMatrix4(this.transform);
     const color = new THREE.Color(tint);
@@ -26,6 +26,63 @@ class Batch {
     material.vertexColors = true;
     return new THREE.Mesh(mergeGeometries(this.pieces), material);
   }
+}
+
+export function candlelight(ctx: Ctx, cabin: THREE.Group) {
+  const trim = new Batch();
+  const fallback = cabin.children.some(child => child instanceof THREE.Mesh && child.material.name === 'Hearth');
+  const sides = [5, 7, 9][ctx.quality.tier];
+  const flame = new THREE.Color(11, 5.3, 1.1);
+  function taper(east: number, bottom: number, south: number, height: number) {
+    trim.add(new THREE.CylinderGeometry(.081,.066,.048,sides), '#d9953e', east,bottom + .024,south);
+    trim.add(new THREE.CylinderGeometry(.043,.049,height,sides), '#ffd890', east,bottom + .046 + height/2,south);
+    const drop = new THREE.LatheGeometry([
+      new THREE.Vector2(0,0), new THREE.Vector2(.037,.042),
+      new THREE.Vector2(.026,.095), new THREE.Vector2(0,.159),
+    ], sides);
+    trim.add(drop,flame,east,bottom + height + .043,south);
+  }
+
+  const bowHeight = fallback ? 1.07 : 1.3;
+  const bowDepth = fallback ? 2.33 : 1.805;
+  for (const side of [-1,1]) {
+    if (fallback) {
+      taper(side * 1.57, .882, 2.17, .224);
+      taper(side * 2.03, .882, 2.17, .154);
+    } else {
+      taper(side * 1.42, .88, 1.64, .214);
+      taper(side * 1.97, .88, 1.64, .303);
+      taper(side * .22, 3.12, 1.61, .183);
+      for (const bay of [-.99,.99]) taper(side * 3.16,.93,bay - .46,.238);
+    }
+    trim.add(ribbonLoop(.154,side).rotateX(-.55), '#e83446', 0,bowHeight,bowDepth);
+    trim.add(new THREE.BoxGeometry(.068,.164,.019).rotateZ(.45 * side), '#a40c29', .05 * side,bowHeight - .063,bowDepth);
+  }
+  trim.add(new THREE.SphereGeometry(.052,8,5), '#ffb741', 0,bowHeight,bowDepth + .022);
+
+  const candles = trim.mesh(new THREE.ShaderMaterial({
+    name: 'Advent tapers', uniforms: ctx.uniforms, side: THREE.DoubleSide,
+    vertexShader: `
+      uniform float uTime;
+      varying vec3 radiance;
+      void main() {
+        float burning = step(1.5,color.r);
+        float phase = uTime * 4.7 + position.x * 7.1 + position.z;
+        float flutter = sin(phase) + .46 * sin(2.34 * phase);
+        vec3 point = position;
+        point.x += .014 * burning * uv.y * flutter;
+        float diffuse = .18 + .38 * max(dot(normal,normalize(vec3(.4,.6,1.))),0.);
+        radiance = color * mix(diffuse,1. + .127 * flutter,burning);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(point,1.);
+      }`,
+    fragmentShader: `
+      varying vec3 radiance;
+      void main() {
+        gl_FragColor = vec4(radiance,1.);
+        #include <colorspace_fragment>
+      }`,
+  }));
+  cabin.add(candles);
 }
 
 export async function logHouse(ctx: Ctx) {
@@ -67,6 +124,19 @@ export async function logHouse(ctx: Ctx) {
     for (let spindle = 0; spindle < 7; spindle++) wood.box(.06,.73,.06,cedar,side * (.91 + .24 * spindle),.59,2.94);
     glass.box(.19,.27,.15,lamp,side * .68,1.79,2.24);
     wood.add(new THREE.ConeGeometry(.2,.15,4),shadow,side * .68,2,2.24);
+    wood.add(new THREE.BoxGeometry(3.65,.035,.031).rotateZ(pitch),shadow,side * 1.57,3.395,2.554);
+    for (let index = 0; index < 15; index++) {
+      const reach = .09 + index * .209;
+      glass.add(new THREE.SphereGeometry(.043,5,3),index % 3 ? lamp : '#ffeaca',side * reach,4.36 - reach * .64,2.59);
+    }
+  }
+  for (let index = -12; index <= 12; index++) {
+    glass.add(new THREE.SphereGeometry(.037,5,3),lamp,index * .229,2.415,3.42);
+  }
+  snow.add(new THREE.TorusGeometry(.26,.085,6,24),'#19623e',0,1.33,2.225);
+  for (let index = 0; index < 9; index++) {
+    const angle = index * Math.PI * 2 / 9;
+    snow.add(new THREE.IcosahedronGeometry(.042),'#d4112d',.26 * Math.cos(angle),1.33 + .26 * Math.sin(angle),2.313);
   }
   wood.box(1.02,2.13,.125,shadow,0,1.25,2.028);
   for (let pane = -1; pane <= 1; pane++) glass.box(.205,.57,.05,lamp,pane * .25,1.74,2.1);
