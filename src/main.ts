@@ -4,6 +4,7 @@ import './styles/base.css';
 import type { Ctx, GiftConfig, SceneModule, BusEvents } from './types';
 import { detectQuality, DPR_CAP, AdaptiveScale, GpuTimer } from './core/quality';
 import { PerfOverlay } from './core/perf';
+import { measureUpdates } from '../lanes/PF-perf/updates';
 import { World } from './core/world';
 import { createPost } from './render/post';
 import { createEnvironment } from './environment';
@@ -129,6 +130,7 @@ async function boot() {
   canvas.addEventListener('webglcontextrestored', () => { console.warn('[gl] context restored'); resize(); });
 
   const perf = new PerfOverlay(renderer, quality);
+  if (new URLSearchParams(location.search).get('debug') === 'perf') measureUpdates(modules, post, perf);
   const adaptive = new AdaptiveScale(quality);
   const gpu = new GpuTimer(renderer.getContext() as WebGL2RenderingContext);
   const clock = new THREE.Clock();
