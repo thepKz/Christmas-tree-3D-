@@ -11,7 +11,9 @@ from bake_rooms import lighting
 from rooms import Room, layout
 from sources import ROOT, WORK
 
-PROOF = ROOT/'lanes/L-village-blender/renders/r6'
+arguments = sys.argv[sys.argv.index('--')+1:]
+mobile = '--mobile' in arguments
+PROOF = WORK/'r7'/'after' if mobile else ROOT/'lanes/L-village-blender/renders/r6'
 VIEWS = {
     '08': [('nave', (0, -3.473), (0, 3.93, 2.934), 15),
            ('rose', (-.378, 1.504), (0, 5.391, 3.673), 16),
@@ -86,7 +88,8 @@ def load(label):
     shell = next(mesh for mesh in meshes if mesh.materials[0].name=='room_gi')
     assert len(shell.uv_layers)==2
     pictures = [tuple(image.size) for image in bpy.data.images if image.type=='IMAGE' and image.source=='FILE']
-    assert (2048, 2048) in pictures and (1024, 1024) in pictures, pictures
+    assert (1024, 1024) in pictures, pictures
+    assert bpy.data.images[name+'_lightmap'].size[:] in ((1024, 1024), (2048, 2048))
     print('RELOAD', name, triangles, 'tris', len(boxes), 'boxes', pictures, 'spawn -> exit clear', flush=True)
     lighting(scene, room.bulbs)
     scene.world.use_nodes = True
@@ -99,8 +102,8 @@ def load(label):
     scene.view_settings.look = 'AgX - Medium High Contrast'
     scene.view_settings.exposure = -.71
     scene.render.resolution_percentage = 100
-    scene.render.resolution_x, scene.render.resolution_y = 1280, 810
-    scene.render.image_settings.file_format = 'JPEG'
+    scene.render.resolution_x, scene.render.resolution_y = (667, 375) if mobile else (1280, 810)
+    scene.render.image_settings.file_format = 'PNG' if mobile else 'JPEG'
     scene.render.image_settings.quality = 94
     post = bpy.data.node_groups.new('Lamplight', 'CompositorNodeTree')
     scene.compositing_node_group = post
@@ -113,11 +116,14 @@ def load(label):
     post.links.new(glare.outputs['Image'], post.nodes.new('NodeGroupOutput').inputs['Image'])
     bpy.ops.object.camera_add()
     camera = scene.camera = bpy.context.object
-    for view, eye, target, lens in [VIEWS[label][0], DETAIL[label], WINDOWS[label]]:
+    views = [VIEWS[label][0], DETAIL[label]]
+    if not mobile:
+        views.append(WINDOWS[label])
+    for view, eye, target, lens in views:
         camera.data.lens = lens
         camera.location = room.frame @ Vector((*eye, 1.6))
         camera.rotation_euler = (room.frame @ Vector(target)-camera.location).to_track_quat('-Z', 'Y').to_euler()
-        scene.render.filepath = str(PROOF/(label+'-'+view+'.jpg'))
+        scene.render.filepath = str(PROOF/(label+'-'+view+('.png' if mobile else '.jpg')))
         bpy.ops.render.render(write_still=True)
 
 
@@ -133,5 +139,5 @@ WINDOWS = {
 }
 
 PROOF.mkdir(exist_ok=True, parents=True)
-for label in sys.argv[sys.argv.index('--')+1:] or VIEWS:
+for label in [arg for arg in arguments if arg != '--mobile'] or VIEWS:
     load(label)
