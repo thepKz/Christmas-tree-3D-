@@ -10,7 +10,7 @@ const baseline = process.argv.includes('--before');
 const wire = process.argv.includes('--wire');
 const cssOnly = process.argv.includes('--css');
 const enhanced = !baseline && !cssOnly;
-const output = `assets-src/U-ui-art/r3/${baseline ? 'before' : cssOnly ? 'css' : 'after'}`;
+const output = `assets-src/U-ui-art/r4/${baseline ? 'before' : cssOnly ? 'css' : 'after'}`;
 await mkdir(output, { recursive: true });
 const bundle = await build({ logLevel: 'error', build: { write: false }, plugins: [{
   name: 'preview-coordinator-hook', enforce: 'pre',
@@ -99,6 +99,16 @@ async function check(width, height, missing = 0) {
       return { rects, issues, tags, position: __ctx.player.position.toArray() };
     }, insets);
     results[name] = data;
+    if (enhanced && ['menu', 'menu-santa', 'notch'].includes(name)) {
+      const [her, him] = data.tags;
+      assert.deepEqual(data.tags.map(tag => tag.label), ['Công Túa', 'Anh']);
+      assert.equal(her.y, him.y);
+      assert(him.x - her.right >= 8);
+      for (const [role, tag] of [['her', her], ['him', him]]) {
+        const crest = data.rects.find(rect => rect.label === role);
+        assert.equal(tag.x + tag.width / 2, crest.x + crest.width / 2);
+      }
+    }
     if (enhanced && phone && name === 'walk' && data.rects.length > 5) failures.push(`${width}: too many buttons`);
     if (!baseline && ['menu', 'notch', 'walk'].includes(name)) {
       const row = data.rects.filter(rect => rect.y === insets[1] + 12).sort((first, second) => first.x - second.x);
@@ -182,19 +192,102 @@ async function check(width, height, missing = 0) {
     await visible('.qs-log');
     await shot('chat');
     await tap('.qs-log header button');
-    await move(-5.47, 4.85);
+    const chip = page.locator('.winter-prompt');
+    async function one(kind, label, key) {
+      await visible('.winter-prompt[data-kind=' + kind + ']');
+      assert.equal(await page.locator('.winter-prompt, .village-door, .noel-meet').count(), 1);
+      assert.equal(await page.getByRole('button', { name: label, exact: true }).count(), 1);
+      assert.equal(await chip.getAttribute('aria-keyshortcuts'), key);
+      assert(await chip.evaluate(button => {
+        const { left, top, width, height } = button.getBoundingClientRect();
+        return width >= 46 && height >= 46 && !button.inert && !button.disabled &&
+          button.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+      }));
+    }
+    async function inactive(label) {
+      await chip.waitFor({ state: 'hidden' });
+      assert.equal(await page.getByRole('button', { name: label, exact: true }).count(), 0);
+      assert(await chip.evaluate(button => {
+        button.focus();
+        button.click();
+        button.dispatchEvent(new Event('click'));
+        return button.hidden && button.inert && button.disabled && !button.hasAttribute('aria-keyshortcuts') &&
+          document.activeElement !== button;
+      }));
+    }
+    const meet = 'Gặp ông già Noel';
+    await move(-3.25, 5.65);
+    await one('santa', meet, 'G');
     await shot('santa');
-    if (enhanced) {
-      await tap('.winter-prompt[data-kind=santa]');
-      await page.waitForFunction(() => __ctx.player.emote === 'wave');
+    if (width === 667) {
+      await tap('.winter-menu');
+      await inactive(meet);
+      await page.keyboard.press('g');
+      assert.equal(await page.locator('.winter-menu').getAttribute('aria-expanded'), 'true');
+      assert.equal(await page.locator('.noel-talk[open], .gs-nameplate:visible').count(), 0);
+      await shot('menu-santa');
+      await page.keyboard.press('Escape');
+      await one('santa', meet, 'G');
+      await page.evaluate(() => {
+        const show = (id, priority) => __ctx.bus.dispatchEvent(new CustomEvent('prompt:show', {
+          detail: { id, priority, icon: 'bench', label: id, key: 'B', action() {} },
+        }));
+        show('high', 40);
+        show('low', 1);
+      });
+      await one('high', 'high', 'B');
+      await page.keyboard.press('g');
+      assert.equal(await page.locator('.noel-talk[open]').count(), 0);
+      for (const id of ['high', 'low']) {
+        await page.evaluate(id => __ctx.bus.dispatchEvent(new CustomEvent('prompt:hide', { detail: { id } })), id);
+        await one('santa', meet, 'G');
+      }
+      console.log('667 priority, menu inert, hidden key, focus and script OK');
+    }
+    for (const key of width === 667 ? ['', 'g'] : ['']) {
+      await one('santa', meet, 'G');
+      if (key) await page.keyboard.press(key);
+      else await tap('.winter-prompt');
+      await visible('.noel-talk[open]');
+      assert.match(await page.locator('#noel-line').innerText(), /Công Túa/);
+      await inactive(meet);
+      if (key) await shot('talk');
+      await tap('.noel-close');
+      await page.locator('.noel-talk').waitFor({ state: 'hidden' });
+      console.log(width, 'Santa dialog', key || (phone ? 'tap' : 'click'));
     }
     await move(7.42, 7.42);
+    await one('bench', 'Ngồi', 'B');
     await shot('bench');
-    if (enhanced) {
-      await tap('.winter-prompt[data-kind=bench]');
-      await tap('.qs-stop');
+    const seat = page.locator('.qs-arc [data-action=sit]');
+    await seat.waitFor({ state: 'hidden' });
+    assert(await seat.evaluate(button => button.inert && button.disabled));
+    if (width === 667) {
+      await tap('.qs-together');
+      await inactive('Ngồi');
+      await seat.waitFor({ state: 'visible' });
+      assert(await seat.isEnabled());
+      await page.keyboard.press('b');
+      assert.equal(await page.locator('.qs-stop').count(), 0);
+      await tap('.qs-together');
+      await one('bench', 'Ngồi', 'B');
+      console.log('667 seat yields to wheel and returns OK');
     }
-    const door = page.locator('.village-door');
+    for (const key of width === 667 ? ['', 'b'] : ['']) {
+      await one('bench', 'Ngồi', 'B');
+      if (key) await page.keyboard.press(key);
+      else await tap('.winter-prompt');
+      await visible('.qs-lock .qs-stop');
+      await inactive('Ngồi');
+      if (key) {
+        await page.waitForFunction(() => !document.querySelector('.qs-stack .qs-speech'), null, { timeout: 45000 });
+        await shot('sit');
+        assert(await page.locator('.qs-lock .qs-stop').isVisible());
+      }
+      await tap('.qs-stop');
+      console.log(width, 'bench sit/stop', key || (phone ? 'tap' : 'click'));
+    }
+    const door = page.locator('.winter-prompt[data-kind=door]');
     const center = () => door.evaluate(button => {
       const rect = button.getBoundingClientRect();
       return document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)?.closest('button')?.ariaLabel;
@@ -202,14 +295,14 @@ async function check(width, height, missing = 0) {
     for (const [number, east, south] of [['01', 6.25, 18.3], ['04', 18.55, -6.3], ['07', -6.1, -17.65]]) {
       if (width !== 667 && number !== '01') continue;
       await move(east, south);
-      await visible('.village-door');
-      await shot(number === '01' ? 'door' : `door-${number}`);
+      const key = baseline || number === '04';
+      const label = { '01': 'Vào nhà', '04': 'Vào tiệm bánh', '07': 'Vào nhà mình' }[number];
+      await one('door', label, 'E');
+      await shot(number === '01' ? 'door' : 'door-' + number);
       const hit = await center();
-      if (baseline) await page.keyboard.press('e');
-      else {
-        assert.equal(hit, await door.getAttribute('aria-label'));
-        await tap('.village-door');
-      }
+      assert.equal(hit, label);
+      if (key) await page.keyboard.press('e');
+      else await tap('.winter-prompt');
       await page.waitForFunction(id => !!__ctx.scene.getObjectByName(`interior_${id}`), number);
       await page.waitForSelector('.village-curtain', { state: 'hidden' });
       if (number === '01') await shot('inside');
@@ -219,15 +312,15 @@ async function check(width, height, missing = 0) {
         const exit = scene.getObjectByName('exit_door').getWorldPosition(player.position.clone());
         player.position.lerp(exit, .85);
       });
-      await visible('.village-door[data-exit=true]');
+      await one('door', 'Ra quảng trường', 'E');
       await shot(`exit-${number}`);
       const target = await center();
-      if (!baseline) assert.equal(target, 'Ra quảng trường');
-      if (baseline) await page.keyboard.press('e');
-      else await tap('.village-door');
+      assert.equal(target, 'Ra quảng trường');
+      if (key) await page.keyboard.press('e');
+      else await tap('.winter-prompt');
       await page.waitForFunction(() => !__ctx.scene.getObjectByName('exit_door'));
       await page.waitForSelector('.village-curtain', { state: 'hidden' });
-      console.log(number, hit, target, baseline ? 'E' : 'touch');
+      console.log(number, hit, target, key ? 'E' : 'tap');
     }
   } catch (error) {
     console.error(width, error.message.slice(0, 700), await page.evaluate(() => window.__ctx?.player?.position.toArray()));

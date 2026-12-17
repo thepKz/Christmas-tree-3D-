@@ -17,6 +17,7 @@ registerHooks({
   },
 });
 const { doors, thresholds } = await import('./doors.ts');
+const { mountPrompts } = await import('../ui/prompts.ts');
 const { clearApproaches } = await import('./doorView.ts');
 const { layout, register } = await import('./layout.ts');
 const { loadRoom } = await import('./rooms.ts');
@@ -27,6 +28,8 @@ globalThis.ProgressEvent = class { constructor(type,options) { Object.assign(thi
 globalThis.createImageBitmap = async blob => ({width:1,height:1,blob});
 class Control extends EventTarget {
   style = {};
+  dataset = {};
+  removeAttribute(name) { delete this[name]; }
   matches() { return false; }
   setAttribute(name,value) { this[name] = value; }
   remove() { this.removed = true; }
@@ -38,7 +41,11 @@ function fixture(run, tier=1, real=false) {
   globalThis.HTMLElement = Control;
   globalThis.window = new EventTarget();
   const hud = new Control();
-  globalThis.document = {createElement:() => new Control(),querySelector:()=>hud,body:{append:(...nodes) => elements.push(...nodes)}};
+  globalThis.MutationObserver = class { observe() {} disconnect() {} };
+  globalThis.document = {
+    createElement:() => new Control(), querySelectorAll:() => [], body:{append:(...nodes) => elements.push(...nodes)},
+    querySelector:selector => selector === '.walk-controls' || hud.hidden ? hud : null,
+  };
   run.mock.method(THREE.TextureLoader.prototype,'loadAsync',async () => new THREE.Texture());
   run.mock.method(THREE.ImageLoader.prototype,'loadAsync',async path => {
     prints.push(path);
@@ -70,6 +77,9 @@ function fixture(run, tier=1, real=false) {
   const entries = thresholds(sites,models);
   register(world,sites,[],models);
   const terrain = world.groundHeight, exterior = world.colliders.slice();
+  const prompts = new AbortController();
+  mountPrompts(ctx,prompts.signal);
+  run.after(() => prompts.abort());
   const controls = doors(ctx,group,sites,models,maps);
   const [button,veil] = elements;
   function frame(count=1) {
@@ -115,7 +125,7 @@ for (const tier of [0,1,2]) test(`ring doors, touch, E, cache, escape and restor
     assert.ok(Math.hypot(landing.x-position.x,landing.z-position.z)<.001);
     assert.ok(!button.hidden);
     assert.match(button.ariaLabel,/^Vào /);
-    assert.equal(button['data-exit'],'false');
+    assert.equal(button.dataset.kind,'door');
     assert.equal(button['aria-keyshortcuts'],'E');
     assert.ok(press(true) && veil.hidden);
     if (index===1) button.dispatchEvent(new Event('click'));
@@ -138,7 +148,7 @@ for (const tier of [0,1,2]) test(`ring doors, touch, E, cache, escape and restor
     frame();
     assert.ok(!button.hidden);
     assert.equal(button.ariaLabel,'Ra quảng trường');
-    assert.equal(button['data-exit'],'true');
+    assert.equal(button.dataset.kind,'door');
     press();
     await settle();
     outside(door);
@@ -156,7 +166,7 @@ for (const tier of [0,1,2]) test(`ring doors, touch, E, cache, escape and restor
   assert.ok(prints.some(path=>path.endsWith('gift/still.jpg')));
   assert.ok(prints.every(path=>!path.includes('undefined')));
   controls.dispose();
-  assert.ok(button.removed && veil.removed && !press());
+  assert.ok(button.hidden && button.inert && button.disabled && veil.removed && !press());
 });
 
 test('hidden walk HUD blocks interaction; camera clears wreath, particles and beams then returns',async run => {
@@ -174,6 +184,7 @@ test('hidden walk HUD blocks interaction; camera clears wreath, particles and be
   frame();
   assert.ok(button.hidden && !press());
   hud.hidden = false;
+  frame();
   assert.ok(press());
   await settle();
   assert.equal(camera.fov,60);

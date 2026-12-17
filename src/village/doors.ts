@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Ctx } from '../types';
+import { promptSource } from '../ui/prompts';
 import { Batch } from './batch';
 import { clearApproaches, doorView } from './doorView';
 import type { Site } from './layout';
@@ -87,20 +88,13 @@ export function doors(ctx: Ctx, group: THREE.Group, sites: Site[], models: Map<s
   const view = doorView(ctx);
   const listeners = new AbortController();
   const { signal } = listeners;
-  const prompt = document.createElement('button');
-  prompt.type = 'button';
-  prompt.className = 'village-door';
-  prompt.setAttribute('aria-keyshortcuts','E');
-  prompt.innerHTML = `<svg viewBox="0 0 28 28" aria-hidden="true">
-    <path d="M9 9V8a7 7 0 0 1 14 0v16H9v-4M6 25h20M13 8q3-4 6 0M19 15v1"/>
-    <path class="door-arrow" d="M3 14.5h11m-4-4 4 4-4 4"/>
-  </svg>`;
+  const prompt = promptSource(bus, { id:'door', icon:'door', key:'E', priority:30, action:interact });
   const veil = document.createElement('div');
   veil.className = 'village-curtain';
   veil.setAttribute('role','status');
   veil.setAttribute('aria-label','Đang mở cửa');
-  veil.hidden = prompt.hidden = true;
-  document.body.append(prompt,veil);
+  veil.hidden = true;
+  document.body.append(veil);
 
   const cache = new Map<House, Promise<Room>>();
   let inside: Room | undefined;
@@ -161,7 +155,7 @@ export function doors(ctx: Ctx, group: THREE.Group, sites: Site[], models: Map<s
     if (!door) return;
     const request: NonNullable<typeof change> = { door, ready: !!inside, elapsed: 0 };
     change = request;
-    prompt.hidden = true;
+    prompt();
     veil.style.opacity = '0';
     veil.hidden = false;
     veil.setAttribute('aria-busy',String(!inside));
@@ -174,20 +168,11 @@ export function doors(ctx: Ctx, group: THREE.Group, sites: Site[], models: Map<s
     load.then(room => { request.room = room; },() => cache.delete(door.house))
       .finally(() => { request.ready = true; });
   }
-  prompt.addEventListener('click',interact,{signal});
-  window.addEventListener('keydown',event => {
-    if (event.code !== 'KeyE' || event.ctrlKey || event.altKey || event.metaKey || event.isComposing ||
-        (event.target instanceof HTMLElement && (event.target.isContentEditable || event.target.matches('input,textarea,select')))) return;
-    if (!change && !opacity && !target()) return;
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    if (!event.repeat) interact();
-  },{capture:true,signal});
-
   function cancel() {
     change = undefined;
     opacity = 0;
-    prompt.hidden = veil.hidden = true;
+    prompt();
+    veil.hidden = true;
     view.approach(false);
     leave();
   }
@@ -197,7 +182,8 @@ export function doors(ctx: Ctx, group: THREE.Group, sites: Site[], models: Map<s
 
   function update(dt: number) {
     if (!ctx.player?.active) {
-      if (inside || change || opacity || !prompt.hidden) cancel();
+      if (inside || change || opacity) cancel();
+      else prompt();
       return false;
     }
     const feet = ctx.player.position;
@@ -224,14 +210,7 @@ export function doors(ctx: Ctx, group: THREE.Group, sites: Site[], models: Map<s
     }
     const door = target();
     view.approach(!inside && entries.some(entry => feet.distanceToSquared(entry.point) < 9));
-    if (door) {
-      const label = inside ? 'Ra quảng trường' : invitations[door.house];
-      if (prompt.ariaLabel !== label) {
-        prompt.ariaLabel = label;
-        prompt.setAttribute('data-exit',String(!!inside));
-      }
-    }
-    if (prompt.hidden === !!door) prompt.hidden = !door;
+    prompt(door ? (inside ? 'Ra quảng trường' : invitations[door.house]) : undefined);
     inside?.update();
     return !!inside;
   }
@@ -240,7 +219,6 @@ export function doors(ctx: Ctx, group: THREE.Group, sites: Site[], models: Map<s
     cancel();
     view.dispose();
     restoreApproaches();
-    prompt.remove();
     veil.remove();
     for (const load of cache.values()) void load.then(room => room.dispose(),() => {});
     cache.clear();

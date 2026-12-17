@@ -7,7 +7,7 @@
   pointer-events: none;
   font: 500 1rem/var(--leading-ui) var(--sans);
 }
-.noel button[hidden], .noel [hidden], body:has(.noel-meet:not([hidden]), .noel-talk[open]) .walk-keys,
+.noel button[hidden], .noel [hidden], body:has(.noel-talk[open]) .walk-keys,
 body:has(.qs-lock:not([hidden]), .qs-dialog:not([hidden]), dialog[open]:not(.noel-talk)) .noel,
 html[data-keyboard] .noel { display: none; }
 .noel button {
@@ -31,22 +31,6 @@ html[data-keyboard] .noel { display: none; }
   border: 2px solid var(--foil);
   box-shadow: 0 0 0 2px #73303e, 0 4px 9px #020721a3;
 }
-.noel .noel-meet {
-  position: absolute;
-  bottom: var(--inset);
-  left: 50%;
-  translate: -50% 0;
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  white-space: nowrap;
-  border-radius: 36px;
-  padding: 5px 17px 5px 6px;
-  border: 1px solid var(--champagne);
-  background: linear-gradient(105deg,#642239,#101d3e 46%,#0c1631);
-  box-shadow: inset 0 0 0 3px #060b20, inset 0 0 0 4px #eac78950, 0 5px 14px #0407199c;
-}
-.noel kbd { font: 500 .875rem var(--sans); color: var(--foil); padding: 2px 7px; border: 1px solid #ebc78391; border-radius: 6px; }
 .noel-talk {
   pointer-events: auto;
   position: fixed;
@@ -54,7 +38,7 @@ html[data-keyboard] .noel { display: none; }
   margin: auto;
   width: min(43rem, 100% - 2 * max(14px,env(safe-area-inset-left),env(safe-area-inset-right)));
   max-height: calc(100dvh - 2 * var(--inset));
-  padding: 16px 49px 16px 21px;
+  padding: 16px 62px 16px 21px;
   color: var(--ivory);
   font: inherit;
   background: radial-gradient(ellipse 9rem 10rem at 0% 100%, #72273c, transparent),var(--panel);
@@ -97,14 +81,12 @@ html[data-keyboard] .noel { display: none; }
 .noel-dust i:nth-child(4) { left: 8px; top: 19px; animation-delay: -.89s; }
 .noel-dust i:nth-child(5) { left: -44px; top: 11px; }
 @keyframes noel-twinkle { from { transform: scale(.16) translateY(18px); } to { transform: translateY(-9px); } }
-@media (any-pointer: coarse) { .noel kbd { display: none; } }
 @media (max-width: 580px) {
-  .noel .noel-meet { bottom: calc(108px + var(--inset)); }
   .noel-talk { grid-template-columns: auto 1fr; padding: 16px 42px 15px 14px; gap: 10px; }
   .noel-talk .noel-next { grid-column: 2; justify-self: end; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .noel-talk[open], .noel-meet, .noel-pocket span:not(:empty) { animation: noel-rise .24s ease-out; }
+  .noel-talk[open], .noel-pocket span:not(:empty) { animation: noel-rise .24s ease-out; }
   @keyframes noel-rise { from { opacity: 0; transform: translateY(7px); } }
 }
 @media (prefers-reduced-motion: reduce) { .noel-dust i { animation: none; scale: .6; } }

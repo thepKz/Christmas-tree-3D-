@@ -22,6 +22,12 @@ Skin nạp một lần qua `src/mobile/mobile.css`. Dùng tên lớp trực ti�
 
 ## Ghép HUD và rung (điều phối viên)
 
+Mỗi nguồn tạo một lần bằng `promptSource(ctx.bus, { id, icon, key, priority, action })` từ `src/ui/prompts.ts`. Gọi hàm trả về với nhãn để hiện hoặc đổi lời mời, không đối số để thu lại (kể cả khi dispose). Không phát lại khi nhãn chưa đổi. Không tạo nút hoặc nghe phím riêng.
+
+- `prompt:show` gửi `{ id, label, icon, key, priority, action }`. Icon dùng tên mask `door`, `bench` hoặc ảnh nội tuyến của Noel. Phím là một chữ in hoa. `prompt:hide` gửi `{ id }`.
+- Ưu tiên cao trước: cửa 30 (E), Noel 20 (G), ghế 10 (B). Nếu bằng điểm, nguồn được đưa vào trước thắng. Khi thu lời mời, HUD chọn lại từ những nguồn còn ở gần. Mở menu hoặc hộp thoại thì khóa cả chạm lẫn phím.
+
+
 Ở `src/main.ts`, dùng `import { createWalkHud } from './ui';` và thêm `createWalkHud` cuối `factories`, sau `createSocial`. Không nạp lại `feedback`: module HUD đã import. Rung 8 ms khi nhấn nút đang bật bằng con trỏ thật, bỏ qua phím, sự kiện tổng hợp, giảm chuyển động và trình duyệt thiếu API. CSS được nạp qua mobile ngay cả khi không có factory. Không sửa `src/social` để áp dụng skin.
 
 `node tests/e2e/walk-hud.mjs --wire` mô phỏng điểm nối trong bộ nhớ trước khi ghép. Dùng `--css` để thử khi chỉ CSS được nạp, `--before` để so với skin trên `5fd9fbb`. Sau khi ghép chạy không cờ. `node tests/e2e/hud-offline.mjs` dùng `dist` sau `npx vite build`, localhost và hai profile Chromium sạch. Hai test dùng Playwright có sẵn như lane V, hỗ trợ `QA_CHROME`.

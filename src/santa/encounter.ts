@@ -1,4 +1,5 @@
 import type { Ctx } from '../types';
+import { promptSource } from '../ui/prompts';
 import css from './encounter.css?inline';
 import portrait from './portrait.webp?inline';
 
@@ -14,9 +15,6 @@ function overlay(next: () => void, cancel: () => void) {
   root.lang = 'vi';
   root.innerHTML = `
     <style>${css}</style>
-    <button class="noel-meet" hidden aria-haspopup="dialog" aria-keyshortcuts="G">
-      <img src="${portrait}" alt="">${label}<kbd>G</kbd>
-    </button>
     <dialog class="noel-talk" aria-label="Ông già Noel" aria-describedby="noel-line">
       <img src="${portrait}" alt="">
       <div><strong>Ông già Noel</strong><p id="noel-line" aria-live="polite"></p></div>
@@ -31,7 +29,6 @@ function overlay(next: () => void, cancel: () => void) {
       </svg><span></span>
     </div>
     <div class="noel-dust" hidden aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>`;
-  const chip = root.querySelector<HTMLButtonElement>('.noel-meet')!;
   const dialog = root.querySelector('dialog')!;
   const line = dialog.querySelector('p')!;
   const advance = dialog.querySelector<HTMLButtonElement>('.noel-next')!;
@@ -47,14 +44,8 @@ function overlay(next: () => void, cancel: () => void) {
     event.stopPropagation();
     if (event.repeat && (event.key === 'Enter' || event.key === ' ')) event.preventDefault();
   };
-  function shortcut(event: KeyboardEvent) {
-    if (event.code !== 'KeyG' || event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented) return;
-    if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable], dialog')) return;
-    if (!chip.hidden && chip.getClientRects().length) chip.click();
-  }
-  window.addEventListener('keydown',shortcut);
   document.body.append(root);
-  return { chip,dialog,pocket,dust,
+  return { dialog,pocket,dust,
     say(text: string, last: boolean) {
       line.textContent = text;
       advance.textContent = last ? 'Nhận quà' : 'Tiếp';
@@ -70,7 +61,6 @@ function overlay(next: () => void, cancel: () => void) {
       caption.textContent = '';
     },
     dispose() {
-      window.removeEventListener('keydown',shortcut);
       root.remove();
     },
   };
@@ -86,16 +76,10 @@ export function encounter(ctx: Ctx, accept: () => void) {
   ];
   let offered = false, line = -1;
   const ui = overlay(next,cancel);
+  const prompt = promptSource(ctx.bus, { id, icon:portrait, key:'G', priority:20, action });
   function offer(show: boolean) {
-    if (show === offered) return;
     offered = show;
-    if (show) {
-      const local = ctx.bus.dispatchEvent(new CustomEvent('prompt:show',{cancelable:true,detail:{id,label,action}}));
-      if (ui) ui.chip.hidden = !local || !offered;
-    } else {
-      if (ui) ui.chip.hidden = true;
-      ctx.bus.dispatchEvent(new CustomEvent('prompt:hide',{detail:{id}}));
-    }
+    prompt(show ? label : undefined);
   }
   function action() {
     if (!offered || !ctx.player?.active) return;
@@ -105,7 +89,6 @@ export function encounter(ctx: Ctx, accept: () => void) {
     ctx.emit('sound:sfx',{name:'santa'});
     return { next,cancel };
   }
-  if (ui) ui.chip.onclick = action;
   function cancel() {
     line = -1;
     ui?.dialog.close();
