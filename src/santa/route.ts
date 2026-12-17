@@ -3,7 +3,7 @@ import type { Ctx } from '../types';
 
 const { smoothstep, lerp } = THREE.MathUtils;
 const vertical = new THREE.Vector3(0,1,0);
-export const heading = Math.PI/4;
+export const heading = -Math.PI;
 export const duration = 18;
 
 export function route(ctx: Ctx, home: THREE.Vector3, coach: THREE.Group, eclipse: { value: number }) {
@@ -19,10 +19,10 @@ export function route(ctx: Ctx, home: THREE.Vector3, coach: THREE.Group, eclipse
   });
   const east = new THREE.Vector3().crossVectors(moon,vertical).normalize();
   const up = new THREE.Vector3().crossVectors(east,moon);
-  const orbit = new THREE.CatmullRomCurve3([home, new THREE.Vector3(-10,4.8,11.4),
-    new THREE.Vector3(-4,6.1,8.7), new THREE.Vector3(6.8,5.1,5.6),new THREE.Vector3(8.9,6,-3.3),
-    new THREE.Vector3(1,7.4,-8.7),new THREE.Vector3(-8.4,8.1,-4.4),new THREE.Vector3(-8.2,8.9,4.4),
-    new THREE.Vector3(-15,10,-4),new THREE.Vector3(-22,12,-19),new THREE.Vector3(-28,13,-33)]);
+  const orbit = new THREE.CatmullRomCurve3([home, new THREE.Vector3(-7.4,2.8,.4),
+    new THREE.Vector3(-6.4,4.9,-6.5),new THREE.Vector3(2.2,5.8,-8.5),new THREE.Vector3(8,5.4,-2.1),
+    new THREE.Vector3(6.6,5.1,4.3),new THREE.Vector3(.5,5.45,6.4),new THREE.Vector3(-7.4,6.1,4.3),
+    new THREE.Vector3(-12,9,-4),new THREE.Vector3(-17,12,-18),new THREE.Vector3(-24,14,-32)]);
   const base = new THREE.Vector3(), direction = new THREE.Vector3(), goal = new THREE.Vector3();
   const attitude = new THREE.Quaternion(), takeoff = new THREE.Quaternion().setFromAxisAngle(vertical,heading);
   const crossing = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(moon,up,east));

@@ -1,5 +1,5 @@
 from math import sin, cos, pi
-from form import gold, bronze, oak, red, dark, holly, ice, snow, ruby
+from form import gold, bronze, oak, red, dark, holly, ice, snow, ruby, tiles, wrap
 
 
 def box(model, finish, center, measures, bevel=.08):
@@ -12,12 +12,26 @@ def box(model, finish, center, measures, bevel=.08):
     if not bevel or model.low:
         outline = outline[::2]
         profile = [(-rise,0),(rise,0)]
+    start = len(model.uvs)
+    first_face = len(model.faces)
     model.skin([[(east + side*(width-shrink) + across*corner, height+lift,
                   front + end*(depth-shrink) + along*corner) for side,end,across,along in outline]
                 for lift,shrink in profile],finish, flat=True)
+    if finish == wrap:
+        left, top, length = tiles[8]
+        mapped = []
+        for face, _ in model.faces[first_face:]:
+            points = [model.vertices[index] for index in face]
+            normal = (points[1]-points[0]).cross(points[2]-points[0])
+            axis = max(range(3), key=lambda index: abs(normal[index]))
+            for point in points:
+                across = point.y * 100 + front if axis == 0 else point.x * 100 - east
+                down = point.y * 100 + front if axis == 2 else height - point.z * 100
+                mapped.append((left + length * (.5 + .46*across/width), 1 - top - length * (.5 + .46*down/width)))
+        model.uvs[start:] = mapped
 
 
-def present(model, center=(0,0,0), size=19, paper=holly, ribbon=gold):
+def present(model, center=(0,0,0), size=25, paper=wrap, ribbon=gold):
     east, height, depth = center
     point = lambda across,up,along: (east+size*across,height+size*up,depth+size*along)
     box(model,paper,center,(size,size*.85,size))
@@ -83,8 +97,8 @@ def sleigh(model):
         model.cord(gold,[(-66,height,depth),(0,height+2,depth),(66,height,depth)],4.45,10)
     model.gem(gold,(0,91,121),19,8)
     model.gem(ice,(0,91,127),7,4)
-    cargo = [(-31,65,-57,58,holly,gold), (28,68,-60,62,red,gold), (-32,111,-60,47,red,snow),
-             (23,116,-62,51,holly,gold),(-21,143,-72,26,snow,ruby),(16,154,-66,34,red,gold),
+    cargo = [(-31,65,-57,58,holly,gold), (28,68,-60,62,red,gold), (-32,111,-60,47,wrap,snow),
+             (23,116,-62,51,holly,gold),(-21,143,-72,26,snow,ruby),(16,154,-66,34,wrap,gold),
              (38,119,-100,26,snow,gold),(-43,108,-100,32,oak,gold),(-5,109,-99,36,red,snow)]
     for east,height,depth,size,paper,ribbon in cargo:
         present(model,(east,height,depth),size,paper,ribbon)

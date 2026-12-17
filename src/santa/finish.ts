@@ -88,7 +88,7 @@ export function atelier(ctx: Ctx, atlas: THREE.Texture, poses: THREE.DataTexture
   return { material, eclipse };
 }
 
-export function glints(ctx: Ctx) {
+export function glints(ctx: Ctx, station: THREE.Vector3) {
   const count = [18,36,64][ctx.quality.tier];
   const geometry = new THREE.BufferGeometry();
   const seeds = new Float32Array(count*3);
@@ -96,13 +96,14 @@ export function glints(ctx: Ctx) {
     seeds.set([index/count, (index*.618034)%1, (index*.73205)%1], index*3);
   }
   geometry.setAttribute('position', new THREE.BufferAttribute(seeds,3));
-  const flight = { value: false }, birth = { value: 0 };
+  const flight = { value: false }, trail = { value: false }, birth = { value: 0 };
   const material = new THREE.ShaderMaterial({
-    uniforms: { ...ctx.uniforms, flight, birth },
+    uniforms: { ...ctx.uniforms, flight, trail, birth, station:{ value:station } },
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: `
       uniform float uTime, uWind, birth;
-      uniform bool flight;
+      uniform bool flight, trail;
+      uniform vec3 station;
       varying float gain;
       void main() {
         float angle = position.y*6.283185;
@@ -111,24 +112,36 @@ export function glints(ctx: Ctx) {
         vec3 spark = vec3(radius*cos(angle),age*.56-.21,radius*sin(angle));
         spark.x += .08*sin(uTime*2.+angle)*uWind;
         if(flight) spark = vec3(spark.x*3.,spark.y*1.5,-age*6.);
+        gain = sin(3.14159*age);
+        if(trail) {
+          float along = position.x;
+          float crest = sin(3.14159*along);
+          float wave = pow(max(0.,cos(6.283185*(along-.39*uTime))),5.);
+          spark = mix(vec3(-.85,.1,6.35),station,along);
+          spark.z += .68*crest + .14*cos(angle);
+          spark.x += .08*sin(angle);
+          spark.y += .1*crest + .36*age*position.z + .34*wave + .94*pow(along,8.);
+          gain = (.34+.66*wave)*(.56+.44*gain);
+        }
         vec4 point = modelViewMatrix*vec4(spark,1.);
         gl_Position = projectionMatrix*point;
-        gain = sin(3.14159*age);
-        gl_PointSize = clamp((flight ? 320. : 34.)*gain/max(.1,-point.z),1.,24.);
+        float size = trail ? 128. : flight ? 320. : 45.;
+        gl_PointSize = clamp(size*gain/max(.1,-point.z),1.,30.);
       }`,
     fragmentShader: `
       varying float gain;
       void main() {
         vec2 offset = abs(gl_PointCoord*2.-1.);
         float star = max(0.,1.-length(offset)-7.*offset.x*offset.y);
-        gl_FragColor = vec4(4.6,2.61,1.28,star*gain);
+        float haze = .22*max(0.,1.-length(offset));
+        gl_FragColor = vec4(5.,2.6,.73,(star+haze)*gain);
       }`,
   });
   const points = new THREE.Points(geometry,material);
   points.name = 'Ánh sao';
   points.frustumCulled = false;
   points.visible = false;
-  return { points, flight, birth };
+  return { points, flight, trail, birth };
 }
 
 export function grounding(positions: THREE.Vector3[]) {

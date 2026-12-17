@@ -35,7 +35,7 @@ export function reindeer(asset: GLTF, stalls: THREE.Vector3[]) {
   const poses = new THREE.DataTexture(palette,width,team.length,THREE.RGBAFormat,THREE.FloatType);
   const herd = new THREE.InstancedMesh(geometry,team[0].skin.material,team.length);
   herd.name = 'Bốn tuần lộc';
-  herd.boundingSphere = new THREE.Sphere(new THREE.Vector3(0,1,3.7),3.3);
+  herd.boundingSphere = new THREE.Sphere(new THREE.Vector3(0,1,4.2),3.8);
   const matrix = new THREE.Matrix4();
   const drawbars = traces(stalls);
   const draw = (delta: number, now: number, departure: number) => {
@@ -48,9 +48,9 @@ export function reindeer(asset: GLTF, stalls: THREE.Vector3[]) {
       actor.skin.skeleton.update();
       palette.set(actor.skin.skeleton.boneMatrices!, index*width*4);
       const position = stalls[index];
-      const rise = index % 2 ? .41 : .03;
+      const rise = index % 2 ? .61 : .03;
       const height = position.y*(1-airborne) + airborne*(rise+.075*Math.sin(now*5+index));
-      const depth = position.z + (index % 2 ? .22 : -.22)*airborne;
+      const depth = position.z + (index % 2 ? .71 : .04)*airborne;
       matrix.makeTranslation(position.x,height,depth);
       herd.setMatrixAt(index,matrix);
       drawbars.attach(index,height,depth);

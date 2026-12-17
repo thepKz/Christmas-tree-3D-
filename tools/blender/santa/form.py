@@ -18,6 +18,7 @@ bronze = (5, 'e5a873')
 fur = (1, 'fff9f5')
 red = (0, 'ffffff')
 oak = (2, 'ffffff')
+wrap = (8, 'ffffff')
 leather = (4, '302031')
 dark = (4, '160f24')
 snow = (7, 'ffffff')
@@ -27,7 +28,7 @@ holly = (4, '23645a')
 ruby = (7, 'e81e43')
 rose = (6, 'ffe2d4')
 skin = (7, 'ffba8b')
-tiles = {0: (0, 0, .5), 1: (.5, 0, .5), 2: (0, .5, .5),
+tiles = {0: (0, 0, .5), 1: (.5, 0, .5), 2: (0, .5, .5), 8: (0, .5, 160/1024),
          4: (.5, .5, .25), 5: (.75, .5, .25), 6: (.5, .75, .25), 7: (.75, .75, .25)}
 
 
@@ -54,6 +55,8 @@ class Form:
             if panel:
                 across = row / (rows - 1)
                 down = .346 if column in (1,2) else .654
+            elif finish == oak and span == (0, 0, 1, 1):
+                down = .34 + .66 * down
             return left + (.024 + .952 * across) * length, 1 - top - (.024 + .952 * down) * length
 
         for row, ring in enumerate(rings):

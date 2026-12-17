@@ -21,6 +21,8 @@ def atlas():
     velvet = sample('velvet') * [1.76, 1.6, 1.7] + [38, 11, 17]
     fleece = sample('fleece') * [1.09, 1.11, 1.15] - 6
     wood = sample('inlay')
+    paper = Image.open(raw / 'paper.png').convert('RGB').resize((160, 160), Image.Resampling.LANCZOS)
+    wood[:160, :160] = np.asarray(paper) * [1.32, 1.04, 1.09]
     detail = np.empty_like(wood)
     vertical, across = (np.indices((256, 256)) - 128) / 128
     grain = rng.normal(size=vertical.shape)

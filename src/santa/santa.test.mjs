@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { World } from '../core/world.ts';
 import { layout, register } from '../village/layout.ts';
+import { setTimeout as delay } from 'node:timers/promises';
 
 registerHooks({
   resolve(specifier,context,next) {
@@ -72,6 +73,7 @@ for (const tier of [0,1,2]) test(`tier ${tier}: village, handoff, moon and teard
     },
   };
   context.mock.method(GLTFLoader.prototype,'loadAsync',async function(path) {
+    assert.equal(path.includes('_lod1'),tier < 2 && !path.endsWith('present.glb'));
     const raw = readFileSync(path);
     bytes += raw.length;
     const asset = await this.parseAsync(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.byteLength),'');
@@ -86,6 +88,15 @@ for (const tier of [0,1,2]) test(`tier ${tier}: village, handoff, moon and teard
   });
   const {object,update,dispose} = await createSanta(ctx);
   scene.add(object);
+  for (const phase of ['intro','reveal','explore']) ctx.emit('story:phase',{phase});
+  assert.equal(bytes,0);
+  assert.deepEqual(world.colliders,fixtures);
+  ctx.emit('mode:change',{mode:'walk'});
+  ctx.emit('mode:change',{mode:'story'});
+  ctx.emit('mode:change',{mode:'walk'});
+  for (let attempt=0; !object.children.length && attempt<200; attempt++) await delay(10);
+  assert.equal(object.children.length,1);
+  assert.equal(GLTFLoader.prototype.loadAsync.mock.callCount(),4);
   const coach = object.getObjectByName('Xe trượt tuyết');
   const herd = object.getObjectByName('Bốn tuần lộc');
   const present = object.getObjectByName('Quà Noel');
@@ -95,8 +106,10 @@ for (const tier of [0,1,2]) test(`tier ${tier}: village, handoff, moon and teard
   const initial = palette.slice();
   const baseline = count(object);
   const circles = world.colliders.filter(item=>item.tag==='santa');
-  assert.equal(circles.length,7);
+  assert.equal(circles.length,12);
   for (const circle of circles) {
+    assert.ok(Math.hypot(circle.x,circle.z)+circle.r<12);
+    assert.ok(world.groundHeight(circle.x,circle.z)===0);
     for (const obstacle of fixtures) {
       const gap = obstacle.kind==='circle' ? Math.hypot(circle.x-obstacle.x,circle.z-obstacle.z)-obstacle.r :
         Math.hypot(circle.x-THREE.MathUtils.clamp(circle.x,obstacle.minX,obstacle.maxX),
@@ -132,7 +145,7 @@ for (const tier of [0,1,2]) test(`tier ${tier}: village, handoff, moon and teard
   assert.deepEqual(sounds,['santa','sparkle']);
   hand.position.x += .3;
   advance(1);
-  const point = hand.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,.08,.14));
+  const point = hand.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(.145,.06,.03));
   assert.ok(present.position.distanceTo(point)<.0001);
   actor.position.x += 4;
   advance(1);
@@ -151,7 +164,7 @@ for (const tier of [0,1,2]) test(`tier ${tier}: village, handoff, moon and teard
   assert.ok(moon.angleTo(alignment)<.001, 'team centre must cross the moon');
   advance(135);
   assert.ok(coach.position.equals(home));
-  assert.equal(world.colliders.length,fixtures.length+7);
+  assert.equal(world.colliders.length,fixtures.length+circles.length);
   ctx.emit('story:phase',{phase:'explore'});
   santaFly();
   advance(74);
