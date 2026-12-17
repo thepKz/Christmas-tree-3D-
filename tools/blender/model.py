@@ -10,6 +10,8 @@ WORK = ROOT / 'assets-src/H-blender'
 WHITE = (1., 1., 1.)
 PLAIN = (.77, .04)
 UP = Vector((0, 0, 1))
+LIMITS = {'gifts': 30000, 'cabin': 15000, 'pine': 4000, 'train': 25000, 'snowman': 12000,
+          'sleigh': 8000, 'lantern_star': 3000, 'grotto': 15000}
 
 
 def tint(color, value):

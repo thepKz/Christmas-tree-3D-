@@ -8,15 +8,16 @@ from mathutils import Matrix, Vector
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from model import WORK
+from model import LIMITS, WORK
 
 
-def export(name):
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    parts = importlib.import_module(name).build()
-    bpy.ops.object.select_all(action='SELECT')
+def merge(name, parts):
+    bpy.ops.object.select_all(action='DESELECT')
+    for part in parts:
+        part.select_set(True)
     bpy.context.view_layer.objects.active = parts[0]
-    bpy.ops.object.join()
+    if len(parts) > 1:
+        bpy.ops.object.join()
     obj = bpy.context.object
     obj.name = obj.data.name = name
     axis = list(zip(*[point.co for point in obj.data.vertices]))
@@ -25,7 +26,24 @@ def export(name):
     obj.data.update()
     count = len(obj.data.loop_triangles)
     print('SOURCE', name, count, 'triangles, offset', tuple(round(value, 6) for value in base))
-    assert count <= {'gifts': 30000, 'cabin': 15000, 'pine': 4000}[name]
+    return obj
+
+
+def export(name):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    parts = importlib.import_module(name).build()
+    if name == 'train':
+        for label, (pieces, placement) in parts.items():
+            obj = merge(label + '_body', pieces)
+            pivot = bpy.data.objects.new(label, None)
+            bpy.context.collection.objects.link(pivot)
+            pivot.matrix_world = placement
+            obj.parent = pivot
+    else:
+        merge(name, parts)
+    total = sum(len(obj.data.loop_triangles) for obj in bpy.context.scene.objects if obj.type == 'MESH')
+    print('TOTAL', name, total, 'triangles')
+    assert total <= LIMITS[name]
     bpy.ops.export_scene.gltf(filepath=str(WORK / f'{name}.glb'), export_format='GLB',
                               export_yup=True, export_apply=True, export_vertex_color='ACTIVE',
                               export_animations=False, export_cameras=False, export_lights=False)
