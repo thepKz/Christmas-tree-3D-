@@ -6,6 +6,7 @@ import { softFocus } from './focus';
 import { boomLimit } from './physics';
 import { framing, type Moment, type Subject } from './framing';
 import { joints, type Character } from './rig';
+import { performers } from './animation';
 
 const { lerp, smoothstep, radToDeg } = MathUtils;
 const duration = .6;
@@ -38,6 +39,7 @@ export function moments(ctx: Ctx, cast: Group, actors: Record<Character,Subject>
   const faces = faceActing(ctx,actors,signal);
   const { her, him } = actors;
   const poseHer = releasePose(her), poseHim = releasePose(him);
+  const herLook = new Quaternion(), himLook = new Quaternion();
   const host = new Vector3(), focus = new Vector3(), pivot = new Vector3(), ray = new Vector3();
   const walk = new Vector3(), rotation = new Quaternion();
   let step = 0, walkDistance = 0, walkFov = 0, pressed = false, role: Character = 'her';
@@ -118,7 +120,18 @@ export function moments(ctx: Ctx, cast: Group, actors: Record<Character,Subject>
       withSanta = next === 'santa';
       if (withSanta) actors[role].body.visible = true;
       else her.body.visible = him.body.visible = true;
+      const contact = (next === 'hug' || next === 'hands') && performers.get(her.body)?.external && performers.get(him.body)?.external;
+      if (contact) {
+        herLook.copy(her.bones.head.quaternion);
+        himLook.copy(him.bones.head.quaternion);
+      }
       const target = composition.frame(next,role,station,entering,weight);
+      if (contact) {
+        her.bones.head.quaternion.copy(herLook);
+        him.bones.head.quaternion.copy(himLook);
+        her.bones.head.updateWorldMatrix(true,true);
+        him.bones.head.updateWorldMatrix(true,true);
+      }
       if (entering) angle = walkAngle;
       angle += shortest(target.yaw-angle);
       focus.copy(target.focus);

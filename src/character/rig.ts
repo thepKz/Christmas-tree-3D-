@@ -24,6 +24,38 @@ export interface Rig {
   dispose(): void;
 }
 
+export function palette(root: THREE.Object3D, female: boolean) {
+  const geometry = new Set(), skins = new Set();
+  const omit = female ? /(Index|Middle|Ring|Little)(Distal|Intermediate)$/ : /Toes$|(Index|Middle|Ring|Little)Distal$/;
+  root.traverse(mesh => {
+    if (!(mesh instanceof THREE.SkinnedMesh)) return;
+    const skin = mesh.skeleton;
+    if (skin.bones.length <= 60 || skins.has(skin)) return;
+    const original = skin.bones, keep = original.filter(bone => !omit.test(bone.name));
+    const map = original.map(bone => {
+      let joint = bone;
+      while (omit.test(joint.name)) joint = joint.parent as typeof joint;
+      return keep.indexOf(joint);
+    });
+    if (map.includes(-1)) return;
+    skins.add(skin);
+    const indices = mesh.geometry.attributes.skinIndex;
+    if (!geometry.has(indices)) {
+      geometry.add(indices);
+      for (let vertex = 0; vertex < indices.count; vertex++) {
+        for (let channel = 0; channel < 4; channel++) {
+          indices.setComponent(vertex,channel,map[indices.getComponent(vertex,channel)]);
+        }
+      }
+      indices.needsUpdate = true;
+    }
+    skin.dispose();
+    skin.boneInverses = keep.map(bone => skin.boneInverses[original.indexOf(bone)]);
+    skin.bones = keep;
+    skin.init();
+  });
+}
+
 export function skeleton(female: boolean) {
   const bones = {} as Record<Bone, THREE.Bone>;
   function place(name: Bone, parent: Bone | null, ...point: Point) {

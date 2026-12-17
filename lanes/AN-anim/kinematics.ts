@@ -1,0 +1,93 @@
+import { MathUtils, Quaternion, Vector3, type Object3D } from 'three';
+import type { Rig } from '../../src/character/rig';
+import type { Ctx } from '../../src/types';
+
+const { clamp, smoothstep } = MathUtils;
+const up = new Vector3(0,1,0);
+
+export function chain(upper: Object3D, lower: Object3D, tip: Object3D) {
+  const toward = new Vector3(), pole = new Vector3(), bend = new Vector3();
+  const first = lower.position.length(), second = tip.position.length();
+  const rest = lower.position.clone().normalize(), distal = tip.position.clone().normalize();
+  const rotation = new Quaternion(), inverse = new Quaternion();
+  const length = first+second-.00003;
+  function solve(goal: Vector3, lateral: number, height: number, depth: number, weight: number) {
+    upper.parent!.worldToLocal(toward.copy(goal)).sub(upper.position);
+    const distance = clamp(toward.length(),Math.abs(first-second)+.0001,length);
+    if (toward.lengthSq() < 1e-9) return;
+    toward.normalize();
+    const along = (distance*distance+first*first-second*second)/(2*distance);
+    pole.set(lateral,height,depth);
+    pole.addScaledVector(toward,-pole.dot(toward));
+    if (pole.lengthSq() < .00001) pole.set(toward.y,-toward.x,0);
+    bend.copy(toward).multiplyScalar(along).addScaledVector(pole.normalize(), Math.sqrt(Math.max(0,first*first-along*along)));
+    toward.multiplyScalar(distance).sub(bend).normalize();
+    rotation.setFromUnitVectors(rest,bend.normalize());
+    upper.quaternion.slerp(rotation,weight);
+    toward.applyQuaternion(inverse.copy(rotation).invert());
+    lower.quaternion.slerp(rotation.setFromUnitVectors(distal,toward),weight);
+  }
+  return { solve, length, upper, lower, tip };
+}
+
+export function boot(ctx: Ctx, body: Object3D, rig: Rig, side: 'left' | 'right') {
+  const { bones } = rig;
+  const leg = chain(bones[`${side}UpperLeg`],bones[`${side}LowerLeg`],bones[`${side}Foot`]);
+  const lateral = leg.upper.position.x;
+  const sole = bones.hips.position.y + leg.upper.position.y + leg.lower.position.y + leg.tip.position.y;
+  const anchor = new Vector3(), target = new Vector3(), from = new Vector3(), hip = new Vector3();
+  const inverse = new Quaternion(), orientation = new Quaternion(), pitch = new Quaternion();
+  const axis = new Vector3(1,0,0);
+  let planted = false, valid = false, yaw = 0, liftoff = 0, roll = 0;
+  const contact = { planted:false, target };
+  function place(phase: number, stride: number, stance: number, height: number, toes: number, reset: boolean) {
+    const heading = body.rotation.y;
+    const landing = stride * stance * .5;
+    const standing = !height;
+    const down = phase < stance || standing;
+    const progress = down ? 0 : (phase-stance)/(1-stance);
+    const ahead = down ? landing-phase*stride : landing+(1-phase)*stride;
+    anchor.set(lateral,0,standing ? 0 : ahead).applyAxisAngle(up,heading).add(body.position);
+    anchor.y += clamp(ctx.world.floorAt(anchor.x,anchor.z,anchor.y,.06)-anchor.y,-.22,.24) + sole;
+    const changed = reset || !valid || target.distanceToSquared(body.position) > .57;
+    if (changed || (down && !planted)) {
+      target.copy(anchor);
+      yaw = heading;
+      liftoff = heading;
+      from.copy(target);
+    }
+    if (!down) {
+      if (planted) {
+        from.copy(target);
+        liftoff = yaw;
+      }
+      const blend = smoothstep(progress,0,1);
+      const arc = Math.sin(Math.PI*progress);
+      target.lerpVectors(from,anchor,blend);
+      target.y += height*arc*arc + Math.max(0,anchor.y-from.y)*arc*.49;
+      yaw = liftoff + Math.atan2(Math.sin(heading-liftoff),Math.cos(heading-liftoff))*blend;
+      roll = arc*(.22+height*1.6)*Math.cos(progress*Math.PI*.72);
+    } else {
+      roll = toes;
+      if (standing) {
+        target.copy(anchor);
+        target.y += .132*Math.sin(roll) + .049*(Math.cos(roll)-1);
+        yaw = heading;
+      }
+    }
+    valid = true;
+    planted = contact.planted = down;
+    if (!down) return 0;
+    leg.upper.getWorldPosition(hip);
+    const span = (hip.x-target.x)**2+(hip.z-target.z)**2;
+    return clamp(hip.y-target.y-Math.sqrt(Math.max(.01,leg.length**2-span)),0,.24);
+  }
+  function apply() {
+    leg.solve(target,lateral,0,1,1);
+    leg.lower.getWorldQuaternion(inverse).invert();
+    orientation.setFromAxisAngle(up,yaw).multiply(pitch.setFromAxisAngle(axis,roll));
+    leg.tip.quaternion.multiplyQuaternions(inverse,orientation);
+  }
+  function release() { valid = planted = contact.planted = false; }
+  return { place, apply, release, contact };
+}
