@@ -28,10 +28,12 @@ export function inspect({root,bones}: Fitting) {
 
 export type Model = ReturnType<typeof inspect>;
 
-function remaining(body: THREE.SkinnedMesh, item: Item) {
+function remaining(body: THREE.SkinnedMesh, item: Item, head: Look['head']) {
   const geometry = body.geometry;
   const original = geometry.index!;
-  const ranges: [number,number][] | undefined = item.mesh.userData.cuts[original.count];
+  const { cuts, bareCuts } = item.mesh.userData;
+  const removeHat = head==='crown' || head==='muffs';
+  const ranges: [number,number][] | undefined = (removeHat && bareCuts ? bareCuts : cuts)[original.count];
   const kept: number[] = [];
   if (geometry.attributes.surface) {
     const keep = body.skeleton.bones.map(bone => /head|locks|tips|Curl|Hand|Leg|Foot/.test(bone.name));
@@ -93,7 +95,7 @@ function suit(ctx: Ctx, model: Model, who: Character, item: Item, look: Look, un
     indices.splice(range[0],range[1]-range[0]);
     geometry.setIndex(indices);
   }
-  const partial = remaining(body,item);
+  const partial = remaining(body,item,look.head);
   const changed = model.meshes.filter(mesh => mesh.geometry === base);
   for (const mesh of changed) mesh.geometry = partial;
   const material = brocade(ctx,item,look.dye,false);
@@ -176,11 +178,13 @@ export async function prepare(assets: ReturnType<typeof stock>, model: Model, wh
     return { dispose, wings:!!wings, animate(dt: number, open: boolean, reduced: boolean) {
       correct?.();
       if (!pair.length) return;
-      spread = THREE.MathUtils.damp(spread,Number(open),open ? 13 : 15,dt);
+      spread = reduced ? Number(open) : THREE.MathUtils.damp(spread,Number(open),open ? 13 : 15,dt);
       const pulse = reduced ? 0 : Math.sin(ctx.uniforms.uTime.value*(open ? 6.3 : 2.4));
       for (const mesh of pair) {
         const sign = Math.sign(mesh.scale.x);
-        mesh.rotation.set(0,sign*(.93-.76*spread+pulse*(.065+.18*spread)),sign*(-.69+.84*spread+.06*pulse),'YXZ');
+        const span = scale*(.56+.44*spread);
+        mesh.scale.set(sign*span,span,span);
+        mesh.rotation.set(0,sign*(.84-.69*spread+pulse*(.045+.16*spread)),sign*(-.84+.96*spread+.045*pulse),'YXZ');
       }
     } };
   };

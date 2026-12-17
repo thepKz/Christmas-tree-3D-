@@ -119,6 +119,8 @@ def bake(name):
     data['triangles'] = count
     if '-' in name:
         data['cuts'] = dict(source_cut(who,low) for low in [True,False])
+        if who == 'her':
+            data['bareCuts'] = dict(source_cut(who,low,True) for low in [True,False])
         if texture=='winter':
             offset = 0
             for label,part in model.parts.items():

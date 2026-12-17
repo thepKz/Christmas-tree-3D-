@@ -15,24 +15,27 @@ export function panel(ctx: Ctx, signal: AbortSignal, handlers: {
 }) {
   const open = document.createElement('button');
   open.type = 'button';
-  open.className = 'wardrobe-trigger';
+  open.className = 'wardrobe-trigger walk-icon';
+  open.title = 'Tủ đồ';
   open.setAttribute('aria-label','Mở tủ đồ');
   open.setAttribute('aria-haspopup','dialog');
   open.innerHTML = hanger;
   open.hidden = true;
   const dialog = document.createElement('dialog');
-  dialog.className = 'wardrobe';
+  dialog.className = 'ui-panel wardrobe';
   dialog.setAttribute('aria-labelledby','wardrobe-title');
   dialog.lang = 'vi';
   dialog.innerHTML = `<div class="wardrobe-stage"><canvas tabindex="0" data-game-control role="group" aria-label="Xoay nhân vật bằng cách kéo hoặc dùng phím mũi tên trái và phải"></canvas></div>
-    <section><header><h2 id="wardrobe-title"></h2><button type="button" aria-label="Đóng và bỏ thay đổi">×</button></header>
+    <section><header><h2 id="wardrobe-title"></h2><button type="button" class="gs-round" aria-label="Đóng và bỏ thay đổi">×</button></header>
       <nav aria-label="Danh mục"></nav><div class="wardrobe-scroll"></div>
       <footer><span role="status"></span><button type="button" class="wardrobe-apply">Mặc ngay</button></footer></section>`;
-  document.body.append(open,dialog);
+  const tools = document.querySelector('.walk-top-right');
+  (tools ?? document.body).prepend(open);
+  document.body.append(dialog);
   const preview = turntable(ctx,dialog.querySelector('canvas')!,signal);
   const status = dialog.querySelector('span')!, commit = dialog.querySelector('.wardrobe-apply') as HTMLButtonElement;
   const items = dialog.querySelector('.wardrobe-scroll')!, nav = dialog.querySelector('nav')!;
-  let draft: Look, character: Character, vrm = false, category: Category = 'outfit';
+  let draft: Look, character: Character, vrm = false, keyboard = false;
   function state(message: string, ready: boolean) {
     status.textContent = message;
     commit.disabled = !ready;
@@ -51,6 +54,7 @@ export function panel(ctx: Ctx, signal: AbortSignal, handlers: {
     grid.setAttribute('aria-label',slot==='scarf' ? 'Khăn' : categories[slot]);
     for (const [id,label] of Object.entries(options[slot])) {
       const button = document.createElement('button');
+      button.className = 'ui-card';
       button.dataset.slot = slot;
       button.dataset.value = id;
       button.type = 'button';
@@ -67,7 +71,7 @@ export function panel(ctx: Ctx, signal: AbortSignal, handlers: {
       } else {
         const empty = document.createElement('b');
         empty.setAttribute('aria-hidden','true');
-        empty.textContent = '∅';
+        empty.innerHTML = '<svg viewBox="0 0 48 48" stroke="currentColor" fill="none" stroke-width="1.8"><circle cx="24" cy="24" r="17"/><path d="M12 36 36 12"/></svg>';
         button.append(empty);
       }
       button.append(label);
@@ -82,21 +86,22 @@ export function panel(ctx: Ctx, signal: AbortSignal, handlers: {
     items.append(grid);
   }
   function show(next: Category) {
-    category = next;
     items.replaceChildren();
+    items.setAttribute('data-category',next);
     nav.querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed',String(button.dataset.tab===next)));
     if (vrm && next==='outfit') {
       const message = document.createElement('p');
       message.textContent = 'Giữ trang phục VRM. Anh và Em có thể đổi màu, chọn cánh và phụ kiện.';
       items.append(message);
-    } else cards(category);
-    if (category==='head') cards('scarf');
+    } else cards(next);
+    if (next==='head') cards('scarf');
     items.scrollTop = 0;
     pressed();
   }
   for (const key of Object.keys(categories) as Category[]) {
     const button = document.createElement('button');
     button.type = 'button';
+    button.className = 'ui-tab';
     button.dataset.tab = key;
     button.textContent = categories[key];
     button.onclick = () => show(key);
@@ -107,9 +112,11 @@ export function panel(ctx: Ctx, signal: AbortSignal, handlers: {
     dialog.close();
     preview.clear();
     handlers.close(apply);
-    open.focus({preventScroll:true});
+    if (keyboard) open.focus({preventScroll:true});
+    else open.blur();
   }
-  open.onclick = () => {
+  open.onclick = event => {
+    keyboard = event.detail === 0;
     const current = handlers.start();
     if (!current || dialog.open) return;
     ({character,look:draft,vrm} = current);

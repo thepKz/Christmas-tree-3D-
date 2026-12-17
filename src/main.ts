@@ -18,6 +18,7 @@ import { createProps } from './props';
 import { createVillage } from './village';
 import { createSky } from './sky';
 import { createCharacter } from './character';
+import { createWardrobe } from './wardrobe';
 import { createVfx } from './vfx';
 import { createNet } from './net';
 import { createMobile } from './mobile';
@@ -85,7 +86,7 @@ async function boot() {
   // Robustness (VPS / bad networks): a module that throws or takes too long is skipped, never blocks the gift.
   const modules: SceneModule[] = [];
   const factories = [createEnvironment, createVillage, createSky, createTree, createProps, createOrnaments, createLights,
-    createMemories, createParticles, createMobile, createStory, createCharacter, createVfx, createNet, createSound];
+    createMemories, createParticles, createMobile, createStory, createCharacter, createWardrobe, createVfx, createNet, createSound];
   const MODULE_TIMEOUT_MS = 15000;
   for (const create of factories) {
     const started = performance.now();

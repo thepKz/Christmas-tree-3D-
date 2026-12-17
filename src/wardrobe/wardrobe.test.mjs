@@ -47,6 +47,7 @@ test('real GLBs: budgets, WebP headers, UVs and skin weights',()=>{
     assert.equal(readFileSync(folder+path).toString('ascii',8,12),'WEBP');
   }
   assert(bytes<=2500000);
+  assert(bytes<=2500000);
   const counts = {};
   for (const [name,{mesh}] of all) {
     assert(statSync(folder+'thumbs/'+name+'.webp').size>100);
@@ -79,6 +80,22 @@ for (const who of ['her','him']) for (const low of [true,false]) {
     const ctx = context(low?0:2);
     let max=0;
     for (const outfit of Object.keys(options.outfit)) {
+      const source = all.get(who+'-'+outfit).mesh;
+      const { cuts, bareCuts } = source.userData;
+      const count = original.index.count;
+      assert(cuts[count], 'Rebake '+source.name+' for '+count+' indices');
+      assert.deepEqual(source.skeleton.bones.map(bone=>bone.name),model.body.skeleton.bones.map(bone=>bone.name));
+      for (let joint=0;joint<source.skeleton.boneInverses.length;joint++) {
+        const target = model.body.skeleton.boneInverses[joint].elements;
+        assert(source.skeleton.boneInverses[joint].elements.every((value,index)=>Math.abs(value-target[index])<.0001));
+      }
+      if (who==='her') {
+        const bare = (await prepare(assets,model,who,{...winter,outfit,head:'crown'}))(ctx);
+        const size = ranges => ranges.reduce((sum,[start,end])=>sum+end-start,0);
+        assert.equal(model.body.geometry.index.count,size(bareCuts[count]));
+        assert(size(bareCuts[count])<size(cuts[count]));
+        bare.dispose();
+      }
       const equipped = (await prepare(assets,model,who,{...gala,outfit}))(ctx);
       const garment = root.getObjectByName('wardrobe:'+who+'-'+outfit);
       assert.equal(garment.skeleton,model.body.skeleton);
@@ -88,8 +105,12 @@ for (const who of ['her','him']) for (const low of [true,false]) {
       assert.equal(wing.parent.name,'upperChest');
       equipped.animate(.15,true,false);
       const yaw = wing.rotation.y;
+      const opened = wing.scale.x;
       equipped.animate(.15,false,false);
       assert(yaw<wing.rotation.y);
+      assert(wing.scale.x<opened);
+      equipped.animate(0,true,true);
+      assert.equal(wing.scale.x,1);
       for (const time of [0,.18,.47]) {
         mixer.setTime(time);
         root.updateMatrixWorld(true);

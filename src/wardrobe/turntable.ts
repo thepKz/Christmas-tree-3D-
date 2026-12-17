@@ -8,6 +8,8 @@ export function turntable(ctx: Ctx, canvas: HTMLCanvasElement, signal: AbortSign
   key.position.set(-2,3,2);
   stage.add(key,new THREE.HemisphereLight(0xcce4ff,0x684d7b,1.34));
   stage.background = new THREE.Color('#0b1930');
+  let backdrop: THREE.Texture | undefined;
+  signal.addEventListener('abort',() => backdrop?.dispose());
   const copies = new Map<THREE.Mesh,THREE.Mesh>();
   const scissor = new THREE.Vector4(), viewport = new THREE.Vector4();
   const center = new THREE.Vector3(), rotation = new THREE.Quaternion();
@@ -48,7 +50,13 @@ export function turntable(ctx: Ctx, canvas: HTMLCanvasElement, signal: AbortSign
   return { clear, draw(root: THREE.Object3D, wings: boolean, reduced: boolean) {
     const now = ctx.uniforms.uTime.value;
     if (!context || now-drawn < 1/[16,24,30][tier] || !canvas.clientHeight || !canvas.clientWidth) return;
-    if (!held && !reduced && drawn>=0) yaw += Math.min(.1,now-drawn)*.37;
+    if (!backdrop) {
+      backdrop = new THREE.TextureLoader().load(ctx.base+'wardrobe/solstice.webp',texture => {
+        if (!signal.aborted) stage.background = texture;
+      });
+      backdrop.colorSpace = THREE.SRGBColorSpace;
+    }
+    if (!held && !reduced && drawn>=0) yaw += Math.min(.1,now-drawn)*.24;
     drawn = now;
     const aspect = canvas.clientWidth/canvas.clientHeight;
     const height = Math.min(renderer.domElement.height,renderer.domElement.width/aspect,
@@ -81,14 +89,14 @@ export function turntable(ctx: Ctx, canvas: HTMLCanvasElement, signal: AbortSign
       copy.renderOrder = node.renderOrder;
     });
     for (const [node,copy] of copies) if (!copy.visible) { copy.removeFromParent(); copies.delete(node); }
-    const extent = Math.max(wings ? 1.16 : 1.04,(wings ? 1.32 : .62)/aspect);
+    const extent = Math.max(wings ? 1.32 : 1.15,(wings ? 1.32 : .59)/aspect);
     camera.left = -extent*aspect;
     camera.right = extent*aspect;
     camera.top = extent;
     camera.bottom = -extent;
     camera.updateProjectionMatrix();
     const actor = root.parent ?? root;
-    actor.getWorldPosition(center).y += wings ? 1.01 : .94;
+    actor.getWorldPosition(center).y += extent*.76;
     actor.getWorldQuaternion(rotation);
     camera.position.set(4*Math.sin(yaw),.19,4*Math.cos(yaw)).applyQuaternion(rotation).add(center);
     camera.lookAt(center);

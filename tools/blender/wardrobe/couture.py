@@ -15,13 +15,15 @@ HANDS = {'Gloves','Thumb','Fingers','Glove embroidery'}
 DOWN = (0,-1,0)
 
 
-def source_cut(who, low):
+def source_cut(who, low, bare=False):
     model = Tailor(who, low)
     winter.coat(model)
     winter.scarf(model)
     for side, sign in SIDES:
         winter.sleeve(model, side, sign)
     remove = set(model.parts) - HANDS
+    if bare:
+        remove.update(('Beret','Hat band','Hat piping','Beret stem'))
     original = Tailor(who, low)
     winter.dress(original)
     locks.style(original)
@@ -135,9 +137,17 @@ def outfit(who, style):
     shell('Sash',LEATHER,trim,[(waist+.045,.147,.111,.9),(waist,.141,.11,1),(waist-.042,.152,.115,.92)],24)
     for height in [waist+.038,waist-.033]:
         shell('Goldwork',GOLD,metal,[(height+offset,.152,.117,1) for offset in [.004,-.004]],24)
-    model.sweep('Collar','upperChest',silk,LEATHER,[(0,top+level,.01,wide,deep) for level,wide,deep in [
-                (.079,.086,.085),(.042,.092,.092),(.018,.149,.112),(-.016,.18,.119),(-.044,.127,.131)]],
+    model.sweep('Collar','upperChest',trim if style == 'star' else silk,LEATHER,
+                [(0,top+level,.01,wide,deep,shade) for level,wide,deep,shade in [
+                (.079,.086,.085,.86),(.042,.092,.092,.59),(.018,.149,.112,.98),(-.016,.18,.119,.85),(-.044,.127,.131,.64)]],
                 28,along=DOWN,shape=lambda point,angle,progress,index:(point.x,point.y-.028*progress*cos(angle),point.z))
+    for height,wide,deep,dip in [(.074,.09,.09,.001),(-.041,.138,.135,.027)]:
+        model.cord('Mantle piping','upperChest',metal,[(wide*sin(angle),top+height-dip*cos(angle),.01+deep*cos(angle))
+                   for angle in [-3.135+step*6.27/36 for step in range(37)]],.004,5)
+    for index in range(-3,4):
+        angle = index*.34
+        model.stud('Winter pearls','upperChest',metal if index else jewel,
+                   (.148*sin(angle),top-.035-.018*cos(angle),.146*cos(angle)+.008),.007 if index else .013)
     for sign in (-1,1):
         lapel = [(sign*east*width,height,depth*width) for east,height,depth in [(.105,top+.035,.083),(.117,top-.064,.095),
                   (.062,top-.14,.119),(.028,waist+.047,.114),(.016,waist,.121)]]

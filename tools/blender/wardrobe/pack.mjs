@@ -9,7 +9,7 @@ const extension = 'EXT_meshopt_compression';
 const types = { 1: 'SCALAR', 2: 'VEC2', 3: 'VEC3', 4: 'VEC4', 16: 'MAT4' };
 
 function pack(name) {
-  const { attributes, indices, targets, texture, cuts, triangles, scarfRange } = read('assets-src/X-wardrobe/'+name+'.json');
+  const { attributes, indices, targets, texture, cuts, bareCuts, triangles, scarfRange } = read('assets-src/X-wardrobe/'+name+'.json');
   const chunks = [], accessors = [], bufferViews = [];
   let length = 0, decoded = 0;
   function encode(rows, format = 'float', bounds = false) {
@@ -43,10 +43,17 @@ function pack(name) {
     COLOR_0:encode(attributes.COLOR_0.map(row => [...row,1]),'color'),
     _FINISH:encode(attributes._SURFACE.map(([kind]) => [kind === 0 || kind === 7 ? 1 : 0, + (kind === 2), + (kind === 6), 0]),'color'),
   }};
-  const nodes = [{ name, mesh:0, extras:{texture,cuts,triangles,scarfRange} }], roots = [0], skins = [];
+  const nodes = [{ name, mesh:0, extras:{texture,cuts,bareCuts,triangles,scarfRange} }], roots = [0], skins = [];
   const mesh = { primitives:[primitive] };
   if (cuts) {
-    const { bones } = read('public/characters/'+name.split('-')[0]+'/skeleton.json');
+    const who = name.split('-')[0];
+    for (const suffix of ['', '_lod1']) {
+      const file = readFileSync('public/characters/'+who+'/'+who+suffix+'.glb');
+      const body = JSON.parse(file.subarray(20,20+file.readUInt32LE(12)));
+      const count = body.accessors[body.meshes[0].primitives[0].indices].count;
+      if (!cuts[count] || (who==='her' && !bareCuts?.[count])) throw Error('Rebake '+name+' for '+count+' indices');
+    }
+    const { bones } = read('public/characters/'+who+'/skeleton.json');
     const entries = Object.entries(bones);
     for (const [joint,bone] of entries) {
       const parent = entries.findIndex(([key]) => key === bone.parent)+1;

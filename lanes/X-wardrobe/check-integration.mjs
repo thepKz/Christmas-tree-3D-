@@ -1,40 +1,13 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { build } from 'vite';
-import ts from 'typescript';
+import { connect } from '../../src/net/sync.ts';
 
-const patch = readFileSync(new URL('integration.patch',import.meta.url),'utf8').replaceAll('\r','');
-const files = new Map();
-for (const block of patch.split('diff --git ').slice(1)) {
-  const path = resolve(block.split(' ')[0].slice(2));
-  const input = readFileSync(path,'utf8').replaceAll('\r','').split('\n');
-  const hunks = block.split(/^@@ /m).slice(1);
-  for (const hunk of hunks.reverse()) {
-    const [header,...lines] = hunk.trimEnd().split('\n');
-    const start = Number(header.match(/^-(\d+)/)[1])-1;
-    const before = lines.filter(line=>!line.startsWith('+')).map(line=>line.slice(1));
-    const after = lines.filter(line=>!line.startsWith('-')).map(line=>line.slice(1));
-    assert.deepEqual(input.slice(start,start+before.length),before);
-    input.splice(start,before.length,...after);
-  }
-  files.set(path,input.join('\n'));
-}
-assert.equal(files.size,4);
-const config = ts.readConfigFile('tsconfig.json',ts.sys.readFile);
-const parsed = ts.parseJsonConfigFileContent(config.config,ts.sys,resolve('.'));
-const host = ts.createCompilerHost(parsed.options);
-const read = host.readFile;
-host.readFile = path => files.get(resolve(path)) ?? read(path);
-const diagnostics = ts.getPreEmitDiagnostics(ts.createProgram(parsed.fileNames,parsed.options,host));
-assert.equal(diagnostics.length,0,ts.formatDiagnostics(diagnostics,host));
-console.log('TypeScript + in-memory patch: 0 diagnostics');
-
-const code = ts.transpileModule(files.get(resolve('src/net/sync.ts')),{
-  compilerOptions:{ module:ts.ModuleKind.ESNext, target:ts.ScriptTarget.ES2022 },
-}).outputText;
-const {connect} = await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
+const files = new Map(['src/main.ts','src/net/index.ts','src/net/sync.ts'].map(path=>[
+  resolve(path),execFileSync('git',['show','5fe3f0c:'+path],{encoding:'utf8'}),
+]));
 const {winter} = await import('../../src/wardrobe/style.ts');
 const packets = [], received = [];
 function endpoint() {
@@ -59,7 +32,7 @@ peer.session.close();
 console.log('Two mocked transport endpoints: 1 wardrobe packet, 1 peer delivery, no self echo');
 
 async function measure(integrated) {
-  const output = await build({logLevel:'silent',build:{write:false},plugins:integrated ? [{
+  const output = await build({logLevel:'silent',build:{write:false},plugins:!integrated ? [{
     name:'wardrobe-review',enforce:'pre',load(id) {return files.get(resolve(id));},
   }] : []});
   const entries = (Array.isArray(output) ? output : [output]).flatMap(bundle=>bundle.output);

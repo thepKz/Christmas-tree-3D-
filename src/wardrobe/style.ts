@@ -35,16 +35,15 @@ export function save(who: Character, look: Look) {
 
 export function room(bus: EventTarget, signal: AbortSignal, local: () => {character: Character; look: Look},
                      received: (character: Character, look: Look | null) => void) {
-  let present = false;
+  let partner: Character | null = null;
   const publish = () => bus.dispatchEvent(new CustomEvent('net:send', {
     detail: { action:'wardrobe', ...local() },
   }));
   bus.addEventListener('net:partner', event => {
-    const connected = Boolean((event as CustomEvent).detail);
-    if (connected === present) return;
-    present = connected;
-    if (connected) publish();
-    else { received('her',null); received('him',null); }
+    const incoming = (event as CustomEvent).detail?.character ?? null;
+    if (incoming && !partner) publish();
+    if (!incoming && partner) received(partner,null);
+    partner = incoming;
   }, { signal });
   bus.addEventListener('net:event', event => {
     const packet = (event as CustomEvent).detail;

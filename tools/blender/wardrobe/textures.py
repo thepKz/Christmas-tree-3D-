@@ -1,4 +1,4 @@
-"""Compress the five inspected astra-local sources, then package the Blender photographs."""
+"""Compress the inspected astra-local sources, then package the Blender photographs."""
 from pathlib import Path
 from PIL import Image, ImageFilter, ImageOps
 import sys
@@ -11,6 +11,9 @@ if 'proof' not in sys.argv:
         image = Image.open(RAW / f'{name}.png').convert('RGB')
         image = ImageOps.fit(image, (1024, 1024), Image.Resampling.LANCZOS)
         image.save(WEB / f'{name}.webp', quality=83, method=6)
+    backdrop = Image.open(RAW / 'solstice.png').convert('RGB')
+    backdrop.thumbnail((1024,1024),Image.Resampling.LANCZOS)
+    backdrop.save(WEB / 'solstice.webp',quality=90,method=6)
 else:
     proof = Path('lanes/X-wardrobe/renders')
     proof.mkdir(exist_ok=True)
