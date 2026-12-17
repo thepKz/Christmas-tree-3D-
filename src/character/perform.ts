@@ -1,8 +1,8 @@
 import { MathUtils, SkinnedMesh, Vector3, type Object3D } from 'three';
-import type { Character, Rig } from '../../src/character/rig';
-import type { Gait } from '../../src/character/animation';
-import type { Ctx } from '../../src/types';
-import { cueVfx } from '../../src/vfx/cue';
+import type { Character, Rig } from './rig';
+import type { Gait } from './animation';
+import type { Ctx } from '../types';
+import { cueVfx } from '../vfx/cue';
 import { bank, catalog, joints } from './reel';
 import { boot, chain } from './kinematics';
 
@@ -34,6 +34,42 @@ function sample(data: DataView, phase: number, pose: Float32Array) {
   }
 }
 
+const digits = ['Index','Middle','Ring','Little'];
+
+function fitMitten(mesh: SkinnedMesh, side: string, sign: number) {
+  const { bones, boneInverses } = mesh.skeleton;
+  const { position, skinIndex, skinWeight } = mesh.geometry.attributes;
+  const hand = bones.findIndex(bone => bone.name === side+'Hand');
+  const knuckles = digits.map(name => bones.findIndex(bone => bone.name === side+name+'Proximal'));
+  if (hand < 0 || knuckles.includes(-1)) return;
+  const point = new Vector3();
+  for (let index=0; index<position.count; index++) {
+    if (skinIndex.getX(index) !== hand || skinWeight.getX(index) !== 1) continue;
+    point.fromBufferAttribute(position,index).applyMatrix4(mesh.bindMatrix).applyMatrix4(boneInverses[hand]);
+    const amount = smoothstep(sign*.5*point.x-.866*point.y,.072,.134);
+    if (!amount) continue;
+    skinIndex.setY(index,knuckles[clamp(Math.round(1.5-point.z/.02),0,3)]);
+    skinWeight.setXY(index,1-amount,amount);
+  }
+  skinIndex.needsUpdate = skinWeight.needsUpdate = true;
+}
+
+function gesture(root: Object3D, side: string, sign: number) {
+  const joint = (name: string) => root.getObjectByName(side+name)!;
+  const proximal = digits.map(name => joint(name+'Proximal'));
+  const middle = digits.map(name => joint(name+'Intermediate'));
+  const thumb = joint('ThumbProximal');
+  return (grip: number) => {
+    thumb.rotation.x = .18+.16*grip;
+    thumb.rotation.z = -sign*(.12+.16*grip);
+    for (let index=0;index<digits.length;index++) {
+      const curl = -sign*(.18+.067*index+.42*grip);
+      proximal[index].rotation.z = curl;
+      middle[index].rotation.z = curl*.71;
+    }
+  };
+}
+
 export function perform(ctx: Ctx, body: Object3D, rig: Rig, rest: Vector3, offset: number) {
   const character = body.name as Character;
   const reel = catalog[character];
@@ -43,6 +79,17 @@ export function perform(ctx: Ctx, body: Object3D, rig: Rig, rest: Vector3, offse
   const pose = new Float32Array(3+joints.length*3), previous = pose.slice(), layer = pose.slice();
   const left = chain(rig.bones.leftUpperArm,rig.bones.leftLowerArm,rig.bones.leftHand);
   const right = chain(rig.bones.rightUpperArm,rig.bones.rightLowerArm,rig.bones.rightHand);
+  const locks = rig.root.getObjectByName('hair_left_1')!;
+  const tips = rig.root.getObjectByName('hair_right_1')!;
+  const scarf = rig.root.getObjectByName('scarf_back_1')!;
+  const fringe = rig.root.getObjectByName('scarf_back_2')!;
+  const chest = rig.root.getObjectByName('chest')!;
+  const leftGrip = gesture(rig.root,'left',1), rightGrip = gesture(rig.root,'right',-1);
+  if (character === 'her') {
+    fitMitten(skin,'left',1);
+    fitMitten(skin,'right',-1);
+  }
+  let delta = 0, facing = 0, drag = 0, trail = 0, rebound = 0, sway = 0;
   const first = boot(ctx,body,rig,'left'), second = boot(ctx,body,rig,'right');
   const origin = new Vector3();
   const clock = ctx.uniforms.uTime;
@@ -52,6 +99,8 @@ export function perform(ctx: Ctx, body: Object3D, rig: Rig, rest: Vector3, offse
   const status = { take:'idle' as Take, phase:0, first:first.contact, second:second.contact };
 
   function play(name: Take, at: number, dt: number, mirror = false) {
+    if (!last) facing = body.rotation.y;
+    delta = dt;
     status.take = name;
     if (last !== name) {
       previous.set(pose);
@@ -85,9 +134,27 @@ export function perform(ctx: Ctx, body: Object3D, rig: Rig, rest: Vector3, offse
       const start = index*3+3;
       bones[index].rotation.set(pose[start],pose[start+1],pose[start+2],'XYZ');
     }
+    left.upper.parent!.rotation.z = right.upper.parent!.rotation.z = 0;
+    locks.rotation.z = 0;
     const breath = Math.sin(time*2.39)*.008;
+    sway = Math.sin(time*1.84)*.034;
+    spine.rotation.z += sway*.112;
     spine.rotation.x += breath;
     head.rotation.x -= breath*.8;
+    if (!actor.external) {
+      const relaxed = status.take === 'idle' || status.take === 'cold';
+      const beat = Math.sin(time*1.68+offset);
+      if (relaxed) {
+        hips.position.x += .009*beat;
+        spine.rotation.z -= .025*beat;
+        head.rotation.y += .044*Math.sin(time*1.68+offset-.46);
+      }
+      const effort = clamp(Math.abs(left.upper.rotation.x-right.upper.rotation.x)*.54,0,1);
+      left.upper.rotation.z += .025*beat+.061*effort;
+      right.lower.rotation.x -= .061*effort+.021*Math.cos(time*2.32+offset);
+      left.tip.rotation.z -= .052*(1+effort);
+      right.tip.rotation.z += .038*(1+effort);
+    }
   }
 
   function plant(at: number, stride: number, stance: number, height: number, toes = 0, reset = false) {
@@ -102,6 +169,25 @@ export function perform(ctx: Ctx, body: Object3D, rig: Rig, rest: Vector3, offse
   function release() { first.release(); second.release(); }
 
   function correct() {
+    const look = body.rotation.y + spine.rotation.y + head.rotation.y;
+    const velocity = Math.atan2(Math.sin(look-facing),Math.cos(look-facing))/Math.max(.008,delta);
+    facing = look;
+    drag = damp(drag,clamp(velocity,-5,5),10,delta);
+    trail = damp(trail,drag,6,delta);
+    rebound = damp(rebound,spine.rotation.x,7,delta);
+    const turning = status.take === 'turnSmile' || status.take === 'liftSpin';
+    const effort = clamp(Math.abs(left.upper.rotation.x-right.upper.rotation.x)*.33,0,1);
+    const gust = Math.sin(clock.value*2.7+offset)*.023;
+    const swing = turning ? .055 : .019;
+    locks.rotation.z += swing*drag+gust*.45;
+    tips.rotation.z = swing*trail-gust*.41;
+    locks.rotation.x = .045*effort+.11*(spine.rotation.x-rebound);
+    tips.rotation.x = .67*locks.rotation.x+gust*.64;
+    scarf.rotation.set(-.19+.11*effort+gust,trail*.036,drag*.049-.03);
+    fringe.rotation.set(-.11+.18*rebound+Math.sin(clock.value*2.7+offset-.56)*.044,.033*drag,.032*trail+gust);
+    const grip = status.take === 'hands' ? .73 : status.take === 'wave' ? .09 : .32+.28*effort;
+    leftGrip(grip+sway);
+    rightGrip(grip-sway+.068);
     const weights = skin?.morphTargetInfluences, keys = skin?.morphTargetDictionary;
     if (!weights || !keys) return;
     weights[keys['Shoulder.L']] = smoothstep(Math.abs(left.upper.rotation.x),.6,1.78);
@@ -200,5 +286,6 @@ export function perform(ctx: Ctx, body: Object3D, rig: Rig, rest: Vector3, offse
     remaining = Math.max(0,remaining-dt);
   }
 
-  return { body, rig, status, left, right, play, apply, plant, correct, release, trigger, solo, external:false };
+  const actor = { body, rig, status, left, right, locks, chest, play, apply, plant, correct, release, trigger, solo, external:false };
+  return actor;
 }

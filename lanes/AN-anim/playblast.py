@@ -87,7 +87,7 @@ for take in takes:
     wide = close or take in ('turnSmile','hands','liftSpin')
     lens = take.startswith('cam-')
     width, height = (1112,626) if lens else (1000,562) if wide else (504,504)
-    scale = 2.228 if lens else 1.115 if close else 2.4 if take=='liftSpin' else 2.21
+    scale = 2.228 if lens else 1.115 if close else 2.4 if take=='liftSpin' else takes[take]['span']
     scene.render.resolution_x = width*4
     rows = 4 if close else 2
     scene.render.resolution_y = height*rows

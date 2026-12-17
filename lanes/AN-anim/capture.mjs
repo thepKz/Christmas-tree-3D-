@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { Vector3, MathUtils } from 'three';
 import { dt, studio, roles } from './studio.mjs';
-import { catalog } from './reel.ts';
+import { catalog } from '../../src/character/reel.ts';
 
 const folder = 'assets-src/AN-anim/frames';
 mkdirSync(folder,{recursive:true});
@@ -38,6 +38,7 @@ for (const name of names) {
   const yaw = take==='hands' ? -.19 : take==='backHug' ? -.58 : duet.has(take) ? .125 : slow.has(take) ? -.24 : -.85;
   const spin = take==='turn90' ? Math.PI*.5 : take==='turn180' || take==='pivot' ? Math.PI : 0;
   const samples = [];
+  let extent = 0;
   for (let frame=0;frame<=count;frame++) {
     const at = frame/count;
     if (duet.has(take)) pair(take,at);
@@ -71,6 +72,7 @@ for (const name of names) {
         else {
           const foot = mesh.parent.parent.position;
           point.sub(foot).applyAxisAngle(up,yaw).add(foot);
+          extent = Math.max(extent,Math.abs(point.x));
         }
         point.toArray(positions,index*3);
       }
@@ -78,7 +80,7 @@ for (const name of names) {
     }
   }
   writeFileSync(`${folder}/${name}.xyz`,Buffer.concat(samples));
-  takes[name] = {meshes:meshes.map(mesh=>mesh.parent.parent.name+mesh.name),moments};
+  takes[name] = {meshes:meshes.map(mesh=>mesh.parent.parent.name+mesh.name),moments,span:Math.max(2.21,extent*2.12)};
 }
 writeFileSync(`${folder}/takes.json`,JSON.stringify(takes));
 console.log(names.length,'takes x 8 poses, meshes:',takes[names[0]].meshes.join(','));
