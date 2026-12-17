@@ -560,6 +560,10 @@ def jar(room, pos, finish):
 def kitchen(room):
     room.block('kitchen', 0, -.34, 2.12, .726, 1.317)
     cabinet(room, 2.09, room.accent)
+    provisions(room)
+
+
+def provisions(room):
     for height in (1.527, 1.996):
         room.box((0, -.168, height), (2.081, .327, .056), OAK)
         for side in (-1, 1):

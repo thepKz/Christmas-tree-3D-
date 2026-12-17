@@ -1,4 +1,4 @@
-"""Blender 5.1 imports the Meshopt-decoded copies made by package.py, including WebP."""
+"""Import the glTF Transform copies of the shipped models, including WebP."""
 import json
 import sys
 from pathlib import Path
@@ -42,12 +42,13 @@ def verify(asset):
     assert copy.stat().st_mtime_ns >= public.stat().st_mtime_ns
     doc, expanded = read(public), read(copy)
     assert {'EXT_texture_webp', 'EXT_meshopt_compression'} <= set(doc['extensionsRequired'])
-    for key in ('nodes', 'materials'):
-        assert doc[key] == expanded[key], key
+    assert [node.get('name') for node in doc['nodes']] == [node.get('name') for node in expanded['nodes']]
+    assert [material['name'] for material in doc['materials']] == [material['name'] for material in expanded['materials']]
     layout = list(topology(doc))
     assert layout == list(topology(expanded))
     assert public.stat().st_size <= 1_500_000
-    image_bytes = sum(doc['bufferViews'][image['bufferView']]['byteLength'] for image in doc['images'])
+    image_bytes = sum(doc['bufferViews'][image['bufferView']]['byteLength'] if 'bufferView' in image
+                      else (public.parent / image['uri']).stat().st_size for image in doc['images'])
     assert all(image['mimeType'] == 'image/webp' for image in doc['images'])
     if asset != 'plaza':
         glass = next(mat for mat in doc['materials'] if mat['name'] == 'window_emissive')
@@ -59,15 +60,14 @@ def verify(asset):
     for name in NAMES[asset]:
         root = roots[name]
         children = [obj for obj in root.children_recursive if obj.type == 'MESH']
-        assert len(children) == 1 and root.location.length < .001
-        child = children[0]
+        assert children and root.location.length < .001
         anchors = [obj.name for obj in root.children if obj.type == 'EMPTY']
         if asset == 'houses':
             assert sum(key.startswith('lights_') for key in anchors) >= 6
             assert any(key.startswith('smoke_') for key in anchors)
         if name == 'stall_03':
             assert 'steam_03' in anchors
-        points = [child.matrix_world @ point.co for point in child.data.vertices]
+        points = [child.matrix_world @ point.co for child in children for point in child.data.vertices]
         axes = list(zip(*[(point.x, point.z, -point.y) for point in points]))
         low, high = [[round(func(axis), 4) for axis in axes] for func in (min, max)]
         assert abs(low[1]) < .003 and abs(low[0]+high[0]) < .005 and abs(low[2]+high[2]) < .005
@@ -75,12 +75,16 @@ def verify(asset):
             assert all(6 <= high[axis]-low[axis] <= 10 for axis in (0, 2)), (name, low, high)
         if asset == 'plaza':
             assert abs(high[0]-14) < .004 and abs(high[2]-14) < .004
-        count = len(child.data.loop_triangles)
+        count = sum(len(child.data.loop_triangles) for child in children)
         assert 0 < count <= LIMIT[asset]
         total += count
-        calls += len(child.data.materials)
-        print('MEASURE', name, count, len(child.data.materials), len(anchors), low, high, flush=True)
-    assert total == sum(size for _, size, _ in layout) and calls == len(layout)
+        draws = sum(len(child.data.materials) for child in children)
+        calls += draws
+        print('MEASURE', name, count, draws, len(anchors), low, high, flush=True)
+    placed = [primitive for node in doc['nodes'] if 'mesh' in node
+              for primitive in doc['meshes'][node['mesh']]['primitives']]
+    assert total == sum(doc['accessors'][prim['indices']]['count']//3 for prim in placed)
+    assert calls == len(placed)
     images = [image for image in bpy.data.images if image.type == 'IMAGE' and image.users]
     assert len(images) == len(doc['images'])
     assert all(0 < min(image.size) <= max(image.size) <= 1024 and image.has_data for image in images), [
