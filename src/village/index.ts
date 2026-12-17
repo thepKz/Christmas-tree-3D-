@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Ctx, SceneModule } from '../types';
 import { buildings, library, square, triangles } from './architecture';
+import { doors } from './doors';
 import { festival } from './festival';
 import { footprints, landscape } from './landscape';
 import { layout, register } from './layout';
@@ -16,6 +17,7 @@ export async function createVillage(ctx: Ctx): Promise<SceneModule> {
   const walls = square(group,maps,assets.roots.get('plaza'));
   const architecture = buildings(ctx,group,sites,maps,assets);
   const crowd = people(tier,maps);
+  const entrances = doors(ctx,group,sites,assets.roots,maps);
   group.add(landscape(tier,sites,maps),footprints(tier),crowd.figures,crowd.reflections,
     ...festival(tier,sites,architecture.anchors,maps));
   let available = [114000,198000,448000][tier];
@@ -26,11 +28,13 @@ export async function createVillage(ctx: Ctx): Promise<SceneModule> {
   const unregister = register(ctx.world,sites,walls,assets.roots);
   return {
     name: 'village', object: group,
-    update() {
+    update(dt) {
+      if (entrances.update(dt)) return;
       architecture.refresh(available);
       if (maps.uTime === ctx.uniforms.uTime) crowd.update();
     },
     dispose() {
+      entrances.dispose();
       unregister();
       group.removeFromParent();
       const textures = new Set<THREE.Texture>();
