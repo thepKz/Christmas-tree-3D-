@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { WebSocketServer, WebSocket } from 'ws';
+import { socialRoom } from './social.mjs';
 
 const token = bytes => randomBytes(bytes).toString('base64url');
 const roomId = /^[\w-]{22}$/;
@@ -75,7 +76,7 @@ export function createRoomServer({ directory, origin, clock = () => performance.
     const valid = await giftAccess(directory, request.headers['x-gift-grant']);
     response.writeHead(valid ? 204 : 403, { 'Cache-Control': 'no-store' }).end();
   });
-  const sockets = new WebSocketServer({ noServer: true, maxPayload: 1024, perMessageDeflate: false });
+  const sockets = new WebSocketServer({ noServer: true, maxPayload: 16384, perMessageDeflate: false });
   server.on('upgrade', (request, socket, head) => {
     if (request.url !== '/ws' || request.headers.origin !== origin) return socket.destroy();
     const ip = request.headers['x-real-ip'] || request.socket.remoteAddress;
@@ -93,6 +94,7 @@ export function createRoomServer({ directory, origin, clock = () => performance.
     const timeout = setTimeout(() => socket.terminate(), 6000);
     const partner = () => members && [...members.values()].find(other => other !== player);
     function away() {
+      members.social?.leave(player);
       player.pose = null;
       player.emoteUntil = 0;
       send(partner()?.socket, { type: 'away' });
@@ -113,6 +115,7 @@ export function createRoomServer({ directory, origin, clock = () => performance.
       const older = members.get(id);
       if (!older && members.size >= 2) return socket.close(4402);
       clearTimeout(timeout);
+      if (older) members.social?.leave(older);
       player = { room, id, socket, pose: null, emoteUntil: 0 };
       members.set(id, player);
       rooms.set(room, members);
@@ -134,9 +137,11 @@ export function createRoomServer({ directory, origin, clock = () => performance.
       const now = clock();
       if (!consume(packets, 30, 45, now)) return socket.close(4429);
       if (binary) return;
+      if (data.length > 1024 && !player?.social) return socket.close(1009);
       let message;
       try { message = JSON.parse(data.toString()); } catch { return; }
       if (!message || typeof message !== 'object') return;
+      if (data.length > 1024 && !(message.type === 'social' && message.op === 'signal')) return socket.close(1009);
       if (!player) {
         if (authenticating || message.type !== 'join') return;
         authenticating = true;
@@ -146,18 +151,26 @@ export function createRoomServer({ directory, origin, clock = () => performance.
       if (members.get(player.id) !== player) return;
       const other = partner();
       switch (message.type) {
+        case 'social': {
+          members.social ??= socialRoom({ members, directory, room: player.room, send, consume, distance, clock });
+          return members.social.receive(player, message);
+        }
         case 'ping': return send(socket, { type: 'pong' });
         case 'sync': return sync();
         case 'away': return away();
         case 'pose': {
           const clean = pose(message);
           if (!clean || !consume(updates, 15, 4, now)) return;
+          const arrived = !player.pose || now - player.at > 1000;
           player.pose = clean;
           player.at = now;
+          members.social?.tick();
+          if (arrived) members.social?.presence();
           return send(other?.socket, snapshot(player, now));
         }
         case 'event': {
           const { action } = message;
+          if (action === 'hug' && (player.social || other?.social)) return;
           if (!other || !effects.has(action) || !consume(actions, 2, 4, now)) return;
           if (action === 'wave' || action === 'hug') {
             if (distance(player, other, now) > (action === 'hug' ? 1.2 : 6)) return;

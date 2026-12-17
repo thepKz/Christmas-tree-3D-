@@ -9,7 +9,9 @@ import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { WebSocket } from 'ws';
 import { createRoomServer, invite } from './room.mjs';
+import { durations } from './social-rules.ts';
 import { connect, invitation, giftGrant } from '../src/net/sync.ts';
+import { listen, socialDial } from '../src/social/channel.ts';
 import { setTimeout as pause } from 'node:timers/promises';
 
 const origin = 'https://christmas.example';
@@ -55,6 +57,199 @@ async function setup(context) {
 }
 
 const check = (description, run) => test(description, { timeout: 4000 }, async context => run(await setup(context)));
+
+async function pairUp(enter) {
+  const first = await enter(), second = await enter();
+  for (const player of [first, second]) {
+    player.post = (op, fields = {}) => player.send({ type: 'social', op, ...fields });
+    player.take = async op => {
+      let packet = await player.read();
+      while (packet.type !== 'social') packet = await player.read();
+      assert.equal(packet.op, op);
+      return packet;
+    };
+    player.post('hello');
+    assert.deepEqual((await player.take('snow')).snow, []);
+    await player.take('peer');
+  }
+  async function move(apart = 1.5) {
+    for (const player of [first, second]) {
+      player.send(player === first ? walking : { ...walking, character: 'him', position: { x: apart, y: 0, z: 2 } });
+      player.send({ type: 'ping' });
+      while ((await player.read()).type !== 'pong') {}
+    }
+    first.send({ type: 'ping' });
+    while ((await first.read()).type !== 'pong') {}
+  }
+  await move();
+  async function invite(kind, text = '') {
+    first.post('invite', { kind, text, filter: 'amber' });
+    const left = (await first.take('pair')).pair, right = (await second.take('pair')).pair;
+    assert.equal(left.mine, true);
+    assert.equal(left.active, false);
+    assert.deepEqual(right, { ...left, mine: false });
+    return left.id;
+  }
+  async function start(id, text = '') {
+    second.post('accept', { id, text });
+    const left = (await first.take('pair')).pair, right = (await second.take('pair')).pair;
+    assert.equal(left.id, id);
+    assert.equal(left.active, true);
+    assert.deepEqual(right, { ...left, mine: false });
+    return left;
+  }
+  return { first, second, move, invite, start };
+}
+
+for (const kind of Object.keys(durations)) {
+  check(`social: ${kind} requires the other person, both can cancel`, async ({ enter }) => {
+    const { first, second, invite, start } = await pairUp(enter);
+    for (const actor of [first, second]) {
+      const id = await invite(kind, 'Mùa đông');
+      first.post('accept', { id });
+      second.post('accept', { id: 'stale' });
+      if (kind === 'lantern' && actor === first) second.post('accept', { id, text: '  ' });
+      const pair = await start(id, 'Tuyết trắng');
+      assert.equal(pair.kind, kind);
+      assert.equal(pair.filter, 'amber');
+      assert.equal(pair.reply, kind === 'lantern' ? 'Tuyết trắng' : '');
+      actor.post('cancel', { id });
+      for (const member of [first, second]) assert.equal((await member.take('end')).reason, 'cancel');
+    }
+  });
+}
+
+check('social: text NFC, emoji, 200 code points, no identity spoof, burst bucket', async ({ enter, advance }) => {
+  const { first, second } = await pairUp(enter);
+  for (const text of ['🥰'.repeat(201), '\u200d', ['x'], '\ud800', 42]) first.post('chat', { text });
+  for (const text of ['Nhớ em', '🎄'.repeat(200), '<b>Em</b>', 'Chào anh']) {
+    first.post('chat', { text, mine: false, private: 2 });
+    const packet = { type: 'social', op: 'chat', text: text.normalize('NFC'), mine: true };
+    assert.deepEqual(await first.take('chat'), packet);
+    assert.deepEqual(await second.take('chat'), { ...packet, mine: false });
+  }
+  first.post('chat', { text: 'chậm' });
+  await first.take('slow');
+  advance(1000);
+  first.post('chat', { text: 'tiếp' });
+  assert.equal((await second.take('chat')).text, 'tiếp');
+});
+
+check('social: stale/far samples, 10 s expiry, away and old hug bypass', async ({ enter, advance }) => {
+  const { first, second, move, invite, start } = await pairUp(enter);
+  first.send(event('hug'));
+  first.send({ type: 'ping' });
+  assert.equal((await first.read()).type, 'pong');
+  await move(1.51);
+  first.post('invite', { kind: 'hands', solo: true });
+  await first.take('far');
+  await move(1.2);
+  const id = await invite('hug');
+  advance(10000);
+  second.post('accept', { id });
+  assert.equal((await first.take('end')).reason, 'timeout');
+  assert.equal((await second.take('end')).reason, 'timeout');
+  await move(1);
+  await start(await invite('hands'));
+  second.send({ type: 'away' });
+  assert.equal((await first.take('end')).reason, 'away');
+  assert.equal((await first.take('peer')).online, false);
+});
+
+check('social: audio signaling only with both opt-ins, scoped call id and sanitized fields', async ({ enter }) => {
+  const { first, second } = await pairUp(enter);
+  const signal = { type: 'offer', sdp: 'v=0\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111\r\n' + 'a=x\r\n'.repeat(220) };
+  first.post('signal', { signal });
+  first.post('voice');
+  await second.take('ring');
+  second.post('voice');
+  const { id, offer } = await first.take('voice');
+  assert.equal(offer, true);
+  assert.equal((await second.take('voice')).offer, false);
+  first.post('signal', { signal, id: 'old' });
+  first.post('signal', { id, signal: { ...signal, sdp: signal.sdp + 'm=video 9\r\n' } });
+  first.post('signal', { id, signal: { ...signal, extra: 1 } });
+  assert.deepEqual((await second.take('signal')).signal, signal);
+  const candidate = { candidate: 'candidate:1 1 udp 1 192.0.2.2 12345 typ host', sdpMid: '0', sdpMLineIndex: 0 };
+  second.post('signal', { id, signal: candidate });
+  assert.deepEqual((await first.take('signal')).signal, candidate);
+  first.post('hangup');
+  await second.take('hangup');
+});
+
+check('social: completed work survives empty room, cancelled work does not', async ({ enter, advance, another }) => {
+  const { first, second, move, invite, start } = await pairUp(enter);
+  for (const kind of ['build', 'write']) {
+    await start(await invite(kind, 'Mãi bên nhau'));
+    advance(durations[kind] * 1000);
+    first.post('cancel', { id: 'stale' });
+    for (const member of [first, second]) {
+      assert.equal((await member.take('snow')).snow.at(-1).kind, kind);
+      assert.equal((await member.take('end')).reason, 'done');
+    }
+    await move();
+  }
+  const id = await invite('write', 'Không lưu');
+  second.post('cancel', { id });
+  await first.take('end');
+  for (const player of [first, second]) {
+    player.socket.close();
+    await once(player.socket, 'close');
+  }
+  const returned = await enter({ id: first.id });
+  returned.send({ type: 'social', op: 'hello' });
+  const snapshot = await returned.read();
+  assert.deepEqual(snapshot.snow.map(item => item.text), ['', 'Mãi bên nhau']);
+  const stranger = await enter({ invitation: new URL(await another()) });
+  stranger.send({ type: 'social', op: 'hello' });
+  assert.deepEqual((await stranger.read()).snow, []);
+});
+
+check('social: two O sessions share each original socket with Q; hide and resync', async ({ url, link }) => {
+  const previous = globalThis.WebSocket;
+  const sessions = [];
+  let dials = 0;
+  globalThis.WebSocket = class extends WebSocket {
+    constructor(endpoint) { super(endpoint, { origin }); dials++; }
+  };
+  try {
+    function client() {
+      const ctx = {}, packets = [], controller = new AbortController();
+      const send = listen(ctx, packet => packets.push(packet), controller.signal);
+      const session = connect({ ...invitation(link), endpoint: url }, randomUUID(), {
+        dial: socialDial(ctx), state() {}, event() {},
+      });
+      sessions.push({ session, controller });
+      return { session, send, packets };
+    }
+    const left = client(), right = client();
+    async function until(condition) {
+      for (let round = 0; round < 120; round++) {
+        if (condition()) return;
+        for (const { session } of sessions) session.frame(walking);
+        await pause(9);
+      }
+      assert.fail('Timed out waiting for room packet');
+    }
+    const online = client => client.packets.filter(packet => packet.op === 'peer').at(-1)?.online;
+    await until(() => online(left) && online(right));
+    left.send('chat', { text: 'Tuyết!' });
+    await until(() => right.packets.some(packet => packet.text === 'Tuyết!' && !packet.mine));
+    right.send('invite', { kind: 'dance' });
+    await until(() => left.packets.some(packet => packet.op === 'pair'));
+    left.send('accept', { id: left.packets.at(-1).pair.id });
+    await until(() => right.packets.some(packet => packet.pair?.active));
+    right.session.visibility(true);
+    await until(() => !online(left));
+    assert.ok(left.packets.some(packet => packet.reason === 'away'));
+    right.session.visibility(false);
+    await until(() => online(left));
+    assert.equal(dials, 2);
+  } finally {
+    globalThis.WebSocket = previous;
+    for (const { session, controller } of sessions) { controller.abort(); session.close(); }
+  }
+});
 
 check('CLI --new produces an immediately usable invitation for a running server', async ({ enter, directory }) => {
   const output = execFileSync(process.execPath, [fileURLToPath(new URL('room.mjs', import.meta.url)), '--new'], {
