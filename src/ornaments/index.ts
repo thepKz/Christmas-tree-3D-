@@ -26,28 +26,27 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
   const fabric = cascades(tier);
   const slots = layout(count, fabric.centers, ctx.config.memories.length);
   const pieces: THREE.BufferGeometry[] = [], blown: THREE.BufferGeometry[] = [];
-  const poses = new Float32Array((count + 1) * 16);
-  const hooks = new THREE.DataTexture(poses, 4, count + 1, THREE.RGBAFormat, THREE.FloatType);
-  new THREE.Matrix4().toArray(poses, count * 16);
-  for (const present of parcelsUnderTree(tier)) {
-    const vertices = present.attributes.position.count;
-    const mount = new THREE.BufferAttribute(new Float32Array(vertices * 4), 4);
-    for (let index = 0; index < vertices; index++) mount.setXYZW(index, count, 0.18, 0.38, -4);
-    present.setAttribute('mount', mount);
-    pieces.push(present);
+  const starRow = count + 1;
+  const poses = new Float32Array((starRow + 1) * 16);
+  const hooks = new THREE.DataTexture(poses, 4, starRow + 1, THREE.RGBAFormat, THREE.FloatType);
+  function mountPiece(part: THREE.BufferGeometry, row: number, metal: number, roughness: number, finish: number) {
+    const mount = new THREE.BufferAttribute(new Float32Array(part.attributes.position.count * 4), 4);
+    for (let vertex = 0; vertex < mount.count; vertex++) mount.setXYZW(vertex, row, metal, roughness, finish);
+    pieces.push(part.setAttribute('mount', mount));
   }
+  new THREE.Matrix4().toArray(poses, count * 16);
+  for (const present of parcelsUnderTree(tier)) mountPiece(present, count, .18, .38, -4);
   const materials = await finishes(ctx, hooks);
   const satin = new THREE.Mesh(fabric.geometry, materials.satin);
   satin.name = 'satin';
   group.add(satin);
   const crown = star(tier);
-  const frame = new THREE.Mesh(crown.frame, materials.regalia);
-  const jewel = new THREE.Mesh(crown.jewel, materials.amber);
+  const frame = new THREE.Object3D();
   frame.name = 'star';
-  jewel.name = 'amber';
   frame.position.y = STAR_Y;
   frame.scale.setScalar(0.01 * TREE_SCALE);
-  frame.add(jewel);
+  mountPiece(crown.frame, starRow, 1, .186, 8);
+  mountPiece(crown.jewel, starRow, .44, .18, 9);
   group.add(frame);
   const halo = new THREE.Mesh(new THREE.PlaneGeometry(1.24, 1.24), materials.halo);
   halo.name = 'halo';
@@ -57,12 +56,7 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
 
   const order = slots.map(({ kind }, index) => kind ?? sequence[(index * 7 + Math.floor(index / sequence.length)) % sequence.length]);
   const cap = hanger(tier);
-  for (let index = 0; index < count; index++) {
-    const part = cap.clone();
-    const mount = new THREE.BufferAttribute(new Float32Array(part.attributes.position.count * 4), 4);
-    for (let vertex = 0; vertex < mount.count; vertex++) mount.setXYZW(vertex, index, 1, .235, 7);
-    pieces.push(part.setAttribute('mount', mount));
-  }
+  for (let index = 0; index < count; index++) mountPiece(cap.clone(), index, 1, .235, 7);
   function body(name: typeof sequence[number], geometry: THREE.BufferGeometry,
     coat?: [metal: number, roughness: number, finish: number]) {
     geometry.translate(0, -6.34, 0);
@@ -114,6 +108,7 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
     heart: body('heart', heart(tier), [0, .84, 5]),
     bow: body('bow', bow(tier), [0, .89, 6]),
   };
+  const showCaps = () => Math.hypot(ctx.camera.position.x, ctx.camera.position.z) < 12;
   function pendants(parts: THREE.BufferGeometry[], material: THREE.Material) {
     const mesh = new THREE.Mesh(mergeGeometries(parts), material);
     let end = 0;
@@ -122,9 +117,11 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
       part.computeBoundingSphere();
       end += part.index!.count;
       if (row === count) return { end, bounds: part.boundingSphere! };
-      const { pivot, scale } = slots[row];
       const { center, radius } = part.boundingSphere!;
-      return { end, bounds: new THREE.Sphere(pivot, (center.length() + radius) * scale * .01) };
+      const pivot = row === starRow ? frame.position : slots[row].pivot;
+      const scale = row === starRow ? frame.scale.x : slots[row].scale * .01;
+      const bounds = new THREE.Sphere(pivot, (center.length() + radius) * scale);
+      return { end, bounds, enabled: part.attributes.mount.getW(0) === 7 ? showCaps : undefined };
     }));
     mesh.frustumCulled = false;
     return mesh;
@@ -156,6 +153,8 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
   function update() {
     const now = uTime.value;
     frame.rotation.y = reduced?.matches ? 0 : 0.52 * Math.sin(now * 0.18);
+    frame.updateMatrix();
+    frame.matrix.toArray(poses, starRow * 16);
     for (let index = 0; index < chimes.length; index++) {
       const { pivot, yaw, scale, phase, strike, amplitude, shape, target } = chimes[index];
       const elapsed = now - strike;

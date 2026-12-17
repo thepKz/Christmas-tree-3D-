@@ -1,13 +1,13 @@
 import * as THREE from 'three';
 
-type Section = { end: number; bounds: THREE.Box3 | THREE.Sphere };
+type Section = { end: number; bounds: THREE.Box3 | THREE.Sphere; enabled?: () => boolean };
 
 export function clipSections(mesh: THREE.Mesh, sections: Section[]) {
   const { geometry } = mesh;
   const index = geometry.index!;
   const source = index.array.slice();
-  const ranges = sections.map(({ bounds, end }, slot) => ({
-    bounds, visible: true, indices: source.subarray(sections[slot - 1]?.end ?? 0, end),
+  const ranges = sections.map(({ bounds, end, enabled }, slot) => ({
+    bounds, enabled, visible: true, indices: source.subarray(sections[slot - 1]?.end ?? 0, end),
   }));
   index.setUsage(THREE.DynamicDrawUsage);
   const view = new THREE.Matrix4(), previous = new THREE.Matrix4();
@@ -20,7 +20,8 @@ export function clipSections(mesh: THREE.Mesh, sections: Section[]) {
     let changed = false;
     for (const range of ranges) {
       const { bounds } = range;
-      const visible = bounds instanceof THREE.Box3 ? frustum.intersectsBox(bounds) : frustum.intersectsSphere(bounds);
+      const visible = (!range.enabled || range.enabled()) &&
+        (bounds instanceof THREE.Box3 ? frustum.intersectsBox(bounds) : frustum.intersectsSphere(bounds));
       if (visible !== range.visible) changed = true;
       range.visible = visible;
     }

@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { clipSurface } from '../render/ranges';
 import type { Ctx } from '../types';
 import { randomSequence, type Landscape } from './assets';
 
@@ -42,16 +44,13 @@ function paintedSkybox(map: THREE.Texture) {
   return mesh;
 }
 
-const projected = `
-  varying vec3 point;
-  varying vec2 coords;
-  void main() {
-    point = position;
-    coords = uv;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
-  }`;
+function panel(geometry: THREE.PlaneGeometry, layer: number) {
+  const blade = new THREE.BufferAttribute(new Float32Array(geometry.attributes.position.count * 3), 3);
+  for (let index = 0; index < blade.count; index++) blade.setY(index, layer);
+  return geometry.deleteAttribute('normal').setAttribute('blade', blade);
+}
 
-function range(ctx: Ctx, maps: Landscape, moon: THREE.Vector3, far: boolean) {
+function range(moon: THREE.Vector3, far: boolean) {
   const ridge = new THREE.PlaneGeometry(1, 1, 192, 1);
   const { position, uv } = ridge.attributes;
   for (let index = 0; index < position.count; index++) {
@@ -64,34 +63,7 @@ function range(ctx: Ctx, maps: Landscape, moon: THREE.Vector3, far: boolean) {
     position.setXYZ(index, radius * Math.sin(angle), uv.getY(index) ? height : -7, -radius * Math.cos(angle));
     uv.setX(index, far ? turn * 3 + .945 : 1.02 - turn * 4);
   }
-  const mesh = new THREE.Mesh(ridge, new THREE.ShaderMaterial({
-    name: far ? 'Glacial divide' : 'Moonlit foothills',
-    uniforms: { ...ctx.uniforms, peaks: { value: maps.ridge }, wind: { value: maps.wind },
-      moon: { value: moon }, depth: { value: Number(far) } },
-    vertexShader: projected,
-    fragmentShader: `
-      varying vec3 point;
-      varying vec2 coords;
-      uniform sampler2D peaks, wind;
-      uniform vec3 moon;
-      uniform float depth, uTime, uWind;
-      void main() {
-        vec4 face = texture2D(peaks, coords);
-        if (face.a < .42) discard;
-        vec3 ray = normalize(point - cameraPosition);
-        float silver = pow(max(dot(ray, moon), 0.), 12.);
-        vec2 cloud = texture2D(wind, point.xz * .006 + vec2(.0015 * uTime * (.7 + uWind), point.y * .021)).rg;
-        float bank = 1. - smoothstep(6., 26., point.y + 18. * (cloud.r - .5));
-        vec3 fog = vec3(.052,.108,.22) + silver * vec3(.135,.16,.19);
-        vec3 snow = face.rgb * (.39 + .14 * silver - .115 * depth);
-        float veil = .08 + .29 * depth + .12 * smoothstep(170.,340.,distance(point,cameraPosition));
-        vec3 light = mix(snow, fog, min(.92, veil + bank * (.26 + .42 * cloud.g)));
-        gl_FragColor = vec4(light,1.);
-        #include <colorspace_fragment>
-      }`,
-  }));
-  mesh.renderOrder = far ? 98 : 97;
-  return mesh;
+  return panel(ridge, Number(far));
 }
 
 function stampShadow(shadows: Uint8Array, east: number, south: number, width: number) {
@@ -106,9 +78,10 @@ function stampShadow(shadows: Uint8Array, east: number, south: number, width: nu
   }
 }
 
-function firs(ctx: Ctx, atlas: THREE.Texture) {
+function firs(ctx: Ctx) {
   const random = randomSequence(241205);
-  const positions = [], uvs = [], blades = [], indices = [];
+  const positions = [], uvs = [], blades = [];
+  const sectors = Array.from({ length: 128 }, (): number[] => []);
   const shadows = new Uint8Array(512 * 512);
   const total = ctx.quality.tier === 2 ? 5600 : 3450;
   for (let tree = 0; tree < total; tree++) {
@@ -124,6 +97,7 @@ function firs(ctx: Ctx, atlas: THREE.Texture) {
     const width = height * (.18 + random() * .1);
     const variant = Math.floor(4 * random());
     stampShadow(shadows, east, south, width);
+    const indices = sectors[Math.floor(angle * sectors.length / (2 * Math.PI))];
     const crossed = radius < 110;
     for (const swivel of crossed ? [-.66, .66] : [0]) {
       const start = positions.length / 3;
@@ -136,46 +110,17 @@ function firs(ctx: Ctx, atlas: THREE.Texture) {
       indices.push(start, start + 1, start + 2, start + 1, start + 3, start + 2);
     }
   }
-  const geometry = new THREE.BufferGeometry().setIndex(indices);
+  const geometry = new THREE.BufferGeometry().setIndex(sectors.flat());
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
   geometry.setAttribute('blade', new THREE.Float32BufferAttribute(blades, 3));
-  const mesh = new THREE.Mesh(geometry, new THREE.ShaderMaterial({
-    name: 'Silver firs', uniforms: { atlas: { value: atlas }, ...ctx.uniforms },
-    vertexShader: `
-      attribute vec3 blade;
-      varying vec2 coords;
-      varying vec3 shade;
-      void main() {
-        vec2 eye = cameraPosition.xz - position.xz;
-        vec2 right = vec2(eye.y, -eye.x) / max(.01,length(eye));
-        vec3 point = position;
-        point.xz += blade.x * (blade.y * right + blade.z * vec2(-right.y, right.x));
-        coords = uv;
-        shade = vec3(smoothstep(22.,220.,length(eye)), .75 + .25 * sin(dot(position.xz,vec2(8.3,5.1))), position.y);
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(point,1.);
-      }`,
-    fragmentShader: `
-      varying vec2 coords;
-      varying vec3 shade;
-      uniform sampler2D atlas;
-      void main() {
-        vec4 pine = texture2D(atlas, coords);
-        if (pine.a < .4) discard;
-        float fog = shade.x * (.82 - .35 * smoothstep(2.,18.,shade.z));
-        vec3 light = pine.rgb * (.11 + .35 * coords.y) * shade.y + vec3(.002,.009,.018);
-        gl_FragColor = vec4(mix(light, vec3(.041,.088,.165), fog),1.);
-        #include <colorspace_fragment>
-      }`,
-  }));
-  mesh.renderOrder = 94;
   const shade = new THREE.DataTexture(shadows, 512, 512, THREE.RedFormat);
   shade.minFilter = shade.magFilter = THREE.LinearFilter;
   shade.needsUpdate = true;
-  return { mesh, shade };
+  return { geometry, shade };
 }
 
-function town(ctx: Ctx, quay: THREE.Texture) {
+function town() {
   const strip = new THREE.PlaneGeometry(166, 19, 96, 1);
   const { position } = strip.attributes;
   for (let index = 0; index < position.count; index++) {
@@ -183,23 +128,74 @@ function town(ctx: Ctx, quay: THREE.Texture) {
     const edge = smoothstep(Math.abs(east), 76, 83);
     position.setXYZ(index, east, (position.getY(index) + 9.2) * (1 - edge), river(east) - halfWidth(east));
   }
-  const mesh = new THREE.Mesh(strip, new THREE.ShaderMaterial({
-    name: 'Advent wharf', uniforms: { ...ctx.uniforms, quay: { value: quay } },
-    vertexShader: projected,
-    fragmentShader: `
+  return panel(strip, -1);
+}
+
+function skyline(ctx: Ctx, maps: Landscape, moon: THREE.Vector3, forest: THREE.BufferGeometry, quay: THREE.Texture, atlas: THREE.Texture) {
+  const layers = [forest, town(), range(moon, false), range(moon, true)];
+  const geometry = mergeGeometries(layers);
+  const mesh = new THREE.Mesh(geometry, new THREE.ShaderMaterial({
+    name: 'Alpine skyline',
+    uniforms: { ...ctx.uniforms, peaks: { value: maps.ridge }, wind: { value: maps.wind },
+      moon: { value: moon }, quay: { value: quay }, atlas: { value: atlas } },
+    vertexShader: `
+      attribute vec3 blade;
       varying vec2 coords;
-      uniform sampler2D quay;
-      uniform float uTime;
+      varying vec3 point, shade;
+      flat varying float layer;
       void main() {
+        point = position;
+        coords = uv;
+        layer = blade.y;
+        if (blade.x != 0.) {
+          layer = -2.;
+          vec2 eye = cameraPosition.xz - position.xz;
+          vec2 right = vec2(eye.y, -eye.x) / max(.01,length(eye));
+          point.xz += blade.x * (blade.y * right + blade.z * vec2(-right.y, right.x));
+          shade = vec3(smoothstep(22.,220.,length(eye)), .75 + .25 * sin(dot(position.xz,vec2(8.3,5.1))), position.y);
+        }
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(point,1.);
+      }`,
+    fragmentShader: `
+      varying vec3 point, shade;
+      varying vec2 coords;
+      flat varying float layer;
+      uniform sampler2D peaks, wind, quay, atlas;
+      uniform vec3 moon;
+      uniform float uTime, uWind;
+      vec3 mountain(float depth) {
+        vec4 face = texture2D(peaks, coords);
+        if (face.a < .42) discard;
+        vec3 ray = normalize(point - cameraPosition);
+        float silver = pow(max(dot(ray, moon), 0.), 12.);
+        vec2 cloud = texture2D(wind, point.xz * .006 + vec2(.0015 * uTime * (.7 + uWind), point.y * .021)).rg;
+        float bank = 1. - smoothstep(6., 26., point.y + 18. * (cloud.r - .5));
+        vec3 fog = vec3(.052,.108,.22) + silver * vec3(.135,.16,.19);
+        vec3 snow = face.rgb * (.39 + .14 * silver - .115 * depth);
+        float veil = .08 + .29 * depth + .12 * smoothstep(170.,340.,distance(point,cameraPosition));
+        return mix(snow, fog, min(.92, veil + bank * (.26 + .42 * cloud.g)));
+      }
+      vec3 wharf() {
         vec4 house = texture2D(quay, coords);
         if (house.a < .46) discard;
         float lamp = max(0.,house.r - house.b * .78) * (3.8 + .36 * sin(uTime * .8 + coords.x * 160.));
-        vec3 light = house.rgb * .46 + vec3(.012,.03,.057) + lamp * vec3(1.,.43,.095);
-        gl_FragColor = vec4(light,1.);
+        return house.rgb * .46 + vec3(.012,.03,.057) + lamp * vec3(1.,.43,.095);
+      }
+      vec3 fir() {
+        vec4 pine = texture2D(atlas, coords);
+        if (pine.a < .4) discard;
+        float fog = shade.x * (.82 - .35 * smoothstep(2.,18.,shade.z));
+        vec3 light = pine.rgb * (.11 + .35 * coords.y) * shade.y + vec3(.002,.009,.018);
+        return mix(light, vec3(.041,.088,.165), fog);
+      }
+      void main() {
+        vec3 color = layer == -2. ? fir() : layer == -1. ? wharf() : mountain(layer);
+        gl_FragColor = vec4(color, 1.);
         #include <colorspace_fragment>
       }`,
   }));
-  mesh.renderOrder = 95;
+  mesh.renderOrder = 94;
+  clipSurface(mesh, 5);
   return mesh;
 }
 
@@ -263,6 +259,7 @@ function valley(ctx: Ctx, maps: Landscape, quay: THREE.Texture, moon: THREE.Vect
       }`,
   }));
   mesh.renderOrder = 96;
+  clipSurface(mesh);
   mesh.material.addEventListener('dispose', () => shade.dispose());
   return mesh;
 }
@@ -278,7 +275,12 @@ function valleyMist(ctx: Ctx, wind: THREE.Texture, moon: THREE.Vector3) {
   const mesh = new THREE.Mesh(veil, new THREE.ShaderMaterial({
     name: 'Valley mist', transparent: true, side: THREE.DoubleSide, depthWrite: false, forceSinglePass: true,
     uniforms: { ...ctx.uniforms, wind: { value: wind }, moon: { value: moon } },
-    vertexShader: projected,
+    vertexShader: `
+      varying vec3 point;
+      void main() {
+        point = position;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
+      }`,
     fragmentShader: `
       varying vec3 point;
       uniform vec3 moon;
@@ -300,6 +302,7 @@ function valleyMist(ctx: Ctx, wind: THREE.Texture, moon: THREE.Vector3) {
       }`,
   }));
   mesh.renderOrder = -1;
+  clipSurface(mesh);
   return mesh;
 }
 
@@ -308,7 +311,7 @@ export function horizon(ctx: Ctx, group: THREE.Group, maps: Landscape, moon: THR
     group.add(paintedSkybox(maps.ridge));
     return;
   }
-  const forest = firs(ctx, maps.spruce);
-  group.add(forest.mesh, town(ctx, maps.quay), valley(ctx, maps, maps.quay, moon, forest.shade),
-    range(ctx, maps, moon, false), range(ctx, maps, moon, true), valleyMist(ctx, maps.wind, moon));
+  const forest = firs(ctx);
+  group.add(skyline(ctx, maps, moon, forest.geometry, maps.quay, maps.spruce),
+    valley(ctx, maps, maps.quay, moon, forest.shade), valleyMist(ctx, maps.wind, moon));
 }

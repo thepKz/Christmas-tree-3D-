@@ -1,5 +1,5 @@
 import {
-  AdditiveBlending, DataTexture, DoubleSide, MeshPhysicalMaterial, MeshStandardMaterial,
+  AdditiveBlending, Color, DataTexture, DoubleSide, MeshPhysicalMaterial, MeshStandardMaterial,
   RepeatWrapping, ShaderMaterial, SRGBColorSpace, TextureLoader,
 } from 'three';
 import type { Ctx } from '../types';
@@ -183,12 +183,10 @@ export async function finishes(ctx: Ctx, hooks: DataTexture) {
   const nap = { roughnessMap: pile, bumpMap: pile, bumpScale: 0.34, sheen: 1, sheenRoughness: 0.51 };
   const materials = {
     glass: new MeshPhysicalMaterial({ ...base, metalness: 1, roughness: 0.2, clearcoat: 0.75, clearcoatRoughness: 0.1 }),
-    regalia: new MeshStandardMaterial({ ...base, metalness: 1, roughness: 0.186 }),
     keepsakes: new MeshStandardMaterial({ ...base, side: DoubleSide }),
     satin: new MeshPhysicalMaterial({ ...base, ...nap, roughness: 0.38, sheenColor: 0xffb377, sheen: 0.56,
       bumpScale: 0.085, side: DoubleSide, anisotropy: ctx.quality.tier ? 0.68 : 0, anisotropyRotation: Math.PI / 2 }),
     halo: halo(ctx),
-    amber: new MeshStandardMaterial({ ...base, metalness: 0.44, roughness: 0.18, emissive: 0xffb853, emissiveIntensity: 4.8 }),
   };
   function detail(material: MeshStandardMaterial, name: string, fragment: string) {
     const glass = material === materials.glass;
@@ -246,16 +244,18 @@ export async function finishes(ctx: Ctx, hooks: DataTexture) {
     else if (vCoat.z < 5.5) { ${embroidery} }
     else if (vCoat.z < 6.5) { ${selvage} }
     else if (!gl_FrontFacing) discard;
+    else if (vCoat.z > 8.5) {
+      totalEmissiveRadiance = vec3(${new Color(0xffb853).toArray().join(',')}) * 4.8;
+      ${shimmer}
+    } else if (vCoat.z > 7.5) {
+      float sweep = dot(vDetail.zw, vec2(0.067, 0.034)) - 1.58 * sin(0.71 * uTime);
+      float curls = smoothstep(0.61, 0.82, diffuseColor.g);
+      float fire = 0.11 + 0.83 * curls + 1.26 * exp(-sweep * sweep * 31.);
+      fire *= 0.63 + 0.37 * dot(normal, normalize(vec3(-0.68, 0.7, 0.21)));
+      totalEmissiveRadiance += diffuseColor.rgb * fire * smoothstep(0.86, 1.0, uReveal);
+    }
   `);
   detail(materials.satin, 'satin', selvage);
-  detail(materials.amber, 'crown', shimmer);
-  detail(materials.regalia, 'scrolls', `
-    float sweep = dot(vDetail.zw, vec2(0.067, 0.034)) - 1.58 * sin(0.71 * uTime);
-    float curls = smoothstep(0.61, 0.82, diffuseColor.g);
-    float fire = 0.11 + 0.83 * curls + 1.26 * exp(-sweep * sweep * 31.);
-    fire *= 0.63 + 0.37 * dot(normal, normalize(vec3(-0.68, 0.7, 0.21)));
-    totalEmissiveRadiance += diffuseColor.rgb * fire * smoothstep(0.86, 1.0, uReveal);
-  `);
   return {
     ...materials,
     dispose() {
