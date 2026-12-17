@@ -109,7 +109,7 @@ export function animate(ctx: Ctx, body: THREE.Group, rig: Rig, clips: ClipSlots,
       }
       mixer.update(dt);
       for (const [index,pose] of played.entries()) pose.copy(bones[joints[index]].quaternion);
-      if (body.name === 'her' && ctx.camera) {
+      if (ctx.camera) {
         const camera = ctx.camera.position;
         const bearing = Math.atan2(camera.x-position.x,camera.z-position.z) - yaw;
         const side = Math.atan2(Math.sin(bearing),Math.cos(bearing));

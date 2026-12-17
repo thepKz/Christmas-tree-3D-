@@ -45,9 +45,11 @@ const vertexShader = `
           float sweep = .032+.004*sin(216.*position.x)+.002*cos(381.*position.x);
           float lift = clamp(sweep-height,0.,.086)*.82;
           float overhead = smoothstep(.18,.55,eyeView.y);
-          transformed.y += max(parting,play*(.52+.48*overhead))*fringe*lift*mix(.85,1.,female);
+          float sockets = smoothstep(.009,.036,abs(position.x));
+          float opening = max(.52+.48*overhead,(.65+.35*sockets)*(1.-female));
+          transformed.y += max(parting,play*opening)*fringe*lift*mix(.85,1.,female);
           float temple = smoothstep(.018,.072,position.x*eyeView.x)*smoothstep(.008,.089,position.z);
-          float tuck = female*play*temple*(1.-smoothstep(.061,.19,abs(height)));
+          float tuck = mix(.54,1.,female)*play*temple*(1.-smoothstep(.061,.19,abs(height)));
           transformed.z -= .065*tuck;
           transformed.x += .014*tuck*eyeView.x;
         }
@@ -77,7 +79,8 @@ const vertexShader = `
       float aperture = subpixel*catchlight;
       float brow = smoothstep(.012,.017,position.y-eyeLevel);
       transformed.y += ((transformed.y-eyeLevel)*mix(1.46,1.21,female)*(1.-brow)-.003*play)*aperture;
-      transformed.x += (transformed.x-sign(transformed.x)*.041)*.18*play*aperture;
+      float spread = mix(.27+.16*max(0.,sign(position.x)*eyeView.x),.18,female);
+      transformed.x += (transformed.x-sign(transformed.x)*.041)*spread*play*aperture;
       transformed.xy += vec2(.0013,.00085)*eyeView.xy*_glint*catchlight;
     #endif
     mat4 pose = bindMatrixInverse * skin * bindMatrix;
@@ -98,6 +101,10 @@ const vertexShader = `
       float pixelSize = 2.*max(.0,-view.z)/(projectionMatrix[1][1]*max(1.,frameHeight));
       float width = min(.006,pixelSize*mix(.82,.51,play));
       if (kind == 4 || kind == 5) width = min(.006,pixelSize*mix(.94,.42,play));
+      #ifdef WINTER_FACE
+        float jaw = smoothstep(.014,.072,eyeLevel-position.y)*smoothstep(-.01,.048,position.z);
+        width = mix(width,min(.016,pixelSize*1.48),jaw*(1.-female));
+      #endif
       #ifdef GLB
         vec3 direction = toView * _outline;
         view.xyz += pen * width * direction;
@@ -234,9 +241,11 @@ const fragmentShader = `
   }
   vec3 blackSilk(vec3 normalDir, vec3 halfway, float shade, vec3 paint) {
     #ifdef GLB
+      vec3 sheenTint = vec3(.393,.229,.583);
       float centre = eyeLevel+mix(.073,.044,female);
       vec2 flow = texCoord*vec2(1.12,1.6);
     #else
+      vec3 sheenTint = vec3(.375,.321,.505);
       float centre = mix(1.567,1.546,female);
       vec2 flow = texCoord;
     #endif
@@ -245,7 +254,7 @@ const fragmentShader = `
     float light = smoothstep(-.17,.17,shade);
     float value = clamp(.51+dot(tint,vec3(.61,.94,.65))+.66*paint.g,.55,1.25);
     vec3 base = mix(vec3(.030,.026,.041),vec3(.007,.005,.011),female);
-    vec3 violet = mix(vec3(.375,.321,.505),vec3(.222,.249,.493),female);
+    vec3 violet = mix(sheenTint,vec3(.222,.249,.493),female);
     float brush = .5+.5*lock;
     float stroke = 0.;
     float sheen = .32+.68*light;
@@ -269,6 +278,10 @@ const fragmentShader = `
     float echo = 1.-smoothstep(.0005,.003+feather,abs(arc+.022));
     float glints = (sheen*brush*brush+.44*play*(.48+brush))*(band*.74+echo*.19);
     float strandsLight = (.004+.015*light+.048*play)*brush+.054*max(stroke,0.);
+    #ifdef GLB
+      float ribbon = band*(.16+.34*play)*(.29+.71*brush);
+      glints += (1.-female)*ribbon;
+    #endif
     return base*value*(.48+.63*light)+violet*(glints+strandsLight);
   }
   void main() {
@@ -312,19 +325,21 @@ const fragmentShader = `
                 #ifdef GLINT
                   walk *= catchlight;
                 #endif
-                vec2 iris = (point-vec2(.199,.806))/vec2(mix(.087,.106,female),.15);
+                vec2 iris = (point-vec2(.199,.806))/vec2(mix(.099,.106,female),.15);
                 float pupil = 1.-smoothstep(.49,.95,length(iris*vec2(1.,.64)));
-                float lid = 1.-smoothstep(.683,.741,point.y);
+                float lid = 1.-smoothstep(.683,mix(.81,.741,female),point.y);
                 float chroma = max(paint.r,max(paint.g,paint.b))-min(paint.r,min(paint.g,paint.b));
                 float grey = dot(paint,vec3(.28,.61,.11))*mix(.29,.18,female);
                 float saturation = chroma/max(.01,max(paint.r,max(paint.g,paint.b)));
                 paint = mix(paint,vec3(.004)+grey*vec3(.87,.84,1.),smoothstep(.54,.8,saturation));
-                vec3 eye = mix(vec3(.99,.954,.94),vec3(.012,.009,.018),max(pupil,lid));
+                float silver = (1.-female)*smoothstep(.78,.93,point.y);
+                vec3 irisInk = vec3(.012,.009,.018)+silver*vec3(.067,.069,.083);
+                vec3 eye = mix(vec3(.99,.954,.94),irisInk,max(pupil,lid));
                 paint = mix(paint,eye,walk*.92);
                 #ifdef GLINT
                   vec2 offset = vec2(-.037+.011*eyeView.x,-.009*eyeView.y);
                   vec2 wet = (point-vec2(.203,.765)-offset*vec2(sign(rest.x),1.))/max(span,vec2(.009,.014));
-                  float gleam = mix(.94,.21,walk)*exp(-mix(1.52,3.45,walk)*dot(wet,wet))*catchlight;
+                  float gleam = mix(.94,mix(.12,.21,female),walk)*exp(-mix(1.52,3.45,walk)*dot(wet,wet))*catchlight;
                   paint = mix(paint,vec3(.98,.993,1.),gleam);
                 #endif
               }
