@@ -102,18 +102,18 @@ function composer(parent: HTMLElement, placeholder: string, max: number, submit:
 
 function speaker(parent: HTMLElement, mine: boolean, ctx: Ctx, still: boolean) {
   const stack = element(parent, 'div', `qs-stack ${mine ? 'qs-mine' : ''}`);
-  const lines: { node: HTMLElement; ink: HTMLElement; rest: HTMLElement; start: number; glyphs: string[]; shown: number }[] = [];
+  const lines: { node: HTMLElement; ink: HTMLElement; rest: HTMLElement; start: number; glyphs: string[]; shown: number; role: string }[] = [];
   const point = new Vector3();
   const segmenter = typeof Intl.Segmenter === 'function' && new Intl.Segmenter('vi');
   return {
-    say(text: string) {
+    say(text: string, role: string) {
       if (lines.length === 3) lines.shift()!.node.remove();
       const node = element(stack, 'div', 'qs-speech');
       const copy = element(node, 'span', 'qs-copy');
       const ink = element(copy, 'span', '');
       const rest = element(copy, 'span', 'qs-draft', text);
       const glyphs = segmenter ? Array.from(segmenter.segment(text), item => item.segment) : Array.from(text);
-      lines.push({ node, ink, rest, start: ctx.uniforms.uTime.value, glyphs, shown: 0 });
+      lines.push({ node, ink, rest, start: ctx.uniforms.uTime.value, glyphs, shown: 0, role });
     },
     clear() { lines.length = 0; stack.replaceChildren(); },
     update(head: Vector3, time: number) {
@@ -131,6 +131,10 @@ function speaker(parent: HTMLElement, mine: boolean, ctx: Ctx, still: boolean) {
         if (line.shown !== count) {
           line.ink.textContent = line.glyphs.slice(0, count).join('');
           line.rest.textContent = line.glyphs.slice(count).join('');
+          if (!still && line === lines.at(-1)) {
+            const glyphs = line.glyphs.slice(line.shown, count);
+            ctx.bus?.dispatchEvent(new CustomEvent('social:ink', { detail: { role: line.role, glyphs } }));
+          }
           line.shown = count;
         }
         if (age > 6) line.node.style.opacity = String(1 - (age - 6) / .45);
@@ -387,7 +391,7 @@ export function hud(ctx: Ctx, commands: Commands, signal: AbortSignal, still: bo
       mic.dataset.call = state;
     },
     say(mine: boolean, text: string, character: string) {
-      (mine ? self : partner).say(text);
+      (mine ? self : partner).say(text, character);
       const row = element(history, 'p', '');
       element(row, 'strong', '', !mine && offline ? 'Bạn đồng hành' : character === 'her' ? herName : 'Anh');
       element(row, 'span', '', text);

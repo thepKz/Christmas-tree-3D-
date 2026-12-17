@@ -155,7 +155,7 @@ export async function blender(path: string, contract: Contract, shop: Shop, sign
         if (!sdf) defines.NO_SDF = 1;
       }
       const options = {vertexShader:toon.fill.vertexShader, fragmentShader:toon.fill.fragmentShader,
-        uniforms:{...toon.fill.uniforms,catchlight,eyeLevel:{value:eyeLevel},albedo:{value:map},distanceMap:{value:sdf}},vertexColors:mesh === body};
+        uniforms:{...toon.fill.uniforms,catchlight,blush:{value:0},eyeLevel:{value:eyeLevel},albedo:{value:map},distanceMap:{value:sdf}},vertexColors:mesh === body};
       mesh.material = new THREE.ShaderMaterial({...options,defines,transparent:brows,depthTest:true,depthWrite:!brows});
       if (overlay) mesh.renderOrder = 3;
       if (!overlay && toon.outline && mesh.geometry.attributes._outline && calls < 6 && triangles+count(mesh) <= 25000) {
