@@ -69,10 +69,10 @@ export function grow(tier: Tier, memories: number) {
   const sprays = new Sprigs(), shoots = new Sprigs(), tufts = new Sprigs();
   const slots = memorySlots(memories);
   const offset = new Vector3();
-  const random = seeded(241224), tint = seeded(1225), frost = seeded(762);
+  const random = seeded(241224), tint = seeded(1225), frost = seeded(762), fringe = seeded(305);
   const span = TREE_HEIGHT - TRUNK_HEIGHT;
 
-  function fit(point: Vector3) {
+  function fit(point: Vector3, backing = false) {
     point.y = MathUtils.clamp(point.y, TRUNK_HEIGHT + 0.076, TREE_HEIGHT);
     const radial = Math.sqrt(point.x * point.x + point.z * point.z);
     const limit = radiusAt(point.y) * 0.999;
@@ -84,23 +84,35 @@ export function grow(tier: Tier, memories: number) {
       if (Math.abs(slot.position.y - point.y) > MEMORY_CLEAR_RADIUS + 0.12) continue;
       offset.subVectors(point, slot.position);
       const depth = offset.dot(slot.normal);
-      if (depth < -0.19) continue;
+      const clearance = backing ? MathUtils.clamp(-0.26 * offset.y - 0.004, 0.008, 0.062) : 0.19;
+      if (depth < -clearance) continue;
       const distance = Math.sqrt(Math.max(0, offset.lengthSq() - depth * depth));
-      const inset = 1 - MathUtils.smoothstep(distance, 0.205, MEMORY_CLEAR_RADIUS + 0.065);
-      point.addScaledVector(slot.normal, -inset * (depth + 0.19));
+      const inset = 1 - MathUtils.smoothstep(distance, 0.247, MEMORY_CLEAR_RADIUS + 0.098);
+      point.addScaledVector(slot.normal, -inset * (depth + clearance));
     }
     return point;
   }
 
   function sprig(start: Vector3, end: Vector3, roll: number, narrow = false) {
     const length = end.distanceTo(start);
-    const width = Math.min(narrow ? 0.103 : 0.308, length * (narrow ? 0.314 : 0.712));
+    const width = Math.min(narrow ? 0.117 : 0.336, length * (narrow ? 0.349 : 0.83));
     const skirt = 1.58 * (Math.min(start.y, end.y) - TRUNK_HEIGHT);
-    const margin = radiusAt(end.y) - Math.sqrt(end.x * end.x + end.z * end.z);
-    const fringe = (tier ? 0.19 : 0.119) + Math.max(0, margin) * 2.4;
+    const outer = radiusAt(end.y);
+    const margin = outer - Math.sqrt(end.x * end.x + end.z * end.z);
+    const maxWidth = (tier ? 0.19 : 0.119) + Math.max(0, margin) * 1.6;
+    const nearFrame = slots.some(slot => {
+      if (Math.abs(slot.position.y - end.y) > length + MEMORY_CLEAR_RADIUS) return false;
+      const depth = Math.max(
+        offset.subVectors(start, slot.position).dot(slot.normal),
+        offset.subVectors(end, slot.position).dot(slot.normal),
+      );
+      const distanceSq = Math.min(start.distanceToSquared(slot.position), end.distanceToSquared(slot.position));
+      return depth + width * 0.55 > -0.014 && distanceSq < (MEMORY_CLEAR_RADIUS + 0.18) ** 2;
+    });
     const shade = (0.23 + 0.83 * exposure(end) ** 1.6) * (0.74 + 0.39 * tint());
     const batch = narrow ? shoots : sprays;
-    batch.add(start, end, Math.min(fringe, skirt, width * (0.9 + tint() * 0.22)), roll, shade);
+    const breadth = Math.min(nearFrame ? 0.082 : maxWidth, 0.044 + outer * 0.74, skirt, width * (0.9 + tint() * 0.22));
+    batch.add(start, end, breadth, roll, shade);
   }
 
   function terminal(start: Vector3, end: Vector3, roll: number) {
@@ -171,7 +183,7 @@ export function grow(tier: Tier, memories: number) {
       const base = spine(center + 0.255 - level * 0.39 + (random() - 0.5) * 0.073);
       const curve = reach * (random() - 0.5) * 0.148;
       const sag = 0.046 + reach * (0.056 + 0.061 * random());
-      const steps = [5, 6, 9][tier];
+      const steps = [4, 5, 9][tier];
       const path = [base];
       for (let step = 1; step < steps; step++) {
         const along = step / steps;
@@ -186,11 +198,24 @@ export function grow(tier: Tier, memories: number) {
       sweep(wood, path, [4, 5, 6][tier], 0.007 + reach * 0.012, 'limb');
       const forks = 2 * Math.round(6 - 4 * level);
       for (let fork = 0; fork < forks; fork++) growFork(path, angle, Math.min(0.59, 0.082 + reach * 0.41), fork, forks);
-      for (let section = 0; section < 4; section++) {
+      for (let section = tier < 2 ? 1 : 0; section < 4; section++) {
         sprig(sample(path, 0.12 + section * 0.19), sample(path, 0.43 + section * 0.19), random() * 1.88 - 0.94);
       }
       sprig(sample(path, 0.77), end, 1.36, true);
       terminal(path[steps - 1], end, angle * 0.23);
+      const fans = (tier === 2 ? 4 : 2) + (level > 0.5 ? 1 : 0);
+      for (let fan = 0; fan < fans; fan++) {
+        const side = fan % 2 ? -1 : 1;
+        const root = sample(path, 0.715 + fan * 0.051 + 0.05 * fringe());
+        const crown = fan === fans - 1 && level > 0.5;
+        const lift = (0.076 + 0.15 * fringe()) * (fan === 2 && !crown ? -0.52 : 1);
+        const heightTip = Math.min(TREE_HEIGHT - 0.04, height + lift);
+        const out = radiusAt(heightTip) * (0.955 + 0.044 * fringe());
+        const reachSide = Math.min(1.18, (0.2 + 0.19 * fringe()) / Math.max(0.08, out));
+        const heading = angle + side * reachSide * (crown ? 0.4 : 1);
+        const fanTip = fit(new Vector3(out * Math.cos(heading), heightTip, out * Math.sin(heading)));
+        sprig(root, fanTip, side * (0.74 + 0.77 * fringe()));
+      }
       if (frost() < 0.16 && reach > 0.39) drift(path, 0.41 + frost() * 0.18, 0.72 + frost() * 0.16, 0.053 + frost() * 0.042);
     }
   }
@@ -206,5 +231,28 @@ export function grow(tier: Tier, memories: number) {
   const tip = spine(TREE_HEIGHT - 0.003);
   for (const roll of [0, 1.57]) sprig(spine(TREE_HEIGHT - 0.16), tip, roll, true);
   terminal(spine(TREE_HEIGHT - 0.12), tip, 0);
-  return { wood, snow, sprays, shoots, tufts };
+
+  const lining = new Surface();
+  const columns = [24, 24, 40][tier], rings = [24, 34, 51][tier];
+  for (let ring = 0; ring <= rings; ring++) {
+    const level = ring / rings;
+    const center = TRUNK_HEIGHT + 0.12 + (span - 0.21) * level;
+    const spread = MathUtils.smoothstep(level, 0, 0.1) * (1 - MathUtils.smoothstep(level, 0.9, 1));
+    for (let side = 0; side <= columns; side++) {
+      const angle = TAU * side / columns + 0.035 * Math.sin(ring * 1.71);
+      const ridge = Math.sin(angle * 7 + ring * 2.1) + 0.5 * Math.cos(angle * 5 - ring * 1.23);
+      const height = center + 0.018 * ridge;
+      const radius = radiusAt(height) * (0.36 + spread * (0.578 + 0.009 * ridge));
+      const point = fit(new Vector3(radius * Math.cos(angle), height, radius * Math.sin(angle)), true);
+      const shade = (0.58 + 0.104 * ridge) * (0.5 + 0.5 * spread);
+      const top = lining.positions.length / 3, bottom = top - columns - 1;
+      lining.positions.push(point.x, point.y, point.z);
+      lining.normals.push(-Math.cos(angle), -0.32, -Math.sin(angle));
+      lining.colors.push(shade, shade, shade);
+      lining.texcoords.push(7 * side / columns, level * 4.2);
+      lampAt(point, lining.lamps);
+      if (side && ring) lining.indices.push(bottom - 1, top, top - 1, bottom - 1, bottom, top);
+    }
+  }
+  return { wood, snow, sprays, shoots, tufts, lining };
 }

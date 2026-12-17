@@ -1,43 +1,89 @@
 import * as THREE from 'three';
-import type { Ctx, SceneModule } from '../types';
+import type { BusEvents, Ctx, SceneModule } from '../types';
 import { foldedSprig, needles } from './foliage';
 import { grow } from './growth';
 import { firMaterial } from './shading';
+import { treeSkirt } from './skirt';
+
+function spring(ctx: Ctx, tree: THREE.Group) {
+  const contacts = Array.from({ length: 4 }, () => new THREE.Vector4(0, 0, 0, 0));
+  const shedding = new THREE.Vector4(0, 0, 0, 0);
+  const times = new Float64Array(4).fill(-1);
+  const strengths = new Float32Array(4);
+  const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
+  const local = new THREE.Vector3();
+  let next = 0;
+  function touch(event: Event) {
+    const { point, strength } = (event as CustomEvent<BusEvents['tree:touch']>).detail;
+    if (!(strength > 0) || reduced?.matches) return;
+    tree.worldToLocal(local.copy(point));
+    contacts[next].set(local.x, local.y, local.z, 0);
+    strengths[next] = Math.min(strength, 1);
+    times[next] = ctx.uniforms.uTime.value;
+    next = (next + 1) % contacts.length;
+  }
+  ctx.bus.addEventListener('tree:touch', touch);
+  return {
+    uniforms: { uFirTouch: { value: contacts }, uFirShed: { value: shedding } },
+    update() {
+      for (let slot = 0; slot < contacts.length; slot++) {
+        if (times[slot] < 0) continue;
+        const age = ctx.uniforms.uTime.value - times[slot];
+        const force = strengths[slot] * (1 - THREE.MathUtils.smoothstep(age, 0.38, 0.6));
+        contacts[slot].w = force * Math.exp(-6.8 * age) * Math.sin(25 * age);
+        shedding.setComponent(slot, force * THREE.MathUtils.smoothstep(age, 0, 0.09));
+        if (age >= 0.6) times[slot] = -1;
+      }
+    },
+    dispose: () => ctx.bus.removeEventListener('tree:touch', touch),
+  };
+}
 
 export async function createTree(ctx: Ctx): Promise<SceneModule> {
   const tier = ctx.quality.tier;
   const loader = new THREE.TextureLoader().setPath(`${ctx.base}textures/tree/`);
-  const maps = ['bark.webp', 'bark-n.webp', 'fir.webp'].map(file => loader.loadAsync(file));
-  const { wood, snow, sprays, shoots, tufts } = grow(tier, ctx.config.memories.length);
-  const [bark, normal, atlas] = await Promise.all(maps);
-  bark.colorSpace = atlas.colorSpace = THREE.SRGBColorSpace;
-  bark.wrapS = bark.wrapT = normal.wrapS = normal.wrapT = THREE.RepeatWrapping;
+  const maps = ['bark.webp', 'bark-n.webp', 'fir.webp', 'balsam.webp', 'velvet.webp']
+    .map(file => loader.loadAsync(file));
+  const { wood, snow, sprays, shoots, tufts, lining } = grow(tier, ctx.config.memories.length);
+  const [bark, normal, atlas, balsam, velvet] = await Promise.all(maps);
+  bark.colorSpace = atlas.colorSpace = balsam.colorSpace = velvet.colorSpace = THREE.SRGBColorSpace;
+  for (const map of [bark, normal, balsam]) map.wrapS = map.wrapT = THREE.RepeatWrapping;
   atlas.anisotropy = [1, 2, 4][tier];
-  const timber = firMaterial(ctx, { map: bark, normalMap: normal, normalScale: new THREE.Vector2(0.73, 0.73) });
-  const powder = firMaterial(ctx, { color: '#e3eefb', roughness: 0.96 });
+  const tree = new THREE.Group();
+  const motion = spring(ctx, tree);
+  const timber = firMaterial(ctx, motion.uniforms, {
+    map: bark, normalMap: normal, normalScale: new THREE.Vector2(0.73, 0.73),
+  });
+  const powder = firMaterial(ctx, motion.uniforms, { color: '#e3eefb', roughness: 0.96 });
   powder.defines = { ...powder.defines, FIR_SNOW: 1 };
-  const leaves = firMaterial(ctx, { map: atlas, side: THREE.DoubleSide, alphaTest: 0.4 });
-  const tips = firMaterial(ctx, { side: THREE.DoubleSide });
+  const foliage = { side: THREE.DoubleSide, envMapIntensity: ctx.scene.environmentIntensity * 0.26 } as const;
+  const leaves = firMaterial(ctx, motion.uniforms, { ...foliage, map: atlas, alphaTest: 0.335 });
+  const tips = firMaterial(ctx, motion.uniforms, foliage);
+  const heart = firMaterial(ctx, motion.uniforms, { map: balsam, envMapIntensity: 0.035 });
   leaves.defines = { ...leaves.defines, FIR_NEEDLES: 1 };
   tips.defines = { ...tips.defines, FIR_NEEDLES: 1 };
+  heart.defines = { ...heart.defines, FIR_HEART: 1 };
+  const skirt = treeSkirt(ctx, velvet);
   const meshes = [
     new THREE.Mesh(wood.geometry(), timber),
     new THREE.Mesh(snow.geometry(), powder),
     tufts.mesh(needles(tier), tips),
     sprays.mesh(foldedSprig(tier, false), leaves),
     shoots.mesh(foldedSprig(tier, true), leaves),
+    new THREE.Mesh(lining.geometry(), heart),
+    skirt,
   ];
-  const tree = new THREE.Group();
   tree.add(...meshes);
   return {
-    name: 'tree', object: tree,
+    name: 'tree', object: tree, update: motion.update,
     dispose() {
+      motion.dispose();
       for (const mesh of meshes) {
         if (mesh instanceof THREE.InstancedMesh) mesh.dispose();
         mesh.geometry.dispose();
       }
-      for (const material of [timber, powder, leaves, tips]) material.dispose();
-      for (const texture of [bark, normal, atlas]) texture.dispose();
+      for (const material of [timber, powder, leaves, tips, heart, skirt.material]) material.dispose();
+      for (const texture of [bark, normal, atlas, balsam, velvet]) texture.dispose();
     },
   };
 }
