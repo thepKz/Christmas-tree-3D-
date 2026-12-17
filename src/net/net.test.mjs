@@ -8,11 +8,11 @@ const link = invitation(new URL(`https://christmas.example/?r=${'R'.repeat(22)}#
 const pose = { position: { x: 0, y: 0, z: 2 }, velocity: { x: 4, y: 0, z: 0 },
   yaw: Math.PI - 0.1, anim: 'run', character: 'him', age: 0, emote: null };
 
-function setup(dial, history, sleigh) {
+function setup(dial, history, sleigh, baubles) {
   let time = 0;
   const attempts = [], states = [], packets = [], events = [];
   const session = connect(link, 'one-persistent-id', {
-    history, sleigh,
+    history, sleigh, baubles,
     now: () => time,
     state: state => states.push(state),
     event: (...args) => events.push(args),
@@ -161,6 +161,44 @@ test('offline stops dialing; latest look and history follow the first new pose, 
   advance(60000);
   assert.equal(attempts.length, 2);
   assert.equal(states.at(-1), 'replaced');
+});
+
+test('baubles: only five-bit peer snapshots reach the game, never story or sky events', () => {
+  const received = [];
+  const { session, socket, packets, events } = setup(undefined, undefined, undefined, data => received.push(data));
+  const message = { action: 'baubles', picked: 31, hung: 17, self: false, name: 'extra' };
+  socket.receive('event', message);
+  socket.receive('joined');
+  socket.receive('event', { ...message, self: true });
+  socket.receive('event', { ...message, self: undefined });
+  for (const [picked, hung] of [[32, 0], [-1, 0], [31, -1], [31, 32], [1, 2], [2.5, 0], [31, '1'], [null, 0]]) {
+    socket.receive('event', { ...message, picked, hung });
+    session.baubles({ picked, hung });
+  }
+  socket.receive('event', message);
+  session.baubles(message);
+  assert.deepEqual(received, [{ picked: 31, hung: 17 }]);
+  assert.deepEqual(events, []);
+  assert.deepEqual(packets, [{ type: 'event', action: 'baubles', picked: 31, hung: 17 }]);
+});
+
+test('baubles: coalesce unsent picks and hangs across reconnect and backpressure', () => {
+  const { session, packets, attempts, advance } = setup();
+  session.network(false);
+  session.baubles({ picked: 1, hung: 1 });
+  session.baubles({ picked: 4, hung: 0 });
+  session.network(true);
+  const returned = attempts.at(-1);
+  assert.deepEqual(packets, []);
+  returned.receive('joined');
+  assert.deepEqual(packets, [{ type: 'event', action: 'baubles', picked: 5, hung: 1 }]);
+  returned.bufferedAmount = 16384;
+  session.baubles({ picked: 5, hung: 5 });
+  assert.equal(packets.length, 1);
+  returned.bufferedAmount = 0;
+  advance(250);
+  advance(250);
+  assert.deepEqual(packets.slice(1), [{ type: 'event', action: 'baubles', picked: 5, hung: 5 }]);
 });
 
 test('sleigh is a peer invitation, not a generic sky event or a replayable local action', () => {

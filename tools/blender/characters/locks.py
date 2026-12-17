@@ -1,20 +1,23 @@
 """Thin closed strand cards. Fold UVs across both faces, preserve the wardrobe cut ranges."""
 from math import sin, cos, pi, tau
-from tailor import HAIR, GOLD, KNIT, LEATHER, ROSE, PLUM, BRASS, blend, clamp
+from mathutils import Vector
+from tailor import HAIR, GOLD, KNIT, LEATHER, ROSE, PLUM, BRASS, blend, clamp, linear
 from rig import SIDES
 
 
+def sample_curve(rows, unit):
+    position = unit*(len(rows)-1)
+    slot = min(int(position),len(rows)-2)
+    unit = position-slot
+    left, right = rows[slot:slot+2]
+    previous, following = rows[max(0,slot-1)], rows[min(len(rows)-1,slot+2)]
+    return tuple(start+(end-start)*unit**2*(3-2*unit)+unit*(1-unit)*
+                 ((end-before)*(1-unit)-(after-start)*unit)*.5
+                 for before,start,end,after in zip(previous,left,right,following))
+
+
 def curved(rows, steps):
-    for sample in range(steps):
-        position = sample*(len(rows)-1)/steps
-        slot = int(position)
-        unit = position-slot
-        left, right = rows[slot:slot+2]
-        previous, following = rows[max(0,slot-1)], rows[min(len(rows)-1,slot+2)]
-        yield tuple(start+(end-start)*unit**2*(3-2*unit)+unit*(1-unit)*
-                    ((end-before)*(1-unit)-(after-start)*unit)*.5
-                    for before,start,end,after in zip(previous,left,right,following))
-    yield rows[-1]
+    return (sample_curve(rows,index/steps) for index in range(steps+1))
 
 
 def style(model):
@@ -31,7 +34,7 @@ def style(model):
             shade = .70+.30*clamp(unit*4)+.21*unit**3
             sections.append((east,height,front,wide,deep,shade))
         model.sweep(label,bone,colors[index%5],HAIR,sections,count,axis=axis,along=along,ink=ink)
-        strip = int(loose)*2 + index%2
+        strip = 0 if label=='Crown' else 3 if loose else 1+index%2
         across = [sin(tau*step/count-pi) for step in range(count)]
         for face in part.faces[offset:]:
             for vertex in face:
@@ -65,15 +68,13 @@ def style(model):
             (6,9):(4,8,4,6), (5,8):(3,8,3,6), (5,10):(4,10,3,4),
         }.get((count,len(rows)))
         main = rows
-        if label=='Sideburns' and low:
-            split = None
         if split and not loose:
             count,stations,edges,samples = split
             if stations!=len(rows):
                 main = list(curved(rows,stations-1))
             lifted = []
             sign = 1 if index%2 else -1
-            back = label in ('Tussled nape','Waves','Undercoat')
+            back = label in ('Tussled nape','Undercoat')
             for sample,(east,height,front,wide,deep) in enumerate(curved(rows,samples-1)):
                 unit = sample/(samples-1)
                 arc = sin(pi*unit)
@@ -82,14 +83,9 @@ def style(model):
                 east += axis[0]*sweep + (.052*east*arc if back else 0)
                 front += axis[2]*sweep + (-rise if back else rise)
                 height += .007*arc - (.007+.005*sin(index*4))*unit**3
-                if her and label in ('Waves','Sideburns'):
-                    root = clamp((height-1.511)/.102)
-                    east *= 1-.79*root
-                    front *= 1-.88*root
-                    height += (.004 if label=='Waves' else .009)*root
                 lifted.append((east,height,front,wide*.31+.00012,deep*.094+.00006))
             card(label,bone,index+1,lifted,axis,along,edges,.07,True)
-        depth = .25 if loose else (.42 if her else .48)
+        depth = .21 if loose else .36
         shaped = [(east,height,front,wide*(1.15 if loose else 1.09),max(.00013,thickness*depth))
                   for east,height,front,wide,thickness in main]
         card(label,bone,index,shaped,axis,along,count,.51*ink,loose)
@@ -101,10 +97,9 @@ def style(model):
           (1.431,-.049,.087,.074),(1.403,-.047,.064,.05),(1.377,-.051,.013,.019)]],
          sides=(22,14),steps=(10,7),along=(0,-1,0))
     if her:
-        fringe(model,lock)
-        temples(model,lock)
-        waves(model,lock)
-        tresses(model,lock)
+        fringe(model)
+        temples(model)
+        waves(model)
         beret(model)
         sprout = [(-.103,1.514,.055,.004,.003),(-.136,1.481,.05,.005,.003),
                   (-.148,1.426,.047,.003,.002),(-.135,1.388,.079,.0004,.0003)]
@@ -112,7 +107,7 @@ def style(model):
         short_cut(model,lock)
         sprout = [(-.014,1.562,.011,.008,.006),(-.039,1.586,.043,.009,.006),
                   (-.068,1.585,.042,.005,.003),(-.087,1.603,.024,.00035,.00025)]
-    lock('Wisps','ahoge',2,sprout,axis=(0,0,1),steps=(10,6),sides=(6,4),ink=.24)
+    lock('Wisps','ahoge',2,sprout,axis=(0,0,1),steps=(10,6),sides=(5 if her else 6,4),ink=.24)
     level = model.guide['eyeLine']
     summit = max(point.y for label in set(model.parts)-base for point in model.parts[label].points
                  if model.parts[label].surface[0][0]==HAIR)
@@ -120,10 +115,6 @@ def style(model):
     for label in set(model.parts)-base:
         for point in model.parts[label].points:
             if her:
-                if label in ('Sideburns','Front lengths'):
-                    tuck = clamp(1-abs(point.y-1.414)/.143)
-                    point.z -= .044*tuck*tuck*(3-2*tuck)
-                    point.x *= 1+.065*tuck
                 point.x *= 1-.072*clamp((point.y-1.32)/.14)
             point.y = level+point.y-1.451+(slope-1)*max(0,point.y-1.49)
     total = sum(part.count for part in model.parts.values() if part.surface[0][0]==HAIR)
@@ -132,68 +123,166 @@ def style(model):
     assert total == ((8346,2500) if her else (8916,3476))[low], 'Wardrobe index ranges changed'
 
 
-def fringe(model, lock):
-    cuts = [(-.098,1.404,-.027,.028),(-.073,1.446,-.019,.029),(-.048,1.451,-.008,.026),
-            (-.024,1.454,-.001,.024),(.003,1.455,.008,.024),(.023,1.466,.014,.019),
-            (.106,1.418,.015,.033)]
-    for index,(tip,end,bow,size) in enumerate(cuts):
-        rows = []
-        steps = 7 if model.low else 13
-        for sample in range(steps+1):
-            unit = 1-(1-sample/steps)**1.48
-            arc = sin(unit*pi)
-            east = tip*unit+.022*(1-unit)+bow*arc
-            level = 1.57*(1-unit)+end*unit+.016*arc
-            front = .121-.086*(1-unit)**3+.012*arc-3.9*east**2+.003*sin(index*4)*arc
-            if 0<index<6:
-                wide = size*(.61+.39*arc)*(1-unit**14)**.73+.0004
-            else:
-                wide = size*(.37*(1-unit)+.86*arc**.86)*(1-.28*unit**2)+.0004
-            rows.append((east,level,front,wide,.36*wide))
-        axis = (1,0,-6*tip)
-        lock('Fringe','head',index,rows,axis=axis)
-        if not model.low and 0<index<6:
-            lock('Flyaways','head',index,[(east+.013-.022*slot/7,level-.004,front+.011,
-                 wide*.12,wide*.07) for slot,(east,level,front,wide,deep) in enumerate(rows[::2]+rows[-1:])],
-                 axis=axis,sides=(4,4),ink=.12)
+def ribbon(model, label, shape, weights, columns, rows, strip, tint, ink, *, reverse=False):
+    part = model.parts[label]
+    width, length = columns[model.low], rows[model.low]
+    start = len(part.points)
+    stride = width*2
+    color = linear(tint)
+    coords = []
+    def sample(along, across, outside):
+        return Vector(shape(clamp(along),max(-1,min(1,across)),outside))
+    for row in range(length):
+        along = row/(length-1)
+        shade = .71+.29*clamp(along*3.6)+.18*along**3
+        for index in range(stride):
+            outside = (index<width)==reverse
+            across = abs(index-width+.5)-.5
+            unit = across/(width-1)
+            across = unit*2-1
+            point = sample(along,across,outside)
+            down = sample(along+.005,across,True)-sample(along-.005,across,True)
+            cross = sample(along,across+.005,True)-sample(along,across-.005,True)
+            normal = down.cross(cross).normalized()
+            part.hair_normals.append(normal if outside!=reverse else -normal)
+            part.points.append(point)
+            part.weights.append(weights(point,along))
+            part.tint.append(tuple(value*shade for value in color))
+            part.surface.append((HAIR,ink))
+            coords.append(((8+124*(strip+.012+.976*unit))/1024,(521+493*along)/1024))
+
+    def quad(*corners):
+        part.faces.append(tuple(start+corner for corner in corners))
+        part.loops.extend(coords[corner] for corner in corners)
+
+    for row in range(length-1):
+        for index in range(stride):
+            first = row*stride+index
+            after = row*stride+(index+1)%stride
+            quad(first,first+stride,after+stride,after)
+    top = length*stride
+    for index in range(width-1):
+        quad(index,index+1,stride-2-index,stride-1-index)
+        quad(top-1-index,top-2-index,top-stride+index+1,top-stride+index)
 
 
-def temples(model,lock):
+def fringe(model):
+    def bend(point,along):
+        return blend(along**2*.22,[(0,'head'),(1,'hair_side_right_1')])
+
+    def veil(along,across,outside):
+        tip = clamp((across+.28)/1.28)
+        end = 1.439+.021*tip**2+.016*tip**9-.033*max(0,-across)**7
+        level = 1.582+(end-1.582)*along+.011*sin(pi*along)
+        east = .013-.048*along+(.043+.031*sin(pi*along*.71))*across
+        east -= .014*sin(pi*along)*max(0,-across)
+        front = .128-.068*(1-along)**3+.006*sin(pi*along)-3.48*east**2
+        front += .015*clamp((.025-east)/.053)*clamp((.104+east)/.04)*sin(.7*pi*along)**2
+        return east,level,front-(0 if outside else .009)
+
+    ribbon(model,'Fringe',veil,bend,(13,6),(11,6),0,'211f2b',.09)
+    for row,count in enumerate((4,3)):
+        for index in range(count):
+            center = (2*index+1-count)/4
+            def panel(along,across,outside):
+                span = .422-.29*along**6
+                east,level,front = veil(along,center+across*span+.042*sin(pi*along+index),True)
+                level -= (.006+.005*cos(4*index+row)+.004*across)*along**5
+                lift = .0027+row*.0034+.0016*(1-across**2)+.001*sin(pi*along+index)
+                return east,level,front+lift-(0 if outside else .0011)
+            ribbon(model,'Fringe',panel,bend,(3,2),(9,6),1+(index+row)%3,'282636',.025)
+
+
+def temples(model):
     for side,sign in SIDES:
-        def silk(point,progress):
-            prefix = 'hair_side_'+side
-            return blend(point.y,[(1.23,prefix+'_2'),(1.416,prefix+'_1'),(1.515,'head')])
-        for index in range(2 if model.low else 3):
-            offset = (.0,.026,-.017)[index]
-            scale = (1.,.85,.19)[index]
-            rows = [(.033,1.597,.026,.014),(.083+offset*.29,1.562,.07-offset,.028),
-                    (.106+offset*.42,1.521,.079-offset,.033),
-                    (.112+offset*.51,1.459,.077-offset,.027),(.105+offset*.91,1.384,.108-offset,.03),
-                    (.09+offset,1.324,.145-offset*.37,.026),(.084+offset,1.254,.171-offset*.28,.023),
-                    (.083+offset*1.21,1.147,.165,.02),(.087+offset*1.28,1.084+.017*sign+.55*offset,.16,.009),
-                    (.103+offset*1.52,1.039+.021*sign+.72*offset,.156,.00035)]
-            lock('Sideburns',silk,index,[(east*sign,height,front,radius*scale,.59*radius*scale)
-                 for east,height,front,radius in rows],axis=(.9,0,-sign),sides=(5,4) if index==2 else (7,5),
-                 steps=(15,9),ink=.17 if index==2 else .33)
-        for index in range(2 if model.low else 6):
-            high = 1.491-.019*index+.013*sign
-            if index in (0,2,3):
-                reach = .198+.025*sign+.021*sin(index*2.37)
-                rows = [(.087+.003*index,1.535,.068),(.116,high,.074),(.143,high-.039,.064),
-                        (.095+reach*.4,high-.064-.008*index,.032),(reach,high-.059-.011*index,-.008)]
-            else:
-                sway = .017*sin(index*4.2)+.017*sign
-                rows = [(.112,1.489,.078+sway*.2),(.125,1.373,.108+sway*.3),(.114+sway*.4,1.283,.164),
-                        (.107+sway,1.162,.171),(.106+sway*1.64,1.05+.042*cos(index),.154)]
-            lock('Sideburns',silk,index,[(sign*east,level,front,wide,.57*wide)
-                 for (east,level,front),wide in zip(rows,(.0018,.002,.0017,.001,.00022))],
-                 axis=(0,0,1),sides=(4,3),steps=(9,6),ink=.08)
+        prefix = 'hair_side_'+side
+        def fall(point,along):
+            if sign>0:
+                return blend(point.y,[(1.23,prefix+'_2'),(1.416,prefix+'_1'),(1.515,'head')])
+            return blend(point.y,[(1.12,'braid_right_3'),(1.239,'braid_right_2'),(1.335,'braid_right_1'),
+                                  (1.397,prefix+'_2'),(1.455,prefix+'_1'),(1.526,'head')])
+
+        guide = [(.027,1.588,.03,.022),(.088,1.542,.078,.034),(.112,1.451,.071,.037),
+                 (.111,1.377,.096,.034),(.106,1.302,.158,.032),(.095,1.219,.183,.029),
+                 (.099,1.127,.173,.021),(.115,1.054+.022*sign,.153,.006)]
+        def curtain(along,across,outside):
+            east,level,front,radius = sample_curve(guide,along)
+            turn = .93-.7*along**2
+            offset = radius*across
+            depth = .005*(1-across**2)-(0 if outside else .012)
+            return (sign*(east+depth*turn)+offset*cos(turn),level+.019*sign*across*along**3,
+                    front-sign*offset*sin(turn)+depth)
+
+        ribbon(model,'Sideburns',curtain,fall,(5,3),(14,8),0,'252331',.08)
+        for index in range(2):
+            def panel(along,across,outside):
+                shift = (index-.5)*.78+.16*sin(along*4+index)
+                east,level,front = curtain(along,shift+across*(.75-.14*along**4),True)
+                lift = .003+.003*index+.002*sin(pi*along)-(0 if outside else .0013)
+                east += sign*(.015*index-.016)*along**4
+                return east+sign*lift,level+(.014-.043*index-.018*across)*along**5,front+lift
+            ribbon(model,'Sideburns',panel,fall,(3,2),(14,8),1+index,'2d2938',.04)
+
+
+def waves(model):
+    guide = [(1.603,.033,-.01,.033,1.82),(1.576,.093,-.009,.098,1.99),
+             (1.515,.13,-.01,.134,2.04),(1.444,.137,-.019,.141,2.04),
+             (1.367,.141,-.057,.127,1.77),(1.29,.145,-.111,.094,1.52),
+             (1.19,.149,-.13,.082,1.43),(1.074,.145,-.137,.068,1.38),
+             (.931,.136,-.139,.065,1.33)]
+
+    def bend(point,along):
+        prefix = 'hair_'+('left' if point.x>0 else 'right')
+        return blend(point.y,[(1.006,prefix+'_3'),(1.20,prefix+'_2'),(1.361,prefix+'_1'),(1.46,'head')])
+
+    def curtain(along,across,outside):
+        level,radius,center,depth,wrap = sample_curve(guide,along)
+        angle = across*wrap
+        fall = clamp((along-.18)*1.7)
+        hem = .078*across**2+.011*sin(across*13)+.005*cos(across*27)
+        offset = .003*fall*sin(9*across+4*along)-(0 if outside else .017+.011*sin(pi*along))
+        east = (radius+offset)*sin(angle)+.007*sin(7*along)*fall+.011*along**6
+        front = center-(depth+offset)*cos(angle)+.004*fall*sin(7*along+5*across)
+        return east,level+hem*along**5,front
+
+    ribbon(model,'Waves',curtain,bend,(25,11),(17,10),0,'242331',.08,reverse=True)
+    count = 8 if model.low else 9
+    for layer in range(2):
+        for index in range(count-layer):
+            center = (2*index+1+layer-count)/count
+            phase = 3.71*index+1.94*layer
+            def sweep(along,across,outside):
+                travel = .198+.802*along
+                width = (.113+.012*cos(phase))*(1.0+.37*sin(pi*along)-.66*along**6)
+                path = center+width*across+.031*sin(6*along+phase)*sin(pi*along)
+                east,level,front = curtain(travel,path,True)
+                taper = clamp((along-.74)/.26)**2
+                spine = curtain(travel,center,True)
+                east += taper*(spine[0]+.007*across*cos(center)-east)
+                front += taper*(spine[2]+.007*across*sin(center)-front)
+                level += taper*(spine[1]-level)
+                lift = .0035+.005*layer+.0025*(1-across**2)+.0018*sin(phase+5*along)
+                lift -= .016*(1-clamp(along*5))**2+(0 if outside else .0014)
+                angle = path*(2-.68*along)
+                end = .045+.023*sin(phase)+.004*across+.012*cos(phase*2)
+                return east+lift*sin(angle),level-end*along**5,front-lift*cos(angle)
+            ribbon(model,'Waves',sweep,bend,(4,2),(12,7),1+(index+layer)%3,
+                   ('272534','242231','2b2837')[index%3],.024,reverse=True)
+    for index in range(3 if model.low else 5):
+        sign = (-1)**index
+        def flyaway(along,across,outside):
+            path = sign*(.94-.102*index+.05*sin(5*along))
+            east,level,front = curtain(.29+.71*along,path,True)
+            wind = sin(pi*along)*(.013+.005*sin(7*along+index))
+            return (east+wind*sign+.022*along**4+across*(.00075-.00052*along),
+                    level-.043*along**5,front-wind-(.00035 if outside else 0))
+        ribbon(model,'Silk strands',flyaway,bend,(2,2),(9 if index<2 else 10,6 if index<2 else 7),
+               1+index%3,'353348',.02,reverse=True)
 
 
 def back_weights(model,sign):
     prefix = 'hair_'+('left' if sign>0 else 'right')
-    keys = [(.991,prefix+'_3'),(1.209,prefix+'_2'),(1.36,prefix+'_1'),(1.465,'head')] if model.her else [
-            (1.405,prefix+'_2'),(1.46,prefix+'_1'),(1.509,'head')]
+    keys = [(1.405,prefix+'_2'),(1.46,prefix+'_1'),(1.509,'head')]
     return lambda point,progress: blend(point.y,keys)
 
 
@@ -294,55 +383,6 @@ def nape(model,lock):
                 (.072,1.396,.12,.021),(.061,1.38,.1,.008),(.068+.007*cos(6*angle),1.362+.009*sin(4*angle),.19*sin(3*angle),.00033)]]
         lock('Undercoat',back_weights(model,angle),3,rows,axis=(-cos(angle),0,-sin(angle)),
              sides=(6,4),steps=(7,5),ink=.26)
-
-
-def waves(model,lock):
-    count = 10 if model.low else 13
-    for index in range(count):
-        ratio = 2*index/(count-1)-1
-        angle = ratio*1.42
-        phase = 4.2*index
-        finish = .898+.073*ratio**2+.026*sin(phase)
-        rows = []
-        for level,width,depth,radius in [(1.607,.014,-.024,.015),(1.587,.067,-.078,.028),(1.535,.116,-.132,.041),
-                (1.463,.132,-.148,.043),(1.39,.141,-.164,.045),(1.282,.148,-.191,.041),
-                (1.16,.155,-.191,.036),(1.083,.15,-.183,.032),(finish+.062,.147,-.185,.021),
-                (finish+.027,.149,-.188,.01),(finish,.154,-.184,.00036)]:
-            wave = clamp((1.53-level)*3.5)
-            wind = clamp((1.16-level)/.23)**2
-            east = width*sin(angle)+wave*.005*sin(10*level+phase*.16)+.005*sin(phase)*wave
-            east += wind*(.013+.013*sin(phase))
-            front = depth+abs(depth)*(.98-.65*wave)*(1-cos(angle))+.01*cos(phase+wave*2)
-            front += wave*.004*cos(10*level+phase*.22)
-            temple = ratio**2*clamp((level-1.277)/.14)*clamp((1.609-level)/.12)
-            front += .061*temple
-            radius += .016*temple
-            rows.append((east,level,front,radius,.53*radius))
-        axis = (-cos(angle*.81),0,-sin(angle*.81))
-        back = back_weights(model,ratio)
-        lock('Waves',back,index,rows,axis=axis,steps=(12,7),sides=(7,5))
-        if index in (0,count-1) or (not model.low and index%3==0):
-            strand = []
-            for east,level,front,wide,deep in rows[3:]:
-                drift = clamp((1.34-level)/.44)
-                strand.append((east+.029*ratio*sin(pi*drift)+.037*drift**3,level-.025*drift,
-                               front-.023*sin(pi*drift),wide*.085+.00015,deep*.092+.00011))
-            lock('Silk strands',back,2,strand,axis=axis,steps=(10,8),sides=(4,3),ink=.09)
-
-
-def tresses(model,lock):
-    def fall(point,progress):
-        return blend(point.y,[(1.12,'braid_right_3'),(1.239,'braid_right_2'),(1.358,'braid_right_1'),(1.475,'head')])
-    for index in range(3 if model.low else 5):
-        strand = (index+1)//2*(-1 if index%2 else 1)
-        offset = strand*.009
-        tip = 1.016+.031*abs(strand)+.018*sin(3.5*strand)
-        rows = [(-.095+offset*.35,1.488,.064,.009,.006),(-.113+offset*.42,1.419,.082,.015,.008),
-                (-.126+offset*.72,1.349,.138,.014,.008),(-.128+offset,1.288,.177,.013,.007),
-                (-.129+offset,1.215,.184-.002*strand,.012,.006),
-                (-.128+offset*1.1,tip+.061,.18,.008,.004),(-.127+offset*1.3,tip+.017,.173,.004,.002),
-                (-.119+offset*1.52,tip,.169+.004*strand,.0004,.0003)]
-        lock('Front lengths',fall,index,rows,along=(0,-1,0),sides=(6,4),steps=(17,12),ink=.21)
 
 
 def beret(model):

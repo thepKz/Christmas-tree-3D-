@@ -12,6 +12,12 @@ export async function sequences(page,output,menuTap) {
       const {scene,camera,renderer,player,uniforms,quality} = __ctx;
       const body = scene.getObjectByName(role+'Body');
       const actor = body.parent.parent;
+      const silk = body.material.fragmentShader.includes('float cool = pow');
+      const layers = [];
+      actor.traverse(mesh=>{
+        if (mesh.geometry === body.geometry) layers.push([mesh.name,mesh.material.defines.INK ?? 0,
+          mesh.material.fragmentShader.includes('if (kind == 4) discard;')]);
+      });
       const partner = scene.getObjectByName(role==='her'?'himBody':'herBody').parent.parent;
       const lens = camera.clone(), frame = document.createElement('canvas');
       frame.width=667;
@@ -99,7 +105,7 @@ export async function sequences(page,output,menuTap) {
           snap('gust'+index,Math.PI);
         }
       } finally { Object.defineProperty(wind,'value',descriptor); }
-      return {images,log,tier:quality.tier,masked:body.material.fragmentShader.includes('.a < .44'),
+      return {images,log,tier:quality.tier,silk,layers,masked:body.material.fragmentShader.includes('.a < .44'),
         body:body.geometry.index.count/3,outfit:scene.getObjectByName('wardrobe:'+role+'-winter').geometry.index.count/3};
     },who);
     const {images,...summary} = result;
@@ -109,6 +115,10 @@ export async function sequences(page,output,menuTap) {
     console.log(who,summary.tier,summary.body,summary.outfit,summary.masked,summary.log.map(row=>row.state).join(' '),
       'turn',Math.abs(turn[2].yaw-turn[0].yaw)*180/Math.PI);
     assert(summary.masked && summary.log.every(row=>[0,1].includes(row.tier)));
+    if (output.endsWith('/r13/game')) {
+      assert(summary.silk);
+      assert(summary.layers.every(([,ink,skip])=>!ink || skip));
+    }
     assert(Math.abs(turn[2].yaw-turn[0].yaw)>3.13);
     assert.deepEqual(summary.log.slice(4,10).map(row=>row.state),['walk','walk','walk','run','run','run']);
   }

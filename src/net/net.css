@@ -121,6 +121,12 @@
 }
 .net-dot[data-state=replaced] + .net-waiting:not([hidden]) + .net-message,
 body:has(.qs-dialog:not([hidden]), .walk-controls[hidden]) .net-waiting { display: none; }
+body:has(.market-guide:not([hidden])) .net-waiting { top: calc(var(--hud-top) + 52px); }
+body:has(.market-guide.won:not([hidden])) .gs-nameplate,
+body:has(.winter-prompt[data-kind=market]):has(.qs-toast:not(:empty)) .gs-nameplate { visibility: hidden; }
+@media (max-width: 740px) and (any-pointer: coarse) {
+  body:has(.winter-prompt[data-kind=market]) .winter-hint[data-step=jump] { max-width: 8rem; }
+}
 .net-message {
   top: calc(64px + env(safe-area-inset-top));
   width: max-content;

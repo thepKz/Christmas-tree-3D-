@@ -107,7 +107,21 @@ def textile(group, image, face=False):
         link(cel.outputs[0],soft.inputs[2])
         link(soft.outputs[0],unlit.inputs[0])
     else:
-        link(cel.outputs[0],unlit.inputs[0])
+        arc = node('Attribute',-672,510)
+        arc.attribute_name = 'SilkArc'
+        band = node('ValToRGB',-432,526)
+        band.color_ramp.interpolation = 'EASE'
+        band.color_ramp.elements[1].color = (0,0,0,1)
+        for position, tint in [(.25,(0,0,0)),(.398,(.036,.023,.057)),(.465,(.018,.014,.028)),
+                               (.536,(.084,.095,.126)),(.676,(0,0,0))]:
+            band.color_ramp.elements.new(position).color = (*tint,1)
+        link(arc.outputs['Fac'],band.inputs[0])
+        gloss = node('VectorMath',26,450)
+        gloss.operation = 'MULTIPLY_ADD'
+        link(band.outputs[0],gloss.inputs[0])
+        link(texture.outputs[0],gloss.inputs[1])
+        link(cel.outputs[0],gloss.inputs[2])
+        link(gloss.outputs[0],unlit.inputs[0])
     if face:
         link(unlit.outputs[0],output.inputs[0])
     else:

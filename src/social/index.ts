@@ -29,7 +29,8 @@ export async function createSocial(ctx: Ctx): Promise<SceneModule> {
   let present: ReturnType<typeof parcel> | undefined, meteors: ReturnType<typeof shower> | undefined;
   let hasGift = visitFor(new URL(location.href)).state.moments?.includes('santa');
   ctx.bus.addEventListener('inventory:add', event => {
-    if ((event as CustomEvent).detail?.id === 'santa-moonlight') hasGift = true;
+    const id = (event as CustomEvent).detail?.id;
+    if (id === 'santa-moonlight' || id === 'market-starlight') hasGift = true;
   }, { signal });
   let remote: Partner | null = null, paired = false, joined = false, walking = false, near = false;
   let pair: Pair | undefined, localAction = false, started = 0, triggered = false, shot = false;
@@ -63,6 +64,13 @@ export async function createSocial(ctx: Ctx): Promise<SceneModule> {
     bench();
     requestUntil = 0;
     pair = next;
+    if (next.active && next.kind === 'gift') {
+      const fir = ctx.world.colliders.find(item => item.tag === 'market-fir');
+      if (fir?.kind === 'circle') {
+        const east = next.x - fir.x, south = next.z - fir.z;
+        if (Math.hypot(east, south) <= 3.2) pair = { ...next, yaw: Math.atan2(east, south) };
+      }
+    }
     started = clock.value;
     localAction = solo;
     triggered = shot = false;
@@ -99,7 +107,7 @@ export async function createSocial(ctx: Ctx): Promise<SceneModule> {
     const actor = ctx.player as Player | null;
     if (pair || !actor || !near || requestUntil) return;
     if (kind === 'gift' && !hasGift) {
-      ui.notice('Gặp ông già Noel để nhận quà trước nhé.');
+      ui.notice('Treo đủ 5 quả châu hoặc gặp ông già Noel nhé.');
       return;
     }
     if (paired || (joined && (kind === 'write' || kind === 'build'))) {

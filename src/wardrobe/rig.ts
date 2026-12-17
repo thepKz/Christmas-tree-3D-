@@ -29,6 +29,32 @@ export function inspect({root,bones}: Fitting) {
 
 export type Model = ReturnType<typeof inspect>;
 
+const combedSilk = `
+  vec2 alongX = dFdx(texCoord), alongY = dFdy(texCoord);
+  float orientation = sign(alongX.x*alongY.y-alongY.x*alongX.y);
+  vec3 travel = (dFdy(positionView)*alongX.x-dFdx(positionView)*alongY.x)*orientation;
+  float lengthSquared = dot(travel,travel);
+  vec3 fibreDir = travel*inversesqrt(max(1.e-18,lengthSquared));
+  vec3 down = mat3(viewMatrix)*vec3(0.,-1.,0.);
+  vec3 comb = down-normalDir*dot(down,normalDir);
+  vec3 strand = normalize(comb+fibreDir*mix(.55,.14,female));
+  float progress = clamp((texCoord.y-.509)*2.08,0.,1.);
+  float fibre = clamp(paint.g-.44,-.32,.42);
+  float offset = fibre*.105;
+  vec3 primary = normalize(strand+normalDir*(.085+offset));
+  vec3 secondary = normalize(strand+normalDir*(-.145+offset));
+  float first = dot(primary,halfway), second = dot(secondary,halfway);
+  float cool = pow(max(0.,1.-first*first),mix(34.,48.,female));
+  float rose = pow(max(0.,1.-second*second),mix(11.,14.,female));
+  float arc = rest.y-eyeLevel-mix(.064,.045,female)+.85*rest.x*rest.x+.011*eyeView.y;
+  float ring = 1.-smoothstep(.002,.025+fibre*.03,abs(arc+.009*fibre));
+  float gloss = (.32+.68*smoothstep(-.28,.45,shade))*(.38+.62*smoothstep(.0,.22,progress));
+  gloss *= (.68+fibre)*(.08+.92*ring)*step(1.e-18,lengthSquared);
+  result = tint*(.37+.63*tone)*(.49+paint*1.05)*(.82+.34*progress);
+  result += gloss*(vec3(.15,.174,.21)*cool+vec3(.083,.05,.116)*rose);
+  result += (.012+.043*ring)*vec3(.58,.6,.89)*ring*(.7+fibre);
+`;
+
 function remaining(body: THREE.SkinnedMesh, item: Item, head: Look['head']) {
   const geometry = body.geometry;
   const original = geometry.index!;
@@ -111,9 +137,11 @@ function suit(ctx: Ctx, model: Model, who: Character, item: Item, look: Look, un
     if (silk instanceof THREE.ShaderMaterial && silk.defines.GLB && silk.uniforms.albedo) {
       const source = silk.fragmentShader;
       const start = 'void main() {';
-      silk.fragmentShader = source.replace(start, start+`
-        if (kind == 4 && texture2D(albedo,texCoord,-.55).a < .44) discard;
-      `);
+      silk.fragmentShader = silk.defines.INK
+        ? source.replace(start, start+' if (kind == 4) discard;')
+        : source.replace(start, start+' if (kind == 4 && texture2D(albedo,texCoord,-.55).a < .44) discard;')
+          .replace('result = blackSilk(halfway,shade,paint,tone);',combedSilk)
+          .replace('float fresnel = grazing', 'if (kind == 4) grazing *= .44; float fresnel = grazing');
       silk.needsUpdate = true;
       undo.push(() => { silk.fragmentShader = source; silk.needsUpdate = true; });
     }

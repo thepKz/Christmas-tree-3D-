@@ -44,11 +44,16 @@ function drape(skeleton: Skeleton, long: boolean, quality: Ctx['quality'], cape:
     else if (side) probe.set(0,first ? -.05 : long ? -.192 : -.036,long && !first ? .077 : .013);
     else if (!first && long) probe.set(0,-.085,front ? .02 : -.02);
     else probe.set(0,long ? -.103 : -.028,long ? (front ? .053 : -.064) : -.007);
-    const stiffness = short ? 352 : root ? 225 : scarf ? 91 : hem && !cape ? 174 : 119;
-    const reach = short ? (first ? .006 : .014) : root ? .011 : scarf ? (first ? .029 : .068) :
-      hem ? (cape ? .066 : .042) : front ? .034 : .047;
-    return {bone,probe,rest:bone.position.clone(),stiffness,damping:1.38*Math.sqrt(stiffness),reach,
-      sign,front,hem,phase:index*1.967, radius:short ? .004 : hem ? .008 : .014,
+    const sheet = long && !short && !front && !hem && !scarf;
+    const tip = sheet && name.endsWith('_3');
+    const stiffness = sheet ? (first ? 282 : tip ? 84 : 148) :
+      short ? 352 : root ? 225 : scarf ? 91 : hem && !cape ? 174 : 119;
+    const reach = sheet ? (first ? .009 : tip ? .039 : .024) :
+      short ? (first ? .006 : .014) : root ? .011 : scarf ? (first ? .029 : .068) :
+      hem ? (cape ? .066 : .042) : .034;
+    const phase = sheet ? (first ? 0 : tip ? -1.08 : -.49) : index*1.967;
+    return {bone,probe,rest:bone.position.clone(),stiffness,damping:(sheet ? 1.56 : 1.38)*Math.sqrt(stiffness),reach,
+      sign:sheet ? 0 : sign,front,hem,phase,radius:short ? .004 : hem ? .008 : .014,
       previous:new Vector3(), speed:new Vector3(), offset:new Vector3(), velocity:new Vector3()};
   });
   const light = all.filter(({bone})=>!/^(hair_side|coat_tail)_.*_1$/.test(bone.name));
