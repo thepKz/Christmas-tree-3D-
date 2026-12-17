@@ -39,9 +39,9 @@ function skyPoint(ctx: Ctx, event: PointerEvent) {
 
 export async function createSky(ctx: Ctx): Promise<SceneModule> {
   const layers = skyLayers(ctx);
-  const lantern = lanterns(layers);
-  const display = fireworks(ctx, layers);
   const flight = moonFlight(ctx, layers);
+  const lantern = lanterns(layers, flight.passage);
+  const display = fireworks(ctx, layers);
   const signs = starSigns(ctx, layers);
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const listeners = new AbortController();
@@ -65,6 +65,7 @@ export async function createSky(ctx: Ctx): Promise<SceneModule> {
       lantern.clear();
       flight.reset();
     }
+    lantern.finaleAt.value = phase === 'finale' ? uTime.value : -100;
     display.start(phase, uTime.value);
     signs.start(phase, uTime.value);
   });
@@ -93,9 +94,9 @@ export async function createSky(ctx: Ctx): Promise<SceneModule> {
       layers.pixels.value = ctx.canvas.height;
       layers.still.value = motion.matches;
       const exploring = phase === 'explore' && !focused;
-      display.update(now, !motion.matches && (exploring || phase === 'finale'));
-      flight.update(now, !motion.matches && exploring);
-      signs.update(now, exploring);
+      const reserved = flight.update(now, !motion.matches && exploring, display.active);
+      display.update(now, !motion.matches && (exploring || phase === 'finale'), reserved);
+      signs.update(now, exploring, reserved || display.active);
     },
     dispose() {
       listeners.abort();

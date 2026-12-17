@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { World } from '../core/world.ts';
 import { skeleton } from '../character/rig.ts';
 import { durations } from '../../server/social-rules.ts';
-import { effects } from './effects.ts';
+import { effects, snowPaper } from './effects.ts';
 
 const loader = registerHooks({
   load(url, context, next) {
@@ -43,6 +43,21 @@ function fixture(tier = 0, aspect = 375 / 812) {
   const active = { id: 'one', kind: 'hands', x: .43, z: 7, yaw: Math.PI, active: true, mine: true, lead: 'her' };
   return { ctx, cast, player, remote, active, director: motion(ctx, cast, false) };
 }
+
+test('solo greets between spawn and tree, waves back and returns after disconnect', () => {
+  const { director, player, cast, remote } = fixture(1, 844 / 390);
+  const step = (guest, time) => director.update(player, guest, undefined, 0, 1/60, time);
+  const buddy = cast.getObjectByName('him');
+  assert.ok(step(null, 0).near && buddy.visible);
+  assert.ok(buddy.position.z < player.position.z && buddy.position.x < -.7);
+  assert.ok(Math.cos(buddy.rotation.y) > .5);
+  player.emote = 'wave';
+  assert.ok(step(null, 1).wave);
+  assert.ok(buddy.getObjectByName('rightLowerArm').rotation.z < -1);
+  assert.ok(!step(null, 1.1).wave);
+  assert.ok(step(remote, 2).other.equals(remote.position));
+  assert.ok(step(null, 3).near && buddy.visible && buddy.position.x < -.7);
+});
 
 test('solo follows; measured hand IK, matching feet, blocked formation releases', () => {
   const { ctx, director, player, remote, active, cast } = fixture();
@@ -130,8 +145,10 @@ test('instancing counts with full splat, mic rings, five inscriptions and J snow
     const fallback = snowman(ctx, new THREE.MeshBasicMaterial()).geometry;
     const packed = (fallback.index ?? fallback.attributes.position).count / 3;
     const model = tier ? triangles : packed;
-    const marks = 5;
-    console.log(`tier ${tier}: splat+rings ${draws}/${faces}, J ${tier ? primitives.length : 1}/${model}, fallback ${packed}, total ${draws + (tier ? primitives.length : 1) + marks}/${faces + model + 2 * marks}, CPU median ${timings[20].toFixed(4)} ms`);
+    const marks = 5, paper = snowPaper();
+    const inscriptionFaces = paper.index.count / 3;
+    paper.dispose();
+    console.log(`tier ${tier}: splat+rings ${draws}/${faces}, J ${tier ? primitives.length : 1}/${model}, fallback ${packed}, total ${draws + (tier ? primitives.length : 1) + marks}/${faces + model + inscriptionFaces * marks}, CPU median ${timings[20].toFixed(4)} ms`);
     particles.dispose();
   }
 });

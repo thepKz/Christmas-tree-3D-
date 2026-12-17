@@ -71,6 +71,7 @@ export const ember = `
   void main() {
     vec2 offset = gl_PointCoord * 2. - 1.;
     float radius = dot(offset,offset);
-    float light = exp(-9. * radius) + .16 * exp(-3.9 * radius);
+    float glint = exp(-75. * min(offset.x*offset.x,offset.y*offset.y));
+    float light = exp(-7. * radius) + (.18 + .26 * glint) * exp(-3.7 * radius);
     gl_FragColor = vec4(radiance.rgb, radiance.a * light);
   }`;

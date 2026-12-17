@@ -70,6 +70,8 @@ class Portrait:
         self.her, self.low, self.key = who == 'her', low, key
         self.head, self.brows = Part(), Part()
         self.width, self.opening, self.curl, self.raise_lip = MOUTH.get(key, MOUTH['rest'])
+        if not self.her and key in ('rest', 'blinkLeft', 'blinkRight', 'wink'):
+            self.width, self.opening, self.curl, self.raise_lip = 19.5, 4.45, 4.1, .7
         self.lower = max(0, self.opening-2)*.22
         self.cranium()
         self.lips()
@@ -85,6 +87,8 @@ class Portrait:
         """Width, centre of coronal arc, front, back. The mandible tapers sooner on her."""
         jaw = max(0, -height-13) / 83
         width = 111-46*jaw**(1.76 if self.her else 2.15)-.00113*(height-24)**2
+        if not self.her:
+            width -= 5.2*soft((height+18)/42)+9.6*jaw**1.3
         center = 17*jaw**2
         front = 110-3*soft(height/19)-21*jaw**4-3*soft((height+39)/6)+3*soft((height+53)/7)
         back = -111+60*jaw**1.66
@@ -97,7 +101,7 @@ class Portrait:
         width, center, front, _ = self.dimensions(height)
         plane = center+(front-center)*max(0, 1-(across/width)**2)**.382
         bridge = soft(across/7)*(6*soft((height+18)/17)+7.6*soft((height+31)/6.5))
-        return plane+bridge*(1 if self.her else 1.22)+2.7*soft((abs(across)-46)/30)*soft((height+27)/13)
+        return plane+bridge*(1 if self.her else 1.22)+(2.7 if self.her else 1.7)*soft((abs(across)-46)/30)*soft((height+27)/13)
 
     def cranium(self):
         angles = ([0, .082, .175, .34, .505, .68, .86, 1.21] if self.low else
@@ -158,7 +162,7 @@ class Portrait:
             for index, column in enumerate(columns):
                 angle = pi*column/end
                 point = (radius*sin(angle), height-slope*cos(angle), center+radius*cos(angle))
-                ring.append(self.head.point(point, (823, 904+slope*4-102*cos(angle)), {'neck': weight, 'head': 1-weight}, 1))
+                ring.append(self.head.point(point, (823, 882+slope*1.35-72*cos(angle)), {'neck': weight, 'head': 1-weight}, 1))
             self.head.bridge(previous, ring)
             if slope:
                 self.head.corners[-4*len(ring):] = [(832, 900)]*(4*len(ring))
@@ -220,13 +224,13 @@ class Portrait:
                           for unit in steps(4) for offset in [unit*3.6+.32]], 12)
 
     def lid(self, position, direction):
-        size = 27.8 if self.her else 27.2
+        size = 27.8 if self.her else 25.7
         wave = max(0, 1-position**2)**.68
-        edge = (1.7 if self.her else 2.65)*position
+        edge = (1.7 if self.her else 1.85)*position
         if self.blink:
             height = edge+(-3+(.25*direction+(5 if self.key == 'wink' else -2))*wave)
         else:
-            upper, lower = (15.1, -12.4) if self.her else (10.7, -9.5)
+            upper, lower = (15.1, -12.4) if self.her else (11.65, -9.6)
             arc = upper*(1+.115*position) if direction == 1 else lower
             arc *= {'smile': .81, 'shy': .78, 'sad': .88, 'surprised': 1.26, 'angry': .77}.get(self.key, 1.)
             edge += {'angry': 5, 'sad': -4, 'smile': -2}.get(self.key, 0)*position
@@ -241,7 +245,7 @@ class Portrait:
         name = 'leftEye' if side > 0 else 'rightEye'
         center = side*(42.4 if self.her else 42)
         level = -2 if self.key == 'shy' else .4
-        radius = (16.2 if self.her else 13.5)*(.83 if self.key == 'surprised' else 1)
+        radius = (16.2 if self.her else 14.45)*(.83 if self.key == 'surprised' else 1)
         count = 16 if self.low else 32
 
         def lens(across, height):
@@ -292,7 +296,7 @@ class Portrait:
             for unit in steps(9 if self.low else 17):
                 position = -cos(unit*pi)
                 across, height = self.lid(position, direction)
-                thick = .16+sin(unit*pi)**.64*(2.18 if self.her else 1.66)*(.93+.4*position)
+                thick = .16+sin(unit*pi)**.64*(2.18 if self.her else 1.91)*(.93+.4*position)
                 if direction < 0:
                     thick = .13+.38*sin(unit*pi)**.55
                 height += direction*.34*thick
@@ -321,10 +325,12 @@ class Portrait:
         for unit in steps(6 if self.low else 12):
             across = side*(17+53*unit)
             tilt = {'angry': 14, 'shy': -5, 'sad': -12}.get(key, 0)
-            height = (31 if self.her else 26)+5.2*sin(pi*unit)-3*unit+tilt*(unit-.59)
+            height = (31 if self.her else 25)+5.2*sin(pi*unit)-3*unit+tilt*(unit-.59)
+            if not self.her:
+                height += 2.1*(1-unit)-.85*sin(tau*unit)
             height += {'surprised': 9, 'smile': 3, 'angry': -5, 'shy': -2}.get(key, 0)
             height -= 3 if self.blink else 0
-            thick = (.17+sin(pi*unit)**.54*(1.65 if self.her else 2.49))*(1.36-.94*unit)
+            thick = (.17+sin(pi*unit)**.54*(1.65 if self.her else 2.85))*(1.36-.94*unit)
             brow.append((across, height, self.surface(across, height)+2.08, 0, thick))
         self.brows.stroke(brow, 1)
         for index in range(3):

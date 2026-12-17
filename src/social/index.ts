@@ -14,6 +14,7 @@ export async function createSocial(ctx: Ctx): Promise<SceneModule> {
   const object = new Group();
   object.name = 'Chuyện hai ta';
   object.visible = false;
+  const controls = document.querySelector<HTMLElement>('.walk-controls');
   const cast = ctx.scene.getObjectByName('character');
   if (!cast?.getObjectByName('her') || !cast.getObjectByName('him')) return { name: 'social', object };
   const controller = new AbortController(), { signal } = controller;
@@ -147,7 +148,7 @@ export async function createSocial(ctx: Ctx): Promise<SceneModule> {
 
   function update(dt: number, time: number) {
     const actor = ctx.player as Player | null;
-    if (!actor?.active || document.hidden) { leave(); return; }
+    if (!actor?.active || controls?.hidden || document.hidden) { leave(); return; }
     if (!walking) {
       walking = object.visible = true;
       nextLine = time + 3.4;

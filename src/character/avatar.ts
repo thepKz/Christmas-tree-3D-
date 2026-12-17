@@ -1,10 +1,29 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { joints, type Rig, type Bones, type Character } from './rig';
+import type { fabrics } from './toon';
 import type { Avatar } from './vendor/three-vrm-3.6.1/lib/three-vrm.module.min.js';
 
-export async function avatar(base: string, choice: Character, signal: AbortSignal): Promise<Rig | null> {
+export async function avatar(base: string, choice: Character, signal: AbortSignal, shop?: ReturnType<typeof fabrics>): Promise<Rig | null> {
   const path = `${base}characters/`;
+  signal.throwIfAborted();
+  if (shop) {
+    const directory = path+choice+'/';
+    try {
+      const response = await fetch(directory+'skeleton.json',{signal});
+      if (response.ok) {
+        const contract = await response.json();
+        if (contract?.character === choice && joints.every(joint => contract.bones?.[joint])) {
+          const { blender } = await import('./blender');
+          const rig = await blender(directory,contract,shop,signal);
+          if (rig) return rig;
+        }
+      }
+    } catch (error) {
+      signal.throwIfAborted();
+      if (!(error instanceof SyntaxError)) console.warn(`Không dùng được mô hình ${choice}.glb.`,error);
+    }
+  }
   const response = await fetch(`${path}${choice}.vrm`, {signal});
   if (!response.ok) return null;
   const buffer = await response.arrayBuffer();

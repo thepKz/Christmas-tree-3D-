@@ -13,7 +13,16 @@ const icons = {
   chat: 'M6 18C0 14 1 3 12 3c13 0 13 16 0 16H9l-5 3z M8 9h8m-8 4h5',
   mic: 'M9 6a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0z M5 11a7 7 0 0 0 14 0 M12 18v4',
   send: 'M2 11l19-8-6 18-4-7z M11 14 21 3', close: 'M6 6l12 12M6 18 18 6',
-  quick: 'M11 3Q10 11 3 12q7 1 8 9 1-8 8-9-7-1-8-9z M19 3v5m-2.5-2.5h5',
+  listen: 'M3 14v-2a9 9 0 0 1 18 0v2M3 13h4v7H5a2 2 0 0 1-2-2zM21 13h-4v7h2a2 2 0 0 0 2-2z',
+  hangup: 'M2 14q10-9 20 0l-2 4-5-2v-3H9v3l-5 2z',
+  hug: 'M12 20C6 16 2 12 2 8a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 4-4 8-10 12zM3 11l5 2 2-1M21 11l-5 2-2-1',
+  hands: 'M2 8l4-3 5 1M2 15l4 1 6 4q2 1 3-1l4-5M22 8l-5-3h-4l-5 5q1 3 4 1l2-1 5 4 3-1M14 15l3 2',
+  sit: 'M4 12V5h16v7M4 8h16M2 12h20v3H2zM5 15v5m14-5v5',
+  dance: 'M9 18V6l11-3v12M9 10l11-3M9 18a3.25 2.6-15 1 1-6 0 3.25 2.6-15 1 1 6 0M20 15a3.25 2.6-15 1 1-6 0 3.25 2.6-15 1 1 6 0',
+  throw: 'M22 9a6 6 0 1 1-12 0 6 6 0 1 1 12 0M13 9q0-2 2-3M7 10l-4 4m6 0-7 7m11-4-3 3',
+  photo: 'M4 7h4l2-3h4l2 3h4q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V9q0-2 2-2M16 13a4 4 0 1 0-8 0 4 4 0 1 0 8 0M19 10h.1',
+  more: 'M5 11a1 1 0 1 0 0 2 1 1 0 1 0 0-2M12 11a1 1 0 1 0 0 2 1 1 0 1 0 0-2M19 11a1 1 0 1 0 0 2 1 1 0 1 0 0-2',
+  save: 'M12 3v13m-5-5 5 5 5-5M3 15v5h18v-5',
 };
 type Commands = {
   chat(text: string): void;
@@ -35,20 +44,22 @@ function element<Tag extends keyof HTMLElementTagNameMap>(parent: HTMLElement, t
   return node;
 }
 
+function decorate(node: HTMLElement, title: string, icon: keyof typeof icons) {
+  node.setAttribute('aria-label', title);
+  const image = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  image.setAttribute('aria-hidden', 'true');
+  image.setAttribute('viewBox', '0 0 24 24');
+  const path = document.createElementNS(image.namespaceURI, 'path');
+  path.setAttribute('d', icons[icon]);
+  image.append(path);
+  node.append(image);
+}
+
 function button(parent: HTMLElement, title: string, run: () => void, icon?: keyof typeof icons) {
   const node = element(parent, 'button', icon ? 'qs-icon' : '', icon ? '' : title);
   node.type = 'button';
   node.onclick = run;
-  if (icon) {
-    node.setAttribute('aria-label', title);
-    node.title = title;
-    const image = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    image.setAttribute('viewBox', '0 0 24 24');
-    const path = document.createElementNS(image.namespaceURI, 'path');
-    path.setAttribute('d', icons[icon]);
-    image.append(path);
-    node.append(image);
-  }
+  if (icon) decorate(node, title, icon);
   return node;
 }
 
@@ -109,12 +120,16 @@ function speaker(parent: HTMLElement, mine: boolean, ctx: Ctx, still: boolean) {
       stack.hidden = Math.abs(point.z) > 1 || Math.abs(point.x) > 1.1 || Math.abs(point.y) > 1.25;
       if (stack.hidden) return;
       const left = (point.x + 1) * innerWidth / 2;
-      const half = Math.min(130, innerWidth * .225);
-      let center = Math.min(innerWidth - half - 6, Math.max(half + 6, left));
-      if (lane < 0) center = Math.min(center, innerWidth / 2 - half - 3);
-      if (lane > 0) center = Math.max(center, innerWidth / 2 + half + 3);
-      const top = Math.max(82, (1 - point.y) * innerHeight / 2 - 12);
-      stack.style.transform = `translate3d(${Math.round(center)}px,${Math.round(top)}px,0) translate(-50%,-100%)`;
+      const compact = innerHeight < 540 && innerWidth >= 760;
+      const inset = compact ? 232 : 8;
+      const half = Math.min(130, (innerWidth - 2 * inset - 12) / 4);
+      let center = Math.min(innerWidth - half - inset, Math.max(half + inset, left));
+      if (lane < 0) center = Math.min(center, innerWidth / 2 - half - 6);
+      if (lane > 0) center = Math.max(center, innerWidth / 2 + half + 6);
+      const top = Math.round((1 - point.y) * innerHeight / 2 - 8);
+      const ceiling = compact ? 'var(--qs-top)' : 'var(--qs-top) + 52px';
+      stack.style.maxWidth = `${half * 2}px`;
+      stack.style.transform = `translate3d(${Math.round(center)}px,max(${ceiling},${top}px - 100%),0) translateX(-50%)`;
       stack.style.setProperty('--tail', `${Math.round(left - center)}px`);
       for (const line of lines) {
         const age = time - line.start;
@@ -134,27 +149,35 @@ export function hud(ctx: Ctx, commands: Commands, signal: AbortSignal, still: bo
   root.hidden = true;
   root.lang = 'vi';
   root.style.setProperty('--qs-paper', `url("${ctx.base}textures/social/paper.webp")`);
-  root.style.setProperty('--qs-heart', `url("${ctx.base}textures/social/gem.webp")`);
   root.dataset.tier = String(ctx.quality.tier);
   root.setAttribute('aria-label', 'Chuyện hai ta');
   const self = speaker(root, true, ctx, still), partner = speaker(root, false, ctx, still);
   const across = new Vector3(), horizontal = new Vector3();
-  const bar = element(root, 'div', 'qs-bar qs-glass');
-  const chat = button(bar, 'Trò chuyện', () => open(log.hidden ? log : null), 'chat');
-  const quick = button(bar, 'Nói nhanh (giữ Q)', () => { if (!ignoreClick) open(wheel.hidden ? wheel : null); ignoreClick = false; }, 'quick');
+  const bar = element(root, 'div', 'qs-bar');
+  const chat = button(bar, 'Trò chuyện, nhấn giữ để nói nhanh', () => {
+    if (!ignoreClick) open(log.hidden ? log : null);
+    ignoreClick = false;
+  }, 'chat');
+  chat.setAttribute('aria-keyshortcuts', 'Enter T');
   const mic = button(bar, 'Bật hoặc tắt mic, giữ V để nói', () => {
     if (!longMic) commands.toggle();
     longMic = false;
   }, 'mic');
-  const listen = button(bar, 'Nghe', commands.listen);
-  const hangup = button(bar, 'Ngắt thoại', commands.hangup, 'close');
+  const listen = button(bar, 'Nghe', commands.listen, 'listen');
+  const hangup = button(bar, 'Ngắt thoại', commands.hangup, 'hangup');
   mic.hidden = listen.hidden = hangup.hidden = true;
-  const near = button(root, 'Cùng nhau', () => open(menu.hidden ? menu : null));
-  near.className = 'qs-near qs-glass';
+  const near = element(root, 'div', 'qs-arc');
+  near.setAttribute('role', 'group');
+  near.setAttribute('aria-label', 'Cùng nhau');
+  for (const kind of ['hug', 'hands', 'dance', 'sit', 'throw', 'photo'] as const) {
+    button(near, titles[kind], () => kind === 'photo' ? options(kind) : propose(kind), kind).dataset.action = kind;
+  }
+  button(near, 'Thêm hoạt động cùng nhau', () => options('more'), 'more').dataset.action = 'more';
   near.hidden = true;
   const toast = element(root, 'div', 'qs-toast qs-glass');
   toast.setAttribute('role', 'status');
   const log = element(root, 'div', 'qs-sheet qs-log qs-glass');
+  log.dataset.mobileChat = '';
   const heading = element(log, 'header', '');
   const status = element(heading, 'h2', '', 'Bạn đồng hành');
   button(heading, 'Đóng trò chuyện', () => open(null), 'close');
@@ -162,6 +185,8 @@ export function hud(ctx: Ctx, commands: Commands, signal: AbortSignal, still: bo
   history.setAttribute('role', 'log');
   const input = composer(log, 'Nhắn một lời…', 200, commands.chat);
   const wheel = element(root, 'div', 'qs-wheel');
+  wheel.setAttribute('role', 'dialog');
+  wheel.setAttribute('aria-label', 'Nói nhanh');
   const choices = phrases.map((phrase, index) => {
     const node = button(wheel, phrase, () => sayQuick(index));
     node.style.setProperty('--angle', `${index * 60 - 90}deg`);
@@ -174,50 +199,52 @@ export function hud(ctx: Ctx, commands: Commands, signal: AbortSignal, still: bo
   const countdown = element(frame, 'span', '');
   button(frame, 'Hủy chụp ảnh', commands.cancel, 'close');
   frame.hidden = true;
-  const download = element(root, 'a', 'qs-download qs-glass', 'Lưu ảnh');
+  const download = element(bar, 'a', 'qs-icon qs-download');
+  decorate(download, 'Lưu ảnh vừa chụp', 'save');
   download.download = 'Giang-sinh-cua-hai-ta.png';
   download.hidden = true;
   download.onclick = () => { download.hidden = true; };
   let pair: Pair | undefined, picked = -1, offline = true, toastUntil = 0, longMic = false, ignoreClick = false;
-  let timer = 0, micTimer = 0, holding = false, preview = '';
+  let timer = 0, micTimer = 0, holding = false, preview = '', closeEnough = false;
+  let chatPointer: number | undefined, micPointer: number | undefined;
+  function showArc() {
+    const hidden = !closeEnough || Boolean(pair) || !log.hidden || !menu.hidden || !wheel.hidden;
+    if (near.hidden !== hidden) near.hidden = hidden;
+  }
   function open(panel: HTMLElement | null) {
     for (const target of [menu, log, detail, wheel]) target.hidden = target !== panel;
     if (pair && panel === null) detail.hidden = !frame.hidden;
-    near.disabled = Boolean(panel && panel !== menu);
-    chat.setAttribute('aria-expanded', String(panel === log));
-    quick.setAttribute('aria-expanded', String(panel === wheel));
+    root.classList.toggle('qs-dialog', !menu.hidden || !wheel.hidden || !log.hidden || (!detail.hidden && !pair?.active));
+    if (panel !== wheel) { holding = false; pick(-1); }
+    showArc();
+    chat.setAttribute('aria-expanded', String(panel === log || panel === wheel));
     if (panel === log) {
       chat.classList.remove('qs-unread');
       history.scrollTop = history.scrollHeight;
       input.focus();
     }
   }
-  function menuHome() {
+  function options(kind: 'more' | 'write' | 'lantern' | 'photo') {
     menu.replaceChildren();
     const head = element(menu, 'header', '');
-    element(head, 'h2', '', 'Cùng nhau');
+    element(head, 'h2', '', kind === 'more' ? 'Cùng nhau' : titles[kind]);
     button(head, 'Đóng', () => open(null), 'close');
-    const items = element(menu, 'div', 'qs-list');
-    for (const kind of Object.keys(titles) as Activity[]) {
-      button(items, titles[kind], () => {
-        if (kind !== 'write' && kind !== 'lantern' && kind !== 'photo') return propose(kind);
-        menu.replaceChildren();
-        button(menu, 'Quay lại', menuHome);
-        element(menu, 'h2', '', titles[kind]);
-        if (kind === 'photo') {
-          const labels = ['Đêm đông', 'Nắng mật', 'Ánh bạc'];
-          filters.forEach((filter, index) => button(menu, labels[index], () => propose(kind, '', filter)));
-        } else {
-          composer(menu, kind === 'write' ? 'Lời trên tuyết…' : 'Điều ước của mình…', kind === 'write' ? 48 : 80,
-            text => propose(kind, text)).focus();
-        }
-      });
+    open(menu);
+    if (kind === 'more') {
+      for (const extra of ['build', 'lantern', 'write'] as const) {
+        button(menu, titles[extra], () => extra === 'build' ? propose(extra) : options(extra));
+      }
+    } else if (kind === 'photo') {
+      const labels = ['Đêm đông', 'Nắng mật', 'Ánh bạc'];
+      filters.forEach((filter, index) => button(menu, labels[index], () => propose(kind, '', filter)));
+    } else {
+      composer(menu, kind === 'write' ? 'Lời trên tuyết…' : 'Điều ước của mình…', kind === 'write' ? 48 : 80,
+        text => propose(kind, text)).focus();
     }
   }
   function propose(kind: Activity, text = '', filter: Filter = 'winter') {
     open(null);
     commands.invite(kind, text, filter);
-    menuHome();
   }
   function sayQuick(index: number) {
     if (index >= 0) commands.chat(phrases[index]);
@@ -229,32 +256,48 @@ export function hud(ctx: Ctx, commands: Commands, signal: AbortSignal, still: bo
     picked = index;
     choices[index]?.classList.add('qs-picked');
   }
-  menuHome();
   open(null);
-  quick.oncontextmenu = mic.oncontextmenu = event => event.preventDefault();
-  quick.onpointerdown = event => {
+  chat.oncontextmenu = mic.oncontextmenu = event => event.preventDefault();
+  chat.onpointerdown = event => {
+    if (chatPointer !== undefined || event.button !== 0) return;
     ignoreClick = false;
-    quick.setPointerCapture(event.pointerId);
+    chatPointer = event.pointerId;
+    chat.setPointerCapture(chatPointer);
     timer = window.setTimeout(() => { ignoreClick = holding = true; pick(-1); open(wheel); }, 320);
   };
   window.addEventListener('pointermove', event => {
-    if (!holding || wheel.hidden) return;
+    if (!holding || wheel.hidden || (chatPointer !== undefined && chatPointer !== event.pointerId)) return;
     const bounds = wheel.getBoundingClientRect();
     const across = event.clientX - bounds.left - bounds.width / 2;
     const down = event.clientY - bounds.top - bounds.height / 2;
     const length = Math.hypot(across, down);
     pick(length < 37 || length > bounds.width * .55 ? -1 : (Math.round((Math.atan2(down, across) + Math.PI / 2) * 3 / Math.PI) + 6) % 6);
   }, { signal });
-  quick.onpointerup = () => { clearTimeout(timer); holding = false; if (picked >= 0) sayQuick(picked); };
-  quick.onpointercancel = () => { clearTimeout(timer); holding = false; open(null); };
+  function releaseChat(event?: PointerEvent) {
+    if (event && event.pointerId !== chatPointer) return;
+    clearTimeout(timer);
+    chatPointer = undefined;
+    holding = false;
+    if (event?.type === 'pointerup') {
+      if (picked >= 0) sayQuick(picked);
+    } else if (!wheel.hidden) open(null);
+  }
+  chat.onpointerup = chat.onpointercancel = chat.onlostpointercapture = releaseChat;
   mic.onpointerdown = event => {
+    if (micPointer !== undefined || event.button !== 0) return;
     longMic = false;
-    mic.setPointerCapture(event.pointerId);
+    micPointer = event.pointerId;
+    mic.setPointerCapture(micPointer);
     micTimer = window.setTimeout(() => { longMic = true; commands.press(true); }, 260);
   };
-  const release = () => { clearTimeout(micTimer); commands.press(false); };
-  mic.onpointerup = mic.onlostpointercapture = mic.onpointercancel = release;
-  window.addEventListener('blur', () => { clearTimeout(timer); holding = false; release(); if (!wheel.hidden) open(null); }, { signal });
+  function releaseMic(event?: PointerEvent) {
+    if (event && event.pointerId !== micPointer) return;
+    micPointer = undefined;
+    clearTimeout(micTimer);
+    commands.press(false);
+  }
+  mic.onpointerup = mic.onlostpointercapture = mic.onpointercancel = releaseMic;
+  window.addEventListener('blur', () => { releaseChat(); releaseMic(); }, { signal });
   window.addEventListener('keydown', event => {
     if (root.hidden || event.isComposing || event.metaKey || event.altKey || event.ctrlKey) return;
     if (event.code === 'Escape') {
@@ -263,30 +306,21 @@ export function hud(ctx: Ctx, commands: Commands, signal: AbortSignal, still: bo
       else return;
     } else if ((event.target as HTMLElement)?.closest?.('input,textarea,select,[contenteditable]')) return;
     else if ((event.code === 'Space' || event.code === 'Enter') && event.target instanceof HTMLButtonElement) return;
-    else if (event.code === 'KeyQ' && frame.hidden) {
+    else if (event.code === 'KeyT' && frame.hidden) {
       if (!event.repeat) { holding = true; pick(-1); open(wheel); }
     } else if (event.code === 'KeyV' && !mic.hidden) {
       if (!event.repeat) commands.press(true);
     } else if (!wheel.hidden && /^Digit[1-6]$/.test(event.code)) pick(Number(event.key) - 1);
     else if (event.code === 'Enter' && frame.hidden && !(event.target instanceof HTMLButtonElement)) open(log);
-    else if (!(pair?.active && (pair.kind !== 'hands' || !pair.mine) && /^(Key[WASDEF]|Shift|Space|Arrow)/.test(event.code))) return;
+    else if (!(pair?.active && (pair.kind !== 'hands' || !pair.mine) && /^(Key[WASDF]|Shift|Space|Arrow)/.test(event.code))) return;
     event.stopImmediatePropagation();
     event.preventDefault();
   }, { capture: true, signal });
   window.addEventListener('keyup', event => {
-    if (event.code === 'KeyV') release();
-    if (event.code === 'KeyQ' && holding) { holding = false; if (picked >= 0) sayQuick(picked); }
+    if (event.code === 'KeyV' && micPointer === undefined) commands.press(false);
+    if (event.code === 'KeyT' && holding && chatPointer === undefined) { holding = false; if (picked >= 0) sayQuick(picked); }
   }, { signal });
   root.addEventListener('pointerdown', commands.unlock, { signal });
-  function resize() {
-    const viewport = window.visualViewport;
-    root.style.setProperty('--height', `${viewport?.height ?? innerHeight}px`);
-    root.style.setProperty('--offset', `${viewport?.offsetTop ?? 0}px`);
-  }
-  resize();
-  window.visualViewport?.addEventListener('resize', resize, { signal });
-  window.visualViewport?.addEventListener('scroll', resize, { signal });
-  window.addEventListener('resize', resize, { signal });
   signal.addEventListener('abort', () => {
     clearTimeout(timer); clearTimeout(micTimer);
     if (preview) URL.revokeObjectURL(preview);
@@ -295,11 +329,12 @@ export function hud(ctx: Ctx, commands: Commands, signal: AbortSignal, still: bo
   return {
     show(value: boolean) {
       root.hidden = !value;
-      if (!value) { open(null); self.clear(); partner.clear(); release(); holding = false; clearTimeout(timer); }
+      if (!value) { closeEnough = false; open(null); self.clear(); partner.clear(); releaseMic(); releaseChat(); }
     },
     online(available: boolean, voice: boolean) {
       offline = !available;
       mic.hidden = !available || !voice;
+      if (mic.hidden && micPointer !== undefined) releaseMic();
       status.textContent = available ? 'Chuyện hai ta' : 'Bạn đồng hành';
     },
     voice(state: VoiceState, speaking: boolean) {
@@ -333,18 +368,25 @@ export function hud(ctx: Ctx, commands: Commands, signal: AbortSignal, still: bo
       detail.replaceChildren();
       open(next && !photo ? detail : null);
       if (!next || photo) return;
-      const waiting = !next.active && next.mine;
-      element(detail, 'span', '', `${waiting ? 'Đang chờ: ' : ''}${titles[next.kind]}${!next.active && !waiting ? '?' : ''}`);
-      if (!next.active && next.text) element(detail, 'p', '', next.text);
-      if (!next.active && !waiting) {
+      if (next.active) {
+        button(detail, 'Dừng', commands.cancel, 'close').classList.add('qs-stop');
+        return;
+      }
+      const waiting = next.mine;
+      element(detail, 'span', '', `${waiting ? 'Đang chờ: ' : ''}${titles[next.kind]}${!waiting ? '?' : ''}`);
+      if (next.text) element(detail, 'p', '', next.text);
+      if (!waiting) {
         if (next.kind === 'lantern') composer(detail, 'Điều ước của mình…', 80, commands.accept);
         else button(detail, 'Đồng ý', () => commands.accept('')).className = 'qs-yes';
       }
-      button(detail, next.active ? 'Dừng' : waiting ? 'Hủy' : 'Để sau', commands.cancel);
+      button(detail, waiting ? 'Hủy' : 'Để sau', commands.cancel);
     },
     update(time: number, close: boolean, first: Vector3, second: Vector3, elapsed: number) {
-      if (near.hidden !== (!close || Boolean(pair))) near.hidden = !close || Boolean(pair);
-      if (!close && !menu.hidden) { open(null); menuHome(); }
+      if (close !== closeEnough) {
+        closeEnough = close;
+        if (!close && !menu.hidden) open(null);
+        else showArc();
+      }
       if (time > toastUntil && toast.textContent) toast.textContent = '';
       if (!frame.hidden) {
         const number = elapsed >= 1 && elapsed < 4 ? String(Math.ceil(4 - elapsed)) : '';
