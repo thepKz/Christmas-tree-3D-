@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Ctx, SceneModule, BusEvents } from '../types';
 import { plazaLink, preloadFetch } from '../render/plazaLink.ts';
+import type { Partner } from '../net/sync';
 import { animate, type Gait } from './animation';
 import { follow } from './camera';
 import { moments } from './moments';
@@ -113,8 +114,17 @@ export async function createCharacter(ctx: Ctx): Promise<SceneModule> {
   const idle: Gait = { ...gait };
   const saved = { position:new THREE.Vector3(), quaternion:new THREE.Quaternion(), zoom:1, fov:40 };
   let wavingUntil = 0;
+  let partner: Partner['position'] | undefined;
+  ctx.bus.addEventListener('net:partner',event => {
+    const remote = (event as CustomEvent<Partner | null>).detail;
+    partner = remote?.position;
+    if (!remote || !player.active || player.character !== 'him' || position.x !== 0 || position.z !== 7) return;
+    const { velocity, position: other } = remote;
+    if (!player.velocity.lengthSq() && !velocity.x && !velocity.y && !velocity.z &&
+        position.distanceToSquared(other) < .0001) motion.spawn(0,7,other);
+  },{signal:controller.signal});
   function respawn() {
-    motion.spawn();
+    motion.spawn(0,7,partner);
     companion.spawn(camera.aspect < .85 ? .69 : .94,6.04);
     player.yaw = Math.PI;
     wavingUntil = 0;
@@ -140,6 +150,7 @@ export async function createCharacter(ctx: Ctx): Promise<SceneModule> {
       ctx.player = player;
     } else {
       director.reset();
+      partner = undefined;
       camera.position.copy(saved.position);
       camera.quaternion.copy(saved.quaternion);
       camera.zoom = saved.zoom;

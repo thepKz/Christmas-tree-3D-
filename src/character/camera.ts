@@ -85,7 +85,8 @@ export function follow(ctx: Ctx) {
       followTime = 0;
     }
     lastBearing = bearing;
-    const radians = player && speed ? shortest((basis ?? viewYaw)-bearing-player.yaw) : 0;
+    if (speed) basis ??= viewYaw;
+    const radians = player && basis !== undefined ? shortest(basis-bearing-player.yaw) : 0;
     const run = speed > 3.1 || !!player && Math.hypot(player.velocity.x,player.velocity.z) > 3.1;
     const cap = (run ? 3 : 4) * Math.PI;
     const inPlace = Math.abs(radians) > (pivoting ? .32 : cap/walkTurnDamping);
@@ -140,12 +141,11 @@ export function follow(ctx: Ctx) {
     cast ??= ctx.scene?.children.find(child => child.name === 'character');
     partner = player && !framing ? cast?.children.find(child => child.name === (player.character === 'her' ? 'him' : 'her'))?.position : undefined;
     if (framing) wake();
-    if (!moving || framing) { followTime = 0; basis = undefined; }
+    if (!moving || framing) followTime = 0;
     if (moving) {
       interrupt();
       turning = false;
       if (!framing && !reduced && (followTime += dt) > 1.5) {
-        basis ??= viewYaw;
         desiredYaw += clamp(shortest(heading-desiredYaw)*dt*3.8,-dt*2.35,dt*2.35);
         desiredPitch = damp(desiredPitch,shoulderPitch,3.8,dt);
       }

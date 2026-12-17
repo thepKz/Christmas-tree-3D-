@@ -115,7 +115,7 @@ export function people(ctx: Ctx, maps: Paints, sites: Site[], shapes: Map<string
     batch.setMatrixAt(batch.count,actor.matrix);
     batch.setColorAt(batch.count++,tag.setRGB(row,actor.costume,0));
   }
-  function update(camera = ctx.camera) {
+  function update(camera = ctx.camera, celebration = Infinity) {
     const player = ctx.player?.active ? ctx.player.position : undefined;
     const range = player?.distanceTo(choir) ?? Infinity;
     if (!audible && range<8) {
@@ -144,7 +144,9 @@ export function people(ctx: Ctx, maps: Paints, sites: Site[], shapes: Map<string
     for (const batch of batches) batch.count = 0;
     for (let row=0;row<Math.min(capacity,visible);row++) {
       const actor = candidates[row];
-      pose(actor,row,time,receiver);
+      const cheer = actor.part==='vendor' && celebration>=0 && celebration<3
+        ? Math.min(1,celebration*5,(3-celebration)*3) : 0;
+      pose(actor,row,time,receiver,cheer);
       const detailed = (actor.part==='rider' ? closeSled : actor.distance<detail) && row<limit;
       record(detailed ? near : far,actor,row);
       if (actor.part==='skater') record(mirror,actor,row);

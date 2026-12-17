@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import * as THREE from 'three';
 import { World } from '../../src/core/world.ts';
+import { Track } from '../../src/net/sync.ts';
 import { locomotion } from '../../src/character/physics.ts';
 import { layout, register, walls } from '../../src/village/layout.ts';
 import { BASE_RADIUS, TREE_HEIGHT } from '../../src/tree/profile.ts';
@@ -15,6 +16,7 @@ const hooks = registerHooks({resolve(specifier,context,next) {
 }});
 const {createCharacter} = await import('../../src/character/index.ts');
 const {follow,onLocomotion,shortest} = await import('../../src/character/camera.ts');
+const {motion} = await import('../../src/social/motion.ts');
 const {controls,stickSpeed} = await import('../../src/character/input.ts');
 const {mountPrompts,promptSource} = await import('../../src/ui/prompts.ts');
 const {listen} = await import('../../src/ornaments/hanging.ts');
@@ -64,7 +66,7 @@ function scene(tier=1) {
     uniforms:{uTime:{value:0},uWind:{value:0},uReveal:{value:1}}};
 }
 
-async function session(context) {
+async function session(context,keepDocument=false) {
   const ctx = scene();
   const nodes = new Map(), targets = new Map();
   const body = new Element();
@@ -95,6 +97,7 @@ async function session(context) {
   ctx.emit('mode:change',{mode:'walk'});
   context.after(()=>{
     module.dispose(); control.abort();
+    if (keepDocument) return;
     for (const key of ['document','window','HTMLElement','HTMLButtonElement','MutationObserver','PointerEvent']) delete globalThis[key];
   });
   const hud = nodes.get('walk-controls');
@@ -109,6 +112,142 @@ async function session(context) {
 }
 
 const touch = (target,type,pointerId,clientX,clientY) => input(target,'pointer'+type,{pointerId,clientX,clientY,button:0});
+
+function peer(role) {
+  return {character:role === 'her' ? 'him' : 'her',position:new THREE.Vector3(0,0,7),
+    velocity:new THREE.Vector3(),yaw:Math.PI,opacity:1,anim:'idle',emote:null};
+}
+
+test('V21: turn target and world command with two actors on exactly the same spot',()=>{
+  const ctx = scene();
+  const cast = new THREE.Group();
+  cast.name = 'character';
+  for (const name of ['her','him']) cast.add(Object.assign(new THREE.Group(),{name}));
+  ctx.scene.add(cast);
+  const player = ctx.player = {...peer('him'),active:true};
+  const remote = peer('her');
+  const orbit = follow(ctx), stage = motion(ctx,cast,false);
+  orbit.reset();
+  orbit.update(0,player.position,player.yaw,false);
+  const trace = [];
+  for (let frame=1;frame<=60;frame++) {
+    const {other} = stage.update(player,remote,undefined,0,dt,ctx.uniforms.uTime.value);
+    const command = orbit.steer(-4.35,0,false,false);
+    const yaw = orbit.yaw(), target = yaw+Math.PI/2;
+    const east = -Math.cos(yaw)*command.right, north = Math.sin(yaw)*command.right;
+    trace.push([frame,player.yaw,other.x,other.z,target,east,north]);
+    if (command.right) break;
+    player.yaw += command.turn*dt*2.7;
+    ctx.uniforms.uTime.value += dt;
+    orbit.update(dt,player.position,player.yaw,false);
+  }
+  if (process.env.CT_TRACE) {
+    console.log('frame yaw otherX otherZ target moveX moveZ');
+    for (const row of trace) console.log(row.map(value=>+value.toFixed(4)).join(' '));
+  }
+  assert.ok(trace.every(row=>Math.abs(shortest(row[4]-trace[0][4]))<.001),'held target drifted');
+  assert.ok(trace.length*dt<.25 && trace.at(-1)[5]<-4.3);
+});
+
+test('V21: shared tree 667x375, both roles and directions, walk/run/sprint, home and finale',async context=>{
+  const {ctx,hud,button,zone,tick,cues} = await session(context,true);
+  const partner = await session(context);
+  const stage = motion(ctx,ctx.scene.getObjectByName('character'),false);
+  const times = [];
+  for (const role of ['her','him']) for (const after of [false,true]) {
+    button(role).click();
+    partner.button(role==='her'?'him':'her').click();
+    const remote = partner.ctx.player;
+    for (const direction of [-1,1]) for (const pace of ['walk','run','sprint']) {
+      partner.ctx.emit('net:partner',null);
+      partner.button('home').click();
+      if (after) {
+        ctx.emit('mode:change',{mode:'story'});
+        for (const phase of ['finale','intro','reveal','explore']) ctx.emit('story:phase',{phase});
+        ctx.emit('mode:change',{mode:'walk'});
+      } else {
+        ctx.emit('net:partner',remote);
+        button('home').click();
+      }
+      const player = ctx.player;
+      const frame = ()=>{
+        tick();
+        partner.tick();
+        partner.ctx.emit('net:partner',player);
+        ctx.emit('net:partner',remote);
+        stage.update(player,remote,undefined,0,dt,ctx.uniforms.uTime.value);
+      };
+      frame(); frame();
+      const start = player.position.clone();
+      const resident = remote.position.clone();
+      cues.length = 0;
+      touch(zone,'down',1,108,279);
+      touch(zone,'move',1,108+direction*(pace==='walk'?24:62),279);
+      if (pace==='sprint') touch(button('sprint'),'down',2,529,318);
+      let first = Infinity;
+      const frames = [];
+      const proof = process.env.CT_SEQUENCE && !after && role==='her' && pace==='run' && direction===-1;
+      const projection = proof && await import('./proof.mjs');
+      for (let index=1;index<=90;index++) {
+        frame();
+        if ((player.position.x-start.x)*direction>.001) first = Math.min(first,index*dt);
+        if (proof && [1,7,15,65].includes(index)) {
+          const label = 'Cần trái   x = '+player.position.x.toFixed(2)+' m';
+          frames.push(projection.snapshot(ctx,hud,button('sprint'),label));
+        }
+      }
+      if (proof) await projection.save('shared-667',frames);
+      const label = [role,after?'finale':'home',direction,pace].join(' ');
+      assert.ok(first<.25,label+': first='+first+', yaw='+player.yaw+', x='+player.position.x);
+      assert.deepEqual(cues.map(cue=>cue.clip),['turn90','start'],label);
+      assert.ok((player.position.x-start.x)*direction>1 && Math.abs(player.position.z-start.z)<.01,label);
+      assert.ok(start.distanceTo(resident)>=.7,label+': occupied spawn '+start.x+' / '+resident.x);
+      assert.ok(resident.equals(remote.position),label+': moved idle partner');
+      times.push(first);
+      touch(zone,'up',1,108,279);
+      if (pace==='sprint') touch(button('sprint'),'up',2,529,318);
+    }
+  }
+  console.log('V21 cases, first step min/max ms',times.length,Math.min(...times)*1000,Math.max(...times)*1000);
+});
+
+test('V21: simultaneous spawn, delayed pose, blocked side and leaving the room',async context=>{
+  const {ctx,button,tick} = await session(context);
+  button('him').click();
+  const remote = peer('him');
+  const track = new Track();
+  track.push({...remote,age:0},100);
+  ctx.world.addBox(.6,6.7,1.2,7.3,3);
+  tick();
+  ctx.emit('net:partner',track.read(220));
+  const position = ctx.player.position;
+  assert.ok(position.x<-.7 && position.distanceTo(remote.position)<1.2);
+  assert.deepEqual(remote.position.toArray(),[0,0,7]);
+  ctx.emit('net:partner',null);
+  button('home').click();
+  assert.deepEqual(position.toArray(),[0,0,7]);
+  remote.position.x = .42;
+  ctx.emit('net:partner',remote);
+  assert.deepEqual(position.toArray(),[0,0,7]);
+});
+
+test('V21: forced boom avoidance during a turn does not steer; deliberate drag does',()=>{
+  const ctx = scene(), orbit = follow(ctx);
+  const cast = new THREE.Group(), body = new THREE.Group();
+  cast.name = 'character'; body.name = 'him'; cast.add(body); ctx.scene.add(cast);
+  const player = ctx.player = {...peer('him'),active:true};
+  orbit.reset();
+  orbit.update(0,player.position,player.yaw,false);
+  orbit.steer(-4.35,0,false,false);
+  body.position.set(0,0,7.8);
+  orbit.update(dt,player.position,player.yaw,false);
+  assert.ok(Math.abs(ctx.camera.position.x)>.3);
+  orbit.steer(-4.35,0,false,false);
+  assert.equal(orbit.yaw(),Math.PI);
+  orbit.orbit(100,0);
+  orbit.steer(-4.35,0,false,false);
+  assert.ok(Math.abs(orbit.yaw()-Math.PI)>.1);
+});
 
 test('controller adds no WebGL batches on any tier',async context=>{
   await session(context);

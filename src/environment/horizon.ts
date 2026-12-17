@@ -162,7 +162,7 @@ function skyline(ctx: Ctx, maps: Landscape, moon: THREE.Vector3, forest: THREE.B
       flat varying float layer;
       uniform sampler2D peaks, wind, quay, atlas;
       uniform vec3 moon;
-      uniform float uTime, uWind;
+      uniform float uTime, uWind, uDawn;
       vec3 mountain(float depth) {
         vec4 face = texture2D(peaks, coords);
         if (face.a < .42) discard;
@@ -173,13 +173,17 @@ function skyline(ctx: Ctx, maps: Landscape, moon: THREE.Vector3, forest: THREE.B
         vec3 fog = vec3(.052,.108,.22) + silver * vec3(.135,.16,.19);
         vec3 snow = face.rgb * (.39 + .14 * silver - .115 * depth);
         float veil = .08 + .29 * depth + .12 * smoothstep(170.,340.,distance(point,cameraPosition));
+        float sunward = max(0.,dot(ray.xz,vec2(.8,-.6)));
+        vec3 blush = mix(vec3(.25,.32,.55),vec3(.75,.4,.33),sunward*sunward);
+        fog = mix(fog,blush,uDawn);
+        snow += uDawn * (vec3(.058,.087,.177) + face.rgb * vec3(.66,.37,.24) * smoothstep(11.,53.,point.y));
         return mix(snow, fog, min(.92, veil + bank * (.26 + .42 * cloud.g)));
       }
       vec3 wharf() {
         vec4 house = texture2D(quay, coords);
         if (house.a < .46) discard;
         float lamp = max(0.,house.r - house.b * .78) * (3.8 + .36 * sin(uTime * .8 + coords.x * 160.));
-        return house.rgb * .46 + vec3(.012,.03,.057) + lamp * vec3(1.,.43,.095);
+        return house.rgb * .46 + vec3(.012,.03,.057) + lamp * vec3(1.,.43,.095) * (1.-.73*uDawn);
       }
       vec3 fir() {
         vec4 pine = texture2D(atlas, coords);
@@ -190,6 +194,7 @@ function skyline(ctx: Ctx, maps: Landscape, moon: THREE.Vector3, forest: THREE.B
       }
       void main() {
         vec3 color = layer == -2. ? fir() : layer == -1. ? wharf() : mountain(layer);
+        if (layer < 0.) color += uDawn * vec3(.044,.071,.132);
         gl_FragColor = vec4(color, 1.);
         #include <colorspace_fragment>
       }`,
@@ -227,7 +232,7 @@ function valley(ctx: Ctx, maps: Landscape, quay: THREE.Texture, moon: THREE.Vect
       varying vec2 channel;
       uniform sampler2D wind, powder, ice, quay, shade;
       uniform vec3 moon;
-      uniform float uTime, uWind, uReveal;
+      uniform float uTime, uWind, uReveal, uDawn;
       void main() {
         vec2 ground = point.xz;
         vec3 view = normalize(cameraPosition - point);
@@ -238,6 +243,7 @@ function valley(ctx: Ctx, maps: Landscape, quay: THREE.Texture, moon: THREE.Vect
         float arc = sin(ground.x * .065 + 2. * sin(ground.y * .045) + uTime * .089 + cloud.g);
         vec3 silk = mix(vec3(.09,.021,.17),vec3(.01,.22,.166),arc * .5 + .5);
         silk *= (.63 + .37 * uReveal) * cloud.g * cloud.g;
+        silk = mix(silk,vec3(.15,.135,.18),uDawn);
         float exposure = max(dot(normalize(slope),normalize(vec3(-.3,.53,-1.))),0.);
         vec3 light = vec3(.008,.019,.047) + grain.b * exposure * (vec3(.105,.17,.28) + silk * 1.4);
         light *= 1. - .87 * texture2D(shade,.5 + ground / 512.).r;
@@ -249,12 +255,14 @@ function valley(ctx: Ctx, maps: Landscape, quay: THREE.Texture, moon: THREE.Vect
           vec3 houses = texture2D(quay,clamp(mirror,0.,1.)).rgb;
           float flame = max(houses.r - houses.b * .62,0.) * (1. - smoothstep(.45,.5,abs(mirror.x-.5)));
           vec3 frost = vec3(.002,.012,.044) + silk * 1.33 + cracks * vec3(.16,.34,.44);
-          frost += vec3(.105,.18,.26) * shine * (.5 + offset.y) + vec3(2.,.73,.16) * flame;
+          frost += vec3(.105,.18,.26) * shine * (.5 + offset.y) + vec3(2.,.73,.16) * flame * (1.-.73*uDawn);
           light = mix(frost,light,smoothstep(-.65,.62,bank)) + vec3(.069,.105,.15) * exp(-abs(bank));
         }
         float mist = smoothstep(.41,.79,cloud.r) * (.24 + .18 * shine) + .38 * smoothstep(136.,210.,length(ground));
         light = mix(light,vec3(.078,.147,.236),mist);
-        gl_FragColor = vec4(mix(vec3(.023,.046,.103),light,smoothstep(73.,81.,length(ground))),1.);
+        light += uDawn * vec3(.062,.082,.133);
+        vec3 horizon = mix(vec3(.023,.046,.103),vec3(.177,.239,.395),uDawn);
+        gl_FragColor = vec4(mix(horizon,light,smoothstep(73.,81.,length(ground))),1.);
         #include <colorspace_fragment>
       }`,
   }));
@@ -285,7 +293,7 @@ function valleyMist(ctx: Ctx, wind: THREE.Texture, moon: THREE.Vector3) {
       varying vec3 point;
       uniform vec3 moon;
       uniform sampler2D wind;
-      uniform float uTime, uWind;
+      uniform float uTime, uWind, uDawn;
       void main() {
         vec3 ray = point - cameraPosition;
         float radius = length(point.xz);
@@ -295,6 +303,7 @@ function valleyMist(ctx: Ctx, wind: THREE.Texture, moon: THREE.Vector3) {
         float bank = smoothstep(.43,.85,wisps.r + .24 * (wisps.g - .5));
         float silver = pow(max(0.,dot(normalize(ray),moon)),6.);
         vec3 tint = mix(vec3(.09,.173,.314),vec3(.32,.42,.58),silver);
+        tint += vec3(.32,.22,.17)*uDawn;
         float altitude = smoothstep(12.,56.,cameraPosition.y);
         float fade = smoothstep(19.,62.,length(ray)) * mix(smoothstep(66.,104.,radius),1.,altitude);
         gl_FragColor = vec4(tint, (.015 + .29 * bank) * fade * edge);
@@ -308,8 +317,9 @@ function valleyMist(ctx: Ctx, wind: THREE.Texture, moon: THREE.Vector3) {
 
 export function horizon(ctx: Ctx, group: THREE.Group, maps: Landscape, moon: THREE.Vector3) {
   if (!maps.spruce || !maps.quay) {
-    group.add(paintedSkybox(maps.ridge));
-    return;
+    const panorama = paintedSkybox(maps.ridge);
+    group.add(panorama);
+    return panorama.material;
   }
   const forest = firs(ctx);
   group.add(skyline(ctx, maps, moon, forest.geometry, maps.quay, maps.spruce),

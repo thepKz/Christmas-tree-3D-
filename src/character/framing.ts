@@ -66,6 +66,7 @@ export function framing({world,camera}: Ctx, actors: Record<Character,Subject>, 
   const delta = new Vector3(), ray = new Ray(), shoulder = new Vector3(), elbow = new Vector3();
   const shot = { focus, yaw:0, pitch:0, distance:0, span:0, depth:0 };
   let offset = 0, elevated = false, visiting = false;
+  let touching = false;
 
   function clear(eye: Vector3, other: typeof first, partner?: Bones) {
     ray.origin.copy(lens);
@@ -91,6 +92,9 @@ export function framing({world,camera}: Ctx, actors: Record<Character,Subject>, 
     const bearing = visiting ? Math.atan2(right.x-left.x,right.z-left.z) : guest.body.rotation.y;
     const normal = bearing + (acrossPair ? Math.PI/2 : 0);
     const separation = Math.hypot(left.x-right.x,left.z-right.z);
+    const contact = kind === 'hug' && weight >= .98 && separation < (touching && !entering ? .56 : .48);
+    const hold = kind === 'hug' && !entering && touching === contact;
+    touching = contact;
     const preferred = visiting ? .20 : kind === 'hug' ? .115 : acrossPair ? .09 :
       Math.sign((left.x-right.x)*Math.cos(normal)-(left.z-right.z)*Math.sin(normal))*.23;
     const farLevel = visiting ? 1.51 : actors.him.eyeLine;
@@ -100,7 +104,7 @@ export function framing({world,camera}: Ctx, actors: Record<Character,Subject>, 
     const subject = visiting ? host : undefined;
     const reach = Math.max(2.14,1.7*separation,visiting ? 3.1 : 0);
     let best = -Infinity, bestOffset = preferred, bestLift = false;
-    function attempt(side: number, lift: boolean) {
+    function attempt(side: number, lift: boolean, current = false) {
       const yaw = normal+side;
       const pitch = lift ? .43 : 0;
       axis.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
@@ -139,15 +143,18 @@ export function framing({world,camera}: Ctx, actors: Record<Character,Subject>, 
       focus.addScaledVector(up,bottom);
       lens.copy(focus).addScaledVector(axis,distance);
       Object.assign(shot,{ yaw,pitch,distance,span,depth:.36+separation*.25 });
+      if (hold) return true;
       let visible = 0;
       for (const eye of first.eyes) if (clear(eye,second,visiting ? undefined : actors.him.bones)) visible++;
+      const nearEyes = visible;
       for (const eye of second.eyes) if (clear(eye,first,guest.bones)) visible++;
       const enoughRoom = distance >= Math.max(1.25,span*.87);
+      if (current && kind === 'hug' && enoughRoom && nearEyes && visible > nearEyes) return true;
       const score = visible*10 + distance - Math.abs(shortest(side-preferred))*.04;
       if (score > best) { best = score; bestOffset = side; bestLift = lift; }
       return enoughRoom && (weight < .98 || visible === 4);
     }
-    if (!entering && attempt(offset,elevated)) return shot;
+    if (!entering && attempt(offset,elevated,true)) return shot;
     for (const lift of [false,true]) {
       for (const alternative of acrossPair ? across : flat) {
         offset = alternative + (alternative > 2 ? -preferred : preferred);

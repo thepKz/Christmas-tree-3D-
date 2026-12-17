@@ -38,12 +38,15 @@ export function locomotion(world: World, position: Vector3) {
     return true;
   }
 
-  function spawn(east = 0, north = 7) {
-    if (reset(east,north)) return;
+  function spawn(east = 0, north = 7, occupied?: Pick<Vector3,'x' | 'z'>) {
+    const place = (left: number, front: number) =>
+      (!occupied || (left-occupied.x)**2+(front-occupied.z)**2 >= .49) && reset(left,front);
+    if (place(east,north)) return;
+    if (occupied && (place(east+.88,north) || place(east-.88,north))) return;
     for (let distance = .5; distance <= 60; distance += .5) {
       for (let index = 0; index < 12; index++) {
         const heading = index * Math.PI / 6;
-        if (reset(east + Math.cos(heading)*distance,north + Math.sin(heading)*distance)) return;
+        if (place(east + Math.cos(heading)*distance,north + Math.sin(heading)*distance)) return;
       }
     }
     position.copy(safe);

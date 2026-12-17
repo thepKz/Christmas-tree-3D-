@@ -144,7 +144,7 @@ export function snowfield(ctx: Ctx, maps: Landscape, sites: PineSite[], house: T
       varying vec2 track;
       varying float direct;
       uniform vec2 lodge, threshold;
-      uniform float uTime, uReveal;
+      uniform float uTime, uReveal, uDawn;
       uniform sampler2D grains, boots, noiseMap, parcels, ice, garland;
 
       vec3 mirroredTree(vec2 ground, vec2 ripples) {
@@ -176,7 +176,7 @@ export function snowfield(ctx: Ctx, maps: Landscape, sites: PineSite[], house: T
         vec2 normalXZ = (powder.rg - .5) * .54 + (tread.rg - .502) * mask * 1.42;
         vec3 crystal = normalize(slope + vec3(normalXZ.x, 0., normalXZ.y));
         float compression = clamp(1. + mask * (tread.b - .722) * 1.51,.16,1.33);
-        vec3 light = normalize(vec3(-.18,.59,-1.));
+        vec3 light = normalize(mix(vec3(-.18,.59,-1.),vec3(.8,.32,-.6),uDawn));
         float lambert = max(dot(crystal, light),0.) * direct;
         vec3 frost = vec3(.009,.024,.076) + vec3(.18,.268,.393) * lambert * lambert;
         frost *= (.24 + powder.b) * (.42 + .58 * direct);
@@ -187,13 +187,15 @@ export function snowfield(ctx: Ctx, maps: Landscape, sites: PineSite[], house: T
         contact *= 1. - .87 * exp(-.15 * dot(porch, porch));
         vec2 spill = ground - threshold;
         float lamps = exp(-.245 * dot(spill, spill)) * (.93 + .07 * sin(uTime * 2.4));
-        vec3 color = frost * contact + vec3(.72,.228,.033) * lamps;
+        frost += uDawn * (vec3(.1,.15,.27) + lambert * vec3(.62,.39,.26)) * powder.b;
+        vec3 color = frost * contact + vec3(.72,.228,.033) * lamps * (1.-.6*uDawn);
         float path = mask * (1. - smoothstep(.09,.54,abs(trail.x) + .18 * swirl.x));
         float glaze = (1. - smoothstep(11.,30.,radiusSq + 16. * swirl.x)) * (1. - .57 * path);
         float veins = texture2D(ice, .5 + ground * vec2(.099,-.099)).r;
         vec3 glass = vec3(.005,.013,.041) + vec3(.021,.095,.16) * veins * veins;
         float grazing = 1. - clamp(eye.y / max(distanceToEye,.01),0.,1.);
         glass += vec3(.011,.04,.113) * grazing * grazing * (.9 + swirl.y);
+        glass += uDawn * (vec3(.03,.052,.1) + grazing*vec3(.22,.152,.16)) * (.83+.23*swirl.y);
         glass *= contact;
         vec2 ripples = swirl * .47 + powder.rg - .5;
         glass += mirroredTree(ground, ripples) * (1.52 - .48 * veins) * smoothstep(.02,.8,radiusSq);
@@ -202,7 +204,7 @@ export function snowfield(ctx: Ctx, maps: Landscape, sites: PineSite[], house: T
         color *= compression * (1. - .93 * occlusion);
         float depth = smoothstep(10.,48.,distanceToEye);
         vec3 haze = mix(vec3(.039,.086,.174), vec3(.016,.039,.094), smoothstep(28.,59.,distanceToEye));
-        gl_FragColor = vec4(mix(color, haze, depth), 1.);
+        gl_FragColor = vec4(mix(color, haze + uDawn * vec3(.146,.18,.269), depth), 1.);
         #include <colorspace_fragment>
       }`,
   });
@@ -232,7 +234,7 @@ function glints(ctx: Ctx, surface: THREE.BufferGeometry) {
     name: 'Diamond dust', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     uniforms: { ...ctx.uniforms, flareSize: { value: [7, 10, 13][ctx.quality.tier] } },
     vertexShader: `
-      uniform float uTime, uReveal, flareSize;
+      uniform float uTime, uReveal, flareSize, uDawn;
       varying vec3 radiance;
       void main() {
         vec3 eye = cameraPosition - position;
@@ -243,7 +245,7 @@ function glints(ctx: Ctx, surface: THREE.BufferGeometry) {
         float warm = (1. - smoothstep(1.2,3.8,length(position))) * uReveal;
         vec3 tint = mix(vec3(.47,.81,1.),vec3(1.,.58,.23),warm);
         float fade = 1. - smoothstep(8.,18.,length(eye));
-        radiance = tint * fade * (.13 + 5.7 * spark);
+        radiance = tint * fade * (.13 + (5.7 + 4.6*uDawn) * spark);
         gl_PointSize = 2. + flareSize * spark * fade * (.32 + .68 * fract(phase * 13.));
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.);
       }`,
@@ -273,7 +275,7 @@ export function mist(ctx: Ctx, maps: Landscape, direction: THREE.Vector3) {
       varying vec3 point;
       uniform sampler2D noiseMap;
       uniform vec3 moonDirection;
-      uniform float uTime, uWind;
+      uniform float uTime, uWind, uDawn;
       void main() {
         float flow = uTime * .0068 + .018 * (uWind - .35);
         vec2 curls = texture2D(noiseMap, point.xz * .041 + vec2(-flow, point.y*.086)).rg;
@@ -285,8 +287,9 @@ export function mist(ctx: Ctx, maps: Landscape, direction: THREE.Vector3) {
         float shafts = exp(-28. * (fan+.32)*(fan+.32)) + .62 * exp(-72. * (fan-.18)*(fan-.18));
         shafts *= smoothstep(.48,.91,-ray.z) * (.12 + .12 * curls.x) * smoothstep(.1,2.5,height);
         float fade = smoothstep(2.,9.,distance(point,cameraPosition)) * (1. - smoothstep(4.,6.85,height));
-        float alpha = (bank + shafts) * smoothstep(-.73,.36,point.y) * fade;
-        gl_FragColor = vec4(mix(vec3(.104,.237,.464),vec3(.37,.36,.52),curls.x * .44), alpha);
+        float alpha = (bank + shafts * (1. - uDawn)) * smoothstep(-.73,.36,point.y) * fade;
+        vec3 vapor = mix(vec3(.104,.237,.464),vec3(.37,.36,.52),curls.x * .44);
+        gl_FragColor = vec4(vapor + uDawn*vec3(.35,.184,.098), alpha);
       }`,
   });
   const veil = new THREE.Mesh(new THREE.CylinderGeometry(15, 15, 8, 56, 1, true), material);

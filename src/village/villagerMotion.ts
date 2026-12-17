@@ -137,8 +137,10 @@ export function choreography(count: number) {
   function bone(index: number, matrix: THREE.Matrix4) {
     matrix.toArray(data,row+16*index);
   }
-  function pose(actor: Neighbour, index: number, time: number, receiver: Neighbour) {
-    const {part,route,phase,wave,look,costume} = actor;
+  function pose(actor: Neighbour, index: number, time: number, receiver: Neighbour, cheer=0) {
+    const {part,route,phase,look,costume} = actor;
+    const wave = Math.max(actor.wave,cheer);
+    const toast = cheer*(.5+.5*sin(time*9+phase));
     const skate = part==='skater', walk = part==='walker', sing = part==='singer';
     const stride = walk ? sin(time*5.1+phase) : skate ? sin(time*2.86) : 0;
     const rock = sin(time*(sing?2.15:1.89)+phase);
@@ -147,7 +149,7 @@ export function choreography(count: number) {
     const pitch = smoothstep(cycle,.18,.32)*(1-smoothstep(cycle,.6,.85));
     const ride = part==='rider';
     const child = ride || part==='builder' || part==='pitcher' || part==='catcher';
-    const lift = (skate ? .047:0)+.023*stride*stride+.008*rock-.107*pack+(ride ? .31/actor.scale-.635 : 0);
+    const lift = (skate ? .047:0)+.023*stride*stride+.008*rock-.107*pack+(ride ? .31/actor.scale-.635 : 0)+.067*toast;
     row = index*joints*16;
     data.fill(0,row,row+joints*16);
     torso.makeRotationFromEuler(tilt.set(.04*Number(skate)+.48*pack+(part==='warming' ? .21+.036*rock : ride ? -.09 : 0),look*.39,
@@ -167,6 +169,7 @@ export function choreography(count: number) {
       bone(12,frame.makeRotationX(.45).premultiply(torso).setPosition(load));
     } else if (part==='vendor') {
       load.set(costume===11 ? .118 : .146,1.304+.119*serve,.298+.321*serve).applyMatrix4(torso);
+      if (cheer) load.lerp(target.set(.37,1.66+.16*toast,.23),cheer);
       bone(13,frame.identity().setPosition(load));
     }
     for (let sideIndex=0;sideIndex<2;sideIndex++) {

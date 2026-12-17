@@ -63,9 +63,24 @@ async function hold(page, control, drag, action) {
   }
 }
 
-async function move(page, direction, until) {
+async function cameraYaw(page) {
+  return page.evaluate(() => {
+    const { player, camera } = __ctx;
+    return Math.atan2(player.position.x - camera.position.x, player.position.z - camera.position.z);
+  });
+}
+
+async function move(page, direction, until, relative = false) {
   const delta = { north: [0, -62], south: [0, 62], east: [62, 0], west: [-62, 0] }[direction];
-  await hold(page, '.walk-zone', delta, async () => {
+  let drag = delta;
+  if (!relative && mode.startsWith('r8-')) {
+    await page.waitForTimeout(850);
+    const yaw = await cameraYaw(page);
+    const [east, south] = delta;
+    drag = [-east * Math.cos(yaw) + south * Math.sin(yaw), -east * Math.sin(yaw) - south * Math.cos(yaw)];
+    console.log(direction, until, 'from', await position(page), 'drag', drag.map(Math.round));
+  }
+  await hold(page, '.walk-zone', drag, async () => {
     if (typeof until === 'string') await page.locator(until).waitFor();
     else await page.waitForFunction(({ axis, sign, target }) =>
       (__ctx.player.position[axis] - target) * sign >= -.28,
@@ -115,13 +130,12 @@ async function visit(open, data, url, server) {
       console.log('posture', name, JSON.stringify(poses));
     }
     console.log(name, JSON.stringify(phones[0]));
-    await shot(her, name);
-    if (peer) await shot(him, name + '-him');
+    if (mode !== 'r8-focus') await Promise.all([shot(her, name), peer && shot(him, name + '-him')]);
     data.steps.push({ name, phones, peer });
     assert(phones.every(phone => phone.net === 'connected'), 'Connection lost: ' + name);
   };
   await both(page => page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 }));
-  await shot(her, '01-link');
+  if (mode !== 'r8-focus') await shot(her, '01-link');
   await both(async page => {
     await page.locator('html[data-ready="1"]').waitFor({ timeout: 90000 });
     await page.locator('.net-dot[data-state=connected]').waitFor({ state: 'attached' });
@@ -150,10 +164,21 @@ async function visit(open, data, url, server) {
   await both(pair);
   assert.equal(await her.evaluate(() => __ctx.player.character), 'her');
   await record('05-village', true);
+  if (mode === 'r8-focus') {
+    const { focus } = await import('./round8.mjs');
+    await focus({ her, him, both, home, hold, move, approach, data, tap });
+    data.wire = [first.wire, second.wire].map(counts => ({ ...counts }));
+    return;
+  }
   data.market = await her.evaluate(() => {
     const wall = __ctx.scene.getObjectByName('market-keepsakes');
     return { anchor: wall.position.toArray(), normal: wall.getWorldDirection(wall.position.clone()).toArray() };
   });
+  if (mode === 'r8-journey') {
+    await home(him);
+    await move(him, 'north', 4);
+    await record('05-apart', true);
+  }
   await home(her);
   await move(her, 'west', -3.6);
   const santa = '.winter-prompt[data-kind=santa]';
@@ -221,7 +246,9 @@ async function visit(open, data, url, server) {
   const [east, , south] = await position(her);
   const [targetX, , targetZ] = data.market.anchor;
   const sideView = 1.04;
-  const drag = (Math.PI + Math.atan2(targetX - east, targetZ - south) - sideView) / .0054;
+  await her.waitForTimeout(850);
+  const turn = Math.atan2(targetX - east, targetZ - south) - sideView - await cameraYaw(her);
+  const drag = Math.atan2(Math.sin(turn), Math.cos(turn)) / .0054;
   for (let step = 0; step < 2; step++) await hold(her, '#scene', [-Math.round(drag / 2), 0], async () => {});
   await her.waitForTimeout(800);
   await record('18-market');
@@ -282,6 +309,11 @@ async function visit(open, data, url, server) {
     return { group: group.visible, actors, active: __ctx.player.active, position: __ctx.player.position.toArray() };
   });
   data.returned = [await sample()];
+  if (mode === 'r8-journey') {
+    await home(him);
+    await move(him, 'north', 4);
+    await home(her);
+  }
   await her.waitForTimeout(1800);
   await move(her, 'east', 2.3);
   await record('27-moved', true);
@@ -345,13 +377,18 @@ async function memory(page, data, record, source, name, video = false) {
   await page.waitForTimeout(700);
 }
 
+async function approach(page) {
+  await home(page);
+  for (const [direction, goal] of [['east', 6], ['north', -6], ['west', 0], ['north', -16], ['east', 6.35]]) {
+    await move(page, direction, goal);
+  }
+}
+
 async function attic(page, data, record) {
   const door = '.winter-prompt[data-kind=door]';
   const settle = () => page.locator('.village-curtain').waitFor({ state: 'hidden' });
-  await home(page);
-  for (const [direction, goal] of [['east', 6], ['north', -6], ['west', 0], ['north', -16], ['east', 6.35], ['north', door]]) {
-    await move(page, direction, goal);
-  }
+  await approach(page);
+  await move(page, 'north', door);
   await record('14-door');
   assert.match(await page.locator(door).innerText(), /áp mái/);
   await tap(page, door);
@@ -367,7 +404,7 @@ async function attic(page, data, record) {
     const along = forward.dot(delta), across = forward.x * delta.z - forward.z * delta.x;
     return Math.abs(along) > Math.abs(across) ? (along > 0 ? 'north' : 'south') : (across > 0 ? 'east' : 'west');
   });
-  await move(page, exit, door);
+  await move(page, exit, door, true);
   await record('17-exit');
   await tap(page, door);
   await page.waitForFunction(() => !__ctx.scene.getObjectByName('interior_06'));
@@ -424,9 +461,11 @@ async function offline(page, data, url) {
 }
 
 const mode = process.argv[2];
-assert(['r7-journey', 'r7-exit'].includes(mode), 'Choose r7-journey or r7-exit');
+assert(['r7-journey', 'r7-exit', 'r8-journey', 'r8-focus'].includes(mode), 'Choose r7-journey, r7-exit, r8-journey or r8-focus');
 await production((url, args, stats) => run({
   'r7-journey': (open, data) => visit(open, data, url, stats),
+  'r8-journey': (open, data) => visit(open, data, url, stats),
+  'r8-focus': (open, data) => visit(open, data, url, stats),
   'r7-exit': async (open, data) => {
     const link = new URL(url);
     link.searchParams.set('debug', 'perf');
@@ -437,4 +476,4 @@ await production((url, args, stats) => run({
     }
     data.checks.push('5 visits to projector, 25 taps on prints');
   },
-}, { twoBrowsers: mode === 'r7-journey', args }));
+}, { twoBrowsers: mode !== 'r7-exit', args }));

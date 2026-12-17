@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { Ctx, Tier } from '../types';
-import { groundHeight, hearth, pond, type Site } from './layout';
+import { groundHeight, hearth, marketFir, pond, type Site } from './layout';
 import { haze, type Paints } from './materials';
 
 function relief(tier: Tier, sites: Site[]) {
@@ -43,7 +43,8 @@ function relief(tier: Tier, sites: Site[]) {
 
 export function landscape(tier: Tier, sites: Site[], maps: Paints) {
   const material = new THREE.ShaderMaterial({
-    uniforms: { ...maps, pond: { value: pond }, hearth: {value:hearth} },
+    uniforms: { ...maps, pond: { value: pond }, hearth: {value:hearth}, marketFir: {value:marketFir},
+      parcels:{value:0} },
     defines: tier>0 ? { RINK:1 } : {},
     vertexShader: `
       attribute vec2 pools;
@@ -63,7 +64,8 @@ export function landscape(tier: Tier, sites: Site[], maps: Paints) {
       varying float porch;
       varying vec3 point, slope;
       uniform vec4 pond;
-      uniform vec3 hearth;
+      uniform vec3 hearth, marketFir;
+      uniform float parcels;
       uniform sampler2D snow, cobbles, ice;
       uniform float uReveal, uTime;
       ${haze}
@@ -102,6 +104,18 @@ export function landscape(tier: Tier, sites: Site[], maps: Paints) {
         vec3 ray = reflect(-view,glint);
         float streak = echo(ray,vec3(0.,4.5,0.),76.) + .36*echo(ray,vec3(0.,7.2,0.),28.);
         colour += gold * uReveal * (streak*(.085+.39*worn)+.22*exp(-.058*radius*radius));
+        if (ground.x < -10. && ground.y > 10.) {
+          vec2 feet = ground-marketFir.xz;
+          float shadow = .18+.82*smoothstep(.03,.76,dot(feet,feet));
+          if (parcels>0.) {
+            vec2 offset = vec2(-feet.x-feet.y,feet.x-feet.y)*.7071;
+            if (parcels>1.) offset.x = -abs(offset.x);
+            offset += vec2(.352,-.442);
+            shadow *= .14+.86*smoothstep(.009,.119,dot(offset,offset));
+            colour += gold*.175*exp(-.93*dot(feet,feet));
+          }
+          colour *= shadow;
+        }
         float shore = length((ground-pond.xy)/pond.zw) + .18*(drifts-.74);
         if (shore < 1.13) {
           vec3 frozen = texture2D(ice,ground*.123).rgb;

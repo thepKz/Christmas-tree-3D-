@@ -84,6 +84,7 @@ export function weather(ctx: Ctx, group: THREE.Group, light: WeatherLight) {
   ctx.bus.addEventListener('memory:close', () => { memory = false; }, { signal });
 
   return {
+    setDawn: layers.setDawn,
     update() {
       if (finale) return;
       const seconds = phase();
