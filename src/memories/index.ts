@@ -3,6 +3,7 @@ import type { BusEvents, Ctx, SceneModule } from '../types';
 import { memorySlots } from '../tree/profile';
 import { createLightbox } from './lightbox';
 import { makePrints } from './prints';
+import { createSparkle } from './sparkle';
 import './memories.css';
 
 export async function createMemories(ctx: Ctx): Promise<SceneModule> {
@@ -28,6 +29,8 @@ export async function createMemories(ctx: Ctx): Promise<SceneModule> {
     return { frame, anchor, hook, yaw, pitch, roll, phase: slot.angle, tiltX: 0, tiltY: 0 };
   });
 
+  const sparkle = createSparkle(ctx, prints);
+  group.add(sparkle.sprite);
   const controller = new AbortController();
   const { signal } = controller;
   const enter = document.createElement('button');
@@ -61,11 +64,13 @@ export async function createMemories(ctx: Ctx): Promise<SceneModule> {
     const bounds = canvas.getBoundingClientRect();
     pointer.set((event.clientX - bounds.left) * 2 / bounds.width - 1, 1 - (event.clientY - bounds.top) * 2 / bounds.height);
     ray.setFromCamera(pointer, camera);
-    const hit = ray.intersectObjects(targets, false)[0];
+    const hit = ray.intersectObjects(ctx.interactive, false)[0];
     if (hit) {
+      const index = targets.findIndex(frame => frame === hit.object);
+      if (index < 0) return -1;
       towardX = (hit.uv!.x - .5) * .25;
       towardY = (hit.uv!.y - .5) * -.2;
-      return hit.object.userData.memoryIndex as number;
+      return index;
     }
     if (event.pointerType === 'mouse') return -1;
     let closest = -1;
@@ -136,6 +141,7 @@ export async function createMemories(ctx: Ctx): Promise<SceneModule> {
         );
         frame.position.copy(anchor).sub(offset.copy(hook).applyQuaternion(frame.quaternion));
       });
+      sparkle.update(dt, enabled && viewer.active < 0, reduced.matches, hover);
     },
     dispose() {
       controller.abort();
@@ -147,6 +153,8 @@ export async function createMemories(ctx: Ctx): Promise<SceneModule> {
         if (index !== -1) ctx.interactive.splice(index, 1);
       }
       group.clear();
+      sparkle.sprite.material.map?.dispose();
+      sparkle.sprite.material.dispose();
       prints.dispose();
     },
   };

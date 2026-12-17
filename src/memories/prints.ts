@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { Ctx, MemoryItem } from '../types';
-import { frameSize, ivoryCard, metalwork, printSurface } from './frame';
+import { frameSize, ivoryCard, metalwork, plateRegion, printSurface } from './frame';
 
 const digits = [
   'M9 2C3 -1 -2 18 5 18C11 18 13 0 8 1L5 3', 'M1 7Q6 4 8 1L6 18',
@@ -87,19 +87,92 @@ function thumbnail(source: HTMLImageElement | null, cap: number) {
   return texture;
 }
 
-function glaze(ctx: Ctx, poster: THREE.Texture) {
+function engrave(source: HTMLImageElement | null, labels: string[], relief: boolean) {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 1024;
+  const brush = canvas.getContext('2d')!;
+  if (source) brush.drawImage(source, 0, 0, 1024, 1024);
+  else {
+    brush.fillStyle = relief ? '#785cbe' : '#ebc783';
+    brush.fillRect(0, 0, 1024, 1024);
+  }
+  labels.forEach((label, row) => {
+    const [left, bottom, width, height] = plateRegion(row, labels.length);
+    brush.save();
+    brush.translate(left * 1024, (1 - bottom - height) * 1024);
+    brush.scale(width * 1024 / 480, height * 1024 / 64);
+    brush.textAlign = 'center';
+    brush.textBaseline = 'middle';
+    brush.font = 'bold 42px Georgia, serif';
+    brush.lineWidth = 2;
+    const words = /^[0-9./-]+$/.test(label) ? label.split('').join('\u2009') : label;
+    for (const offset of [2, 0]) {
+      brush.fillStyle = brush.strokeStyle = relief ? (offset ? '#ef65c9' : '#249364') : (offset ? '#fff3ba' : '#40201a');
+      brush.strokeRect(4, 4 + offset, 472, 54);
+      brush.fillText(words, 240, 34 + offset, 382);
+    }
+    brush.restore();
+  });
+  const texture = new THREE.CanvasTexture(canvas);
+  if (!relief) texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
+function gild(ctx: Ctx, material: THREE.MeshStandardMaterial, paper: boolean, motion: THREE.IUniform<number>) {
+  material.onBeforeCompile = shader => {
+    shader.uniforms.uReveal = ctx.uniforms.uReveal;
+    shader.uniforms.uTime = ctx.uniforms.uTime;
+    shader.uniforms.uMotion = motion;
+    if (!paper) {
+      shader.vertexShader = 'attribute float gilt; varying float vGilt;\n' + shader.vertexShader.replace(
+        '#include <begin_vertex>', '#include <begin_vertex>\n vGilt = gilt;',
+      );
+    }
+    const border = paper ?
+      `vec2 distToEdge = min(vMapUv, 1.0 - vMapUv);
+       float edge = min(distToEdge.x, distToEdge.y);
+       float gilding = .87 * (1.0 - smoothstep(0.0, max(.012, .85 * fwidth(edge)), edge));` :
+      `float gilding = vGilt * vGilt;
+       totalEmissiveRadiance += lightUp * diffuseColor.rgb * mix(.48, .14, metalnessFactor);`;
+    shader.fragmentShader = `uniform float uReveal, uTime, uMotion;
+      ${paper ? '' : 'varying float vGilt;'}
+      ` + shader.fragmentShader.replace('#include <emissivemap_fragment>',
+      `#include <emissivemap_fragment>
+       float lightUp = smoothstep(.12, .92, uReveal);
+       ${border}
+       float grazing = 1.0 - abs(dot(normal, normalize(vViewPosition)));
+       float breath = 1.0 + uMotion * .09 * sin(1.6 * uTime);
+       totalEmissiveRadiance += vec3(2.65, 1.43, .49) * lightUp * breath * gilding * (.86 + .5 * grazing);`,
+    );
+  };
+}
+
+function glaze(ctx: Ctx, poster: THREE.Texture, sweep: THREE.IUniform<number>) {
   const material = new THREE.MeshStandardMaterial({
-    color: 0, emissive: 0xffffff, emissiveMap: poster, emissiveIntensity: .98,
+    color: 0, emissive: 0xffffff, emissiveMap: poster, emissiveIntensity: 1.2,
     envMap: ctx.envMap, envMapIntensity: .38, roughness: .23, fog: false, toneMapped: false,
   });
   material.onBeforeCompile = shader => {
     shader.uniforms.uReveal = ctx.uniforms.uReveal;
-    shader.fragmentShader = 'uniform float uReveal;\n' + shader.fragmentShader.replace(
+    shader.uniforms.uSweep = sweep;
+    shader.vertexShader = 'varying float vIncidence;\n' + shader.vertexShader.replace(
+      '#include <begin_vertex>',
+      `#include <begin_vertex>
+       vec3 eye = -normalize(modelViewMatrix[3].xyz);
+       vIncidence = dot(eye, normalize(modelViewMatrix[0].xyz)) + .25 * dot(eye, normalize(modelViewMatrix[1].xyz));`,
+    );
+    shader.fragmentShader = 'uniform float uReveal, uSweep; varying float vIncidence;\n' + shader.fragmentShader.replace(
       '#include <emissivemap_fragment>',
       `#include <emissivemap_fragment>
        vec2 lip = min(vEmissiveMapUv, 1.0 - vEmissiveMapUv);
-       totalEmissiveRadiance *= mix(0.72, 1.0, smoothstep(0.0, 0.018, min(lip.x, lip.y)));
-       totalEmissiveRadiance *= mix(0.16, 1.0, smoothstep(0.05, 0.86, uReveal));`,
+       float edge = min(lip.x, lip.y);
+       float lit = smoothstep(.05, .86, uReveal);
+       totalEmissiveRadiance *= mix(.74, 1.0, smoothstep(0.0, .018, edge)) * mix(.16, 1.0, lit);
+       totalEmissiveRadiance += lit * vec3(.038, .026, .016);
+       float band = dot(vEmissiveMapUv - .5, vec2(1.0, -.39)) - 1.5 * vIncidence;
+       float gleam = .095 * (1.0 - smoothstep(0.0, .135, abs(band)));
+       gleam += .14 * (1.0 - smoothstep(0.0, .012 + fwidth(band), abs(band + .08)));
+       totalEmissiveRadiance += lit * uSweep * gleam * mix(vec3(.84,.93,1.0), vec3(1.0,.81,.63), vEmissiveMapUv.y);`,
     );
   };
   return material;
@@ -118,33 +191,37 @@ export async function makePrints(ctx: Ctx) {
       return file ? load('gift/' + file) : null;
     })),
   ]);
-  const map = atlas && new THREE.Texture(atlas);
-  const finish = relief && new THREE.Texture(relief);
-  if (map) {
-    map.colorSpace = THREE.SRGBColorSpace;
-    map.needsUpdate = true;
-  }
-  if (finish) finish.needsUpdate = true;
+  const isPaper = (item: MemoryItem, index: number) => item.type === 'image' && index % 2 === 1;
+  const labels = items.flatMap((item, index) => isPaper(item, index) ? [] : [clean(item.date || item.place || ctx.config.initials)]);
+  const map = engrave(atlas, labels, false);
+  const finish = engrave(relief, labels, true);
   const metal = new THREE.MeshStandardMaterial({
-    map, color: map ? 0xffffff : 0xebc783, envMap: ctx.envMap, vertexColors: true, side: THREE.DoubleSide,
-    bumpMap: finish, bumpScale: .00053, roughnessMap: finish, metalnessMap: finish,
-    roughness: finish ? 1 : .4, metalness: finish ? 1 : .68,
+    map, envMap: ctx.envMap, vertexColors: true, side: THREE.DoubleSide,
+    bumpMap: finish, bumpScale: .00053, roughnessMap: finish, metalnessMap: finish, roughness: 1, metalness: 1,
   });
+  const motion = { value: 0 };
+  const sweep = { value: 0 };
+  gild(ctx, metal, false, motion);
+  let row = 0;
   const invisible = new THREE.MeshBasicMaterial({ visible: false });
   const frames = items.map((item, index) => {
     const source = sources[index];
     const aspect = source ? source.width / source.height : 1.5;
     const video = item.type === 'video';
-    const size = frameSize(aspect, !video && index % 2 === 1);
+    const size = frameSize(aspect, isPaper(item, index));
     const poster = thumbnail(source, cap);
-    const photo = new THREE.Mesh(printSurface(size, tier), glaze(ctx, poster));
+    const photo = new THREE.Mesh(printSurface(size, tier), glaze(ctx, poster, sweep));
     const frame = new THREE.Mesh(new THREE.PlaneGeometry(size.outerWidth + .035, size.outerHeight + .035), invisible);
     frame.name = `memory-${index}`;
     frame.userData.memoryIndex = index;
-    const hardware = new THREE.Mesh(metalwork(size, tier, video), metal);
+    const label = size.paper ? undefined : plateRegion(row++, labels.length);
+    const hardware = new THREE.Mesh(metalwork(size, tier, video, label), metal);
     frame.add(hardware, photo);
     const card = size.paper ? new THREE.Mesh(ivoryCard(size, tier), paperStock(item, ivory, size, cap)) : null;
-    if (card) frame.add(card);
+    if (card) {
+      gild(ctx, card.material, true, motion);
+      frame.add(card);
+    }
     return {
       frame, size, aspect, photo, poster,
       dispose() {
@@ -160,11 +237,11 @@ export async function makePrints(ctx: Ctx) {
     };
   });
   return {
-    frames,
+    frames, motion, sweep,
     dispose() {
       frames.forEach(print => print.dispose());
-      map?.dispose();
-      finish?.dispose();
+      map.dispose();
+      finish.dispose();
       invisible.dispose();
       metal.dispose();
     },

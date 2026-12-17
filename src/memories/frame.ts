@@ -27,16 +27,22 @@ function surface(columns: number, rows: number, point: Point) {
 }
 
 const regions = {
-  gold: [.763, .267, .222, .717],
+  gold: [.763, .64, .222, .344],
   engraving: [.004, .254, .742, .742],
-  velvet: [.018, .009, .964, .232],
+  velvet: [.012, .009, .476, .232],
+  maple: [.765, .265, .22, .344],
 };
+
+export function plateRegion(row: number, rows: number) {
+  const stride = .25 / rows;
+  return [.512, .25 - (row + .92) * stride, .476, stride * .84];
+}
 
 class Atelier {
   parts: THREE.BufferGeometry[] = [];
 
-  add(part: THREE.BufferGeometry, tint = '#ffffff', region: keyof typeof regions = 'gold') {
-    const [left, bottom, width, height] = regions[region];
+  add(part: THREE.BufferGeometry, tint = '#ffffff', region: keyof typeof regions | number[] = 'gold', glow = 0) {
+    const [left, bottom, width, height] = typeof region === 'string' ? regions[region] : region;
     const { uv } = part.attributes;
     const color = new THREE.Color(tint);
     const shades = new THREE.BufferAttribute(new Float32Array(uv.count * 3), 3);
@@ -45,12 +51,13 @@ class Atelier {
       shades.setXYZ(index, color.r, color.g, color.b);
     }
     part.setAttribute('color', shades);
+    part.setAttribute('gilt', new THREE.BufferAttribute(new Float32Array(uv.count).fill(glow), 1));
     this.parts.push(part);
     return shades;
   }
 }
 
-function mount(work: Atelier, { width, height }: Size, tier: Tier, video: boolean) {
+function mount(work: Atelier, { width, height }: Size, tier: Tier, video: boolean, label: number[]) {
   const profile = [
     [0, -.009, .32], [0, .004, .56], [.002, .007, 1.2], [.004, .007, 1],
     [.006, .003, .4], [.008, .003, .34], [.009, .006, .88], [.014, .011, 1.08],
@@ -74,6 +81,7 @@ function mount(work: Atelier, { width, height }: Size, tier: Tier, video: boolea
   profile.forEach(([, , tone], row) => {
     for (let col = 0; col <= columns; col++) {
       gilding.setXYZ(row * (columns + 1) + col, tone, tone, tone);
+      rim.attributes.gilt.setX(row * (columns + 1) + col, row === 11 ? 1 : row === 2 ? .52 : 0);
     }
   });
 
@@ -92,7 +100,7 @@ function mount(work: Atelier, { width, height }: Size, tier: Tier, video: boolea
     const cornerX = sideX * (width / 2 + .009);
     const cornerY = sideY * (height / 2 + .009);
     const stud = new THREE.SphereGeometry(.006, 6 + 2 * tier, 4 + tier);
-    work.add(stud.clone().scale(1, 1, .64).translate(cornerX, cornerY, .011));
+    work.add(stud.clone().scale(1, 1, .64).translate(cornerX, cornerY, .011), '#fff5d8', 'gold', .54);
     work.add(stud.clone().scale(.6, .6, .32).translate(cornerX * .93, cornerY * .93, -.01), '#b8a58b');
     for (const axis of [0, 1]) {
       const leaf = stud.clone().scale(1.9, .63, .45).rotateZ(axis * Math.PI / 2 + sideX * sideY * .22);
@@ -100,11 +108,32 @@ function mount(work: Atelier, { width, height }: Size, tier: Tier, video: boolea
     }
   }
 
+  const bottom = -height / 2 - .014;
+  const plateWidth = Math.min(.162, width * (video ? .56 : .78));
+  const plateX = video ? -.026 : 0;
+  const casing = surface(8, 3, (along, across) => {
+    const corner = Math.round(along * 8) % 8;
+    const [overhang, depth] = [[.002, .010], [.004, .014], [.003, .0165], [0, .0177]][Math.round(across * 3)];
+    const wide = corner % 4 === 0 || corner % 4 === 3;
+    const posX = (plateWidth / 2 + overhang - (wide ? 0 : .002)) * (corner < 2 || corner > 5 ? 1 : -1);
+    const posY = (.011 + .75 * overhang - (wide ? .002 : 0)) * (corner < 4 ? 1 : -1);
+    return [plateX + posX, bottom + posY, depth];
+  });
+  const lip = work.add(casing, '#fff2dc');
+  for (let index = 0; index < lip.count; index++) {
+    const value = [.22, .48, 1.27, .28][Math.floor(index / 9)];
+    lip.setXYZ(index, value, value, value);
+  }
+  work.add(new THREE.PlaneGeometry(plateWidth, .022).translate(plateX, bottom, .0177), '#ffffff', label);
+  for (const side of [-1, 1]) {
+    const nail = new THREE.SphereGeometry(.0023, 6 + tier, 4).scale(1, 1, .63);
+    work.add(nail.translate(plateX + side * (plateWidth / 2 - .006), bottom, .0179), '#ffe2a4', 'gold', .32);
+  }
   if (video) {
-    const bottom = -height / 2 - .01;
-    work.add(new THREE.TorusGeometry(.024, .003, 5 + tier, 20 + tier * 8).translate(0, bottom, .016));
-    work.add(new THREE.CircleGeometry(.024, 32).translate(0, bottom, .016), '#d8afb9', 'velvet');
-    work.add(new THREE.CircleGeometry(.013, 3).translate(0, bottom, .0175));
+    const badge = plateX + plateWidth / 2 + .034;
+    work.add(new THREE.TorusGeometry(.022, .003, 5 + tier, 20 + tier * 8).translate(badge, bottom, .016), '#ffffff', 'gold', .34);
+    work.add(new THREE.CircleGeometry(.022, 32).translate(badge, bottom, .016), '#d8afb9', 'velvet');
+    work.add(new THREE.CircleGeometry(.013, 3).translate(badge, bottom, .0175), '#ffffff', 'gold', .72);
   }
 }
 
@@ -112,23 +141,63 @@ function ribbon(work: Atelier, steps: number, point: Point) {
   work.add(surface(steps, 6, point), '#ffffff', 'velvet');
   for (const edge of [0, 1]) {
     work.add(surface(steps, 1, (along, across) => {
-      const [posX, posY, depth] = point(along, edge + (1 - edge * 2) * (.033 + across * .047));
-      return [posX, posY, depth + .00055];
+      const [posX, posY, depth] = point(along, edge);
+      const [innerX, innerY, innerZ] = point(along, edge + (1 - edge * 2) / 6);
+      const inset = .16 + across * .29;
+      return [posX + (innerX - posX) * inset, posY + (innerY - posY) * inset, depth + (innerZ - depth) * inset + .00036];
     }));
   }
 }
 
-function tie(work: Atelier, top: number, tier: Tier) {
+function clothespin(work: Atelier, top: number, tier: Tier) {
+  const profile = [[-.015, .001], [-.011, .001], [-.006, .004], [.001, .004], [.006, .001],
+    [.016, .002], [.021, .006], [.028, .004], [.044, .008], [.05, .009]];
+  for (const side of [-1, 1]) {
+    const jaw = surface(8, profile.length - 1, (along, across) => {
+      const [height, gap] = profile[Math.round(across * (profile.length - 1))];
+      const angle = Math.PI * (2 * along + .125);
+      const bevel = Math.abs(height - .017) > .031 ? .8 : 1;
+      return [.012 * bevel * Math.cos(angle), top + height,
+        -.0015 + side * (gap + .005 + .0054 * Math.sin(angle))];
+    });
+    work.add(jaw, '#fff1db', 'maple');
+    for (const end of [-1, 1]) {
+      const cap = new THREE.CircleGeometry(1, 8, Math.PI / 8).scale(.0096, .0054, 1).rotateX(Math.PI / 2);
+      work.add(cap.translate(0, top + (end > 0 ? .05 : -.015), -.0015 + side * (end > 0 ? .014 : .006)), '#deb68e', 'maple');
+    }
+    const wire = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-.012 * side, top + .02, 0), new THREE.Vector3(-.013 * side, top + .01, .012 * side),
+      new THREE.Vector3(-.01 * side, top + .004, .013 * side), new THREE.Vector3(.007 * side, top + .004, .013 * side),
+      new THREE.Vector3(.009 * side, top + .005, .007 * side),
+    ]);
+    work.add(new THREE.TubeGeometry(wire, 6 + tier * 2, .0013, 4 + tier), '#ffedbb');
+  }
+  const coil = surface(26 + 10 * tier, 4 + tier, (along, across) => {
+    const radius = .0052 + .0015 * Math.cos(2 * Math.PI * across);
+    const angle = 12 * Math.PI * along;
+    return [(along - .5) * .022 + .0015 * Math.sin(2 * Math.PI * across),
+      top + .021 + radius * Math.sin(angle), -.0015 + radius * Math.cos(angle)];
+  });
+  work.add(coil, '#f2ddbb');
+}
+
+function tie(work: Atelier, top: number, tier: Tier, paper: boolean) {
   const knot = top + .016;
   const steps = 10 + tier * 6;
+  const tieIn = (side: number) => paper ? new THREE.Vector3(side * .012, top + .021, -.002)
+    : new THREE.Vector3(side * .009, top + .009, 0);
   const cord = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-.009, top + .009, 0), new THREE.Vector3(-.024, top + .071, -.063),
+    tieIn(-1), new THREE.Vector3(-.024, top + .071, -.063),
     new THREE.Vector3(-.009, top + .097, -.115), new THREE.Vector3(.014, top + .093, -.108),
-    new THREE.Vector3(.023, top + .066, -.057), new THREE.Vector3(.009, top + .009, 0),
+    new THREE.Vector3(.023, top + .066, -.057), tieIn(1),
   ]);
   work.add(new THREE.TubeGeometry(cord, steps + 6, .0024, 4 + tier, false));
-  work.add(new THREE.TorusGeometry(.012, .0034, 5 + tier, steps + 4).translate(0, top + .005, 0));
+  if (paper) clothespin(work, top, tier);
+  else work.add(new THREE.TorusGeometry(.012, .0034, 5 + tier, steps + 4).translate(0, top + .005, 0));
+  const bowStart = work.parts.length;
   for (const side of [-1, 1]) {
+    const seam = new THREE.CircleGeometry(.018, steps).rotateY(side * Math.PI / 2);
+    work.add(seam.translate(side * .0145, knot, .021), '#c97378', 'velvet');
     ribbon(work, steps, (along, across) => {
       const arch = Math.sin(Math.PI * along);
       const fold = Math.sin(Math.PI * 2 * along);
@@ -149,13 +218,26 @@ function tie(work: Atelier, top: number, tier: Tier) {
     const radius = .016 + .002 * Math.cos(4 * Math.PI * across);
     return [(.5 - across) * .029, knot + radius * Math.sin(2 * Math.PI * along), .021 + radius * Math.cos(2 * Math.PI * along)];
   }), '#ffedef', 'velvet');
-  work.add(new THREE.SphereGeometry(.005, steps, 5).translate(0, knot, .038));
+  const star = new THREE.CircleGeometry(.012, 16);
+  const points = star.attributes.position;
+  points.setZ(0, .005);
+  for (let index = 2; index < points.count; index += 2) {
+    points.setXY(index, points.getX(index) * .39, points.getY(index) * .39);
+  }
+  star.computeVertexNormals();
+  work.add(star.translate(0, knot, .039), '#ffffff', 'gold', .64);
+  work.add(new THREE.SphereGeometry(.0035, 8 + tier * 2, 5).translate(0, knot, .044), '#ff9fb4', 'velvet');
+  if (paper) {
+    for (const part of work.parts.slice(bowStart)) {
+      part.translate(0, -knot, 0).scale(.63, .63, .63).rotateZ(.09).translate(0, top + .042, .013);
+    }
+  }
 }
 
-export function metalwork(size: Size, tier: Tier, video: boolean) {
+export function metalwork(size: Size, tier: Tier, video: boolean, label = plateRegion(0, 1)) {
   const work = new Atelier();
-  if (!size.paper) mount(work, size, tier, video);
-  tie(work, size.outerHeight / 2, tier);
+  if (!size.paper) mount(work, size, tier, video, label);
+  tie(work, size.outerHeight / 2, tier, size.paper);
   return mergeGeometries(work.parts);
 }
 
