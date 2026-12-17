@@ -13,6 +13,7 @@ import { createMemories } from './memories';
 import { createParticles } from './particles';
 import { createStory } from './story';
 import { createSound } from './sound';
+import { createProps } from './props';
 
 const base = import.meta.env.BASE_URL;
 
@@ -57,7 +58,7 @@ async function boot() {
 
   // Order matters only for envMap: environment first so materials can use ctx.envMap.
   const modules: SceneModule[] = [];
-  for (const create of [createEnvironment, createTree, createOrnaments, createLights, createMemories, createParticles, createStory, createSound]) {
+  for (const create of [createEnvironment, createTree, createProps, createOrnaments, createLights, createMemories, createParticles, createStory, createSound]) {
     const m = await create(ctx);
     scene.add(m.object);
     modules.push(m);

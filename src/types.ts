@@ -40,6 +40,11 @@ export interface BusEvents {
   'memory:close': { index: number };
   'finale:heart': { name: string };
   'ornament:tap': { object: THREE.Object3D; pitch: number };
+  /** Chain reaction (research lane 15): something on the tree was touched at `point` (world). Tree dips the branch,
+   *  particles drop snow powder, lights send a golden ripple, sound plays a bell. strength 0..1. */
+  'tree:touch': { point: THREE.Vector3; strength: number };
+  /** Musical clock from the sound module, once per beat while music plays. */
+  'sound:beat': { beat: number; bar: number; bpm: number };
   /** UI asks the sound module to mute/unmute (story lane owns the button). */
   'sound:mute': { muted: boolean };
   /** Generic one-shot SFX request from any lane, e.g. 'seal', 'paper', 'page', 'sparkle', 'tick', 'lights-on'. */
