@@ -1,0 +1,342 @@
+[
+  {
+    "name": "844x390",
+    "stage": "explore",
+    "viewport": "844x390",
+    "report": {
+      "fps": 44.7,
+      "p50": 19,
+      "p95": 136,
+      "worst": 855.7,
+      "hitches50ms": 22,
+      "calls": 61,
+      "triangles": 362574,
+      "textures": 100,
+      "geometries": 62,
+      "tier": 1,
+      "scale": 0.974364570725401,
+      "dpr": 1.5589833131606416,
+      "gpuMs": 1.73
+    }
+  },
+  {
+    "name": "844x390",
+    "stage": "village",
+    "viewport": "844x390",
+    "report": {
+      "fps": 29.6,
+      "p50": 19,
+      "p95": 52.7,
+      "worst": 855.7,
+      "hitches50ms": 51,
+      "calls": 80,
+      "triangles": 443366,
+      "textures": 118,
+      "geometries": 100,
+      "tier": 1,
+      "scale": 0.974364570725401,
+      "dpr": 1.5589833131606416,
+      "gpuMs": 99.38
+    }
+  },
+  {
+    "name": "915x412",
+    "stage": "explore",
+    "viewport": "915x412",
+    "report": {
+      "fps": 60,
+      "p50": 19.8,
+      "p95": 21.8,
+      "worst": 233.3,
+      "hitches50ms": 5,
+      "calls": 61,
+      "triangles": 365658,
+      "textures": 96,
+      "geometries": 62,
+      "tier": 1,
+      "scale": 0.9104704516417007,
+      "dpr": 1.4567527226267212,
+      "gpuMs": 2.04
+    }
+  },
+  {
+    "name": "915x412",
+    "stage": "village",
+    "viewport": "915x412",
+    "report": {
+      "fps": 46.2,
+      "p50": 19.4,
+      "p95": 70.5,
+      "worst": 644.3,
+      "hitches50ms": 27,
+      "calls": 79,
+      "triangles": 441208,
+      "textures": 120,
+      "geometries": 100,
+      "tier": 1,
+      "scale": 0.9104704516417007,
+      "dpr": 1.4567527226267212,
+      "gpuMs": 2.07
+    }
+  },
+  {
+    "name": "667x375",
+    "stage": "explore",
+    "viewport": "667x375",
+    "report": {
+      "fps": 59.5,
+      "p50": 19.1,
+      "p95": 23.3,
+      "worst": 152,
+      "hitches50ms": 6,
+      "calls": 61,
+      "triangles": 357778,
+      "textures": 96,
+      "geometries": 62,
+      "tier": 1,
+      "scale": 1,
+      "dpr": 1.6,
+      "gpuMs": 1.63
+    }
+  },
+  {
+    "name": "667x375",
+    "stage": "village",
+    "viewport": "667x375",
+    "report": {
+      "fps": 51.5,
+      "p50": 18.9,
+      "p95": 31.3,
+      "worst": 453.7,
+      "hitches50ms": 23,
+      "calls": 79,
+      "triangles": 439056,
+      "textures": 120,
+      "geometries": 100,
+      "tier": 1,
+      "scale": 1,
+      "dpr": 1.6,
+      "gpuMs": 6.4
+    }
+  },
+  {
+    "name": "390x844",
+    "stage": "portraitPerf",
+    "viewport": "390x844",
+    "report": {
+      "fps": 25.1,
+      "p50": 20,
+      "p95": 71.1,
+      "worst": 227.4,
+      "hitches50ms": 54,
+      "calls": 58,
+      "triangles": 312504,
+      "textures": 96,
+      "geometries": 61,
+      "tier": 1,
+      "scale": 0.974364570725401,
+      "dpr": 1.5589833131606416,
+      "gpuMs": 1.94
+    }
+  },
+  {
+    "name": "390x844",
+    "stage": "explore",
+    "viewport": "844x390",
+    "report": {
+      "fps": 59.4,
+      "p50": 19.9,
+      "p95": 71.1,
+      "worst": 227.4,
+      "hitches50ms": 55,
+      "calls": 61,
+      "triangles": 364054,
+      "textures": 96,
+      "geometries": 62,
+      "tier": 1,
+      "scale": 0.974364570725401,
+      "dpr": 1.5589833131606416,
+      "gpuMs": 1.71
+    }
+  },
+  {
+    "name": "390x844",
+    "stage": "village",
+    "viewport": "844x390",
+    "report": {
+      "fps": 55,
+      "p50": 18.8,
+      "p95": 36.8,
+      "worst": 478.3,
+      "hitches50ms": 65,
+      "calls": 78,
+      "triangles": 441212,
+      "textures": 120,
+      "geometries": 100,
+      "tier": 1,
+      "scale": 0.974364570725401,
+      "dpr": 1.5589833131606416,
+      "gpuMs": 0.77
+    }
+  },
+  {
+    "name": "1366x768",
+    "stage": "explore",
+    "viewport": "1366x768",
+    "report": {
+      "fps": 81,
+      "p50": 10.1,
+      "p95": 13.5,
+      "worst": 179.7,
+      "hitches50ms": 4,
+      "calls": 71,
+      "triangles": 654171,
+      "textures": 114,
+      "geometries": 63,
+      "tier": 2,
+      "scale": 1,
+      "dpr": 1,
+      "gpuMs": 6.35
+    }
+  },
+  {
+    "name": "1366x768",
+    "stage": "village",
+    "viewport": "1366x768",
+    "report": {
+      "fps": 99.9,
+      "p50": 10,
+      "p95": 10.5,
+      "worst": 961.6,
+      "hitches50ms": 18,
+      "calls": 88,
+      "triangles": 752975,
+      "textures": 132,
+      "geometries": 101,
+      "tier": 2,
+      "scale": 1,
+      "dpr": 1,
+      "gpuMs": 8.18
+    }
+  },
+  {
+    "name": "1920x1080",
+    "stage": "explore",
+    "viewport": "1920x1080",
+    "report": {
+      "fps": 100,
+      "p50": 10,
+      "p95": 10.3,
+      "worst": 229.6,
+      "hitches50ms": 2,
+      "calls": 71,
+      "triangles": 654175,
+      "textures": 109,
+      "geometries": 63,
+      "tier": 2,
+      "scale": 1,
+      "dpr": 1,
+      "gpuMs": 9.4
+    }
+  },
+  {
+    "name": "1920x1080",
+    "stage": "village",
+    "viewport": "1920x1080",
+    "report": {
+      "fps": 100,
+      "p50": 10,
+      "p95": 11.8,
+      "worst": 462.6,
+      "hitches50ms": 13,
+      "calls": 89,
+      "triangles": 752975,
+      "textures": 133,
+      "geometries": 101,
+      "tier": 2,
+      "scale": 1,
+      "dpr": 1,
+      "gpuMs": 4.39
+    }
+  },
+  {
+    "name": "passcode",
+    "stage": "explore",
+    "viewport": "667x375",
+    "report": {
+      "fps": 25.4,
+      "p50": 32.8,
+      "p95": 79.8,
+      "worst": 440.4,
+      "hitches50ms": 9,
+      "calls": 64,
+      "triangles": 228987,
+      "textures": 94,
+      "geometries": 66,
+      "tier": 0,
+      "scale": 0.8,
+      "dpr": 1,
+      "gpuMs": 0.33
+    }
+  },
+  {
+    "name": "passcode",
+    "stage": "village",
+    "viewport": "667x375",
+    "report": {
+      "fps": 18.4,
+      "p50": 32.6,
+      "p95": 82.2,
+      "worst": 799.1,
+      "hitches50ms": 31,
+      "calls": 77,
+      "triangles": 283593,
+      "textures": 112,
+      "geometries": 107,
+      "tier": 0,
+      "scale": 0.8,
+      "dpr": 1,
+      "gpuMs": 106.21
+    }
+  },
+  {
+    "name": "doors",
+    "stage": "explore",
+    "viewport": "667x375",
+    "report": {
+      "fps": 58,
+      "p50": 19.8,
+      "p95": 22.3,
+      "worst": 300.8,
+      "hitches50ms": 6,
+      "calls": 61,
+      "triangles": 357778,
+      "textures": 101,
+      "geometries": 62,
+      "tier": 1,
+      "scale": 1,
+      "dpr": 1.6,
+      "gpuMs": 1.55
+    }
+  },
+  {
+    "name": "doors",
+    "stage": "village",
+    "viewport": "667x375",
+    "report": {
+      "fps": 60,
+      "p50": 20,
+      "p95": 21.1,
+      "worst": 897.5,
+      "hitches50ms": 9,
+      "calls": 78,
+      "triangles": 439060,
+      "textures": 119,
+      "geometries": 80,
+      "tier": 1,
+      "scale": 1,
+      "dpr": 1.6,
+      "gpuMs": 7.74
+    }
+  }
+]
