@@ -3,11 +3,12 @@ import { loadGLB } from '../core/gltf';
 import { enamel } from '../render/enamel';
 import { BASE_RADIUS, TRUNK_HEIGHT } from '../tree/profile';
 import type { Ctx, SceneModule } from '../types';
-import { disposeWorld, landscape } from './assets';
+import { disposeWorld, landscape, texture } from './assets';
 import { mist, parcelShadow, pineSites, smoke, snowfield } from './clearing';
 import { cost, forest } from './forest';
 import { candlelight, logHouse, parcels } from './props';
 import { sky } from './sky';
+import { dressStreets } from './streets';
 
 function fit(model: THREE.Group, width: number, clearance = Infinity) {
   const bounds = new THREE.Box3().setFromObject(model);
@@ -74,9 +75,10 @@ async function prop(ctx: Ctx, name: string, fallback: typeof logHouse, draws: nu
 }
 
 export async function createEnvironment(ctx: Ctx): Promise<SceneModule> {
-  const [maps, pine, cabin, gifts] = await Promise.all([
+  const [maps, pine, cabin, gifts, atlas] = await Promise.all([
     landscape(ctx), loadGLB(`${ctx.base}models/pine.glb`),
     prop(ctx, 'cabin', logHouse, 6, 15000), prop(ctx, 'gifts', parcels, 8, 30000),
+    texture(ctx, 'pack', false, true).catch(() => null),
   ]);
   const group = new THREE.Group();
   candlelight(ctx, cabin);
@@ -106,6 +108,7 @@ export async function createEnvironment(ctx: Ctx): Promise<SceneModule> {
   group.add(house, presents, plume, mist(ctx, maps, direction),
     snowfield(ctx, maps, sites, house, shadow));
   const updateForest = await forest(ctx, group, sites, pine?.scene);
+  const restoreStreets = dressStreets(ctx, atlas);
 
   const { scene } = ctx;
   const previous = { fog: scene.fog, environment: scene.environment, intensity: scene.environmentIntensity, map: ctx.envMap };
@@ -122,6 +125,7 @@ export async function createEnvironment(ctx: Ctx): Promise<SceneModule> {
         scene.environment = previous.environment;
         scene.environmentIntensity = previous.intensity;
       }
+      restoreStreets();
       group.removeFromParent();
       disposeWorld(group, new Set([...Object.values(maps), shadow]));
       reflection.dispose();
