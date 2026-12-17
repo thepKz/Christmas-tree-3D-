@@ -67,36 +67,45 @@ export function mixer(audio: BaseAudioContext, bank: AudioBuffer, tier: Tier, mu
   chimes.connect(gain(reverb, 1.4));
 
   function voice(bus: AudioNode, buffer: AudioBuffer, offset: number, start: number, duration: number,
-    release: number, volume: number, pan: number, rate: number) {
+    release: number, volume: number, pan: number | null, rate: number, attack = .002) {
     const source = audio.createBufferSource();
     const envelope = audio.createGain();
-    const stereo = audio.createStereoPanner();
     source.buffer = buffer;
     source.playbackRate.value = rate;
-    stereo.pan.value = pan;
     envelope.gain.setValueAtTime(0, start);
-    envelope.gain.linearRampToValueAtTime(volume, start + .002);
+    envelope.gain.linearRampToValueAtTime(volume, start + Math.min(attack, duration - release));
     envelope.gain.setValueAtTime(volume, start + duration - release);
     envelope.gain.linearRampToValueAtTime(0, start + duration);
-    source.connect(envelope).connect(stereo).connect(bus);
+    source.connect(envelope);
+    if (pan === null) envelope.connect(bus);
+    else {
+      const stereo = audio.createStereoPanner();
+      stereo.pan.value = pan;
+      envelope.connect(stereo).connect(bus);
+    }
     source.start(start, offset);
     source.stop(start + duration);
   }
 
-  function play(bus: AudioNode, hit: Hit, origin: number) {
+  function play(bus: AudioNode, hit: Hit, origin: number, attack?: number) {
     const [offset, length] = samples[hit.sample];
     const start = Math.max(audio.currentTime, origin + hit.at);
     const { duration, release } = span(hit, length);
-    voice(bus, bank, offset, start, duration, release, hit.level, hit.pan, hit.rate);
+    voice(bus, bank, offset, start, duration, release, hit.level, hit.pan, hit.rate, attack);
   }
 
   const sounds = new Map<Foley, AudioBuffer>();
-  function foley(name: Foley, volume: number, delay = 0, pan = 0, rate = 1) {
+  function sampleFor(name: Foley) {
     let buffer = sounds.get(name);
     if (!buffer) {
       buffer = renderFoley(audio, name);
       sounds.set(name, buffer);
     }
+    return buffer;
+  }
+
+  function foley(name: Foley, volume: number, delay = 0, pan = 0, rate = 1) {
+    const buffer = sampleFor(name);
     voice(room, buffer, 0, audio.currentTime + delay, buffer.duration / rate, .028, volume, pan, rate);
   }
 
@@ -131,8 +140,45 @@ export function mixer(audio: BaseAudioContext, bank: AudioBuffer, tier: Tier, mu
   cabin.connect(hearth);
   bed('fire', cabin, 1, 0);
 
+  const choirLevel = gain(room, 1);
+  const choir = audio.createPanner();
+  choir.panningModel = 'equalpower';
+  choir.distanceModel = 'inverse';
+  choir.refDistance = 2.4;
+  choir.rolloffFactor = .95;
+  choir.connect(choirLevel);
+  function sing(midi: number, at: number, length: number, volume: number) {
+    const buffer = sampleFor('choir');
+    const rate = 2 ** ((midi - 62) / 12);
+    voice(choir, buffer, 0, at, Math.min(buffer.duration / rate, length), .146, volume, null, rate, .052);
+  }
+
+  let film: { source: AudioBufferSourceNode; shutter: GainNode } | undefined;
+  function projector(playing: boolean) {
+    const now = audio.currentTime;
+    if (playing && !film) {
+      const source = audio.createBufferSource();
+      source.buffer = sampleFor('projector');
+      source.loop = true;
+      source.loopStart = 0;
+      source.loopEnd = source.buffer.duration;
+      const shutter = gain(master, 0);
+      shutter.gain.setTargetAtTime(.078, now, .05);
+      source.connect(shutter);
+      source.start(now);
+      film = { source, shutter };
+    } else if (!playing && film) {
+      film.shutter.gain.setTargetAtTime(0, now, .014);
+      film.source.stop(now + .09);
+      film = undefined;
+    }
+  }
+
   return {
-    play, foley, music, room, chimes, cabin, breeze, ambience,
+    play, foley, music, room, chimes, cabin, breeze, ambience, choir, sing,
+    carol(active: boolean) {
+      choirLevel.gain.setTargetAtTime(active ? 1 : 0, audio.currentTime, .08);
+    },
     flight(open: boolean) {
       for (const { pitch, speed } of winds) {
         speed.setTargetAtTime(pitch * (open ? 1.39 : 1), audio.currentTime, open ? .19 : .32);
@@ -147,7 +193,8 @@ export function mixer(audio: BaseAudioContext, bank: AudioBuffer, tier: Tier, mu
     mute(value: boolean) {
       master.gain.setTargetAtTime(value ? 0 : level, audio.currentTime, .018);
     },
-    video(value: boolean) {
+    video(value: boolean, projecting = false) {
+      projector(value && projecting);
       duck.gain.setTargetAtTime(value ? 10 ** (-6 / 20) : 1, audio.currentTime, value ? .06 : .24);
     },
     fadeMusic(level: number, recoverAfter?: number) {

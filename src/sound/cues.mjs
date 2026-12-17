@@ -12,6 +12,7 @@ const durations = {
   heart: 4.52, 'heart-finale': 4.52, 'tree-touch': 1.94, ornament: 1.91, step: .94,
   'step-snow': .78, 'step-wood': .71, jump: .93, santa: 1.82, firework: 2.04, fire: 1.32,
   door: 1.46, train: 1.37, wing: 1.18, glide: 2.56, hug: 2.68, sleigh: 2.84, night: 3, hearth: 3,
+  carol: 4.82, dialogue: .68, gift: 1.53, 'sleigh-bells': 3.72, 'shooting-star': 3.25, dance: 2.88, projector: 3,
 };
 
 function wav(samples) {
@@ -70,7 +71,12 @@ async function render(name, seconds) {
       scene.position.set(.55, -.75, -1.22);
       player.interior(true);
     }
-  } else if (name === 'sleigh') {
+  } else if (['carol', 'hug', 'dance', 'shooting-star'].includes(name)) {
+    player.enter('explore');
+    if (name === 'carol') player.carol(new Vector3(-1.2, 0, -2.2));
+    else player.cue(name);
+  } else if (name === 'projector') player.video(true, true);
+  else if (name === 'sleigh') {
     player.cue('sleigh', 0, -.67);
     player.cue('sleigh', 1.32, .64);
   } else player.cue(name);
@@ -82,6 +88,7 @@ console.log(OfflineAudioContext.name, rate, 'Hz stereo PCM16');
 const random = Math.random;
 try {
   for (const [name, seconds] of Object.entries(durations)) {
+    if (process.argv.length > 2 && !process.argv.slice(2).includes(name)) continue;
     const { bytes, peak, rms } = await render(name, seconds);
     writeFileSync(directory + '/' + name + '.wav', bytes);
     console.log('| ' + [name, seconds, peak, rms].join(' | ') + ' |');

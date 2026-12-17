@@ -1,6 +1,6 @@
 const rate = 22050;
 const tau = Math.PI * 2;
-const durations = { santa: 1.32, door: .78, wood: .3, train: .94, firework: 1.69 };
+const durations = { santa: 1.32, door: .78, wood: .3, train: .94, firework: 1.69, choir: 1.52, projector: 1 };
 export type Foley = keyof typeof durations;
 
 function resonator(hz: number, width: number) {
@@ -79,15 +79,41 @@ function burst() {
   };
 }
 
-const voices = { santa: laugh, door: hinge, wood: board, train: whistle, firework: burst };
+function choir() {
+  const throat = resonator(535, 155), lips = resonator(890, 185), air = resonator(2390, 820);
+  let phase = 0;
+  return (time: number, noise: number) => {
+    const breath = Math.min(1, time * 12);
+    const vibrato = Math.min(1, time * 3) * .005 * Math.sin(31 * time);
+    phase += tau * 293.665 * (1 - .026 * (1 - breath) + vibrato) / rate;
+    const source = Math.sin(phase) + .41 * Math.sin(2 * phase) + .26 * Math.sin(3 * phase) + .1 * Math.sin(4 * phase);
+    const vowel = .46 * source + throat(source) + lips(source) * (.36 + .46 * breath);
+    return breath * (vowel + air(noise) * (.058 + .42 * (1 - breath))) * (1 - .18 * time);
+  };
+}
+
+function projector() {
+  const gate = resonator(1550, 680), reel = resonator(376, 160);
+  return (time: number, noise: number) => {
+    const turn = tau * time;
+    const frame = (.5 + 18 * time + .013 * Math.sin(2 * turn)) % 1;
+    const tooth = Math.exp(-22 * frame) + .42 * Math.exp(-36 * ((frame + .64) % 1));
+    const click = tooth * noise * (.8 + .15 * Math.sin(3 * turn) + .05 * Math.cos(9 * turn));
+    const motor = Math.sin(90 * turn + .12 * Math.sin(turn)) + .47 * Math.sin(180 * turn);
+    return gate(click) + 1.6 * reel(click) + .014 * motor;
+  };
+}
+
+const voices = { santa: laugh, door: hinge, wood: board, train: whistle, firework: burst, choir, projector };
 
 export function renderFoley(audio: BaseAudioContext, name: Foley) {
   const buffer = audio.createBuffer(1, Math.ceil(rate * durations[name]), rate);
   const data = buffer.getChannelData(0);
   const generate = voices[name]();
+  const tail = name === 'projector' ? 33 : 740;
   let peak = 0;
   for (let frame = 0; frame < data.length; frame++) {
-    const fade = Math.min(1, frame / 33, (data.length - 1 - frame) / 740);
+    const fade = Math.min(1, frame / 33, (data.length - 1 - frame) / tail);
     data[frame] = generate(frame / rate, 2 * Math.random() - 1) * fade;
     peak = Math.max(peak, Math.abs(data[frame]));
   }
