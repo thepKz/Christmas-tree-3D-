@@ -35,3 +35,20 @@ The user sent two reference images: lanes/review/ref-her.jpg and lanes/review/re
   eye height ~1/2 of current, nose and mouth small but present, no round baby cheeks, no big cartoon blush.
 - Eye colours from the references: her dark grey-black, him grey. Not red/cyan.
 - Acceptance: same-framing side-by-side vs reference + a height chart (both next to a 1 m ruler).
+
+## Direction update (user, 18/12 00:30) — HARD, supersedes the "flat anime face" reading of the references
+The user's two images are only a reference for mood/hair colour. The faces must be BEAUTIFUL and PLAUSIBLE, in the
+polished stylised-realistic 3D look of modern Chinese/Korean beauty and idol visuals ("Douyin" style), never flat:
+- Công Túa: Douyin-style makeup look. High straight nose bridge with a visible nose tip and highlight (no flat
+  button nose), soft contour under cheekbones and jaw, gradient lips (fuller lower lip, defined cupid's bow, glossy
+  highlight), aegyo-sal under the eyes, long lashes, slightly upturned eye tail, light blush across cheeks and nose,
+  porcelain skin with warm subsurface, V-shaped but soft jaw, small chin. Gorgeous, idol-visual level.
+- Anh: K-idol male visual. Defined straight nose bridge, sharp but clean jaw, slightly hooded almond eyes, natural
+  brows, thin lips with natural colour, clear skin, long neck. Handsome, not baby-faced, not flat.
+- Do NOT copy any real person's likeness: use the general beauty/idol aesthetics (makeup style, proportions,
+  lighting) to design two ORIGINAL faces.
+- Hair: real volume and silky strands, NOT flat helmets. Layered strand cards with alpha, root volume, flyaways,
+  anisotropic shine, and physics (spring bones / verlet chains) that sway with walking, wind (D7 wind uniform), turns,
+  jumps; collision with head, shoulders and coat collar. Clothes: scarf, coat hems, capes, skirt hems with physics.
+Acceptance: side-by-side front/30°/60°/profile beauty shots under soft studio light AND in game at 667x375; a
+profile shot must show a real nose bridge and lips; hair must visibly move in a walk/turn sequence.
