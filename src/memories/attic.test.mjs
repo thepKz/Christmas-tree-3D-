@@ -13,6 +13,7 @@ registerHooks({
   },
 });
 const { createMemories } = await import('./index.ts');
+const { World } = await import('../core/world.ts');
 const { controls } = await import('../character/input.ts');
 const { suspension } = await import('./attic.ts');
 const { createLightbox } = await import('./lightbox.ts');
@@ -208,7 +209,7 @@ const captures = [
   [844, 390, [[229, 111], [292, 113], [392, 117], [453, 115], [550, 111], [695, 195]]],
 ];
 
-for (const [width, height, points] of captures) test('V5 touch replay at ' + width + 'x' + height + ': five passes through the attic', async context => {
+async function replay(context, width, height, outdoor = false) {
   const events = [];
   const canvas = new Element();
   const bus = new EventTarget();
@@ -220,8 +221,10 @@ for (const [width, height, points] of captures) test('V5 touch replay at ' + wid
   room.name = 'interior_06';
   room.add(Object.assign(new THREE.Group(), { name: 'photo_ribbon_01' }));
   scene.add(room);
+  if (outdoor) scene.add(Object.assign(new THREE.Group(), { name: 'village' }));
   const memories = Array.from({ length: 6 }, (_, index) => ({
     type: index === 3 ? 'video' : 'image', src: 'file-' + index, poster: 'poster', caption: 'Ảnh ' + index,
+    date: index === 4 ? undefined : '0' + (index + 1) + '.12.2025', place: index === 4 ? 'Hội An' : undefined,
   }));
   globalThis.Element = Element;
   globalThis.HTMLVideoElement = Movie;
@@ -237,19 +240,28 @@ for (const [width, height, points] of captures) test('V5 touch replay at ' + wid
   globalThis.Path2D = class {};
   let blocked = false;
   globalThis.document = Object.assign(new Element(), {
-    documentElement: new Element(), body: new Element(), querySelector: () => blocked ? {} : null,
+    documentElement: new Element(), body: new Element(), querySelector: selector =>
+      selector === '.walk-controls' ? hud : blocked ? {} : null,
     createElement: type => type === 'video' ? new Movie() : new Element(),
   });
   context.mock.method(THREE.ImageLoader.prototype, 'loadAsync', async url =>
     url.endsWith('file-0') ? { width: 936, height: 1024 } : { width: 1024, height: 683 });
   context.mock.method(THREE.TextureLoader.prototype, 'load', () => new THREE.Texture());
   canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width, height });
+  const world = new World();
+  const player = { position: new THREE.Vector3(), active: true };
+  const interactive = [];
   const module = await createMemories({
-    scene, camera, canvas, envMap: null, config: { memories }, quality: { tier: 1 }, base: '/', bus, interactive: [],
+    scene, camera, canvas, world, player, envMap: null, config: { memories }, quality: { tier: 1 }, base: '/', bus, interactive,
     uniforms: { uTime: { value: 1 }, uReveal: { value: 1 }, uWind: { value: 0 } },
     emit: (name, detail) => events.push([name, detail.index ?? detail.name]),
   });
-  context.after(() => module.dispose());
+  scene.add(module.object);
+  context.after(() => {
+    module.dispose();
+    assert.equal(interactive.length, 0);
+    assert.equal(world.colliders.length, 0);
+  });
   let orbit = 0;
   const movement = controls(canvas, { interrupt() {}, wake() {}, orbit(delta) { orbit += delta; } },
     () => {}, () => {}, () => {}, 'Em');
@@ -271,6 +283,13 @@ for (const [width, height, points] of captures) test('V5 touch replay at ' + wid
     const { forward, right } = movement.read();
     return Math.hypot(forward, right) > 0;
   };
+  return { module, scene, camera, player, world, hud, dialog, send, canvas, zone, events, moving, bus, memories, enter,
+    get orbit() { return orbit; }, block(value) { blocked = value; } };
+}
+
+for (const [width, height, points] of captures) test('V5 touch replay at ' + width + 'x' + height + ': five passes through the attic', async context => {
+  const replayed = await replay(context, width, height);
+  const { enter, send, dialog, zone, canvas, events, moving, bus, block } = replayed;
   enter();
   for (let pass = 0; pass < 5; pass++) {
     for (const [slot, index] of [0, 1, 2, 4, 5, 3].entries()) {
@@ -299,7 +318,7 @@ for (const [width, height, points] of captures) test('V5 touch replay at ' + wid
   send(canvas, 'pointerdown', points[4]);
   send(canvas, 'pointermove', [points[4][0] - 30, points[4][1]]);
   send(canvas, 'pointerup', points[4]);
-  assert.equal(orbit, -30);
+  assert.equal(replayed.orbit, -30);
   send(zone, 'pointerdown', [32, 225]);
   assert.ok(moving(), 'an empty part of the zone still activates the joystick on contact');
   send(zone, 'pointerup', [32, 225]);
@@ -315,16 +334,119 @@ for (const [width, height, points] of captures) test('V5 touch replay at ' + wid
   send(zone, 'pointerup', points[0]);
   for (const target of [zone, canvas]) {
     send(target, 'pointerdown', points[2]);
-    blocked = true;
+    block(true);
     send(target, 'pointerup', points[2]);
     send(target, 'pointerdown', points[2]);
     assert.ok(!moving());
     send(target, 'pointerup', points[2]);
-    blocked = false;
+    block(false);
   }
   send(zone, 'pointerdown', points[0]);
   bus.dispatchEvent(new Event('world:exit'));
   enter();
   send(zone, 'pointerup', points[0]);
   assert.deepEqual(events, []);
+});
+
+for (const [width, height] of captures) test('F5 touch replay at ' + width + 'x' + height + ': market, tree, album and film', async context => {
+  const { module, scene, camera, player, world, hud, dialog, send, canvas, zone, events, moving, memories } =
+    await replay(context, width, height, true);
+  const wall = scene.getObjectByName('market-keepsakes');
+  const frame = scene.getObjectByName('memory-0');
+  const close = () => dialog.querySelector('button0').onclick();
+  const media = () => dialog.querySelector('.memories-mat').children[0];
+  const verify = index => {
+    assert.ok(dialog.open);
+    assert.equal(media().src, '/gift/' + memories[index].src);
+    assert.equal(dialog.querySelector('.memories-caption').textContent, memories[index].caption);
+    const [date, place] = dialog.querySelectorAll('.memories-details span');
+    assert.equal(date.textContent, memories[index].date ?? '');
+    assert.equal(place.textContent, memories[index].place ?? '');
+  };
+  const render = (point, eye) => {
+    camera.position.copy(eye);
+    camera.lookAt(point);
+    camera.updateMatrixWorld();
+    module.update(1 / 60);
+    scene.updateMatrixWorld(true);
+  };
+  const tap = target => {
+    const point = target.getWorldPosition(new THREE.Vector3()).project(camera);
+    const pixels = [Math.round(width * (1 + point.x) / 2), Math.round(height * (1 - point.y) / 2)];
+    assert.ok(Math.abs(point.x) < 1 && Math.abs(point.y) < 1);
+    const surface = pixels[0] < width * .46 && pixels[1] > height * .28 ? zone : canvas;
+    send(surface, 'pointerdown', pixels);
+    assert.ok(!moving());
+    send(surface, 'pointerup', pixels);
+    dialog.dispatchEvent(Object.assign(new Event('click', { cancelable: true }), { detail: 1 }));
+    return surface;
+  };
+  const point = (...coords) => wall.localToWorld(new THREE.Vector3(...coords));
+  assert.equal(wall.visible, false);
+  player.position.copy(point(0, -1.48, 1.6));
+  render(wall.position, point(0, .02, 2.52));
+  assert.ok(wall.visible);
+  const side = point(-1.4, 0, 0);
+  assert.deepEqual(world.resolve(side.x, side.z, 0, .3), { x: side.x, z: side.z });
+  const surfaces = new Set();
+  for (const index of [0, 1, 2, 4, 5]) {
+    const print = wall.getObjectByName('market-print-' + index);
+    surfaces.add(tap(print));
+    verify(index);
+    assert.equal(dialog.querySelector('.memories-count').textContent.slice(-2), '05');
+    close();
+    assert.deepEqual(events.splice(0), [['memory:open', index], ['sound:sfx', 'paper'], ['memory:close', index]]);
+  }
+  assert.equal(surfaces.size, 2);
+  const card = frame.children[2];
+  const shader = { uniforms: {}, vertexShader: '#include <project_vertex>', fragmentShader: '#include <emissivemap_fragment>' };
+  card.material.onBeforeCompile(shader);
+  const walker = shader.uniforms.uWalker.value;
+  const center = new THREE.Vector2(frame.position.x, frame.position.z);
+  assert.ok(walker.distanceTo(center) > 12);
+  player.position.set(center.x, 0, center.y).setLength(3.8);
+  render(frame.position, player.position.clone().multiplyScalar(1.6).setY(2));
+  assert.ok(walker.distanceTo(center) < 1.3);
+  assert.equal(wall.visible, false);
+  tap(frame);
+  verify(0);
+  assert.equal(events[0][0], 'tree:touch');
+  close();
+  events.length = 0;
+  window.dispatchEvent(new Event('scene-ready'));
+  const book = hud.children.find(child => child.className?.includes('memories-book'));
+  assert.equal(book['aria-label'], 'Kỷ niệm');
+  book.onclick();
+  const album = document.body.children.at(-1);
+  const entries = album.querySelector('.memories-leaves').children;
+  assert.ok(album.open);
+  assert.equal(entries.length, memories.length);
+  for (const [index, button] of entries.entries()) {
+    assert.equal(button.dataset.memory, String(index));
+    assert.ok(button.children[0].width > 0);
+    assert.equal(button.children[1].textContent, memories[index].date || memories[index].place);
+    button.onclick();
+    verify(index);
+    const film = media();
+    if (index === 3) assert.ok(film.playing && film.muted && film.playsInline);
+    close();
+    assert.ok(album.open && !dialog.open && !film.playing);
+  }
+  assert.equal(events.filter(([name]) => name === 'tree:touch').length, 0);
+  entries[2].onclick();
+  const swipe = { pointerId: 1, pointerType: 'touch', button: 0, isPrimary: true, target: media(), clientX: 360, clientY: 92 };
+  dialog.onpointerdown(swipe);
+  dialog.onpointerup({ ...swipe, clientX: 160 });
+  verify(3);
+  const film = media();
+  assert.ok(film.playing);
+  assert.deepEqual(events.at(-2), ['memory:open', 3]);
+  dialog.querySelector('button2').onclick();
+  verify(4);
+  assert.ok(!film.playing && !film.src);
+  assert.deepEqual(events.at(-2), ['memory:open', 4]);
+  close();
+  assert.deepEqual(events.at(-1), ['memory:close', 4]);
+  album.querySelector('button').onclick();
+  assert.ok(!album.open);
 });

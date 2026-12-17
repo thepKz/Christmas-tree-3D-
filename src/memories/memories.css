@@ -198,8 +198,128 @@
 
 .memories-enter:not(:focus-visible) { clip-path: inset(100%); pointer-events: none; }
 
+.walk-controls .memories-book {
+  position: fixed;
+  top: var(--hud-top);
+  left: calc(var(--hud-crew) + 290px);
+}
+html .walk-controls .memories-book > svg,
+html .memories-album .walk-icon > svg { mask: none; background: none; }
+.memories-book span {
+  position: absolute;
+  top: calc(100% + 3px);
+  white-space: nowrap;
+  font: 500 .8125rem/var(--leading-ui) var(--sans);
+  color: var(--ivory);
+  padding: 1px 7px;
+  border-radius: 8px;
+  background: #07122bf5;
+}
+@media (max-height: 430px), (max-width: 960px) and (any-pointer: coarse) {
+  html[data-winter-hud]:not([data-winter-open]) .walk-controls .memories-book { display: none; }
+  html[data-winter-open] .walk-controls .memories-book {
+    top: calc(var(--dial-y) - 55px);
+    left: calc(var(--dial-x) + 62px);
+    translate: -50% -50%;
+  }
+}
+
+.memories-album {
+  width: min(880px, 94vw, 178dvh);
+  max-width: calc(100vw - var(--safe-left, 0px) - var(--safe-right, 0px) - 20px);
+  max-height: calc(100dvh - var(--safe-top, 0px) - var(--safe-bottom, 0px) - 18px);
+  margin: auto;
+  padding: clamp(26px, 7.4dvh, 46px) clamp(24px, 5vw, 58px) clamp(22px, 6dvh, 44px);
+  border: none;
+  color: var(--ivory);
+  background: var(--midnight) url('/textures/memories/nocturne.webp') center / 100% 100% no-repeat;
+  box-shadow: 0 12px 44px #020419a6;
+  overscroll-behavior: contain;
+}
+.memories-album[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.memories-album::backdrop { background: #030820c9; }
+.memories-album h2 {
+  text-align: center;
+  margin: 0 34px 4px;
+  font: 600 clamp(1.5rem, 7.2dvh, 2.5rem)/var(--leading-title) var(--serif);
+  text-wrap: balance;
+}
+.memories-album > button {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.memories-album svg { width: 22px; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.memories-leaves {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: clamp(8px, 2.6dvh, 20px) clamp(10px, 2vw, 26px);
+  padding: 8px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--champagne) transparent;
+  scrollbar-width: thin;
+}
+.memories-leaves button {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+  align-self: center;
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  max-width: 100%;
+  min-width: 46px;
+  padding: 5px 5px 2px;
+  gap: 2px;
+  border: none;
+  color: var(--ink);
+  background: var(--ivory) url('/textures/memories/ivory.webp') center / cover;
+  box-shadow: 0 3px 6px #01061aa6;
+  cursor: pointer;
+  font: 500 .8125rem/var(--leading-ui) var(--sans);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.memories-leaves canvas {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: clamp(72px, 23dvh, 164px);
+  object-fit: contain;
+}
+.memories-leaves button[data-film]::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 22px;
+  margin: auto;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--foil);
+  border-radius: 50%;
+  background: #07122bbe url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"%3E%3Cpath fill="%23fff2d7" d="M4 1L15 8L4 15Z"/%3E%3C/svg%3E') center / 16px no-repeat;
+}
+.memories-album button:focus-visible, .memories-leaves button:hover {
+  outline: 2px solid var(--foil);
+  outline-offset: 3px;
+}
+.memories-leaves button:active { filter: brightness(.89); }
+@media (max-width: 525px) {
+  .memories-leaves { grid-template-columns: repeat(min(2, var(--columns)), minmax(0, 1fr)); }
+  .memories-leaves canvas { max-height: clamp(72px, 25vw, 112px); }
+}
+
+.memories-mat:has(video)::after {
+  padding: 5px;
+  background: radial-gradient(ellipse closest-side, transparent 48%, #070c221c 93%, #03041780 146%) content-box;
+}
+
 .memories-view[data-projecting]::backdrop {
-  background: transparent;
+  background: radial-gradient(ellipse at center, transparent 50%, #03051b52 100%);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }

@@ -124,11 +124,19 @@ function engrave(source: HTMLImageElement | null, labels: string[], relief: bool
   return texture;
 }
 
-function gild(ctx: Ctx, material: THREE.MeshStandardMaterial, paper: boolean, motion: THREE.IUniform<number>) {
+function gild(ctx: Ctx, material: THREE.MeshStandardMaterial, paper: boolean, motion: THREE.IUniform<number>,
+  walker: THREE.IUniform<THREE.Vector2>) {
   material.onBeforeCompile = shader => {
     shader.uniforms.uReveal = ctx.uniforms.uReveal;
     shader.uniforms.uTime = ctx.uniforms.uTime;
     shader.uniforms.uMotion = motion;
+    shader.uniforms.uWalker = walker;
+    shader.vertexShader = 'uniform vec2 uWalker; varying float vNear;\n' + shader.vertexShader.replace(
+      '#include <project_vertex>',
+      `#include <project_vertex>
+       vec2 walkOffset = (modelMatrix * vec4(transformed, 1.)).xz - uWalker;
+       vNear = 1. - smoothstep(.64, 15., dot(walkOffset, walkOffset));`,
+    );
     if (!paper) {
       shader.vertexShader = 'attribute float gilt; varying float vGilt;\n' + shader.vertexShader.replace(
         '#include <begin_vertex>', '#include <begin_vertex>\n vGilt = gilt;',
@@ -137,10 +145,12 @@ function gild(ctx: Ctx, material: THREE.MeshStandardMaterial, paper: boolean, mo
     const border = paper ?
       `vec2 distToEdge = min(vMapUv, 1.0 - vMapUv);
        float edge = min(distToEdge.x, distToEdge.y);
-       float gilding = .87 * (1.0 - smoothstep(0.0, max(.012, .85 * fwidth(edge)), edge));` :
+       float gilding = .87 * (1.0 - smoothstep(0.0, max(.012, .85 * fwidth(edge)), edge));
+       gilding += .7 * vNear * (1. - smoothstep(0., .052, edge));` :
       `float gilding = vGilt * vGilt;
        totalEmissiveRadiance += lightUp * diffuseColor.rgb * mix(.48, .14, metalnessFactor);`;
     shader.fragmentShader = `uniform float uReveal, uTime, uMotion;
+      varying float vNear;
       ${paper ? '' : 'varying float vGilt;'}
       ` + shader.fragmentShader.replace('#include <emissivemap_fragment>',
       `#include <emissivemap_fragment>
@@ -148,6 +158,7 @@ function gild(ctx: Ctx, material: THREE.MeshStandardMaterial, paper: boolean, mo
        ${border}
        float grazing = 1.0 - abs(dot(normal, normalize(vViewPosition)));
        float breath = 1.0 + uMotion * .09 * sin(1.6 * uTime);
+       totalEmissiveRadiance += vec3(1., .51, .21) * lightUp * vNear * (${paper ? '.18' : '.025'} + gilding * breath * 4.2);
        totalEmissiveRadiance += vec3(2.65, 1.43, .49) * lightUp * breath * gilding * (.86 + .5 * grazing);`,
     );
   };
@@ -204,8 +215,9 @@ export async function makePrints(ctx: Ctx) {
     places && document.fonts && Promise.race([document.fonts.load(captionFont(32), places).catch(() => null),
       new Promise(resolve => setTimeout(resolve, 1200))]),
   ]);
-  const isPaper = (item: MemoryItem, index: number) => item.type === 'image' && index % 2 === 1;
-  const labels = items.flatMap((item, index) => isPaper(item, index) ? [] : [clean(item.date || item.place || ctx.config.initials)]);
+  let photoNumber = 0;
+  const paper = items.map((item, index) => item.type === 'image' && !!sources[index] && photoNumber++ % 2 === 0);
+  const labels = items.flatMap((item, index) => paper[index] ? [] : [clean(item.date || item.place || ctx.config.initials)]);
   const map = engrave(atlas, labels, false);
   const finish = engrave(relief, labels, true);
   const metal = new THREE.MeshStandardMaterial({
@@ -214,7 +226,8 @@ export async function makePrints(ctx: Ctx) {
   });
   const motion = { value: 0 };
   const sweep = { value: 0 };
-  gild(ctx, metal, false, motion);
+  const walker = { value: new THREE.Vector2(128, 128) };
+  gild(ctx, metal, false, motion, walker);
   let row = 0;
   const invisible = new THREE.MeshBasicMaterial({ visible: false });
   function develop(index: number, source: HTMLImageElement | null, shared?: THREE.CanvasTexture) {
@@ -222,7 +235,7 @@ export async function makePrints(ctx: Ctx) {
     const poster = shared ?? thumbnail(source, cap);
     const aspect = source ? source.width / source.height : poster.image.width / poster.image.height;
     const video = item.type === 'video';
-    const size = frameSize(aspect, !!shared || isPaper(item, index));
+    const size = frameSize(aspect, !!shared || paper[index]);
     const photo = new THREE.Mesh(printSurface(size, tier), glaze(ctx, poster, sweep));
     const frame = new THREE.Mesh(new THREE.PlaneGeometry(size.outerWidth + .035, size.outerHeight + .035), invisible);
     frame.name = shared ? `attic-print-${index}` : `memory-${index}`;
@@ -233,7 +246,7 @@ export async function makePrints(ctx: Ctx) {
     const card = size.paper ? new THREE.Mesh(ivoryCard(size, tier), paperStock(item, ivory, size, shared ? cap / 2 : cap)) : null;
     if (card) {
       if (shared) card.material.emissive.set(0xffe6c3).multiplyScalar(1.3);
-      gild(ctx, card.material, true, motion);
+      gild(ctx, card.material, true, motion, walker);
       frame.add(card);
     }
     return {
@@ -253,7 +266,7 @@ export async function makePrints(ctx: Ctx) {
   }
   const frames = sources.map((source, index) => develop(index, source));
   return {
-    frames, motion, sweep, metal,
+    frames, motion, sweep, metal, walker,
     polaroid(index: number) { return develop(index, null, frames[index].poster); },
     dispose() {
       frames.forEach(print => print.dispose());

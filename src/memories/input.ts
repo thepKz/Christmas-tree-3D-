@@ -8,7 +8,7 @@ const overlays = [
   '.qs-together[aria-expanded=true]', '.qs:is(.qs-lock,.qs-dialog,.qs-photo):not([hidden])',
 ].join(',');
 
-export function atticInput(canvas: HTMLCanvasElement, pick: (event: PointerEvent) => number,
+export function printInput(canvas: HTMLCanvasElement, enabled: () => boolean, pick: (event: PointerEvent) => number,
   open: (index: number) => void, cancelCanvas: () => void) {
   const controller = new AbortController();
   const options = { capture: true, signal: controller.signal };
@@ -19,7 +19,7 @@ export function atticInput(canvas: HTMLCanvasElement, pick: (event: PointerEvent
   }
 
   document.addEventListener('pointerdown', event => {
-    if (!event.bubbles) return;
+    if (!event.bubbles || !enabled()) return;
     cancel();
     const zone = event.target instanceof Element ? event.target.closest<HTMLElement>('.walk-zone') : null;
     if (!zone && event.target !== canvas) return;
@@ -40,6 +40,7 @@ export function atticInput(canvas: HTMLCanvasElement, pick: (event: PointerEvent
       isPrimary: true, cancelable: true }));
   }, options);
   document.addEventListener('pointerup', event => {
+    if (!event.bubbles || !enabled()) return;
     if (event.target === canvas && document.querySelector(overlays)) return cancel();
     if (!pending) return;
     const { start, index } = pending;
