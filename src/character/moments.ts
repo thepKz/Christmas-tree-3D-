@@ -218,7 +218,9 @@ export function moments(ctx: Ctx, cast: Group, actors: Record<Character,Subject>
         walkDistance = .08;
       }
       present();
-      faces.update(step,cancelled || kiss || shot === 'turnSmile' ? undefined : shot,role,walkDistance,host);
+      const actress = shot === 'hug' ? performers.get(her.body) : undefined;
+      const actedHug = actress?.external && actress.status.take === 'hug';
+      faces.update(step,cancelled || kiss || actedHug || shot === 'turnSmile' ? undefined : shot,role,walkDistance,host);
       step = 0;
     }
   };

@@ -81,6 +81,8 @@ export function perform(ctx: Ctx, body: Object3D, rig: Rig, rest: Vector3, offse
   const right = chain(rig.bones.rightUpperArm,rig.bones.rightLowerArm,rig.bones.rightHand);
   const locks = rig.root.getObjectByName('hair_left_1')!;
   const tips = rig.root.getObjectByName('hair_right_1')!;
+  const bangs = character === 'her' ? rig.root.getObjectByName('hair_side_right_1') : undefined;
+  const temple = character === 'her' ? rig.root.getObjectByName('hair_side_left_1') : undefined;
   const scarf = rig.root.getObjectByName('scarf_back_1')!;
   const fringe = rig.root.getObjectByName('scarf_back_2')!;
   const chest = rig.root.getObjectByName('chest')!;
@@ -166,9 +168,18 @@ export function perform(ctx: Ctx, body: Object3D, rig: Rig, rest: Vector3, offse
     second.apply();
   }
 
-  function release() { first.release(); second.release(); }
+  let tucked = false;
+  function tuckHair(touch: number) {
+    if (!touch && !tucked) return;
+    tucked = touch > 0;
+    bangs?.rotation.set(-.67*touch,0,.4*touch);
+    temple?.rotation.set(.59*touch,0,-.44*touch);
+  }
 
-  function correct() {
+  function release() { first.release(); second.release(); tuckHair(0); }
+
+  function correct(hug = 0) {
+    tuckHair(hug);
     const look = body.rotation.y + spine.rotation.y + head.rotation.y;
     const velocity = Math.atan2(Math.sin(look-facing),Math.cos(look-facing))/Math.max(.008,delta);
     facing = look;

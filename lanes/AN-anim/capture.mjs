@@ -1,5 +1,5 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { Vector3, MathUtils } from 'three';
+import { Mesh, Vector3, MathUtils } from 'three';
 import { dt, studio, roles } from './studio.mjs';
 import { catalog } from '../../src/character/reel.ts';
 
@@ -8,19 +8,39 @@ mkdirSync(folder,{recursive:true});
 const point = new Vector3(), up = new Vector3(0,1,0);
 const duet = new Set(['hands','hug','backHug','cheek','forehead','liftSpin','turnSmile']);
 const slow = new Set(['cold','idle','wave']);
-const chosen = process.argv.slice(2);
+const raw = process.argv.includes('--raw');
+const wind = process.argv.includes('--winter') ? .35 : undefined;
+const chosen = process.argv.slice(2).filter(name=>!name.startsWith('--'));
 const names = chosen.length ? chosen : [...Object.keys(catalog.her),'cam-hug','cam-cheek','cam-turnSmile','cam-hands'];
 const takes = {};
+
+function skin(mesh,index) {
+  const {position,_surface:surface} = mesh.geometry.attributes;
+  const {parting,eyeLevel} = mesh.material.uniforms;
+  if (raw || !parting.value || !surface || Math.round(surface.getX(index))!==4) return mesh.getVertexPosition(index,point);
+  const lateral = position.getX(index);
+  const height = position.getY(index)-eyeLevel.value;
+  const fringe = MathUtils.smoothstep(position.getZ(index),.057,.09)*(1-MathUtils.smoothstep(Math.abs(lateral),.066,.105));
+  const sweep = .032+.004*Math.sin(216*lateral)+.002*Math.cos(381*lateral);
+  const lift = MathUtils.clamp(sweep-height,0,.086)*.82;
+  Mesh.prototype.getVertexPosition.call(mesh,index,point);
+  point.y += parting.value*fringe*lift*(mesh.name==='herBody' ? 1 : .85);
+  return mesh.applyBoneTransform(index,point);
+}
+
 for (const name of names) {
   const camera = name.startsWith('cam-');
-  const take = name.replace('cam-','');
-  const {ctx,actors,cast,pair,lens} = await studio(0);
+  const take = name.replace('cam-','').replace(/-him$/,'');
+  const {ctx,actors,cast,pair,lens} = await studio(1,name.endsWith('-him') ? 'him' : 'her',wind);
   if (camera) lens(take);
   const count = duet.has(take) ? take==='cheek' || take==='forehead' ? 360 : 300 : 84;
-  const moments = Array.from({length:8},(_,index)=>Math.round((index+.2)*count/7.4));
+  const moments = name==='cam-hug-him' ? [8,49,96,115,160,203,228,266] :
+    name==='cam-hug' ? [8,48,96,116,160,196,228,266] :
+    name==='cam-turnSmile-him' ? [8,40,81,92,130,153,211,292] :
+    Array.from({length:8},(_,index)=>Math.round((index+.2)*count/7.4));
   const meshes = [];
   for (const role of roles) actors[role].body.traverse(mesh=>{
-    if (!mesh.isSkinnedMesh) return;
+    if (!mesh.isSkinnedMesh || mesh.material.defines?.INK) return;
     meshes.push(mesh);
     const key = role+mesh.name;
     const {uv,color,_surface:surface} = mesh.geometry.attributes;
@@ -62,7 +82,7 @@ for (const name of names) {
       const geometry = mesh.geometry;
       const positions = new Float32Array(geometry.attributes.position.count*3);
       for (let index=0;index<positions.length/3;index++) {
-        mesh.getVertexPosition(index,point).applyMatrix4(mesh.matrixWorld);
+        skin(mesh,index).applyMatrix4(mesh.matrixWorld);
         if (camera) {
           point.project(ctx.camera);
           point.x = MathUtils.clamp(point.x,-1.09,1.09)*ctx.camera.aspect;

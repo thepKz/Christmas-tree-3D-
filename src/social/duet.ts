@@ -114,17 +114,18 @@ export function company(ctx: Ctx, cast: Record<Character,Object3D>, actors: Weak
       const { hips, spine, head } = rig.bones;
       const neck = head.parent!;
       if (girl) {
-        hips.position.y -= .11*touch;
-        spine.rotation.z += .090*touch;
-        spine.rotation.x += .182*touch;
-        neck.rotation.set(.08*touch,-.38*touch,.405*touch);
-        actor.locks.rotation.z -= .38*touch;
-        head.rotation.set(-.235*touch,-.54*touch,.55*touch);
+        hips.position.y -= .15*touch;
+        spine.rotation.z += .13*touch;
+        spine.rotation.x += .256*touch;
+        neck.rotation.set(.17*touch,-.45*touch,.56*touch);
+        actor.locks.rotation.z -= .77*touch;
+        head.rotation.set(-1.14*touch,-.52*touch,.07*touch);
       } else {
-        spine.rotation.z += -.074*touch;
+        spine.rotation.z -= .088*touch;
         spine.rotation.x -= .024*touch;
-        neck.rotation.set(.03*touch,.11*touch,.51*touch);
-        head.rotation.set(.2*touch,.42*touch,-.34*touch);
+        actor.left.upper.parent!.rotation.z = -.372*touch;
+        neck.rotation.set(.02*touch,.12*touch,.4*touch);
+        head.rotation.set(.13*touch,.445*touch,-.23*touch);
       }
     }
     if (take === 'cheek') {
@@ -148,8 +149,9 @@ export function company(ctx: Ctx, cast: Record<Character,Object3D>, actors: Weak
       rig.bones.rightUpperLeg.rotation.x = -.23*lift;
       rig.bones.rightLowerLeg.rotation.x = 1.37*lift;
     }
-    const smile = touch*.71 + shy*.87;
-    const close = kiss ? smoothstep(touch,.63,.99) : .84*touch;
+    const smile = take === 'hug' ? touch*(girl ? .47 : .4) : touch*.71 + shy*.87;
+    const close = take === 'hug' && girl ? smoothstep(touch,.38,.93) :
+      kiss ? smoothstep(touch,.63,.99) : .84*touch;
     rig.expression?.set((girl ? -.17 : .17)*(1-touch),girl ? .07-.24*shy : -.07,close,smile);
   }
 
@@ -193,12 +195,12 @@ export function company(ctx: Ctx, cast: Record<Character,Object3D>, actors: Weak
       goal.set(-side*(high ? .183 : .19), (high ? 1.415 : 1.018)+side*.018+(girl ? 0 : .165*lift),
         high ? -.091 : -.027);
       if (take === 'hug') {
-        goal.x += (girl ? .024 : side === 1 ? -.064 : -.056)*touch;
+        goal.x += (girl ? .024 : side === 1 ? -.099 : -.056)*touch;
         if (high) {
           goal.z += .24*(1-touch);
           goal.x += side*.155*(1-touch);
-          goal.y -= (side === 1 ? .108 : .084)*touch;
-          goal.z += (side === 1 ? .022 : .038)*touch;
+          goal.y -= (side === 1 ? .343 : .071)*touch;
+          goal.z += (side === 1 ? .125 : .038)*touch;
         }
       }
       if (high) goal.x -= side * .24*(1-touch);
@@ -216,8 +218,9 @@ export function company(ctx: Ctx, cast: Record<Character,Object3D>, actors: Weak
     goal.applyAxisAngle(up,target.rotation.y).add(target.position);
     const high = !back && girl === spin;
     if (spin && !girl) arm.upper.rotation.x *= touch;
-    const pole = take === 'hug' && high ? (side === 1 ? -1.13 : -.36) : high ? .39-.3*lift : -.79;
-    arm.solve(goal,side*(back ? 2.32 : 1),pole,-.07,high ? smoothstep(touch,0,spin ? .55 : .96) : touch);
+    const lateral = back ? 2.32 : take === 'hug' && girl && side === -1 ? .34 : 1;
+    const pole = take === 'hug' && high ? (side === 1 ? -.172 : -.36) : high ? .39-.3*lift : -.79;
+    arm.solve(goal,side*lateral,pole,-.07,high ? smoothstep(touch,0,spin ? .55 : .96) : touch);
     arm.tip.rotation.x -= touch*.09;
     arm.tip.rotation.y -= side*touch*.26;
     if (take === 'hug' && high && side === 1) {
@@ -275,7 +278,7 @@ export function company(ctx: Ctx, cast: Record<Character,Object3D>, actors: Weak
       wrap(him,her,1,take,touch,lift);
       wrap(him,her,-1,take,touch,lift);
     }
-    her.correct();
+    her.correct(take === 'hug' ? touch : 0);
     him.correct();
     her.rig.update(dt);
     him.rig.update(dt);
