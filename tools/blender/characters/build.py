@@ -77,12 +77,12 @@ def visibility(model):
     return ao
 
 
-def hair_normal(vertex,lift):
+def hair_normal(vertex,lift,normal):
     east, height, front = rel(vertex.co)
     height -= lift
     proxy = Vector((east,-front-.012,(height-1.481)*.92)).normalized()
     weight = .76*clamp((height-1.391)/.17)
-    return vertex.normal.lerp(proxy,weight).normalized()
+    return normal.lerp(proxy,weight).normalized()
 
 
 def assemble(model,rig,material):
@@ -112,17 +112,25 @@ def assemble(model,rig,material):
         obj.modifiers.new('Humanoid','ARMATURE').object = rig
         mesh.color_attributes.new(name='Color',type='FLOAT_COLOR',domain='POINT')
         mesh.attributes.new('Finish','FLOAT_VECTOR','POINT')
+        if part.surface[0][0]==HAIR:
+            mesh.attributes.new('SilkArc','FLOAT','POINT')
         outline = mesh.attributes.new('Outline','FLOAT_VECTOR','POINT')
         color = mesh.color_attributes['Color']
         finish = mesh.attributes['Finish']
         exposure = []
         normals = []
         for index,vertex in enumerate(mesh.vertices):
-            exposure.append(ao(vertex.co,vertex.normal))
-            color.data[index].color = tuple(channel*exposure[-1] for channel in part.tint[index])+(1.,)
             kind = part.surface[index][0]
-            normals.append(hair_normal(vertex,model.guide['eyeLine']-1.451) if kind==HAIR else vertex.normal.copy())
+            normal = local(part.hair_normals[index]) if part.hair_normals else vertex.normal.copy()
+            ambient = ao(vertex.co,normal)
+            exposure.append(max(.84,ambient) if kind==HAIR else ambient)
+            color.data[index].color = tuple(channel*exposure[-1] for channel in part.tint[index])+(1.,)
+            normals.append(hair_normal(vertex,model.guide['eyeLine']-1.451,normal) if kind==HAIR else normal)
             finish.data[index].vector = (.63 if kind==GOLD else 0,.39 if kind==GEM else 0,.18 if kind==HAIR else 1.)
+            if kind==HAIR:
+                point = part.points[index]
+                band = model.guide['eyeLine']+(.045 if model.her else .064)
+                mesh.attributes['SilkArc'].data[index].value = .5+6*(point.y-band+.85*point.x**2)
             outline.data[index].vector = vertex.normal
             for joint,weight in part.weights[index].items():
                 group = obj.vertex_groups.get(joint) or obj.vertex_groups.new(name=joint)

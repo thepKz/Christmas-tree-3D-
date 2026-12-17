@@ -9,8 +9,10 @@ const root = resolve('dist');
 const origin = 'http://127.0.0.1:5190';
 const round10 = process.argv.includes('r10');
 const round11 = process.argv.includes('r11');
-const round12 = process.argv.includes('r12');
-const output = `assets-src/S-char-body/${round12?'r12':round11?'r11':round10?'r10':'r9'}/game`;
+const round13 = process.argv.includes('r13');
+const round12 = round13 || process.argv.includes('r12');
+const round = round13 ? 'r13' : round12 ? 'r12' : round11 ? 'r11' : round10 ? 'r10' : 'r9';
+const output = `assets-src/S-char-body/${round}/${process.argv.includes('before')?'before':'game'}`;
 mkdirSync(output,{recursive:true});
 try {
   const page = await browser.newPage({viewport:{width:667,height:375}, isMobile:true,
