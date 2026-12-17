@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Ctx } from '../types';
 import { randomSequence, type Landscape } from './assets';
 
@@ -131,18 +132,28 @@ export function sky(ctx: Ctx, group: THREE.Group, maps: Landscape) {
   const moon = new THREE.DirectionalLight('#bdd6ff', 1.28);
   moon.position.copy(direction).setY(.87);
   const fill = new THREE.HemisphereLight('#b3cbff', '#809bc1', 1.04);
-  maps.ridge.repeat.x = 5;
-  maps.ridge.offset.x = -.17;
-  const ridge = new THREE.Mesh(new THREE.CylinderGeometry(76, 76, 22, 96, 1, true),
-    new THREE.MeshBasicMaterial({ map: maps.ridge, side: THREE.BackSide, alphaTest: .42, fog: false }));
-  ridge.position.y = 3.3;
-  ridge.renderOrder = 98;
-  maps.spruce.repeat.x = 9;
-  maps.spruce.offset.x = .08;
-  const distantFirs = new THREE.Mesh(new THREE.CylinderGeometry(46, 46, 11, 88, 1, true),
-    new THREE.MeshBasicMaterial({ map: maps.spruce, side: THREE.BackSide, alphaTest: .44, fog: false }));
-  distantFirs.position.y = 2.65;
-  distantFirs.renderOrder = 97;
-  group.add(dome, stars(ctx, direction, radius), ridge, distantFirs, moon, fill);
+  const horizon = new THREE.Mesh(mergeGeometries([
+    new THREE.CylinderGeometry(46, 46, 11, 88, 1, true).translate(0, 2.65, 0),
+    new THREE.CylinderGeometry(76, 76, 22, 96, 1, true).translate(0, 3.3, 0),
+  ]), new THREE.ShaderMaterial({
+    name: 'Alpine skyline', side: THREE.BackSide,
+    uniforms: { ridge: { value: maps.ridge }, spruce: { value: maps.spruce } },
+    vertexShader: `varying vec3 sheet;
+      void main() {
+        bool farBank = length(position.xz) > 60.;
+        sheet = vec3(farBank ? 5. * uv.x - .17 : 9. * uv.x + .08, uv.y, farBank ? .42 : .44);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.);
+      }`,
+    fragmentShader: `uniform sampler2D ridge, spruce;
+      varying vec3 sheet;
+      void main() {
+        vec4 color = sheet.z < .43 ? texture2D(ridge, sheet.xy) : texture2D(spruce, sheet.xy);
+        if (color.a < sheet.z) discard;
+        gl_FragColor = vec4(color.rgb, 1.);
+        #include <colorspace_fragment>
+      }`,
+  }));
+  horizon.renderOrder = 97;
+  group.add(dome, stars(ctx, direction, radius), horizon, moon, fill);
   return { reflection, direction };
 }

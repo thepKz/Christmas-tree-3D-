@@ -168,7 +168,6 @@ export async function finishes(ctx: Ctx, hooks: DataTexture) {
   const nap = { roughnessMap: pile, bumpMap: pile, bumpScale: 0.34, sheen: 1, sheenRoughness: 0.51 };
   const materials = {
     glass: new MeshPhysicalMaterial({ ...base, metalness: 1, roughness: 0.2, clearcoat: 0.75, clearcoatRoughness: 0.1 }),
-    gold: new MeshStandardMaterial({ ...base, metalness: 1, roughness: 0.235 }),
     regalia: new MeshStandardMaterial({ ...base, metalness: 1, roughness: 0.186 }),
     keepsakes: new MeshStandardMaterial({ ...base, side: DoubleSide }),
     satin: new MeshPhysicalMaterial({ ...base, ...nap, roughness: 0.38, sheenColor: 0xffb377, sheen: 0.56,
@@ -230,7 +229,8 @@ export async function finishes(ctx: Ctx, hooks: DataTexture) {
     else if (vCoat.z < 3.5) { ${peppermint} }
     else if (vCoat.z < 4.5) { ${engraving} }
     else if (vCoat.z < 5.5) { ${embroidery} }
-    else { ${selvage} }
+    else if (vCoat.z < 6.5) { ${selvage} }
+    else if (!gl_FrontFacing) discard;
   `);
   detail(materials.satin, 'satin', selvage);
   detail(materials.amber, 'crown', shimmer);

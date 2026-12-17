@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { BusEvents, Ctx, SceneModule } from '../types';
+import { clipSurface } from '../render/ranges';
 import { foldedSprig, needles } from './foliage';
 import { grow } from './growth';
 import { BASE_RADIUS, TREE_HEIGHT, TREE_SCALE } from './profile';
@@ -92,6 +93,8 @@ export async function createTree(ctx: Ctx): Promise<SceneModule> {
     new THREE.Mesh(lining.geometry(), heart),
     skirt,
   ];
+  clipSurface(meshes[0], .15);
+  clipSurface(meshes[1], .15);
   tree.add(...meshes);
   const unregister = registerSkirt(ctx.world);
   return {

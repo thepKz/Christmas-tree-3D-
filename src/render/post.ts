@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { clipVillage } from './ranges';
 import {
   BlendFunction, BloomEffect, Effect, EffectAttribute, EffectComposer, EffectPass,
   RenderPass, SMAAEffect, ToneMappingEffect, ToneMappingMode,
@@ -127,7 +128,10 @@ export function createPost(ctx: Ctx): Post {
   let batches: ReturnType<typeof facadeBatches> | undefined;
   return {
     render(dt) {
-      batches ??= renderer.extensions.has('WEBGL_multi_draw') ? facadeBatches(scene) : [];
+      if (!batches) {
+        clipVillage(scene);
+        batches = renderer.extensions.has('WEBGL_multi_draw') ? facadeBatches(scene) : [];
+      }
       for (const sync of batches) sync();
       composer.render(dt);
     },

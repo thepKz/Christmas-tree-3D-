@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Ctx, SceneModule } from '../types';
+import { clipSections } from '../render/ranges';
 import { STAR_Y, TREE_SCALE } from '../tree/profile';
 import { bird, gingerbread, lantern, nutcracker, parcel, snowflake } from './charms';
 import { cascades, star } from './crown';
@@ -47,10 +48,13 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
   group.add(halo);
 
   const order = slots.map((_, index) => sequence[(index * 7 + Math.floor(index / sequence.length)) % sequence.length]);
-  const caps = new THREE.InstancedMesh(hanger(tier), materials.gold, count);
-  caps.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  caps.name = 'hanger';
-  group.add(caps);
+  const cap = hanger(tier);
+  for (let index = 0; index < count; index++) {
+    const part = cap.clone();
+    const mount = new THREE.BufferAttribute(new Float32Array(part.attributes.position.count * 4), 4);
+    for (let vertex = 0; vertex < mount.count; vertex++) mount.setXYZW(vertex, index, 1, .235, 7);
+    pieces.push(part.setAttribute('mount', mount));
+  }
   function body(name: typeof sequence[number], geometry: THREE.BufferGeometry,
     coat?: [metal: number, roughness: number, finish: number]) {
     geometry.translate(0, -6.34, 0);
@@ -101,13 +105,24 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
     heart: body('heart', heart(tier), [0, .84, 5]),
     bow: body('bow', bow(tier), [0, .89, 6]),
   };
-  const glass = new THREE.Mesh(mergeGeometries(blown), materials.glass);
+  function pendants(parts: THREE.BufferGeometry[], material: THREE.Material) {
+    const mesh = new THREE.Mesh(mergeGeometries(parts), material);
+    let end = 0;
+    clipSections(mesh, parts.map(part => {
+      const { pivot, scale } = slots[part.attributes.mount.getX(0)];
+      part.computeBoundingSphere();
+      const { center, radius } = part.boundingSphere!;
+      end += part.index!.count;
+      return { end, bounds: new THREE.Sphere(pivot, (center.length() + radius) * scale * .01) };
+    }));
+    mesh.frustumCulled = false;
+    return mesh;
+  }
+  const glass = pendants(blown, materials.glass);
   glass.name = 'mercury';
-  glass.frustumCulled = false;
   group.add(glass);
-  const keepsakes = new THREE.Mesh(mergeGeometries(pieces), materials.keepsakes);
+  const keepsakes = pendants(pieces, materials.keepsakes);
   keepsakes.name = 'keepsakes';
-  keepsakes.frustumCulled = false;
   group.add(keepsakes);
   const proxy = new THREE.IcosahedronGeometry(1, 0);
   const invisible = new THREE.MeshBasicMaterial({ visible: false });
@@ -137,12 +152,10 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
       mount.scale.setScalar(scale * 0.01);
       mount.rotation.set(0, yaw, breeze + tap, 'YXZ');
       mount.updateMatrix();
-      caps.setMatrixAt(index, mount.matrix);
       mount.matrix.toArray(poses, index * 16);
       target.position.copy(shape.center).applyMatrix4(mount.matrix);
       target.quaternion.copy(mount.quaternion);
     }
-    caps.instanceMatrix.needsUpdate = true;
     hooks.needsUpdate = true;
   }
   update();
@@ -150,8 +163,6 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
     name: 'ornaments', object: group, update,
     dispose() {
       unlisten();
-      caps.geometry.dispose();
-      caps.dispose();
       glass.geometry.dispose();
       hooks.dispose();
       proxy.dispose();

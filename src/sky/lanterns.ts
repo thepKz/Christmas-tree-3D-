@@ -35,6 +35,10 @@ function paperLamp(sides: number) {
     }
     faces.push(index, index + 1, index + 2, index + 2, index + 1, index + 3);
   }
+  const halo = positions.length / 3;
+  positions.push(-.5,-.5,0, .5,-.5,0, -.5,.5,0, .5,.5,0);
+  coords.push(0,3, 1,3, 0,3, 1,3);
+  faces.push(halo,halo+1,halo+2, halo+2,halo+1,halo+3);
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geometry.setAttribute('uv', new THREE.Float32BufferAttribute(coords, 2));
   return geometry.setIndex(faces);
@@ -109,10 +113,17 @@ export function lanterns(layers: Layers, passage: ReturnType<typeof moonFlight>[
 
   layers.add('Đèn trời', instances(count, paperLamp([6, 8, 12][layers.tier])), -.75, {
     uniforms: { ...uniforms, ...layers.texture('mulberry') },
-    blending: THREE.NormalBlending,
+    blending: THREE.NormalBlending, premultipliedAlpha: true,
     vertexShader: `
       varying vec3 paper;
       ${drift}
+      if (uv.y > 2.5) {
+        vec4 eye = viewMatrix * vec4(center,1.);
+        eye.xy += (position.xy * 3.85 + vec2(0.,.14)) * size;
+        gl_Position = projectionMatrix * eye;
+        paper = vec3(2. * position.xy, 3.);
+        return;
+      }
       float spin = .28 * sin(.63 * wave) + seed;
       if (index >= ${streams}) spin = 1.05 + .25 * sin(wave);
       vec3 local = position;
@@ -128,6 +139,15 @@ export function lanterns(layers: Layers, passage: ReturnType<typeof moonFlight>[
       varying vec3 paper, tint;
       varying float opacity;
       void main() {
+        if (paper.z > 2.5) {
+          vec2 offset = paper.xy;
+          float radius = dot(offset,offset);
+          float core = exp(-215. * dot(offset + vec2(0.,.067),offset + vec2(0.,.067)));
+          float haze = .3 * exp(-27. * radius) + .115 * exp(-4.85 * radius);
+          vec3 fire = vec3(2.65,1.34,.24) * core * tint.r + tint * haze;
+          gl_FragColor = vec4(fire * opacity, 0.);
+          return;
+        }
         vec2 sheet = vec2(fract(paper.x * 3.), paper.y);
         vec3 fiber = ready ? texture2D(atlas, sheet).rgb : vec3(.92,.74,.48);
         float seam = abs(fract(paper.x * 6. + .5) - .5);
@@ -143,29 +163,7 @@ export function lanterns(layers: Layers, passage: ReturnType<typeof moonFlight>[
         color = mix(color, vec3(.9,.31,.047), gilt * .81);
         if (paper.z > .5) color = vec3(.21,.063,.014);
         if (paper.z > 1.5) color = vec3(5.7,2.8,.63) * tint.r;
-        gl_FragColor = vec4(color, opacity);
-      }`,
-  });
-  layers.add('Quầng lửa', instances(count), -.7, {
-    uniforms,
-    vertexShader: `
-      varying vec2 offset;
-      ${drift}
-      vec4 eye = viewMatrix * vec4(center,1.);
-      eye.xy += (position.xy * 3.85 + vec2(0.,.14)) * size;
-      gl_Position = projectionMatrix * eye;
-      offset = 2. * position.xy;
-    }`,
-    fragmentShader: `
-      varying vec2 offset;
-      varying vec3 tint;
-      varying float opacity;
-      void main() {
-        float radius = dot(offset,offset);
-        float core = exp(-215. * dot(offset + vec2(0.,.067),offset + vec2(0.,.067)));
-        float haze = .3 * exp(-27. * radius) + .115 * exp(-4.85 * radius);
-        vec3 fire = vec3(2.65,1.34,.24) * core * tint.r + tint * haze;
-        gl_FragColor = vec4(fire, opacity);
+        gl_FragColor = vec4(color * opacity, opacity);
       }`,
   });
   let next = 0;

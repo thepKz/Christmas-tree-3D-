@@ -8,7 +8,7 @@ import { BASE_RADIUS, TREE_HEIGHT } from './profile.ts';
 
 const hooks = registerHooks({
   resolve(specifier, context, next) {
-    return next(/^\.\/[a-z]+$/.test(specifier) ? `${specifier}.ts` : specifier, context);
+    return next(/^\.\/[a-z]+$/.test(specifier) || specifier === '../render/ranges' ? `${specifier}.ts` : specifier, context);
   },
 });
 const { createTree } = await import('./index.ts');
