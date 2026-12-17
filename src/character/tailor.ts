@@ -8,9 +8,10 @@ type Dye = [colour: string, material: number, ink?: number];
 type Shape = (vertex: THREE.Vector3, angle: number, row: number) => void;
 const tau = 2 * Math.PI;
 
-export function atelier(tier: Tier, bones: Record<Bone, THREE.Bone>, female: boolean) {
+export function atelier(tier: Tier, bones: Record<Bone, THREE.Bone>) {
   const positions: number[] = [], colours: number[] = [], data: number[] = [], coords: number[] = [];
   const indices: number[] = [], joints: number[] = [], weights: number[] = [];
+  const seams: [number,number][] = [];
   const names = Object.keys(bones) as Bone[];
   const vertex = new THREE.Vector3();
   const tone = new THREE.Color();
@@ -46,7 +47,7 @@ export function atelier(tier: Tier, bones: Record<Bone, THREE.Bone>, female: boo
   }
 
   function lathe(bone: Bone, dye: Dye, rings: Ring[], segments = 14, sculpt?: Shape) {
-    const steps = Math.max(5, Math.round(segments * [.58, .82, 1][tier]));
+    const steps = dye[1] === face ? [24,30,36][tier] : Math.max(5, Math.round(segments * [.58, .82, 1][tier]));
     const start = positions.length / 3;
     const material = dye[1];
     const circumference = Math.max(...rings.map(ring => ring[1])) * tau;
@@ -57,8 +58,8 @@ export function atelier(tier: Tier, bones: Record<Bone, THREE.Bone>, female: boo
         sculpt?.(vertex, angle, row);
         let horizontal = column / steps * circumference * 3.4, vertical = vertex.y * 3.4;
         if (material === face) {
-          horizontal = .5 + angle / (female ? 2.03 : 1.82);
-          vertical = (female ? .552 : .59) + (vertex.y - 1.458) / (female ? .208 : .19);
+          horizontal = .5 + angle / 2;
+          vertical = .56 + (vertex.y - 1.458) / .22;
         } else if (material === hair) {
           horizontal = column / steps;
           vertical = row / (rings.length - 1);
@@ -66,14 +67,30 @@ export function atelier(tier: Tier, bones: Record<Bone, THREE.Bone>, female: boo
         stitch(bone, dye, horizontal, vertical, Math.min(1, width * 106));
         if (row && column) connect(positions.length / 3 - 1, steps + 1);
       }
+      const last = positions.length/3-1;
+      seams.push([last-steps,last]);
     }
     const end = positions.length / 3 - 1 - steps;
+    if (rings.length === 2) return;
     for (let column = 1; column < steps - 1; column++) {
-      indices.push(start, start + column + 1, start + column, end, end + column, end + column + 1);
+      if (rings[0][1] > .002) indices.push(start, start + column + 1, start + column);
+      if (rings[rings.length-1][1] > .002) indices.push(end, end + column, end + column + 1);
     }
   }
 
-  function piping(bone: Bone, dye: Dye, path: Point[], radius: number, steps = 5) {
+  function strand(bone: Bone, colour: string, path: Ring[], angle: number) {
+    for (const [row,[height,width,ridge,centre=0,offset=0]] of path.entries()) {
+      for (const across of [-1,0,1]) {
+        const lift = across ? 0 : ridge;
+        vertex.set(centre+Math.cos(angle)*width*across+Math.sin(angle)*lift,height,
+          offset-Math.sin(angle)*width*across+Math.cos(angle)*lift);
+        stitch(bone,[colour,hair,.18],.5+across*.12,row/(path.length-1),Math.min(1,width*115));
+        if (row && across!==-1) connect(positions.length/3-1,3);
+      }
+    }
+  }
+
+  function piping(bone: Bone, dye: Dye, path: Point[], radius: number, steps = 5, taper = false) {
     const points = path.map(point => new THREE.Vector3(...point));
     const tangent = new THREE.Vector3(), across = new THREE.Vector3(), out = new THREE.Vector3(0, 0, 1);
     for (const [row, point] of points.entries()) {
@@ -83,7 +100,8 @@ export function atelier(tier: Tier, bones: Record<Bone, THREE.Bone>, female: boo
       out.crossVectors(across, tangent).normalize();
       for (let column = 0; column <= steps; column++) {
         const angle = column * tau / steps;
-        vertex.copy(point).addScaledVector(across, Math.sin(angle) * radius).addScaledVector(out, Math.cos(angle) * radius);
+        const size = taper ? radius*(1.01-(row/(points.length-1))**2) : radius;
+        vertex.copy(point).addScaledVector(across, Math.sin(angle) * size).addScaledVector(out, Math.cos(angle) * size);
         stitch(bone, dye, column / steps, row / points.length, .24);
         if (row && column) connect(positions.length / 3 - 1, steps + 1);
       }
@@ -91,8 +109,19 @@ export function atelier(tier: Tier, bones: Record<Bone, THREE.Bone>, female: boo
   }
 
   function jewel(bone: Bone, dye: Dye, [centre, height, offset]: Point, size: number, stretch = 1) {
-    lathe(bone, dye, [[height - size * stretch, .0004, .0004, centre, offset],
-      [height, size, size * .78, centre, offset], [height + size * stretch, .0004, .0004, centre, offset]], 7);
+    const steps = tier ? 7 : 5;
+    const start = positions.length/3;
+    vertex.set(centre,height-size*stretch,offset);
+    stitch(bone,dye,.5,0,.12);
+    vertex.set(centre,height+size*stretch,offset);
+    stitch(bone,dye,.5,1,.12);
+    for (let index=0;index<steps;index++) {
+      const angle = index*tau/steps;
+      vertex.set(centre+size*Math.sin(angle),height,offset+size*.78*Math.cos(angle));
+      stitch(bone,dye,index/steps,.5,.7);
+      const current = start+2+index, next = start+2+(index+1)%steps;
+      indices.push(start,next,current,start+1,current,next);
+    }
   }
 
   function finish() {
@@ -105,7 +134,14 @@ export function atelier(tier: Tier, bones: Record<Bone, THREE.Bone>, female: boo
     geometry.setAttribute('skinWeight', new THREE.Float32BufferAttribute(weights, 4));
     geometry.setIndex(indices);
     geometry.computeVertexNormals();
+    const normals = geometry.getAttribute('normal');
+    const other = new THREE.Vector3();
+    for (const [first,last] of seams) {
+      vertex.fromBufferAttribute(normals,first).add(other.fromBufferAttribute(normals,last)).normalize();
+      normals.setXYZ(first,vertex.x,vertex.y,vertex.z);
+      normals.setXYZ(last,vertex.x,vertex.y,vertex.z);
+    }
     return geometry;
   }
-  return { lathe, piping, jewel, finish };
+  return { lathe, piping, strand, jewel, finish };
 }

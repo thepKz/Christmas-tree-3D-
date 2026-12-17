@@ -31,35 +31,76 @@ const fragmentShader = `
   flat varying int kind;
   uniform sampler2D portrait, textile, palette, distanceMap;
   uniform float uReveal, uTime, uWind, female, ready, woven;
-  uniform vec3 headLight, eyeView, glow, lightDir;
+  uniform vec3 headLight, eyeView, glow, lightDir, warmDir;
+  uniform vec4 expression;
   float ellipse(vec2 offset, vec2 radius) {
     vec2 scaled = offset / radius;
     return 1.0 - smoothstep(.72, 1.0, dot(scaled, scaled));
   }
+  float brow(vec2 point) {
+    float along = (abs(point.x-.5)-.211)/.149;
+    float arch = mix(.756,.795,female) - .043*along*along + mix(.021,.003,female)*along;
+    float width = mix(.026,.019,female)*(1.-along*along)*(.93-.32*along);
+    float edge = max(.003, fwidth(point.y)*.6);
+    return (1.-smoothstep(width-edge,width+edge,abs(point.y-arch))) * (1.-smoothstep(.92,1.,abs(along)));
+  }
   vec3 features(vec2 point, vec3 base) {
-    vec2 mirror = vec2(abs(point.x - .5),point.y);
-    vec2 iris = mirror - mix(vec2(.231,.595),vec2(.202,.546),female);
-    vec2 cheek = (mirror - vec2(.26,.395)) * vec2(9.,14.);
-    base = mix(base, vec3(1.,.185,.16), .32 * exp(-dot(cheek, cheek)));
-    float blink = smoothstep(.0,.086, abs(mod(uTime + 1.24 * female, 4.31) - .23));
-    float band = 1. - smoothstep(.115,.16,abs(iris.y));
-    vec2 pupil = point;
-    pupil.y += iris.y * (1. - blink) * 7. * band;
-    vec4 mark = texture2D(portrait,clamp(pupil,.001,.999));
-    mark.a *= ready * (1. - band * (1. - blink));
-    float closed = ellipse(iris-vec2(0.,iris.x*iris.x*1.2-.036),vec2(.105,.008));
-    base = mix(base,vec3(.052,.014,.029),closed * (1. - blink));
-    if (ready < .5) {
-      float white = ellipse(iris,vec2(.124,.104));
-      float pupilMask = ellipse(iris,vec2(.076,.105));
-      base = mix(base, vec3(1.), white * blink);
-      base = mix(base, mix(vec3(.19,.071,.026),vec3(.01,.15,.17),female), pupilMask * blink);
-      base = mix(base,vec3(.22,.037,.045),ellipse(mirror-vec2(0.,.223+mirror.x*mirror.x*2.),vec2(.063,.009)));
-    }
-    vec3 paint = mark.rgb * (1. - .1 * band);
-    vec2 glint = iris - vec2(.024,.023) - eyeView.xy * .019;
-    float sparkle = ellipse(glint,vec2(.012,.015)) + .76 * ellipse(glint+vec2(.042,.047),vec2(.005,.01));
-    return mix(mix(base,paint,mark.a),vec3(1.,.97,.89),sparkle*blink);
+    float side = sign(point.x-.5);
+    vec2 mirror = vec2(abs(point.x-.5),point.y);
+    vec2 cheek = (mirror-vec2(.266,.413))*vec2(8.,14.);
+    base = mix(base,vec3(1.,.14,.135),.4*exp(-dot(cheek,cheek)));
+    float flush = ellipse(cheek-vec2(.21,-.09),vec2(.16,.056));
+    base = mix(base,vec3(1.,.82,.62),flush*.75);
+    vec3 ink = mix(vec3(.026,.009,.034),vec3(.078,.013,.018),female);
+    base = mix(base,ink,brow(point)*.96);
+
+    vec2 eye = (mirror-vec2(.216,.556))/vec2(.134,.157);
+    float blink = expression.z;
+    float closed = -.23 - .20*eye.x*eye.x;
+    vec2 lid = vec2(eye.x,(eye.y-closed*blink)/max(.09,1.-blink));
+    float column = .75-.5*female;
+    vec2 maskUV = vec2(column,.25)+clamp((lid-vec2(0.,.4))/6.,-.244,.244);
+    vec3 mask = texture2D(portrait,maskUV).rgb;
+    float aperture = ellipse(lid,vec2(1.,.48+.19*female));
+    float line = ellipse(lid-vec2(0.,.48+.19*female-.54*lid.x*lid.x),vec2(1.,.108));
+    mask = mix(vec3(aperture,line,0.),mask,ready);
+    vec2 iris = (eye-vec2(-.145+side*expression.x,.03+expression.y))/mix(vec2(.55,.56),vec2(.645,.716),female);
+    iris.x *= side;
+    vec3 jewel = texture2D(portrait,vec2(column,.75)+clamp(iris*.244,-.244,.244)).rgb;
+    jewel = mix(mix(vec3(.44,.125,.014),vec3(.008,.29,.25),female),jewel,ready);
+    float radius = length(iris);
+    float edge = max(.026,fwidth(radius)*.46);
+    jewel = mix(ink*.24,jewel,smoothstep(.35-edge,.35+edge,radius));
+    jewel = mix(jewel,ink*.27,smoothstep(.82,.995,radius));
+    vec3 white = mix(vec3(1.,.965,.95),vec3(.63,.48,.59),smoothstep(.0,.44,lid.y));
+    vec3 colour = mix(jewel,white,smoothstep(1.-edge,1.+edge,radius));
+    colour *= 1.-.33*smoothstep(.15,.46,lid.y);
+    vec2 sparkle = iris-vec2(-.315,.245)-.16*eyeView.xy;
+    float glint = ellipse(sparkle,vec2(.225,.196))+.92*ellipse(sparkle-vec2(.80,-.57),vec2(.101));
+    glint += .55*ellipse(sparkle,vec2(.046,.4))+.55*ellipse(sparkle,vec2(.39,.041));
+    colour = mix(colour,vec3(1.,1.,.975),min(1.,glint));
+    float shut = smoothstep(.58,.95,blink);
+    base *= 1.-mask.b*vec3(.21,.65,.73)*(1.-shut);
+    base = mix(base,colour,mask.r*(1.-shut));
+    float closedLash = ellipse(eye-vec2(0.,closed),vec2(1.09,.095));
+    base = mix(base,ink*.52,mix(mask.g,closedLash,shut));
+
+    vec2 nose = point-vec2(.5,.382);
+    nose.x += headLight.x*.014+.35*nose.y;
+    base = mix(base,vec3(.46,.108,.091),.78*ellipse(nose,vec2(.013,.021)));
+    base = mix(base,vec3(1.,.91,.75),.65*ellipse(nose-vec2(.002,.024),vec2(.012,.008)));
+    float lip = mirror.x/mix(.096,.088,female);
+    float curve = max(0.,1.-lip*lip);
+    float opening = expression.w*curve;
+    float mouth = point.y-.235+.036*curve+.008*opening;
+    float feather = max(.003,fwidth(point.y)*.53);
+    float border = .006*(1.-.53*lip)+.003+.046*opening;
+    float coverage = (1.-smoothstep(.89,1.08,lip))*(1.-smoothstep(border-feather,border+feather,abs(mouth)));
+    vec3 lips = mix(vec3(.13,.013,.032),vec3(.93,.17,.21),smoothstep(.006,.018,-mouth)*expression.w);
+    lips = mix(lips,vec3(1.,.915,.804),smoothstep(.021,.034,mouth)*expression.w);
+    base = mix(base,vec3(.84,.17,.145),ellipse(vec2(lip,mouth+.009),vec2(1.,.03))*.39);
+    base = mix(base,vec3(1.,.8,.6),.8*ellipse(vec2(lip,mouth+border+.011),vec2(.41,.008)));
+    return mix(base,lips,coverage);
   }
   void main() {
     #ifdef INK
@@ -72,22 +113,30 @@ const fragmentShader = `
       float shade = dot(normalDir,key);
       vec2 point = texCoord;
       if (kind == 5) {
-        float field = texture2D(distanceMap,vec2(headLight.x > .0 ? 1. - point.x : point.x,point.y)).r;
-        float angle = atan(abs(headLight.x),headLight.z) * .31831;
-        shade = field - angle;
+        float angle = atan(max(.0001,abs(headLight.x)),headLight.z)*.31831;
+        float azimuth = (point.x-.5)*headLight.x/max(.21,abs(headLight.x));
+        float field = texture2D(distanceMap,vec2(.5-azimuth,point.y)).r;
+        float bangs = .856-point.y-.024*cos(41.*point.x);
+        shade = min(2.8*(field-angle),1.64*bangs);
       }
       float split = smoothstep(-.075,.075,shade);
       float lightness = .16 * clamp(shade+.5,0.,1.) + .84 * split;
       vec3 ramp = texture2D(palette,vec2(lightness,(float(kind)+.5)/8.)).rgb;
       vec3 result = tint * ramp;
+      if (kind == 5) result *= 1.-vec3(.036,.21,.17)*smoothstep(.25,.61,abs(point.x-.5));
       if (kind == 7 || kind == 0) {
-        float fibre = texture2D(textile,point * (kind == 7 ? 1. : 2.)).r;
-        result *= 1. + woven * (fibre - .78) * (kind == 7 ? 1.5 : .5);
+        float fibre = texture2D(textile,point * (kind == 7 ? 1.27 : 2.)).r;
+        result *= 1. + woven * (fibre - .78) * (kind == 7 ? 2.1 : .68);
         result *= .86 + .14*smoothstep(-.5,.5,shade);
+        if (kind == 7 && rest.y < .76 && rest.z > -.14 && tint.g > .36) {
+          float tuft = texture2D(textile,point*2.75).r;
+          result = mix(result,vec3(1.,.96,.87),(.16+.36*smoothstep(.65,.94,tuft))*woven);
+        }
         if (kind == 7 && rest.z < -.16 && rest.y < 1.15) {
-          float wovenLine = abs(fract(point.x * 9.)-.5);
-          float motif = abs(fract(point.y*8.)-.5) + wovenLine;
-          float thread = 1. - smoothstep(.024,.075,abs(motif-.41));
+          vec2 tile = rest.xy*26.;
+          vec2 diamond = abs(fract(tile)-.5);
+          float thread = (1.-smoothstep(.024,.089,abs(diamond.x+diamond.y-.41)))
+            * (1.-smoothstep(.14,.47,fwidth(tile.x)+fwidth(tile.y)));
           result = mix(result,vec3(1.,.61,.26),.27*thread);
         }
       }
@@ -97,25 +146,30 @@ const fragmentShader = `
         result += vec3(1.,.74,.44) * (kind == 2 ? .35*cap + .53*smoothstep(.87,.96,sheen) : .085*pow(sheen,19.));
       }
       if (kind == 4) {
-        float stroke = .5 + .5 * sin(point.x * 95. + point.y * 2.);
-        float arc = rest.y - 1.561 + .026 * normalDir.x * normalDir.x + .002 * stroke;
-        float silk = pow(max(.0, dot(normalize(vec3(normalDir.x,.15,normalDir.z)), halfway)),3.);
-        float halo = 1. - smoothstep(.003,.014,abs(arc));
-        float strands = .5+.5*sin(point.x*241. + point.y*4. + 2.*stroke);
-        result = result * (.72 + .23 * stroke + .15*strands + .24*point.y)
-          + vec3(.32,.147,.128) * silk * (.12 + halo * (.55 + .41 * stroke));
+        float lane = point.x*51.+point.y*3.+sin(6.*point.y);
+        float stroke = sin(lane)+.45*sin(2.7*lane);
+        float strand = (.5+.5*cos(lane*3.1+stroke))*(1.-smoothstep(.32,1.45,fwidth(lane)));
+        float crown = rest.y-mix(1.561,1.512,female)+rest.x*rest.x*.83+.011*eyeView.y;
+        float arc = abs(crown+.004*stroke+.003*sin(122.*rest.x+91.*rest.z));
+        float band = 1.-smoothstep(.005,.011+strand*.008,arc);
+        float silk = .37+.63*pow(max(.0,dot(normalize(vec3(normalDir.x,.22,normalDir.z)),halfway)),3.);
+        vec3 lacquer = mix(vec3(.205,.211,.42),vec3(.61,.232,.154),female);
+        float glimmer = .48+strand*.32+.20*stroke;
+        result *= .8+.25*point.y+.16*stroke+.14*strand;
+        result += lacquer*silk*(.045+.105*strand*strand+band*glimmer+.18*exp(-56.*arc));
         if (rest.z > .07 && rest.y > 1.48 && rest.y < 1.529) {
-          vec2 browUV = vec2(.5 + asin(clamp(rest.x/.136,-1.,1.))/mix(1.82,2.03,female),
-            mix(.59,.552,female) + (rest.y-1.458)/mix(.19,.208,female));
-          vec4 brow = texture2D(portrait,clamp(browUV,.001,.999));
-          if (browUV.y > mix(.695,.72,female)) result = mix(result,brow.rgb,brow.a * .73 * ready);
+          vec2 browUV = vec2(.5+.5*asin(clamp(rest.x/.136,-1.,1.)),.56+(rest.y-1.458)/.22);
+          result = mix(result,vec3(.039,.009,.017),.66*brow(browUV));
         }
       }
       if (kind == 5 && abs(point.x-.5) < .5 && point.y > 0. && point.y < 1.) result = features(point,result);
-      float fresnel = pow(1. - clamp(dot(normalDir,facing),0.,1.),3.);
+      float fresnel = pow(1. - clamp(dot(normalDir,facing),0.,1.),2.35);
       float edge = smoothstep(.0,.013,fwidth(positionView.z));
-      vec3 moon = vec3(.29,.50,.84);
-      result += (.09+result) * glow * .24 + (moon + glow) * fresnel * (.26+.38*edge);
+      float warm = smoothstep(-.66,.84,dot(normalDir,mat3(viewMatrix)*warmDir));
+      vec3 moon = vec3(.23,.48,.94)*(.48+.52*smoothstep(-.4,.7,dot(normalDir,key)));
+      result += (.054+result)*glow*(.15+.21*warm);
+      float edgePower = kind == 5 ? .21 : (kind == 4 ? .57 : 1.);
+      result += (moon+glow*(.51+warm*1.32))*fresnel*(.48+.47*edge)*edgePower;
       result = min(result,vec3(1.));
       if (kind == 6) result = tint * (2.65 + 1.3 * uReveal + .43 * sin(uTime*2.+uWind));
     #endif
@@ -126,7 +180,7 @@ const fragmentShader = `
 `;
 
 function ramps() {
-  const shadows = [0xb18ba4,0x905f71,0x986041,0xf69685,0xa27593,0xffbaa0,0xffdda4,0xb38292];
+  const shadows = [0xb18ba4,0x905f71,0x986041,0xf69685,0xa27593,0xe39491,0xffdda4,0xb38292];
   const pixels = new Uint8Array(64 * 8 * 4);
   const tint = new THREE.Color();
   for (const [row, shade] of shadows.entries()) {
@@ -144,11 +198,12 @@ function faceSdf() {
   const pixels = new Uint8Array(128 * 128);
   for (let row = 0; row < 128; row++) {
     const height = row / 127;
-    const bridge = .09 * Math.exp(-((height-.397) ** 2) * 400);
-    const cheek = .031 * Math.sin((height-.25)*13);
+    const bridge = .102 * Math.exp(-((height-.397) ** 2) * 234);
+    const cheek = .045 * Math.cos((height-.39)*17);
     for (let column = 0; column < 128; column++) {
-      const distance = column / 127 - .5 - bridge + cheek;
-      pixels[row*128+column] = 255 * (.5 - distance * .79);
+      const lateral = column/127-.5;
+      const distance = lateral + bridge*Math.exp(-lateral*lateral*85) - cheek;
+      pixels[row*128+column] = 255 * THREE.MathUtils.clamp(.49-distance*.97,0,1);
     }
   }
   const map = new THREE.DataTexture(pixels,128,128,THREE.RedFormat);
@@ -163,46 +218,109 @@ export function fabrics(ctx: Ctx) {
   const textile = texture.load('wool.webp', () => { woven.value = 1; });
   textile.wrapS = textile.wrapT = THREE.RepeatWrapping;
   const palette = ramps(), distanceMap = faceSdf();
+  const puff = new THREE.PlaneGeometry();
+  const ready = { value: 0 };
+  const portrait = texture.load('expressions.webp', () => { ready.value = 1; });
+  portrait.colorSpace = THREE.SRGBColorSpace;
   const lamps: THREE.PointLight[] = [];
+  const lanterns: THREE.Vector3[] = [];
   const location = new THREE.Vector3(), lightPosition = new THREE.Vector3();
   const inverse = new THREE.Quaternion(), tint = new THREE.Color();
   const lightDir = new THREE.Vector3(-.54,.71,.63).normalize();
   return {
     scan() {
       lamps.length = 0;
+      lanterns.length = 0;
       ctx.scene.traverseVisible(object => {
         if (object instanceof THREE.PointLight) lamps.push(object);
         if (object instanceof THREE.DirectionalLight) lightDir.copy(object.position).normalize();
+        if (object instanceof THREE.InstancedMesh && object.name === 'lanterns/glints') {
+          const matrix = new THREE.Matrix4();
+          object.updateWorldMatrix(true,false);
+          for (let index=0;index<object.count;index++) {
+            object.getMatrixAt(index,matrix);
+            if (matrix.elements[0] >= 2) lanterns.push(new THREE.Vector3().setFromMatrixPosition(matrix).applyMatrix4(object.matrixWorld));
+          }
+        }
       });
     },
+    breath(character: Character) {
+      const material = new THREE.ShaderMaterial({
+        transparent:true, depthWrite:false,
+        uniforms:{uTime:ctx.uniforms.uTime,uWind:ctx.uniforms.uWind,phase:{value:character==='her' ? 0 : 1.81}},
+        vertexShader:`
+          uniform float uTime, uWind, phase;
+          varying vec2 local;
+          varying float age, fade;
+          void main() {
+            age = min(1.,mod(uTime+phase+.34,2.544)*.93);
+            local = uv*2.-1.;
+            vec3 drift = vec3(.13*uWind*age*age,.052-.042*age+.071*age*age,.145+.275*age);
+            vec4 center = modelViewMatrix*vec4(drift,1.);
+            center.xy += position.xy*(.05+.242*age);
+            fade = smoothstep(0.,.19,age)*(1.-smoothstep(.19,1.,age))*(1.-smoothstep(4.,9.,-center.z));
+            gl_Position = projectionMatrix*center;
+          }`,
+        fragmentShader:`
+          varying vec2 local;
+          varying float age, fade;
+          void main() {
+            vec2 swirl = local+.115*sin(local.yx*6.+age*7.);
+            float mist = 1.-smoothstep(.014,.78,dot(swirl,swirl));
+            float edge = 1.-smoothstep(.38,.97,dot(local,local));
+            gl_FragColor = vec4(.68,.82,1.,mist*fade*edge*.167);
+            #include <tonemapping_fragment>
+            #include <colorspace_fragment>
+          }`,
+      });
+      const breath = new THREE.Mesh(puff,material);
+      breath.name = 'breath';
+      return breath;
+    },
     material(character: Character) {
-      const ready = { value: 0 };
-      const portrait = texture.load(`${character}.webp`, () => { ready.value = 1; });
-      portrait.colorSpace = THREE.SRGBColorSpace;
+      const expression = new THREE.Vector4(0,0,0,0);
+      const warmDir = new THREE.Vector3();
       const headLight = new THREE.Vector3(), eyeView = new THREE.Vector3(), glow = new THREE.Color();
-      const uniforms = { ...ctx.uniforms, portrait:{value:portrait}, textile:{value:textile}, ready, woven,
+      const uniforms = { ...ctx.uniforms, portrait:{value:portrait}, textile:{value:textile}, ready, woven, expression:{value:expression},
         palette:{value:palette}, distanceMap:{value:distanceMap}, female:{value:Number(character === 'her')},
-        headLight:{value:headLight}, eyeView:{value:eyeView}, glow:{value:glow}, lightDir:{value:lightDir} };
+        headLight:{value:headLight}, eyeView:{value:eyeView}, glow:{value:glow}, lightDir:{value:lightDir}, warmDir:{value:warmDir} };
       const fill = new THREE.ShaderMaterial({vertexShader, fragmentShader, vertexColors:true, uniforms});
       const outline = ctx.quality.tier ? new THREE.ShaderMaterial({vertexShader, fragmentShader,
         vertexColors:true, uniforms, defines:{INK:1}, side: THREE.BackSide}) : null;
-      return { fill, outline,
+      return { fill, outline, expression,
         update(head: THREE.Object3D) {
           head.getWorldQuaternion(inverse).invert();
-          headLight.copy(lightDir).applyQuaternion(inverse);
           location.setFromMatrixPosition(head.matrixWorld);
-          glow.set('#ffb56e').multiplyScalar(ctx.uniforms.uReveal.value * 14 / (12 + location.lengthSq()));
+          const reveal = ctx.uniforms.uReveal.value;
+          warmDir.set(0,3,0).sub(location);
+          glow.set('#ffb56e').multiplyScalar(reveal*24/(15+warmDir.lengthSq()));
+          warmDir.normalize().multiplyScalar(glow.r);
+          for (const lantern of lanterns) {
+            const distance = location.distanceToSquared(lantern);
+            if (distance >= 42) continue;
+            const weight = reveal*(1-distance/42)*6/(5+distance);
+            glow.add(tint.set('#ffad62').multiplyScalar(weight));
+            warmDir.addScaledVector(lightPosition.copy(lantern).sub(location).normalize(),weight);
+          }
           for (const light of lamps) {
             if (!light.visible || light.intensity <= 0) continue;
             const distance = location.distanceToSquared(lightPosition.setFromMatrixPosition(light.matrixWorld));
-            if (distance < 36) glow.add(tint.copy(light.color).multiplyScalar(.16 * light.intensity / (1 + distance)));
+            if (distance < 36) {
+              const weight = .16*light.intensity/(1+distance);
+              glow.add(tint.copy(light.color).multiplyScalar(weight));
+              warmDir.addScaledVector(lightPosition.sub(location).normalize(),weight);
+            }
           }
           eyeView.copy(ctx.camera.position).sub(location).normalize().applyQuaternion(inverse);
           glow.multiplyScalar(1 / Math.max(1,glow.r,glow.g,glow.b));
+          warmDir.normalize();
+          headLight.copy(lightDir).addScaledVector(warmDir,glow.r*.47).applyQuaternion(inverse);
+          headLight.z = Math.abs(headLight.z)*.74+.16;
+          headLight.x = headLight.x*.85-.32;
         },
-        dispose() { portrait.dispose(); fill.dispose(); outline?.dispose(); },
+        dispose() { fill.dispose(); outline?.dispose(); },
       };
     },
-    dispose() { textile.dispose(); palette.dispose(); distanceMap.dispose(); },
+    dispose() { puff.dispose(); portrait.dispose(); textile.dispose(); palette.dispose(); distanceMap.dispose(); },
   };
 }

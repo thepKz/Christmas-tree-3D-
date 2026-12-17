@@ -9,6 +9,8 @@ export function fallback(tier: Tier, character: Character, fabric: ReturnType<ty
   const bones = skeleton(female);
   const geometry = design(tier, bones, female);
   const material = fabric.material(character);
+  const breath = fabric.breath(character);
+  bones.head.add(breath);
   bones.hips.updateMatrixWorld();
   const skin = new THREE.Skeleton(Object.values(bones));
   const root = new THREE.Group();
@@ -21,8 +23,8 @@ export function fallback(tier: Tier, character: Character, fabric: ReturnType<ty
     root.add(mesh);
   }
   root.scale.setScalar(female ? .975 : 1.055);
-  return { root, bones, cloth:bones,
+  return { root, bones, cloth:bones, expression:material.expression,
     update() { material.update(bones.head); },
-    dispose() { geometry.dispose(); skin.dispose(); material.dispose(); },
+    dispose() { geometry.dispose(); skin.dispose(); material.dispose(); breath.material.dispose(); },
   };
 }
