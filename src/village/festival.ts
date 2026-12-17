@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import type { Tier } from '../types';
 import type { Anchors } from './architecture';
-import { Batch, finish } from './batch';
+import { Batch } from './batch';
 import { cottageShape } from './craft';
 import type { Site } from './layout';
-import { facade, type Paints } from './materials';
+import { haze, type Paints } from './materials';
 
 interface Flare { point: THREE.Vector3; size: number; tint: number }
 
@@ -73,21 +73,102 @@ function billboards(points: Flare[], maps: Paints, vapour: boolean) {
   return mesh;
 }
 
+const trim = { fir: 1, paper: 2 };
+
+function decorations(maps: Paints) {
+  const { uTime, uReveal } = maps;
+  return new THREE.ShaderMaterial({
+    uniforms: { uTime, uReveal, fir: maps['fir-rope'], silk: maps['lantern-silk'] },
+    side: THREE.DoubleSide,
+    vertexShader: `
+      attribute vec4 paint;
+      varying vec4 finish;
+      varying vec2 coords;
+      varying vec3 place, facing;
+      void main() {
+        finish = paint;
+        coords = uv;
+        facing = normal;
+        place = position;
+        gl_Position = projectionMatrix * viewMatrix * vec4(position,1.);
+      }`,
+    fragmentShader: `
+      uniform sampler2D fir, silk;
+      uniform float uTime, uReveal;
+      varying vec4 finish;
+      varying vec2 coords;
+      varying vec3 place, facing;
+      ${haze}
+      void main() {
+        vec3 normal = gl_FrontFacing ? facing : -facing;
+        float moon = max(0.,dot(normal,vec3(.39,.82,-.41)));
+        vec3 light = vec3(.21,.26,.4) + vec3(.32,.46,.63)*moon;
+        vec3 colour = finish.rgb * (light + vec3(.49,.24,.08)*uReveal);
+        int kind = int(finish.w+.5);
+        if (kind == ${trim.fir}) {
+          vec4 branch = texture2D(fir,coords);
+          if (branch.a < .43) discard;
+          float bounce = (1.-coords.y)*(.45+.55*uReveal);
+          colour = branch.rgb*(light + vec3(1.21,.76,.41)*bounce);
+        } else if (kind == ${trim.paper}) {
+          vec3 fibre = texture2D(silk,coords).rgb;
+          float core = 1.-smoothstep(.06,.46,length(coords-.5));
+          float pulse = 1.+.056*sin(uTime*1.39+dot(place.xz,vec2(.42,.91)));
+          vec3 glow = fibre*vec3(1.,1.5,1.8) + core*vec3(.24,.16,.057);
+          colour = finish.rgb*glow*pulse*(1.31+1.14*core)*(.17+.83*uReveal);
+        }
+        gl_FragColor = vec4(atmosphere(colour,length(cameraPosition-place)),1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+  });
+}
+
+function garland(batch: Batch, sample: (fraction: number) => THREE.Vector3, length: number, street: boolean, tier: Tier) {
+  const across = sample(1).sub(sample(0));
+  const side = new THREE.Vector3(-across.z,0,across.x).normalize();
+  const radius = street ? .175 : .118;
+  const spans = Math.max(1,Math.round(length/(radius*14)));
+  const segments = street ? 12 : 5 + tier;
+  const layers = street || tier > 0 ? [-1,1] : [0];
+  for (const tilt of layers) {
+    const ribbon = new THREE.PlaneGeometry(1,1,segments,1);
+    const {position,uv} = ribbon.attributes;
+    for (let index = 0; index < position.count; index++) {
+      const along = uv.getX(index), height = (2*uv.getY(index)-1)*radius;
+      const point = sample(along).addScaledVector(side,height*tilt*.72);
+      position.setXYZ(index,point.x,point.y+height,point.z);
+      uv.setX(index,along*spans + (tilt > 0 ? .46 : 0));
+    }
+    ribbon.computeVertexNormals();
+    batch.append(ribbon,batch.frame,0xffffff,trim.fir);
+  }
+}
+
 function lantern(batch: Batch, center: THREE.Vector3, yaw: number) {
   batch.frame.makeRotationY(yaw).setPosition(center);
+  const front = new THREE.Vector3(0,0,.139), back = new THREE.Vector3(0,0,-.139);
   for (let index = 0; index < 10; index++) {
     const angle = index * Math.PI / 5, size = index % 2 ? .18 : .41;
     const rim = new THREE.Vector3(size*Math.sin(angle),size*Math.cos(angle),0);
     const next = new THREE.Vector3(Math.sin(angle+Math.PI/5),Math.cos(angle+Math.PI/5),0).multiplyScalar(.59-size);
     const facet = new THREE.BufferGeometry();
-    facet.setAttribute('position',new THREE.Float32BufferAttribute([0,0,.139,...next.toArray(),...rim.toArray(),
-      0,0,-.139,...rim.toArray(),...next.toArray()],3));
+    const points = [front,next,rim,back,rim,next];
+    facet.setAttribute('position',new THREE.Float32BufferAttribute(points.flatMap(point=>point.toArray()),3));
+    facet.setAttribute('uv',new THREE.Float32BufferAttribute(points.flatMap(point=>[.5+point.x,.5+point.y]),2));
     facet.computeVertexNormals();
-    batch.append(facet,batch.frame,index % 2 ? 0xffbf6d : 0xe55536,finish.glow);
-    batch.beam(rim,next,.023,0x985622);
+    batch.append(facet,batch.frame,index % 2 ? 0xfff9df : 0xffaf91,trim.paper);
+    batch.beam(rim,next,.018,0xcf8b36);
+    if (index % 2 === 0) {
+      batch.beam(front,rim,.009,0xb57029);
+      batch.beam(back,rim,.009,0xb57029);
+    }
   }
-  batch.box(0,.462,0,.026,.14,.026,0x683619);
-  batch.box(0,-.436,0,.048,.23,.048,0x872438);
+  batch.box(0,.47,0,.021,.14,.021,0x925829);
+  batch.box(0,-.244,0,.017,.14,.017,0xd0a051);
+  batch.piece(new THREE.OctahedronGeometry(),0,-.31,0,.05,.068,.05,0xffca65);
+  batch.piece(new THREE.CylinderGeometry(.021,.053,.18,7),0,-.441,0,1,1,1,0xb32238);
+  batch.piece(new THREE.CylinderGeometry(.036,.04,.025,7,1,true),0,-.389,0,1,1,1,0xf9ca67);
   batch.frame.identity();
 }
 
@@ -97,18 +178,15 @@ export function festival(tier: Tier, sites: Site[], anchors: Map<string, Anchors
   function strand(start: THREE.Vector3, end: THREE.Vector3, dip: number, street = false) {
     const length = start.distanceTo(end);
     const count = Math.ceil(length / (street ? [.61,.44,.315][tier] : [.85,.56,.39][tier]));
-    const segments = street ? 12 : 3;
     function sample(fraction: number) {
       const point = start.clone().lerp(end,fraction);
       point.y -= dip * 4 * fraction * (1-fraction);
       return point;
     }
-    for (let index = 0; index < segments; index++) {
-      rig.beam(sample(index/segments),sample((index+1)/segments),street ? .063 : .024,0x123d32);
-    }
+    garland(rig,sample,length,street,tier);
     for (let index = 0; index <= count; index++) {
       const point = sample(index/count);
-      point.y -= street ? .093 : .043;
+      point.y -= street ? .156 : .112;
       const tint = index % 7 === 3 ? 0xff6c56 : index % 7 === 6 ? 0x6beddf : index % 2 ? 0xffcc78 : 0xffedc6;
       sparks.push({point,size:street ? .84 : .55,tint});
     }
@@ -176,7 +254,7 @@ export function festival(tier: Tier, sites: Site[], anchors: Map<string, Anchors
     if (kind === 'cabin') smoke.push(anchors.has(kind) ? new THREE.Vector3(1.573,6.179,-1.463) : chimney);
     for (const point of smoke) plumes.push({point:transform(point),size:stall ? 1.08 : 3.74,tint:stall ? 0xffdbb1 : 0xbad0eb});
   }
-  const wires = new THREE.Mesh(rig.build(),facade(maps));
+  const wires = new THREE.Mesh(rig.build(),decorations(maps));
   wires.name = 'garlands/stars';
   return [wires,billboards(sparks,maps,false),billboards(plumes,maps,true)];
 }

@@ -2,186 +2,109 @@
 
 ## Done
 
-- `src/village/index.ts:10`: thay stub `createVillage(ctx)`, gắn vào `ctx.world`, dùng uniform chung, hoàn tác khi dispose. Không sửa core hay package.
-- `src/village/layout.ts:12`, `src/village/layout.ts:35`, `src/village/layout.ts:110`: quảng trường phẳng r = 14 m, vành đường 14-17 m, bốn phố, 34 nhà, nhà thờ phía bắc, cabin phía tây, chợ bốn quầy ở tây nam và hồ đông. Va chạm cho nhà, cột đèn, ghế, rào, biển, giếng, quầy, 72 khối tường và gốc cây. Nhà xoay dùng nhiều hộp mỏng theo lát cắt.
-- `src/village/architecture.ts:11`, `src/village/batch.ts:11`, `src/village/craft.ts:214`: `loadGLB` song song, giữ biến đổi Meshopt, màu đỉnh/AO, atlas, normal và ánh sáng qua kính. Gộp vật liệu và instance các bản lặp. Nếu thiếu từng mẫu, dùng nhà gỗ có xà, mái, chớp, kính, ban công, vòng lá, tháp chuông, quầy hàng và nội thất đường phố dựng bằng mã. Dùng trang trí và tường từ `plaza.glb`, bỏ riêng đĩa `paving` để không che lớp tuyết.
-- `src/village/architecture.ts:74`: chọn LOD theo khoảng cách và phần ngân sách còn lại, nhà xa hơn 45 m dùng shader giản lược, loại kiến trúc ngoài 68 m. Hình học tĩnh đã trừ khỏi ngân sách trước khi nâng chi tiết.
-- `src/village/landscape.ts:37`, `src/village/landscape.ts:113`: tuyết, đá lát, gờ tuyết, bóng tiếp xúc, quầng đèn và hai hàng dấu giày hội tụ. Hồ tại (30, -11) có vết trượt, phản chiếu đèn xấp xỉ và ảnh chiếu của hai người trượt băng.
-- `src/village/materials.ts:32`, `src/village/festival.ts:94`, `src/village/people.ts:86`: bóng đôi người thấp thoáng sau kính, khói bếp và hơi rượu ở `steam_03`, đèn viền mái, dây võng đan chéo, đèn sao giấy, 1-3 đôi đi bộ và hai người trượt băng. Giảm chuyển động theo thiết lập hệ thống.
+Bản nền `d803328` đã có làng, các nhà Blender trên điện thoại và ba nội thất. Vòng này giữ nguyên `createVillage(ctx)` và kiểm tra lại trên bản đã hợp nhất. Xem [tám góc làng](shots/village-667.webp), [trước và sau](shots/comparison-667.webp), [chín góc hiên](shots/approaches-667.webp) và [hành trình qua ba cửa](shots/doors-667.webp). Mỗi ô là 667×375. Các báo cáo nội thất trước ở [vòng 4](result4.md) và [vòng 5](result5.md).
+
+- `src/village/index.ts:11`, `architecture.ts:11`: nhận diện cabin của cảnh nền, đặt cùng khói bếp ở cuối đường tây, khớp collider (-58, 0), không tải thêm bản thứ hai. Trước đây cabin chắn đường bắc ở z = -21. Vẫn dùng GLB riêng hoặc nhà thủ công nếu thiếu cảnh nền. Trả vị trí và hướng cũ khi dispose.
+- `src/village/doorView.ts:6`: giữ mảng phản chiếu và bóng quà ở tâm. Giới hạn mặt tuyết cũ theo các vòng đỉnh để không che đá lát, dấu giày, chợ và hồ băng của `landscape.ts:44`. Căn các phần của thông theo chân thân và địa hình, chuyển cây chắn hiên, đường hoặc hồ ra ngoài vùng đi bộ. Lưu và phục hồi các ma trận, độ cao và drawRange. `layout.ts:12` vẫn sở hữu độ cao nền và `layout.ts:112` đăng ký va chạm.
+- `src/village/festival.ts:78`, `:127`, `:148`: thay thanh xanh bằng dải lá võng nhiều mặt, cắt alpha, giảm lớp ở mái xa trên tier 0. Đèn sao có hai mặt giấy lụa in hoa, sườn, nẹp, hạt và tua đỏ nối với khung. Dây, tán thông và đèn sao gộp vào một mesh. Ánh sáng dùng `uTime` và `uReveal` chung. Giữ khói, hơi quầy rượu, cặp đi bộ và hai người trượt băng phản chiếu dưới hồ.
+- `src/village/materials.ts:4`, `:112`, `architecture.ts:99`: bóng người và sương viền bám UV kính thay vì lặp theo tọa độ thế giới lên cả đèn. Giữ thanh dài, khung kính và gờ mái khi lọc tam giác nhỏ ở LOD xa, vẫn dùng shader giản lược ngoài 45 m và giữ ngân sách cứng.
+- `src/village/doorView.ts:88`: chặn cả nhóm hiệu ứng đang ẩn lúc vào phòng nếu nó tự bật lại sau cập nhật; khôi phục đúng trạng thái khi ra. Giữ hành vi chuyển góc nhìn thứ nhất khi sát tường và nút cửa góc phải dưới đã có trên bản nền.
+- `src/village/doors.test.mjs:158`, `:198`, `:231`, `:312`: kiểm tra ẩn và phục hồi lớp ngoài trời, đường, hồ, cabin, collider, hai trạng thái có và thiếu GLB và ngân sách theo góc máy.
 
 ## Evidence
 
-**Texture.** Dùng astra-local qua `node tools/gen-image.mjs assets-src/village/<tên>.png "<prompt>" opaque 1024x1024`, riêng vòng lá dùng `transparent`. Hai đợt, mỗi đợt ba yêu cầu. Đã mở cả sáu ảnh qua hai bảng xem, kiểm tra alpha, xử lý mép ghép, nén WebP q85 và mở lại bằng Pillow. Kết quả từ `Get-Content assets-src/village/*.stdout`:
+### Ảnh và dung lượng
+
+Hai lệnh `node tools/gen-image.mjs` dùng astra-local, chạy song song với hai yêu cầu. Đã mở cả hai ảnh gốc, kiểm tra alpha trên nền tối và xem trong WebGL. Cắt dải thông theo kênh alpha, giảm kích thước Lanczos rồi mã hóa WebP chất lượng 84. Không đưa PNG, thông tin cấu hình hay dữ liệu đăng nhập vào Git.
 
 ```text
-saved assets-src/village/cobbles.png 4415234 bytes
-saved assets-src/village/ice.png 2682911 bytes
-saved assets-src/village/snow.png 2519636 bytes
-saved assets-src/village/timber.png 3579441 bytes
-saved assets-src/village/window.png 2881898 bytes
-saved assets-src/village/wreath.png 2519519 bytes
+saved assets-src/village/fir-rope.png 1441151 bytes
+saved assets-src/village/lantern-silk.png 2989523 bytes
 ```
 
-`(Get-ChildItem public/textures/village/*.webp | Measure-Object -Sum Length).Sum` = **1.065.254 byte**. Đá và gỗ 1024 px, tuyết và băng 768 px, kính và vòng lá 512 px. Không commit ảnh thô. `dist/assets/*.js` trước 1.223.423 byte (`index-DWLh5JeC.js`), sau 1.257.610 byte, tăng **34.187 byte** chưa gzip. GLB của L không tính vào texture của M.
+| Tệp trong public/textures/village | Kích thước | Byte | SHA-256 |
+| --- | ---: | ---: | --- |
+| fir-rope.webp | 1024×136 RGBA | 88,162 | 889b52f75e90045d045feb9a76eccd0c5748023d81590f03f2ab52a157052bf0 |
+| lantern-silk.webp | 384×384 RGB | 56,738 | ac8a8dd693b4bc9874564bb8846ab7b4c9e3435964017fe91145dc4c5babd896 |
 
-**TypeScript và Vite** (cả hai exit 0). Đã sửa lỗi `Vector3.length()` và kiểu cho danh sách LOD. Vite vẫn cảnh báo kích thước chunk, không đổi cấu hình để giấu cảnh báo.
+`(Get-ChildItem public/textures/village/*.webp | Measure-Object Length -Sum).Sum`: 1,832,474 lên **1,977,374 byte** (+144,900), dưới 2.5 MB. GLB của L không tính vào texture M. Ảnh nghiệm thu không nằm trong `public`.
+
+`(Get-ChildItem dist/assets/*.js | Measure-Object Length -Sum).Sum`: 1,647,423 lên **1,651,899 byte** (+4,476) trên cùng nền `d803328`. Chunk chính gzip 251.09 lên 252.40 kB. Không thêm gói.
+
+### Ngân sách riêng của làng
+
+`node --test src/village/doors.test.mjs` trả 0. Mỗi cấu hình có 613 điểm trong bán kính 70 m cách nhau 5 m, mỗi điểm 8 hướng, FOV 60°, tỷ lệ 844/390. Cộng mesh đang hiện nhân số instance, trước frustum culling bổ sung của renderer. Hai cực đại độc lập. Đọc GLB Meshopt thật từ đĩa, giả lập DOM, giải mã ảnh và HTTP, thử thêm toàn bộ GLB trả 404. Không dùng số toàn ứng dụng làm số làng.
 
 ```text
-> npm run typecheck
+GLB tier=0 poses=4904 calls=28 triangles=113999 colliders=331
+GLB tier=1 poses=4904 calls=33 triangles=197999 colliders=338
+GLB tier=2 poses=4904 calls=36 triangles=290591 colliders=338
+fallback tier=0 poses=4904 calls=25 triangles=84744 colliders=317
+fallback tier=1 poses=4904 calls=32 triangles=107824 colliders=324
+fallback tier=2 poses=4904 calls=34 triangles=139108 colliders=324
+```
+
+```text
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3160.5831
+```
+
+### TypeScript và bundle
+
+`npm run typecheck` trả 0:
+
+```text
 > giang-sinh-cua-hai-ta@2.0.0 typecheck
 > tsc --noEmit
-
-> npx vite build
-✓ 74 modules transformed.
-rendering chunks...
-computing gzip size...
-dist/index.html                     0.79 kB │ gzip:   0.47 kB
-dist/assets/index--DnOMgem.css     15.91 kB │ gzip:   5.03 kB
-dist/assets/index-CIHbzz_Z.js   1,257.61 kB │ gzip: 382.58 kB
-
-[plugin builtin:vite-reporter]
-(!) Some chunks are larger than 900 kB after minification. Consider:
-- Using dynamic import() to code-split the application
-- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-✓ built in 396ms
 ```
 
-**Hình học** (Node 24.18, script cuối tệp, exit 0). `none` = không GLB, `local` = worktree M chỉ có cabin, `L` = bốn tệp thật từ worktree L sạch tại `270fa865631666941ef07980c5208658eef3846b` cộng cabin. GLB trong log đếm mẫu instance nạp được, không đếm đĩa quảng trường. `start` ở (0, 2.2, 9.5); `max` là hai cực đại riêng của lượt vẽ/tam giác, quét lưới 2 m trong bán kính 70 m. Cộng mỗi mesh hiện một lần, nhân số instance, trước frustum culling; không phải `renderer.info` toàn trang.
+`npx vite build` trả 0:
 
 ```text
-none tier0 GLB=0 poses=3854 start=31/75072 max=35/93144 colliders=317
-none tier1 GLB=0 poses=3854 start=35/118738 max=35/124510 colliders=324
-none tier2 GLB=0 poses=3854 start=34/163660 max=35/177410 colliders=324
-local tier0 GLB=1 poses=3854 start=31/74956 max=35/97476 colliders=317
-local tier1 GLB=1 poses=3854 start=35/118602 max=35/127140 colliders=324
-local tier2 GLB=1 poses=3854 start=34/163496 max=35/188708 colliders=324
-L tier0 GLB=19 poses=3854 start=31/112908 max=32/114000 colliders=331
-L tier1 GLB=19 poses=3854 start=35/192122 max=38/197996 colliders=338
-L tier2 GLB=19 poses=3854 start=36/311552 max=37/380152 colliders=338
+dist/assets/GLTFLoader-LuQok_bL.js               50.65 kB │ gzip:  14.52 kB
+dist/assets/three-vrm.module.min-Bbgv6ZIo.js    147.01 kB │ gzip:  34.64 kB
+dist/assets/three.module-t0MyPJHQ.js            364.56 kB │ gzip:  88.55 kB
+dist/assets/three.core-DbXhRA8X.js              382.79 kB │ gzip: 101.39 kB
+dist/assets/index-CH6ffr53.js                   651.51 kB │ gzip: 252.40 kB
+
+✓ built in 581ms
 ```
 
-Đã kiểm tất cả thuộc tính hình học hữu hạn (phát hiện và sửa NaN ở mái tháp dự phòng), thay đổi ma trận NPC, vùng phẳng, va chạm tại tâm từng vật, hai vòng đi bộ, bốn trục đường với bán kính người 0,31 m và thu hồi collider. Thử hình riêng bằng OpenGL ES 3.0 ANGLE trên RTX 3060: 11 chương trình shader liên kết được; đã xem cảnh quảng trường, hồ, chợ, phố và mặt tiền với GLB lẫn bản dựng dự phòng. Bản thử dùng ma trận và buffer từ module, bổ sung khai báo GLSL thay Three, bỏ hai include màu và tone mapping; không có sky, cây, bloom hay hậu kỳ của ứng dụng. Bảng ảnh chỉ để xem tại máy `assets-src/village/L.jpg` và `assets-src/village/none.jpg` (gitignored).
+### QA 667×375
+
+Theo `ROUND6.md` dùng một Chromium headless mỗi lượt, không chạy dev server. Playwright phục vụ tệp từ `dist` bằng route cục bộ, chặn service worker và yêu cầu ngoài. Hai script đo cục bộ dưới `assets-src/village/` được gitignore. `round-m.mjs` dùng hook trong bộ nhớ cho `tests/e2e/doors.mjs`, không đổi tệp của QA: thư mục xuất đổi về M, đọc `aria-label` của nút chỉ có biểu tượng thay `innerText`, tính hướng từ `camera.getWorldDirection` vì máy trùng tọa độ ngang của nhân vật khi sát tường. Lần đầu chỉ đổi nhãn, script chọn phím A sai và hết hạn 2,5 s tại cửa 01. Chạy lại cùng bản thích ứng trước và sau thay đổi. Đây không phải tuyên bố bộ e2e nguyên bản đã qua.
+
+```powershell
+$env:QA_CHROME="$env:LOCALAPPDATA\ms-playwright\chromium-1254\chrome-win64\chrome.exe"
+$env:STAGE='before' # chạy trên bản nền; sau build cuối dùng 'after'
+node --import ./assets-src/village/round-m.mjs tests/e2e/doors.mjs
+$env:STAGE='angles'
+node --import ./assets-src/village/round-m.mjs assets-src/village/inspect-m.mjs
+```
+
+```text
+doors RECORDED switch him and her, interior_01 in and out (tap), interior_04 in and out (E), interior_07 in and out (tap), story restored after doors console groups: 17
+```
+
+- [V06 cũ](../V-qa/shots/V06-lod.webp): ở góc mặc định tier 1, 4 tâm nhà chiếu trong khung là `/glb` cách 36.05-39.71 m và 2 `/glb-lod` cách 51.75-52.18 m. Không có nhà hộp trong mẫu. Tại đây riêng M có 23 lượt và 132,493 tam giác. Toàn ứng dụng cùng tuyến trước 115/602,945, sau 111/575,541. Bản nền đã có nhà Blender; cột trái [so sánh](shots/comparison-667.webp) là nền hợp nhất, không phải lỗi cũ của QA.
+- [V07 cũ](../V-qa/shots/V07-pine.webp): tuyến QA đi bằng Shift + WASD. Kiểm riêng bằng cách đặt nhân vật ở từng hiên và kéo máy lệch -36°, 0°, +36°. [9/9 góc](shots/approaches-667.webp) thấy nhân vật và cửa, không có cành chắn. Khi đứng quay lưng vào tường, máy có thể chuyển sang góc nhìn thứ nhất như thiết kế.
+- [V08 cũ](../V-qa/shots/V08-snow.webp): [ba phòng](shots/doors-667.webp) đều trả GLB 200, đúng cặp sự kiện vào và ra, phục hồi collider và ngắm cây. Lúc chụp trong phòng và sát cửa ra, gốc cảnh chỉ hiện `character` và `interior_01`, `interior_04` hoặc `interior_07`. Lò sưởi còn hoạt động, không có tuyết phủ đồ đạc. Tuyết trở lại khi ra ngoài.
+- [V09 cũ](../V-qa/shots/V09-eyes.webp): nút ở x=585, y=223, rộng và cao 50 CSS px cho cả 6 lượt. Không giao joystick hoặc che mặt ở ảnh đã kiểm, nhà 07 sát cửa dùng góc thứ nhất. Không sửa CSS đã đạt trên bản nền.
+- RTX 3060, ANGLE D3D11, DPR thiết bị 2, DPR dựng 1.6, tier 1. Đọc kết quả truy vấn GPU của ứng dụng ở góc quảng trường trong 100 khung hình: lần chụp 101 kết quả, trung vị 3.987 ms, p95 10.754 ms; lần kiểm góc 100 kết quả, trung vị 1.979 ms, p95 2.915 ms. Đây là thời gian GPU toàn khung, không phải chi phí riêng M. [Ảnh ngoại cảnh](shots/village-667.webp) dùng camera kiểm tra đặt tại các điểm, không phải tuyến đi bộ tự động.
 
 ## Not verified / risks
 
-- Không chạy browser hoặc dev server theo `lanes/coord.md`. Chưa xác nhận hiệu năng 60 fps, HDR/bloom thực, chuyển LOD khi đi liên tục, camera nhân vật, joystick hoặc trải nghiệm hai người. Script Node mô phỏng đọc tệp và bộ giải mã ảnh, dùng GLTFLoader và Meshopt thật.
-- Vệt sáng phản chiếu trên băng là xấp xỉ, không phải render lại toàn cảnh. Các hộp va chạm xoay là xấp xỉ; cần đi thử sát góc và nhảy lên tường sau tích hợp.
+- Chưa đo máy Android/iOS thật, Safari hoặc tốc độ mạng. Không kết luận 60 FPS trên điện thoại từ Chromium giả lập. Không kiểm tra đồng bộ hai người.
+- Khi mở cảnh có lúc gặp `GL_INVALID_VALUE: glGetProgramiv` (1281) trên cả bản gốc và bản sau. Các mẫu sau lúc khởi tạo trả 0, không ghi nhận lỗi biên dịch shader hay module bị bỏ. Có cảnh báo `THREE.Clock`, font ngoài bị chặn trong thử nghiệm và `[gltf] timeout` kể cả với GLB đã nhận và đã vẽ. `src/core/gltf.ts` không hủy timer khi tải thành công; không sửa core.
+- Bắt cặp với môi trường qua tên vật liệu, mesh thông, vị trí cabin và các vòng đỉnh từ tâm của `Windblown powder`. Nếu D thay đổi cấu trúc cần kiểm lại. Không đổi tệp D, L, K, E, core hay QA. LOD xa vẫn bỏ chi tiết nhỏ. Số cực đại là số đo lấy mẫu, không phải mọi góc liên tục.
 
 ## Requests to coordinator
 
-- Tích hợp cùng L. `src/environment/index.ts:81` ở nền nhánh M vẫn đặt cabin cũ gần cây, tạo snowfield riêng và cây rừng trong vùng nhà. Khi ráp, bỏ nền cũ, dời rừng khỏi đường và chỉ giữ **một** cabin tây ở (-58, 0). M đã nạp cabin nếu không phát hiện cabin tại đó. Giữ quà, bầu trời và nguồn sáng. Tránh đăng ký thêm collider gốc cây nếu M đã tạo.
-- Xem tổng thể sau khi cập nhật tỷ lệ cây và hiệu ứng. `src/core/gltf.ts:13` có timer cảnh báo dù promise có thể đã thành công; cân nhắc dọn timer sau tải ở lane core. Không sửa file dùng chung trong lane này.
-
-### Kiểm tra hình học có thể chạy lại
-
-```powershell
-$env:L_MODELS='../L-village-blender/public/models/village'
-$measure=[regex]::Match((Get-Content -Raw -Encoding utf8 lanes/M-village/result.md),'(?ms)^```js\r?\n(.*?)^```').Groups[1].Value
-$measure | node --input-type=module
-```
-
-Nếu đã ghép L thì bỏ biến `L_MODELS` để dùng `public/models/village` tại chỗ. Không có thư mục L thì tự bỏ nhánh đo L.
-
-```js
-import * as THREE from 'three';
-import { registerHooks } from 'node:module';
-import { existsSync, readFileSync } from 'node:fs';
-import assert from 'node:assert/strict';
-import ts from 'typescript';
-registerHooks({
-  resolve(spec, context, next) {
-    if (spec.startsWith('.') && !spec.endsWith('.ts') && context.parentURL?.endsWith('.ts')) spec += '.ts';
-    return next(spec,context);
-  },
-  load(url,context,next) {
-    if (!url.endsWith('.ts')) return next(url,context);
-    const code = ts.transpileModule(readFileSync(new URL(url),'utf8'),{ compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } });
-    return { format:'module', source:code.outputText, shortCircuit:true };
-  }
-});
-globalThis.self = globalThis;
-globalThis.ProgressEvent = class { constructor(type,init) { Object.assign(this,init,{type}); } };
-globalThis.createImageBitmap = async blob => ({width:1,height:1,blob});
-THREE.TextureLoader.prototype.loadAsync = async path => new THREE.Texture({path});
-const native = globalThis.fetch;
-const {createVillage} = await import('./src/village/index.ts');
-const {World} = await import('./src/core/world.ts');
-const {layout} = await import('./src/village/layout.ts');
-const oldTimer = globalThis.setTimeout;
-globalThis.setTimeout = (...args) => args[1] >= 8000 ? oldTimer(...args).unref() : oldTimer(...args);
-const imports = process.env.L_MODELS ?? 'public/models/village';
-for (const mode of ['none','local','L']) {
-  if (mode === 'L' && !existsSync(`${imports}/houses.glb`)) continue;
-  globalThis.fetch = async (url,options) => {
-    if (String(url).startsWith('blob:')) return native(url,options);
-    const file = new URL(url.url ?? url).pathname.slice(1).replace('public/models/village', mode === 'L' ? imports : 'public/models/village');
-    if (mode === 'none' || !existsSync(file)) return new Response(null,{status:404});
-    return new Response(options?.method === 'HEAD' ? null : readFileSync(file), {headers:{'content-type':'model/gltf-binary'}});
-  };
-  for (const tier of [0,1,2]) {
-    const camera = new THREE.PerspectiveCamera(), world = new World();
-    const uniforms = {uTime:{value:0},uReveal:{value:1},uWind:{value:.35}};
-    const village = await createVillage({world,camera,scene:new THREE.Scene(),quality:{tier},base:'https://offline.invalid/public/',uniforms});
-    const meshes = village.object.children;
-    for (const mesh of meshes) for (const attribute of Object.values(mesh.geometry.attributes)) {
-      assert.ok(attribute.array.every(Number.isFinite),mesh.name);
-    }
-    const count = (mesh) => mesh.isInstancedMesh ? mesh.count : 1;
-    let peak = 0, calls = 0, start = '', samples = 0;
-    const loaded = meshes.filter(mesh=>mesh.name.endsWith('/glb')).length;
-    if (mode === 'L') assert.ok(loaded >= 18);
-    if (mode === 'none') assert.equal(loaded,0);
-    const people = village.object.getObjectByName('couples/skaters');
-    const first = people.instanceMatrix.array.slice();
-    const sample = (east,south) => {
-      camera.position.set(east,2.2,south);
-      uniforms.uTime.value += .1;
-      village.update(.1,uniforms.uTime.value);
-      let draws = 0, faces = 0;
-      for (const mesh of meshes) if (mesh.visible && count(mesh)) {
-        draws++;
-        faces += (mesh.geometry.index?.count ?? mesh.geometry.attributes.position.count) / 3 * count(mesh);
-        if (/^house_.*\/(glb|craft)$/.test(mesh.name)) {
-          for (let index=0;index<mesh.count;index++) {
-            const center = new THREE.Vector3().fromArray(mesh.instanceMatrix.array,index*16+12);
-            assert.ok(center.distanceTo(camera.position) <= 45);
-          }
-        }
-      }
-      if (!samples) start = `${draws}/${faces}`;
-      calls = Math.max(calls,draws); peak = Math.max(peak,faces); samples++;
-    };
-    sample(0,9.5);
-    for (let east=-70;east<=70;east+=2) for (let south=-70;south<=70;south+=2) {
-      if (Math.hypot(east,south) <= 70) sample(east,south);
-    }
-    assert.notDeepEqual(people.instanceMatrix.array,first);
-    for (const site of layout(tier)) {
-      const {x:east,z:south} = site.center;
-      assert.ok(world.colliders.some(item => item.tag === site.kind && (item.kind === 'circle'
-        ? Math.hypot(item.x-east,item.z-south) < item.r : east >= item.minX-.001 && east <= item.maxX+.001 && south >= item.minZ-.001 && south <= item.maxZ+.001)), site.kind);
-    }
-    assert.equal(world.colliders.filter(item=>item.tag==='wall').length,72);
-    assert.ok(world.colliders.some(item=>item.tag==='tree'));
-    const clear = (east,south) => {
-      const corrected = world.resolve(east,south,world.groundHeight(east,south),.31);
-      assert.ok(Math.hypot(corrected.x-east,corrected.z-south) < .0001);
-    };
-    for (let street=0;street<4;street++) {
-      for (let step=40;step<=[600,600,310,530][street];step++) {
-        clear(Math.sin(street*Math.PI/2)*step/10,Math.cos(street*Math.PI/2)*step/10);
-      }
-    }
-    for (const radius of [15.12,15.86]) for (let step=0;step<630;step++) {
-      clear(radius*Math.sin(step*.01),radius*Math.cos(step*.01));
-    }
-    for (let east=-14;east<=14;east++) for (let south=-14;south<=14;south++) {
-      if (Math.hypot(east,south) <= 14) assert.equal(world.groundHeight(east,south),0);
-    }
-    console.log(`${mode} tier${tier} GLB=${loaded} poses=${samples} start=${start} max=${calls}/${peak} colliders=${world.colliders.length}`);
-    assert.ok(calls <= 40 && peak <= [114000,200000,450000][tier]);
-    village.dispose(); assert.equal(world.colliders.length,0);
-  }
-}
-```
+- Giữ một nguồn cabin và một mặt đường. Kiểm lại mẫu phối cảnh sau khi ghép thay đổi D hoặc PF, đặc biệt các vòng đỉnh nền tuyết. Theo dõi lỗi GL khởi động và timer GLB chung.
+- Nhờ QA cập nhật hai giả định nhãn nút và hướng camera trong `tests/e2e/doors.mjs`. Không cần đổi hợp đồng `Ctx`.

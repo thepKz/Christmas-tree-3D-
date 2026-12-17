@@ -8,9 +8,34 @@ import { facade, type Paints } from './materials';
 
 export type Anchors = Map<string, THREE.Vector3>;
 
+function existingCabin(scene: THREE.Scene) {
+  for (const group of scene.children) {
+    const snow = group.children.find(node => node instanceof THREE.Mesh && node.material.name === 'Windblown powder');
+    const location = snow instanceof THREE.Mesh ? snow.material.uniforms?.lodge?.value : undefined;
+    if (!(location instanceof THREE.Vector2)) continue;
+    const cabin = group.children.find(node => node.position.x === location.x && node.position.z === location.y);
+    if (cabin) return cabin;
+  }
+  return scene.children.flatMap(group=>group.children).find(node=>Math.hypot(node.position.x+58,node.position.z)<1);
+}
+
+export function placeCabin(cabin: THREE.Object3D, site: Site) {
+  const position = cabin.position.clone(), angle = cabin.rotation.y;
+  const plume = cabin.parent?.children.find(node => node instanceof THREE.Mesh && node.material.name === 'Woodsmoke');
+  const chimney = plume?.position.clone();
+  cabin.position.copy(site.center);
+  cabin.rotation.y = site.yaw;
+  if (plume) plume.position.sub(position).applyAxisAngle(new THREE.Vector3(0,1,0),site.yaw-angle).add(site.center);
+  return () => {
+    cabin.position.copy(position);
+    cabin.rotation.y = angle;
+    if (chimney) plume!.position.copy(chimney);
+  };
+}
+
 export async function library(ctx: Ctx) {
   const roots = new Map<string, THREE.Object3D>();
-  const west = ctx.scene.children.some(group => group.children.some(child => child.position.distanceToSquared(new THREE.Vector3(-58,0,0)) < 4));
+  const west = existingCabin(ctx.scene);
   const names = ['houses', 'church', 'market', 'plaza'];
   if (!west) names.push('cabin');
   await Promise.all(names.map(async name => {
@@ -82,7 +107,9 @@ function distantHouse(source: THREE.BufferGeometry) {
     origin.fromBufferAttribute(position,first);
     side.fromBufferAttribute(position,second).sub(origin);
     edge.fromBufferAttribute(position,third).sub(origin);
-    if (paint.getW(first) === finish.glass || side.cross(edge).lengthSq() >= .16**2) kept.push(first,second,third);
+    const longTrim = Math.max(side.lengthSq(),edge.lengthSq(),side.distanceToSquared(edge)) >= .74**2;
+    const minArea = longTrim ? .035 : .16;
+    if (paint.getW(first) === finish.glass || side.cross(edge).lengthSq() >= minArea**2) kept.push(first,second,third);
   }
   return proxy.setIndex(kept);
 }
