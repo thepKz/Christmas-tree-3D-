@@ -102,7 +102,7 @@ export class NodeOfflineContext {
   createGain() { return this.node('gain', { gain: param(1) }); }
   createBiquadFilter() { return this.node('filter', { frequency: param(), Q: param(1) }); }
   createStereoPanner() { return this.node('stereo', { pan: param() }); }
-  createPanner() { return this.node('spatial', { setPosition(...coords) { this.position = coords; } }); }
+  createPanner() { return this.node('spatial', { position: [0, 0, 0], setPosition(...coords) { this.position = coords; } }); }
   createConvolver() { return this.node('reverb'); }
   createWaveShaper() { return this.node('ceiling'); }
   createDynamicsCompressor() {
@@ -144,7 +144,7 @@ export class NodeOfflineContext {
         if (node.gain) automate(data, node.gain, rate);
         if (pan !== undefined) automate(data, param(level * Math.cos((1 + (side ? -pan : pan)) * Math.PI / 4)), rate);
         if (node.frequency && data.some(Boolean)) {
-          assert.equal(node.frequency.points.length, 0, 'isolated cue render requires fixed filter');
+          assert(node.frequency.points.every(point => point.target === node.frequency.value), 'isolated cue render requires fixed filter');
           lowpass(data, node, rate);
         }
         if (node.kind === 'compressor') {

@@ -1,7 +1,7 @@
-import { MathUtils, Vector3, type Object3D } from 'three';
+import { MathUtils, Vector3, type BufferGeometry, type Mesh, type Object3D, type ShaderMaterial } from 'three';
 import type { BusEvents, Ctx } from '../types';
 import { mixer } from './mixer';
-import { BAR, motif, note, score, type Hit, type Sample } from './score';
+import { BAR, harmony, motif, note, score, type Hit, type Sample } from './score';
 
 export type Phase = BusEvents['story:phase']['phase'];
 
@@ -15,6 +15,11 @@ export function performanceFor(ctx: Ctx, audio: BaseAudioContext, bank: AudioBuf
   const recalled: number[] = [];
   const last = new Map<string, number>();
   const sleigh = ctx.scene.getObjectByName('Chuyến xe qua trăng');
+  const wagon = ctx.scene.getObjectByName('Xe trượt tuyết');
+  const stars = ctx.scene.getObjectByName('Chòm sao') as Mesh<BufferGeometry, ShaderMaterial> | undefined;
+  const cast = ctx.scene.getObjectByName('character');
+  const her = cast?.getObjectByName('her'), him = cast?.getObjectByName('him');
+  let shooting = false, dancing = false, watching = false, dialogue = 0;
   let phase: Phase = 'intro';
   let nextBell = 0, steps = 0, travel = 0, lastFrame = 0;
   let inside = false, flying = false, shots = 0;
@@ -22,6 +27,16 @@ export function performanceFor(ctx: Ctx, audio: BaseAudioContext, bank: AudioBuf
   let bar = 0, downbeat = 0, index = 0;
   let reading = false;
   let hits: Hit[] = [];
+
+  function outdoors() {
+    return !inside && !watching && phase === 'explore';
+  }
+
+  function video(active: boolean, projecting = false) {
+    watching = active;
+    mix.video(active, projecting);
+    mix.carol(outdoors());
+  }
 
   function interior(value: boolean) {
     inside = value;
@@ -32,6 +47,7 @@ export function performanceFor(ctx: Ctx, audio: BaseAudioContext, bank: AudioBuf
     else scratch.set(MathUtils.lerp(-4.08, 1.8, MathUtils.smoothstep(camera.aspect, .52, 1.34)), 1, -21);
     mix.cabin.setPosition(scratch.x, scratch.y, scratch.z);
     mix.interior(inside, !!anchor);
+    mix.carol(outdoors());
   }
   interior(false);
 
@@ -94,6 +110,39 @@ export function performanceFor(ctx: Ctx, audio: BaseAudioContext, bank: AudioBuf
     mix.play(mix.chimes, note('glock', 86, 2.19, .096, 0), now);
   }
 
+  function musicalBeat() {
+    return Math.max(0, bar * 4 + (audio.currentTime - downbeat) * 4 / BAR);
+  }
+
+  function carol(point?: Pick<Vector3, 'x' | 'y' | 'z'>) {
+    if (muted || !outdoors()) return;
+    const { x, y, z } = point ?? { x: -1.58, y: 1.45, z: -30.64 };
+    if (![x, y, z].every(Number.isFinite) || !allow('carol', 3.9)) return;
+    mix.choir.setPosition(x, y, z);
+    const first = Math.ceil(musicalBeat());
+    const start = downbeat + (first - bar * 4) * BAR / 4;
+    for (let step = 0; step < 8; step++) {
+      const { lead, voices } = harmony(first + step);
+      const at = start + step * BAR / 4;
+      mix.sing(lead, at, .568, step % 2 ? .102 : .135);
+      if (step % 2 === 0) {
+        mix.sing(voices[0] + 11.95, at + .034, 1.04, .092);
+        if (quality.tier) mix.sing(voices[4] + .063, at + .018, .91, .065);
+      }
+    }
+  }
+
+  function swell(dance: boolean) {
+    const start = audio.currentTime;
+    const { voices } = harmony(Math.floor(musicalBeat()));
+    for (let part = 0; part < 3; part++) {
+      if (!quality.tier && part === 1) continue;
+      const pan = (part - 1) * .52;
+      mix.play(mix.music, note('strings', voices[part + 3], .028 * part, .083, pan, dance ? 1.97 : 1.52), start, .6);
+      if (dance) mix.play(mix.music, note('felt', voices[part + 3] + 12, .18 + part * .25, .063, -pan, 1.17), start);
+    }
+  }
+
   function cue(name: string, delay = 0, side?: number) {
     if (muted) return;
     switch (name) {
@@ -151,8 +200,54 @@ export function performanceFor(ctx: Ctx, audio: BaseAudioContext, bank: AudioBuf
         }
         break;
       case 'santa':
-        if (allow(name, 2)) mix.foley('santa', .31, delay, -.08);
+        if (allow(name, 2)) {
+          dialogue = 0;
+          mix.foley('santa', .31, delay, -.08);
+          cue('dialogue');
+        }
         break;
+      case 'dialogue': {
+        if (!allow(name, .1)) break;
+        const pitch = [69, 71, 74][dialogue++ % 3];
+        mix.play(mix.room, note('pizz', pitch, delay, .091, -.09, .18), audio.currentTime);
+        mix.play(mix.chimes, note('celesta', pitch + 12, delay + .048, .052, .09, .21), audio.currentTime);
+        break;
+      }
+      case 'gift':
+        if (inside || !allow(name, 2)) break;
+        effect('air', .174, delay, -.19, .92);
+        effect('air', .132, delay + .34, .36, 1.46);
+        effect('page', .074, delay + .79, .36, 1.41);
+        break;
+      case 'shooting-star': {
+        if (!outdoors() || !allow(name, 3)) break;
+        const edge = side ?? 1;
+        const count = quality.tier ? 5 : 3;
+        for (let order = 0; order < count; order++) {
+          const progress = order / (count - 1);
+          const pan = edge * (.84 - .68 * progress);
+          const pitch = [95, 93, 90, 86, 81][Math.round(progress * 4)];
+          mix.play(mix.chimes, note('glock', pitch, delay + 1.62 * progress, .062 - .022 * progress, pan, .95), audio.currentTime);
+        }
+        effect('air', .072, delay + .23, edge * .49, .59, mix.chimes);
+        break;
+      }
+      case 'carol':
+        carol();
+        break;
+      case 'sleigh-bells': {
+        if (inside || phase === 'letter' || !allow(name, 4)) break;
+        last.set('sleigh', audio.currentTime + 1.8);
+        const pan = wagon ? panAt(wagon.getWorldPosition(scratch)) : -.33;
+        effect('sleigh1', .24, delay, pan, .89, mix.chimes);
+        effect('air', .118, delay + .67, pan / 2, .73);
+        const strikes: Sample[] = ['sleigh0', 'sleigh2', 'sleigh1'];
+        [.85, 1.06, 1.26, 1.44, 1.61, 1.78, 2.1, 2.42].forEach((at, order) => {
+          if (!quality.tier && order % 2) return;
+          effect(strikes[order % 3], .295 - order * .033, delay + at, pan * (1 - order / 7), 1.13 - order * .039, mix.chimes);
+        });
+        break;
+      }
       case 'firework':
         if (!inside && phase !== 'letter' && allow(name, .32)) {
           mix.foley('firework', phase === 'finale' ? .19 : .24, delay, shots++ % 2 ? .34 : -.34, .9 + Math.random() * .19);
@@ -177,8 +272,11 @@ export function performanceFor(ctx: Ctx, audio: BaseAudioContext, bank: AudioBuf
         effect('air', .21, delay + .047, .56, .91);
         if (quality.tier) effect('sleigh1', .057, delay + .27, .23, .93, mix.chimes);
         break;
+      case 'dance':
       case 'hug':
-        if (!allow(name, 1.6)) break;
+        if (watching || phase === 'letter' || !allow(name, 1.8)) break;
+        swell(name === 'dance');
+        if (name === 'dance') break;
         mix.play(mix.chimes, note('celesta', 78, delay, .139, -.36), audio.currentTime);
         mix.play(mix.chimes, note('celesta', 81, delay + .15, .121, .36), audio.currentTime);
         mix.play(mix.chimes, note('glock', 86, delay + .45, .089, 0), audio.currentTime);
@@ -237,9 +335,11 @@ export function performanceFor(ctx: Ctx, audio: BaseAudioContext, bank: AudioBuf
     const fresh = phase === 'intro' || next === 'reveal';
     const wasLetter = phase === 'letter';
     phase = next;
+    mix.carol(outdoors());
     const now = audio.currentTime;
     mix.ambience.gain.setTargetAtTime(next === 'intro' ? 0 : next === 'letter' ? .38 : 1, now, .28);
     if (next === 'intro') {
+      shooting = dancing = false;
       mix.fadeMusic(0);
       interior(false);
       recalled.length = 0;
@@ -289,6 +389,14 @@ export function performanceFor(ctx: Ctx, audio: BaseAudioContext, bank: AudioBuf
     else audio.listener.setPosition(position.x, position.y, position.z);
     audio.listener.setOrientation(forward.x, forward.y, forward.z, up.x, up.y, up.z);
     wind();
+    const sky = stars?.material?.uniforms;
+    const meteor = !!(stars?.visible && sky?.meteor?.value);
+    if (meteor && !shooting) cue('shooting-star', 0, sky?.field?.value?.x < 0 ? -1 : 1);
+    shooting = meteor;
+    const paired = !!(feet && her && him && Math.cos(her.rotation.y - him.rotation.y) < -.999 &&
+      Math.abs(Math.hypot(her.position.x - him.position.x, her.position.z - him.position.z) - .68) < .001);
+    if (paired && !dancing && globalThis.document?.querySelector?.('.qs:not([hidden]) .qs-stop')) cue('dance');
+    dancing = paired;
     if (sleigh?.visible) cue('sleigh');
     if (!feet && !inside && (phase === 'reveal' || phase === 'explore') && moved / elapsed > .42 && moved < 2) {
       travel += moved;
@@ -300,7 +408,7 @@ export function performanceFor(ctx: Ctx, audio: BaseAudioContext, bank: AudioBuf
   }
 
   return {
-    enter, cue, ornament, touch, update, interior, glide, schedule, video: mix.video,
+    enter, cue, ornament, touch, update, interior, glide, schedule, video, carol,
     mute(value: boolean) { muted = value; mix.mute(value); },
   };
 }

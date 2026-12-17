@@ -1,15 +1,32 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
-import { Object3D, PerspectiveCamera, Scene, Vector3 } from 'three';
+import { registerHooks } from 'node:module';
+import { BoxGeometry, Mesh, Object3D, PerspectiveCamera, Scene, Texture, TextureLoader, Vector3 } from 'three';
 import { createSound, decode, NodeOfflineContext } from './offline.mjs';
 import samples from './samples.json' with { type: 'json' };
 
 const pcm = decode();
+const hooks = registerHooks({
+  resolve(specifier, context, next) {
+    if (context.parentURL?.includes('/src/sky/') && specifier.startsWith('.') && !specifier.endsWith('.ts')) {
+      return next(specifier + '.ts', context);
+    }
+    return next(specifier, context);
+  },
+});
+const { createSky } = await import('../sky/index.ts');
+hooks.deregister();
 const names = new Set();
 for (const file of readdirSync('src', { recursive: true })) {
   if (!file.endsWith('.ts')) continue;
   const source = readFileSync('src/' + file, 'utf8');
+  for (const [, alias] of source.matchAll(/\.emit\(\s*['"]sound:sfx['"]\s*,\s*(\w+)\s*\)/g)) {
+    const declaration = source.match(new RegExp('const ' + alias + '\\s*=\\s*\\{\\s*name:\\s*[\'\"]([^\'\"]+)'));
+    assert(declaration, 'unresolved variable emitter: ' + file);
+    names.add(declaration[1]);
+  }
+  for (const [, name] of source.matchAll(/new CustomEvent\(\s*['"]sound:sfx['"],\s*\{\s*detail:\s*\{\s*name:\s*['"]([^'"]+)['"]/g)) names.add(name);
   for (const [, body] of source.matchAll(/\.emit\(\s*['"]sound:sfx['"]\s*,\s*\{([^}]*)\}/g)) {
     const direct = body.match(/name\s*:\s*['"]([^'"]+)['"]/);
     if (direct) names.add(direct[1]);
@@ -22,9 +39,9 @@ for (const file of readdirSync('src', { recursive: true })) {
   }
 }
 
-async function boot(check, tier = 1, defer = false) {
+async function boot(check, tier = 1, defer = false, setup) {
   const bus = new EventTarget(), scene = new Scene(), camera = new PerspectiveCamera(54, 1.5);
-  const sleigh = new Object3D();
+  const sleigh = new Mesh(new BoxGeometry());
   sleigh.name = 'Chuyến xe qua trăng';
   sleigh.visible = false;
   scene.add(sleigh);
@@ -60,6 +77,7 @@ async function boot(check, tier = 1, defer = false) {
     assert.equal(url, '/test/sound/winter.mp3');
     return new Response(new ArrayBuffer(1));
   };
+  await setup?.(ctx);
   const module = await createSound(ctx);
   check.after(() => {
     if (audio.state !== 'closed') module.dispose();
@@ -94,10 +112,11 @@ async function boot(check, tier = 1, defer = false) {
 }
 
 for (const tier of [0, 1, 2]) test('tier ' + tier + ': every src emitter produces a voice, 0 calls / 0 triangles', async check => {
-  const { audio, capture, fire, nodes } = await boot(check, tier);
-  assert.equal(names.size, 11);
+  const { audio, capture, fire, nodes, emit } = await boot(check, tier);
+  emit('story:phase', { phase: 'explore' });
+  assert(names.size >= 13 && names.has('sleigh-bells') && names.has('sleigh'));
   for (const name of names) {
-    audio.currentTime += 3;
+    audio.currentTime += 5;
     const voices = capture(() => fire(name));
     assert(voices.length > 0, name);
     for (const voice of voices) {
@@ -147,10 +166,13 @@ test('real event order: single footfall, fireplace anchor, door, wood, flight, h
   assert.equal(capture(stride).length, 0);
   emit('wings:close', {});
   assert.equal(capture(stride).length, 1);
-  assert.equal(capture(() => {
+  const embrace = capture(() => {
     emit('vfx:cue', { kind: 'hug' });
     emit('net:emote', { emote: 'hug' });
-  }).length, 3);
+    emit('social:pair', { kind: 'hug', active: true });
+  });
+  assert.deepEqual(embrace.slice(3).map(voice => voice.offset), [samples.celesta[0], samples.celesta[0], samples.glock[0]]);
+  assert(embrace.slice(0, 3).every(voice => [samples.strings60[0], samples.strings67[0]].includes(voice.offset)));
   sleigh.visible = true;
   sleigh.position.set(-2, 4, -9);
   const bells = capture(() => advance(.1)).filter(source => source.offset === samples.sleigh0[0] || source.offset === samples.sleigh2[0]);
@@ -215,4 +237,184 @@ test('deferred decode restores indoor mute, resumes, suspends and releases all l
   fire('jump');
   assert.equal(sources().length, final);
   assert.equal(audio.state, 'closed');
+});
+
+test('church: positioned phrase on the score, shared buffer, walls, mute and video', async check => {
+  const { emit, capture, nodes, advance, ctx } = await boot(check);
+  emit('story:phase', { phase: 'explore' });
+  ctx.player = { active: true, position: new Vector3(-2, 0, -28) };
+  advance(.4);
+  const position = new Vector3(-1.5, 1.47, -30.5);
+  assert.equal(capture(() => emit('sound:sfx', { name: 'carol', position: { x: NaN } })).length, 0);
+  const sing = () => emit('sound:sfx', { name: 'carol', position });
+  const choir = capture(sing);
+  assert.equal(choir.length, 16);
+  assert.equal(new Set(choir.map(voice => voice.buffer)).size, 1);
+  assert.equal(choir[0].at, .585);
+  assert.equal(choir[0].playbackRate.value, 2 ** (7 / 12));
+  assert.deepEqual(nodes('spatial')[1].position, position.toArray());
+  assert.equal(capture(sing).length, 0);
+  emit('world:enter', {});
+  const gate = nodes('gain').find(node => node.inputs.includes(nodes('spatial')[1]));
+  assert.equal(gate.gain.points.at(-1).target, 0);
+  advance(5);
+  assert.equal(capture(sing).length, 0);
+  emit('world:exit', {});
+  emit('memory:open', { index: 0 });
+  assert.equal(capture(sing).length, 0);
+  emit('memory:close', { index: 0 });
+  emit('sound:mute', { muted: true });
+  assert.equal(capture(sing).length, 0);
+  emit('sound:mute', { muted: false });
+  assert.equal(capture(sing).length, 16);
+});
+
+function dispatch(type, target) {
+  const event = new Event(type);
+  Object.defineProperty(event, 'target', { value: target });
+  document.dispatchEvent(event);
+}
+
+test('Santa: dialogue, pocket in flight, inventory fallback and cancellable lift-off', async check => {
+  const { ctx, fire, emit, capture, advance, module } = await boot(check);
+  emit('story:phase', { phase: 'explore' });
+  globalThis.Element = class { closest(selector) { return selector === '.noel-talk[open] .noel-next'; } };
+  check.after(() => { delete globalThis.Element; });
+  const pocket = { hidden: true };
+  document.querySelector = selector => selector === '.noel-pocket' ? pocket : null;
+  assert.equal(capture(() => fire('santa')).length, 3);
+  advance(.4);
+  const next = () => dispatch('click', new Element());
+  const second = capture(next);
+  assert.equal(second.length, 2);
+  advance(.4);
+  assert.notEqual(capture(next)[0].playbackRate.value, second[0].playbackRate.value);
+  pocket.hidden = false;
+  const gift = capture(() => module.update());
+  assert.deepEqual(gift.map(voice => voice.offset), [samples.air[0], samples.air[0], samples.page[0]]);
+  advance(1.22);
+  const receive = () => emit('inventory:add', { id: 'santa-moonlight' });
+  assert.equal(capture(receive).length, 0);
+  assert(capture(() => fire('sparkle')).length > 0);
+  advance(2);
+  const launch = new CustomEvent('sound:sfx', { cancelable: true, detail: { name: 'sleigh-bells' } });
+  const bells = capture(() => assert.equal(ctx.bus.dispatchEvent(launch), false));
+  assert.equal(bells.length, 10);
+  assert(bells.at(-1).at - bells[0].at > 2.4);
+  assert.equal(capture(() => fire('sleigh')).length, 0);
+  assert.equal(capture(receive).length, 3);
+});
+
+test('attic: playing only, late decode, one loop, stall, replay, wrong close, end and exit', async check => {
+  const { emit, nodes, resolve, advance, module } = await boot(check, 1, true);
+  globalThis.HTMLVideoElement = class { closest(selector) { return selector === '.memories-view[data-projecting]'; } };
+  check.after(() => { delete globalThis.HTMLVideoElement; });
+  const film = new HTMLVideoElement();
+  const rolls = () => nodes('source').filter(source => source.loop && source.loopEnd === 1);
+  emit('story:phase', { phase: 'explore' });
+  emit('world:enter', {});
+  emit('memory:open', { index: 0, object: { name: 'attic-cinema' } });
+  dispatch('playing', film);
+  await resolve();
+  const duck = nodes('gain').find(node => node.gain.points.at(-1)?.target === 10 ** (-6 / 20));
+  assert(duck);
+  advance(.5);
+  dispatch('playing', film);
+  dispatch('pause', new HTMLVideoElement());
+  emit('memory:close', { index: 1 });
+  assert.equal(rolls().length, 1);
+  assert.equal(rolls()[0].end, undefined);
+  dispatch('waiting', film);
+  assert.equal(duck.gain.points.at(-1).target, 1);
+  assert.equal(rolls()[0].end, .59);
+  advance(.2);
+  dispatch('playing', film);
+  assert.equal(rolls()[0].buffer, rolls()[1].buffer);
+  dispatch('ended', film);
+  assert.equal(duck.gain.points.at(-1).target, 1);
+  dispatch('playing', film);
+  emit('world:exit', {});
+  assert(rolls().every(source => Number.isFinite(source.end)));
+  assert.equal(duck.gain.points.at(-1).target, 1);
+  emit('memory:open', { index: 0 });
+  dispatch('playing', Object.assign(new HTMLVideoElement(), { closest: () => null }));
+  emit('memory:close', { index: 0 });
+  module.dispose();
+  dispatch('playing', film);
+  assert.equal(rolls().length, 3);
+});
+
+test('dance: active pair or live pose, never an invitation or a repeated frame', async check => {
+  const cast = new Object3D(), her = new Object3D(), him = new Object3D();
+  cast.name = 'character'; her.name = 'her'; him.name = 'him';
+  cast.add(her, him);
+  const { ctx, emit, capture, module, audio } = await boot(check, 1, false, ctx => ctx.scene.add(cast));
+  emit('story:phase', { phase: 'explore' });
+  ctx.player = { active: true, position: new Vector3() };
+  document.querySelector = selector => selector.includes('.qs-stop');
+  const pair = active => emit('social:pair', { active, kind: 'dance' });
+  assert.equal(capture(() => pair(false)).length, 0);
+  him.rotation.y = Math.PI;
+  him.position.x = .68;
+  audio.currentTime = 1;
+  const turn = capture(() => module.update());
+  assert.equal(turn.length, 6);
+  assert.equal(capture(() => pair(true)).length, 0);
+  audio.currentTime = 4;
+  assert.equal(capture(() => module.update()).length, 0);
+  him.position.x = 1;
+  audio.currentTime = 5;
+  module.update();
+  assert.equal(capture(() => pair(true)).length, 6);
+});
+
+for (const tier of [0, 1, 2]) test('tier ' + tier + ': sound clock drives real aurora, one meteor shimmer', async check => {
+  let sky;
+  const { ctx, emit, beats, advance, sources } = await boot(check, tier, false, async ctx => {
+    globalThis.matchMedia = () => ({ matches: false });
+    check.after(() => { delete globalThis.matchMedia; });
+    check.mock.method(TextureLoader.prototype, 'load', (path, ready) => {
+      const texture = new Texture();
+      ready(texture);
+      return texture;
+    });
+    ctx.uniforms.uTime = { value: 0 };
+    ctx.uniforms.uReveal = { value: 1 };
+    ctx.canvas = new EventTarget();
+    ctx.canvas.height = 375;
+    ctx.camera.position.set(0, 4, 16);
+    ctx.camera.lookAt(0, 3, 0);
+    ctx.camera.updateMatrixWorld();
+    sky = await createSky(ctx);
+    ctx.scene.add(sky.object);
+    check.after(() => sky.dispose());
+  });
+  const aurora = ctx.scene.getObjectByName('Lụa cực quang').material.uniforms;
+  const meteor = ctx.scene.getObjectByName('Chòm sao');
+  const ticks = [];
+  ctx.bus.addEventListener('sound:beat', () => ticks.push(aurora.beatAt.value));
+  emit('story:phase', { phase: 'explore' });
+  for (let frame = 1; frame <= 180; frame++) {
+    ctx.uniforms.uTime.value = frame * .04;
+    sky.update(.04, frame * .04);
+    advance(.04);
+    if (frame === 113) assert(meteor.visible && meteor.material.uniforms.meteor.value);
+  }
+  assert(!meteor.visible);
+  assert.equal(ticks.length, 15);
+  ticks.forEach((at, beat) => {
+    assert(Math.abs(at - (.085 + beat * .5)) < .04);
+    assert.equal(beats[beat].bpm, 120);
+  });
+  const air = sources().filter(source => source.offset === samples.air[0]);
+  assert.equal(air.length, 1);
+  const birth = meteor.material.uniforms.birth.value;
+  assert(Math.abs(air[0].at - birth - .23) < .05);
+  emit('sound:mute', { muted: true });
+  advance(3);
+  assert.equal(ticks.length, 15);
+  emit('sound:mute', { muted: false });
+  advance(1);
+  assert.equal(ticks.length, 16);
+  check.diagnostic('15 beats / 7.2 s, aurora ' + ticks[0] + ' to ' + ticks[14] + ', meteor air at ' + air[0].at.toFixed(2));
 });
