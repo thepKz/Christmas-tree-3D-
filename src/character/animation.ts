@@ -106,6 +106,15 @@ export function animate(ctx: Ctx, body: THREE.Group, rig: Rig, clips: ClipSlots,
       for (const [index,pose] of played.entries()) bones[joints[index]].quaternion.copy(pose);
       mixer.update(dt);
       for (const [index,pose] of played.entries()) pose.copy(bones[joints[index]].quaternion);
+      if (body.name === 'her' && ctx.camera) {
+        const camera = ctx.camera.position;
+        const bearing = Math.atan2(camera.x-position.x,camera.z-position.z) - yaw;
+        const side = Math.atan2(Math.sin(bearing),Math.cos(bearing));
+        const profile = THREE.MathUtils.smoothstep(Math.abs(side),.56,2.46)
+          * (1-THREE.MathUtils.smoothstep(Math.abs(side),2.2,3.08));
+        const distance = THREE.MathUtils.smoothstep(camera.distanceToSquared(position),4,9);
+        bones.head.rotateY(Math.sign(side)*profile*1.04*distance);
+      }
       rig.update(dt);
       return state;
     }

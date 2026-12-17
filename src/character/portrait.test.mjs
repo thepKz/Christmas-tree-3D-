@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
+import { blender } from './blender.ts';
 import { fabrics } from './toon.ts';
 import { tuneMToon } from './mtoon.ts';
 
@@ -15,11 +17,79 @@ function fixture(context, tier) {
     map.name = name;
     return map;
   });
-  const shop = fabrics({scene,camera,base:'/',quality:{tier},uniforms});
+  const canvas = {height:375};
+  const shop = fabrics({scene,camera,canvas,base:'/',quality:{tier},uniforms});
   const her = shop.material('her'), him = shop.material('him');
   context.after(() => { him.dispose(); shop.dispose(); });
-  return {shop,head,her,him,scene,uniforms};
+  return {shop,head,her,him,scene,camera,canvas,uniforms};
 }
+
+test('play shading tracks projected size, not distance alone, across zoom and resolution', context => {
+  const {camera,canvas,head,her} = fixture(context,1);
+  const {play} = her.fill.uniforms;
+  assert.equal(her.outline.uniforms.play,play);
+  camera.position.set(0,0,4);
+  camera.fov = 60;
+  camera.updateProjectionMatrix();
+  her.update(head);
+  assert.equal(play.value,1);
+  canvas.height *= 2;
+  her.update(head);
+  const mid = play.value;
+  assert.ok(mid > 0 && mid < 1);
+  canvas.height /= 2;
+  camera.zoom = 2;
+  camera.updateProjectionMatrix();
+  her.update(head);
+  assert.equal(play.value,mid);
+  camera.position.z = .82;
+  her.update(head);
+  assert.equal(play.value,0);
+  her.dispose();
+});
+
+test('GLB uses the final passenger transform and camera once per render, even when eyes draw first', async context => {
+  const {camera,shop,her} = fixture(context,1);
+  context.after(() => her.dispose());
+  const folder = new URL('../../public/characters/her/',import.meta.url);
+  const contract = JSON.parse(await readFile(new URL('skeleton.json',folder),'utf8'));
+  const {fetch,self,createImageBitmap} = globalThis;
+  globalThis.self = globalThis;
+  globalThis.createImageBitmap = async () => ({close(){}});
+  context.after(() => {
+    if (self) globalThis.self = self; else delete globalThis.self;
+    if (createImageBitmap) globalThis.createImageBitmap = createImageBitmap; else delete globalThis.createImageBitmap;
+  });
+  context.mock.method(globalThis,'fetch',async url => typeof url === 'string' && url.startsWith(folder.href)
+    ? new Response(await readFile(new URL(url))) : fetch(url));
+  context.mock.method(THREE.TextureLoader.prototype,'loadAsync',async () => new THREE.Texture());
+  const rig = await blender(folder.href,contract,shop,new AbortController().signal);
+  assert.ok(rig);
+  context.after(() => rig.dispose());
+  const eyes = rig.root.getObjectByName('eye_over'), face = rig.root.getObjectByName('Face');
+  const {eyeView,glow,play} = eyes.material.uniforms;
+  assert.equal(face.material.uniforms.play,play);
+  const renderer = {info:{render:{frame:1}}};
+  camera.position.set(0,1.6,5);
+  rig.update(0);
+  face.onBeforeRender(renderer);
+  const ground = glow.value.r;
+  assert.ok(play.value > .9 && eyeView.value.z > .95);
+  rig.root.position.y = 15;
+  camera.position.set(0,16.6,-1);
+  camera.lookAt(0,16.6,0);
+  renderer.info.render.frame++;
+  eyes.onBeforeRender(renderer);
+  assert.ok(glow.value.r < ground*.2 && eyeView.value.z < -.95);
+  assert.equal(play.value,0);
+  camera.position.z = 5;
+  camera.lookAt(0,16.6,0);
+  face.onBeforeRender(renderer);
+  assert.equal(play.value,0);
+  renderer.info.render.frame++;
+  face.onBeforeRender(renderer);
+  assert.ok(play.value > .9);
+});
 
 test('shared atlas survives a single VRM swap; expressions are independent, tier zero has no ink', context => {
   const {her,him} = fixture(context,0);
