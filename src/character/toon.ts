@@ -4,22 +4,71 @@ import type { Character } from './rig';
 
 const vertexShader = `
   #include <skinning_pars_vertex>
-  attribute vec2 surface;
+  #ifdef GLB
+    #include <morphtarget_pars_vertex>
+    attribute vec3 _outline;
+    uniform float eyeLevel, female;
+    attribute vec2 _surface;
+    uniform vec3 eyeView;
+  #else
+    attribute vec2 surface;
+  #endif
   varying vec3 normalView, tint, positionView, rest;
   varying vec2 texCoord;
   flat varying int kind;
   void main() {
-    mat4 pose = bindMatrixInverse * (skinWeight.x * getBoneMatrix(skinIndex.x)
-      + skinWeight.y * getBoneMatrix(skinIndex.y)) * bindMatrix;
-    vec4 view = modelViewMatrix * pose * vec4(position, 1.0);
-    normalView = normalize(normalMatrix * mat3(pose) * normal);
+    mat4 skin = skinWeight.x * getBoneMatrix(skinIndex.x) + skinWeight.y * getBoneMatrix(skinIndex.y);
+    vec3 transformed = position;
+    vec3 objectNormal = normal;
+    #ifdef GLB
+      #include <morphtarget_vertex>
+      #include <morphnormal_vertex>
+      skin += skinWeight.z * getBoneMatrix(skinIndex.z) + skinWeight.w * getBoneMatrix(skinIndex.w);
+      #ifdef PAINT
+        tint = vec3(1.);
+        kind = 5;
+        float pen = 1.;
+      #else
+        tint = color.rgb;
+        kind = int(_surface.x + .5);
+        float pen = _surface.y;
+      #endif
+    #else
+      tint = color;
+      kind = int(surface.x + .5);
+      float pen = surface.y;
+    #endif
+    #ifdef PAINT
+      float distanceToFace = -(modelViewMatrix * vec4(0.,eyeLevel,0.,1.)).z;
+      float walk = smoothstep(.9,3.3,distanceToFace/projectionMatrix[1][1]);
+      float height = transformed.y-eyeLevel;
+      float across = abs(transformed.x);
+      float cheek = smoothstep(.0,.064,-height)*smoothstep(-.06,.06,transformed.z);
+      transformed.x *= 1.-cheek*mix(.16,.08,female);
+      vec2 socket = vec2((across-.044)/.055,height/.032);
+      float emphasis = smoothstep(.04,.08,transformed.z) * exp(-socket.y*socket.y)
+        * (1.-smoothstep(.51,1.12,abs(socket.x)));
+      transformed.y += height * emphasis * (.24+1.13*walk);
+      transformed.x += sign(transformed.x)*(across-.044)*emphasis*walk*.12;
+    #endif
+    mat4 pose = bindMatrixInverse * skin * bindMatrix;
+    vec4 view = modelViewMatrix * pose * vec4(transformed, 1.);
+    mat3 toView = normalMatrix * mat3(pose);
+    normalView = normalize(toView * objectNormal);
     positionView = view.xyz;
-    tint = color;
-    kind = int(surface.x + .5);
     rest = position;
     texCoord = uv;
+    #ifdef BROWS
+      view.z += .032 * smoothstep(.62,.96,eyeView.z);
+    #endif
     #ifdef INK
-      view.xyz += surface.y * clamp(-view.z * .00089, .0012, .0045) * normalView;
+      float width = clamp(-view.z * .00089, .0012, .0045);
+      if (kind == 4 || kind == 5) width = clamp(-view.z * .0032, .002, .016);
+      #ifdef GLB
+        view.xyz += pen * width * (toView * _outline);
+      #else
+        view.xyz += pen * width * normalView;
+      #endif
     #endif
     gl_Position = projectionMatrix * view;
   }
@@ -33,68 +82,80 @@ const fragmentShader = `
   uniform float uReveal, uTime, uWind, female, ready, woven;
   uniform vec3 headLight, eyeView, glow, lightDir, warmDir;
   uniform vec4 expression;
+  #ifdef GLB
+    uniform sampler2D albedo;
+  #endif
   float ellipse(vec2 offset, vec2 radius) {
     vec2 scaled = offset / radius;
     return 1.0 - smoothstep(.72, 1.0, dot(scaled, scaled));
   }
   float brow(vec2 point) {
     float along = (abs(point.x-.5)-.211)/.149;
-    float arch = mix(.756,.795,female) - .043*along*along + mix(.021,.003,female)*along;
-    float width = mix(.026,.019,female)*(1.-along*along)*(.93-.32*along);
+    float arch = mix(.785,.813,female) - .043*along*along + mix(.021,.003,female)*along;
+    float width = max(fwidth(point.y)*.54,mix(.029,.021,female))*(1.-along*along)*(.93-.32*along);
     float edge = max(.003, fwidth(point.y)*.6);
     return (1.-smoothstep(width-edge,width+edge,abs(point.y-arch))) * (1.-smoothstep(.92,1.,abs(along)));
   }
   vec3 features(vec2 point, vec3 base) {
     float side = sign(point.x-.5);
     vec2 mirror = vec2(abs(point.x-.5),point.y);
-    vec2 cheek = (mirror-vec2(.266,.413))*vec2(8.,14.);
-    base = mix(base,vec3(1.,.14,.135),.4*exp(-dot(cheek,cheek)));
+    vec2 cheek = (mirror-vec2(.267,.383))*vec2(8.,14.);
+    base = mix(base,vec3(1.,.14,.135),.28*exp(-dot(cheek,cheek)));
     float flush = ellipse(cheek-vec2(.21,-.09),vec2(.16,.056));
     base = mix(base,vec3(1.,.82,.62),flush*.75);
     vec3 ink = mix(vec3(.026,.009,.034),vec3(.078,.013,.018),female);
     base = mix(base,ink,brow(point)*.96);
 
-    vec2 eye = (mirror-vec2(.216,.556))/vec2(.134,.157);
+    float pixel = fwidth(point.y);
+    float small = smoothstep(.008,.05,pixel);
+    vec2 eyeSize = mix(vec2(.126,.183),vec2(.139,.181),female);
+    eyeSize += small*mix(vec2(.014,.103),vec2(.013,.059),female);
+    vec2 eye = (mirror-vec2(.221,.561))/eyeSize;
     float blink = expression.z;
     float closed = -.23 - .20*eye.x*eye.x;
     vec2 lid = vec2(eye.x,(eye.y-closed*blink)/max(.09,1.-blink));
     float column = .75-.5*female;
     vec2 maskUV = vec2(column,.25)+clamp((lid-vec2(0.,.4))/6.,-.244,.244);
-    vec3 mask = texture2D(portrait,maskUV).rgb;
+    vec3 mask = texture2D(portrait,maskUV,-.85).rgb;
+    float upper = texture2D(portrait,maskUV-vec2(0.,.013+.021*small),-.85).g;
+    mask.g = max(mask.g,upper*smoothstep(.03,.28,lid.y));
     float aperture = ellipse(lid,vec2(1.,.48+.19*female));
     float line = ellipse(lid-vec2(0.,.48+.19*female-.54*lid.x*lid.x),vec2(1.,.108));
     mask = mix(vec3(aperture,line,0.),mask,ready);
-    vec2 iris = (eye-vec2(-.145+side*expression.x,.03+expression.y))/mix(vec2(.55,.56),vec2(.645,.716),female);
+    vec2 iris = (eye-vec2(-.145+side*expression.x,.03+expression.y))/mix(vec2(.54,.52),vec2(.63,.68),female);
     iris.x *= side;
-    vec3 jewel = texture2D(portrait,vec2(column,.75)+clamp(iris*.244,-.244,.244)).rgb;
+    vec3 jewel = texture2D(portrait,vec2(column,.75)+clamp(iris*.244,-.244,.244),-.85).rgb;
     jewel = mix(mix(vec3(.44,.125,.014),vec3(.008,.29,.25),female),jewel,ready);
     float radius = length(iris);
     float edge = max(.026,fwidth(radius)*.46);
-    jewel = mix(ink*.24,jewel,smoothstep(.35-edge,.35+edge,radius));
-    jewel = mix(jewel,ink*.27,smoothstep(.82,.995,radius));
-    vec3 white = mix(vec3(1.,.965,.95),vec3(.63,.48,.59),smoothstep(.0,.44,lid.y));
+    jewel = mix(ink*.24,jewel,smoothstep(.39-edge,.39+edge,radius));
+    jewel = mix(jewel,ink*.27,smoothstep(.77,.96,radius));
+    jewel *= 1.-small*.37;
+    vec3 white = mix(vec3(1.,1.,.995),vec3(.72,.61,.72),smoothstep(.14,.53,lid.y));
     vec3 colour = mix(jewel,white,smoothstep(1.-edge,1.+edge,radius));
-    colour *= 1.-.33*smoothstep(.15,.46,lid.y);
+    colour *= 1.-.21*smoothstep(.15,.46,lid.y);
     vec2 sparkle = iris-vec2(-.315,.245)-.16*eyeView.xy;
-    float glint = ellipse(sparkle,vec2(.225,.196))+.92*ellipse(sparkle-vec2(.80,-.57),vec2(.101));
+    float glint = ellipse(sparkle,vec2(.225,.196)+small*.039)+.92*ellipse(sparkle-vec2(.80,-.57),vec2(.101));
     glint += .55*ellipse(sparkle,vec2(.046,.4))+.55*ellipse(sparkle,vec2(.39,.041));
     colour = mix(colour,vec3(1.,1.,.975),min(1.,glint));
     float shut = smoothstep(.58,.95,blink);
     base *= 1.-mask.b*vec3(.21,.65,.73)*(1.-shut);
-    base = mix(base,colour,mask.r*(1.-shut));
-    float closedLash = ellipse(eye-vec2(0.,closed),vec2(1.09,.095));
-    base = mix(base,ink*.52,mix(mask.g,closedLash,shut));
+    base = mix(base,colour,smoothstep(.09,.88,mask.r)*(1.-shut));
+    float closedLash = ellipse(eye-vec2(0.,closed),vec2(1.09,.115+.19*small));
+    base = mix(base,ink*.52,mix(smoothstep(.025,.7,mask.g),closedLash,shut));
 
-    vec2 nose = point-vec2(.5,.382);
-    nose.x += headLight.x*.014+.35*nose.y;
-    base = mix(base,vec3(.46,.108,.091),.78*ellipse(nose,vec2(.013,.021)));
-    base = mix(base,vec3(1.,.91,.75),.65*ellipse(nose-vec2(.002,.024),vec2(.012,.008)));
+    vec2 nose = point-vec2(.5,.366);
+    nose.x += headLight.x*.014+.32*nose.y;
+    base = mix(base,vec3(.96,.44,.37),.31*exp(-dot(nose,nose)*520.));
+    vec2 shadow = nose / (vec2(.017,.025) + vec2(.018,.017)*small);
+    base = mix(base,vec3(.37,.068,.079),(.61+.36*small)*(1.-smoothstep(.22,1.57,dot(shadow,shadow))));
+    base = mix(base,vec3(1.,.91,.75),.65*ellipse(nose-vec2(.003,.03),vec2(.014,.011)));
     float lip = mirror.x/mix(.096,.088,female);
     float curve = max(0.,1.-lip*lip);
     float opening = expression.w*curve;
     float mouth = point.y-.235+.036*curve+.008*opening;
     float feather = max(.003,fwidth(point.y)*.53);
-    float border = .006*(1.-.53*lip)+.003+.046*opening;
+    float border = .006*(1.-.53*lip)+.004+.014*small+.056*opening;
     float coverage = (1.-smoothstep(.89,1.08,lip))*(1.-smoothstep(border-feather,border+feather,abs(mouth)));
     vec3 lips = mix(vec3(.13,.013,.032),vec3(.93,.17,.21),smoothstep(.006,.018,-mouth)*expression.w);
     lips = mix(lips,vec3(1.,.915,.804),smoothstep(.021,.034,mouth)*expression.w);
@@ -105,6 +166,9 @@ const fragmentShader = `
   void main() {
     #ifdef INK
       vec3 result = tint * vec3(.125,.053,.072) + vec3(.016,.006,.013);
+      #ifdef PAINT
+        result = vec3(.082,.022,.026);
+      #endif
     #else
       vec3 facing = normalize(-positionView);
       vec3 normalDir = normalize(normalView);
@@ -114,73 +178,111 @@ const fragmentShader = `
       vec2 point = texCoord;
       if (kind == 5) {
         float angle = atan(max(.0001,abs(headLight.x)),headLight.z)*.31831;
-        float azimuth = (point.x-.5)*headLight.x/max(.21,abs(headLight.x));
-        float field = texture2D(distanceMap,vec2(.5-azimuth,point.y)).r;
-        float bangs = .856-point.y-.024*cos(41.*point.x);
-        shade = min(2.8*(field-angle),1.64*bangs);
+        #ifdef PAINT
+          vec2 lookup = point;
+          if (headLight.x > 0. && point.y < .63) lookup.x = 1.-point.x;
+          vec3 field = texture2D(distanceMap,lookup).rgb;
+          shade = point.y < .63 && field.b < .24 ? (field.r-angle)*6. : 1.;
+        #else
+          float azimuth = (point.x-.5)*headLight.x/max(.21,abs(headLight.x));
+          float field = texture2D(distanceMap,vec2(.5-azimuth,point.y)).r;
+          float bangs = .856-point.y-.024*cos(41.*point.x);
+          shade = min(2.8*(field-angle),1.64*bangs);
+        #endif
       }
       float split = smoothstep(-.075,.075,shade);
       float lightness = .16 * clamp(shade+.5,0.,1.) + .84 * split;
       vec3 ramp = texture2D(palette,vec2(lightness,(float(kind)+.5)/8.)).rgb;
       vec3 result = tint * ramp;
-      if (kind == 5) result *= 1.-vec3(.036,.21,.17)*smoothstep(.25,.61,abs(point.x-.5));
-      if (kind == 7 || kind == 0) {
-        float fibre = texture2D(textile,point * (kind == 7 ? 1.27 : 2.)).r;
-        result *= 1. + woven * (fibre - .78) * (kind == 7 ? 2.1 : .68);
-        result *= .86 + .14*smoothstep(-.5,.5,shade);
-        if (kind == 7 && rest.y < .76 && rest.z > -.14 && tint.g > .36) {
-          float tuft = texture2D(textile,point*2.75).r;
-          result = mix(result,vec3(1.,.96,.87),(.16+.36*smoothstep(.65,.94,tuft))*woven);
+      #ifdef GLB
+        vec3 paint = texture2D(albedo,point,-.86).rgb;
+        #ifdef PAINT
+          if (point.y < .63) {
+            float small = smoothstep(.008,.05,fwidth(point.y));
+            vec2 nose = (point-vec2(.5,.45))/(vec2(.008,.011)+small*.015);
+            nose.x += nose.y*.32;
+            paint = mix(paint,vec3(.43,.085,.08),(.53+.34*small)*exp(-dot(nose,nose)));
+          } else if (point.x < .32) {
+            paint = mix(paint,paint*paint,.54);
+          }
+        #endif
+        result *= paint;
+      #else
+        if (kind == 5) result *= 1.-vec3(.018,.146,.095)*smoothstep(.25,.61,abs(point.x-.5));
+        if (kind == 7 || kind == 0) {
+          float fibre = texture2D(textile,point * (kind == 7 ? 1.27 : 2.)).r;
+          result *= 1. + woven * (fibre - .78) * (kind == 7 ? 2.1 : .68);
+          result *= .86 + .14*smoothstep(-.5,.5,shade);
+          if (kind == 7 && rest.y < .76 && rest.z > -.14 && tint.g > .36) {
+            float tuft = texture2D(textile,point*2.75).r;
+            result = mix(result,vec3(1.,.96,.87),(.16+.36*smoothstep(.65,.94,tuft))*woven);
+          }
+          if (kind == 7 && rest.z < -.16 && rest.y < 1.15) {
+            vec2 tile = rest.xy*26.;
+            vec2 diamond = abs(fract(tile)-.5);
+            float thread = (1.-smoothstep(.024,.089,abs(diamond.x+diamond.y-.41)))
+              * (1.-smoothstep(.14,.47,fwidth(tile.x)+fwidth(tile.y)));
+            result = mix(result,vec3(1.,.61,.26),.27*thread);
+          }
         }
-        if (kind == 7 && rest.z < -.16 && rest.y < 1.15) {
-          vec2 tile = rest.xy*26.;
-          vec2 diamond = abs(fract(tile)-.5);
-          float thread = (1.-smoothstep(.024,.089,abs(diamond.x+diamond.y-.41)))
-            * (1.-smoothstep(.14,.47,fwidth(tile.x)+fwidth(tile.y)));
-          result = mix(result,vec3(1.,.61,.26),.27*thread);
-        }
-      }
+      #endif
       if (kind == 2 || kind == 1) {
         float sheen = max(0.,dot(normalDir,halfway));
         float cap = smoothstep(.52,.85,abs(normalDir.y + normalDir.x * .31));
         result += vec3(1.,.74,.44) * (kind == 2 ? .35*cap + .53*smoothstep(.87,.96,sheen) : .085*pow(sheen,19.));
       }
       if (kind == 4) {
-        float lane = point.x*51.+point.y*3.+sin(6.*point.y);
+        float lane = point.x*39.+point.y*2.+sin(5.*point.y);
         float stroke = sin(lane)+.45*sin(2.7*lane);
         float strand = (.5+.5*cos(lane*3.1+stroke))*(1.-smoothstep(.32,1.45,fwidth(lane)));
-        float crown = rest.y-mix(1.561,1.512,female)+rest.x*rest.x*.83+.011*eyeView.y;
-        float arc = abs(crown+.004*stroke+.003*sin(122.*rest.x+91.*rest.z));
-        float band = 1.-smoothstep(.005,.011+strand*.008,arc);
+        #ifdef GLB
+          float centre = mix(1.675,1.522,female);
+        #else
+          float centre = mix(1.567,1.546,female);
+        #endif
+        float crown = rest.y-centre+rest.x*rest.x*.97+.011*eyeView.y;
+        float arc = abs(crown+.002*stroke+.003*sin(82.*rest.x+71.*rest.z));
+        float band = 1.-smoothstep(.005,.012+strand*.005,arc);
         float silk = .37+.63*pow(max(.0,dot(normalize(vec3(normalDir.x,.22,normalDir.z)),halfway)),3.);
         vec3 lacquer = mix(vec3(.205,.211,.42),vec3(.61,.232,.154),female);
         float glimmer = .48+strand*.32+.20*stroke;
-        result *= .8+.25*point.y+.16*stroke+.14*strand;
-        result += lacquer*silk*(.045+.105*strand*strand+band*glimmer+.18*exp(-56.*arc));
-        if (rest.z > .07 && rest.y > 1.48 && rest.y < 1.529) {
-          vec2 browUV = vec2(.5+.5*asin(clamp(rest.x/.136,-1.,1.)),.56+(rest.y-1.458)/.22);
-          result = mix(result,vec3(.039,.009,.017),.66*brow(browUV));
-        }
+        #ifndef GLB
+          result = mix(result, tint * mix(vec3(.46,.32,.5),vec3(1.,.96,.99),smoothstep(.08,.25,shade)),.46);
+        #endif
+        result *= .86+.21*point.y+.095*stroke+.12*strand;
+        result += lacquer*silk*(.04+.078*strand*strand+1.21*band*glimmer+.19*exp(-59.*arc));
+        #ifndef GLB
+          if (rest.z > .07 && rest.y > 1.48 && rest.y < 1.529) {
+            vec2 browUV = vec2(.5+.5*asin(clamp(rest.x/.136,-1.,1.)),.56+(rest.y-1.458)/.22);
+            result = mix(result,vec3(.039,.009,.017),.86*brow(browUV));
+          }
+        #endif
       }
-      if (kind == 5 && abs(point.x-.5) < .5 && point.y > 0. && point.y < 1.) result = features(point,result);
+      #ifndef GLB
+        if (kind == 5 && abs(point.x-.5) < .5 && point.y > 0. && point.y < 1.) result = features(point,result);
+      #endif
       float fresnel = pow(1. - clamp(dot(normalDir,facing),0.,1.),2.35);
       float edge = smoothstep(.0,.013,fwidth(positionView.z));
       float warm = smoothstep(-.66,.84,dot(normalDir,mat3(viewMatrix)*warmDir));
       vec3 moon = vec3(.23,.48,.94)*(.48+.52*smoothstep(-.4,.7,dot(normalDir,key)));
       result += (.054+result)*glow*(.15+.21*warm);
-      float edgePower = kind == 5 ? .21 : (kind == 4 ? .57 : 1.);
+      float edgePower = kind == 5 ? .68 : (kind == 4 ? .47 : 1.);
       result += (moon+glow*(.51+warm*1.32))*fresnel*(.48+.47*edge)*edgePower;
       result = min(result,vec3(1.));
       if (kind == 6) result = tint * (2.65 + 1.3 * uReveal + .43 * sin(uTime*2.+uWind));
     #endif
-    gl_FragColor = vec4(result,1.);
+    #ifdef BROWS
+      gl_FragColor = vec4(result,.87*smoothstep(.13,.58,eyeView.z));
+    #else
+      gl_FragColor = vec4(result,1.);
+    #endif
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }
 `;
 
 function ramps() {
-  const shadows = [0xb18ba4,0x905f71,0x986041,0xf69685,0xa27593,0xe39491,0xffdda4,0xb38292];
+  const shadows = [0xb18ba4,0x905f71,0x986041,0xf4a3ae,0xa27593,0xf6a0aa,0xffdda4,0xb38292];
   const pixels = new Uint8Array(64 * 8 * 4);
   const tint = new THREE.Color();
   for (const [row, shade] of shadows.entries()) {
@@ -222,6 +324,7 @@ export function fabrics(ctx: Ctx) {
   const ready = { value: 0 };
   const portrait = texture.load('expressions.webp', () => { ready.value = 1; });
   portrait.colorSpace = THREE.SRGBColorSpace;
+  portrait.anisotropy = ctx.quality.tier === 2 ? 4 : 2;
   const lamps: THREE.PointLight[] = [];
   const lanterns: THREE.Vector3[] = [];
   const location = new THREE.Vector3(), lightPosition = new THREE.Vector3();

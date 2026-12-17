@@ -18,6 +18,7 @@ export interface Rig {
   bones: Bones;
   cloth?: Record<FabricBone, THREE.Bone>;
   expression?: THREE.Vector4;
+  baked?: Record<Motion | 'turnRight' | 'cold', THREE.AnimationClip>;
   update(dt: number): void;
   dispose(): void;
 }

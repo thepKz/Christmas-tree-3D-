@@ -1,0 +1,165 @@
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import type { Bones, Character, Rig } from './rig';
+import type { fabrics } from './toon';
+
+type Contract = { character: Character; faceGuide: { eyeLine: number }; bones: Record<string, { matrixWorld: number[] }> };
+type Shop = ReturnType<typeof fabrics>;
+type Baked = NonNullable<Rig['baked']>;
+const motions: Record<keyof Baked,string> = {
+  idle:'Idle_01', cold:'Idle_Cold', walk:'Walk_Forward', run:'Run_Forward', start:'Jump_Start',
+  air:'Jump_Air', land:'Jump_Land', turn:'Turn_L', turnRight:'Turn_R', wave:'Wave', hug:'Hug',
+};
+
+async function binary(path: string, signal: AbortSignal) {
+  const response = await fetch(path,{signal});
+  if (!response.ok) return null;
+  const buffer = await response.arrayBuffer();
+  return buffer.byteLength >= 12 && new DataView(buffer).getUint32(0,true) === 0x46546c67 ? buffer : null;
+}
+
+function skins(scene: THREE.Group) {
+  const meshes: THREE.SkinnedMesh[] = [];
+  scene.updateMatrixWorld(true);
+  scene.traverseVisible(node => {
+    if (!(node instanceof THREE.Mesh)) return;
+    if (!(node instanceof THREE.SkinnedMesh) || !node.geometry.index || !node.geometry.attributes.uv ||
+        !(node.material instanceof THREE.MeshStandardMaterial) || !node.material.map) throw Error('Invalid skin');
+    meshes.push(node);
+  });
+  return meshes;
+}
+
+function align(body: THREE.SkinnedMesh, face: THREE.SkinnedMesh[], contract: Contract) {
+  const joints = new Map(body.skeleton.bones.map(bone => [bone.name,bone]));
+  for (const [name,rest] of Object.entries(contract.bones)) {
+    const bone = joints.get(name);
+    if (!bone || !bone.matrixWorld.elements.every((value,index) => Math.abs(value-rest.matrixWorld[index]) < 1e-5)) {
+      throw Error('Invalid rest matrix: '+name);
+    }
+  }
+  const skeletons = new Set(face.map(mesh => mesh.skeleton));
+  for (const skeleton of skeletons) {
+    skeleton.bones = skeleton.bones.map(local => {
+      const shared = joints.get(local.name);
+      if (!shared || !shared.matrixWorld.elements.every((value,index) => Math.abs(value-local.matrixWorld.elements[index]) < 1e-5)) {
+        throw Error('Face joint mismatch: '+local.name);
+      }
+      return shared;
+    });
+  }
+  return joints;
+}
+
+function expressions(parts: THREE.SkinnedMesh[], value: THREE.Vector4) {
+  for (const mesh of parts) {
+    const keys = mesh.morphTargetDictionary, weights = mesh.morphTargetInfluences;
+    if (!keys || !weights) continue;
+    for (const name of ['blinkLeft','blinkRight']) if (name in keys) weights[keys[name]] = value.z;
+    if ('smile' in keys) weights[keys.smile] = .19+.39*value.w;
+    if ('A' in keys) weights[keys.A] = .48*value.w;
+  }
+}
+
+export async function blender(path: string, contract: Contract, shop: Shop, signal: AbortSignal): Promise<Rig | null> {
+  const { character } = contract;
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const scenes: THREE.Group[] = [];
+  const materials = new Set<THREE.Material>();
+  const textures = new Set<THREE.Texture>();
+  function dispose() {
+    const meshes = new Set<THREE.BufferGeometry>(), skins = new Set<THREE.Skeleton>();
+    for (const scene of scenes) scene.traverse(node => {
+      if (!(node instanceof THREE.Mesh)) return;
+      meshes.add(node.geometry);
+      if (node instanceof THREE.SkinnedMesh) skins.add(node.skeleton);
+      for (const mat of Array.isArray(node.material) ? node.material : [node.material]) {
+        materials.add(mat);
+        if (mat.map) textures.add(mat.map);
+      }
+    });
+    for (const item of [...skins,...meshes,...materials,...textures]) item.dispose();
+    for (const map of textures) {
+      if (typeof ImageBitmap !== 'undefined' && map.image instanceof ImageBitmap) map.image.close();
+    }
+  }
+  let mounted = false;
+  try {
+    signal.throwIfAborted();
+    let bodyData = await binary(path+character+'_lod1.glb',signal);
+    let suffix = bodyData ? '_lod1.glb' : '.glb';
+    let faceData = bodyData && await binary(path+'face'+suffix,signal);
+    if (!faceData) {
+      suffix = '.glb';
+      bodyData = await binary(path+character+suffix,signal);
+      if (bodyData) faceData = await binary(path+'face'+suffix,signal);
+    }
+    if (!bodyData || !faceData) return null;
+    const {scene:root,animations} = await loader.parseAsync(bodyData,path);
+    scenes.push(root);
+    signal.throwIfAborted();
+    const {scene:portrait} = await loader.parseAsync(faceData,path);
+    scenes.push(portrait);
+    signal.throwIfAborted();
+    const bodies = skins(root), parts = skins(portrait);
+    const body = bodies[0], face = parts.find(mesh => mesh.name === 'Face');
+    if (bodies.length !== 1 || !body.geometry.attributes._surface || !face || parts.length > 2) return null;
+    const joints = align(body,parts,contract);
+    const bones = Object.fromEntries<THREE.Object3D>(joints) as Bones;
+    const left = joints.get('leftEye'), right = joints.get('rightEye');
+    if (!bones.head || !bones.hips || !bones.spine || !left || !right) return null;
+    const baked = {} as Baked;
+    for (const motion of Object.keys(motions) as (keyof Baked)[]) {
+      const clip = THREE.AnimationClip.findByName(animations,motions[motion]);
+      if (!clip) return null;
+      baked[motion] = clip;
+    }
+    const all = [body,...parts];
+    const count = (mesh: THREE.SkinnedMesh) => mesh.geometry.index!.count/3;
+    let triangles = 2 + all.reduce((sum,mesh) => sum+count(mesh),0);
+    if (triangles > 25000) return null;
+    const sdf = await new THREE.TextureLoader().loadAsync(path+'face_sdf.webp');
+    textures.add(sdf);
+    sdf.colorSpace = THREE.NoColorSpace;
+    sdf.flipY = false;
+    signal.throwIfAborted();
+    const eyeLevel = contract.faceGuide.eyeLine;
+    if (!Number.isFinite(eyeLevel)) return null;
+    const toon = shop.material(character);
+    materials.add(toon.fill);
+    if (toon.outline) materials.add(toon.outline);
+    for (const mesh of parts) root.add(mesh);
+    for (const mesh of [face,body,...parts.filter(part => part !== face)]) {
+      const source = mesh.material as THREE.MeshStandardMaterial;
+      const map = source.map!;
+      textures.add(map);
+      materials.add(source);
+      const brows = mesh !== body && mesh !== face;
+      if (mesh !== body) map.anisotropy = toon.fill.uniforms.portrait.value.anisotropy;
+      const defines = brows ? {GLB:1, PAINT:1, BROWS:1} : mesh === body ? {GLB:1} : {GLB:1, PAINT:1};
+      const options = {vertexShader:toon.fill.vertexShader, fragmentShader:toon.fill.fragmentShader,
+        uniforms:{...toon.fill.uniforms,eyeLevel:{value:eyeLevel},albedo:{value:map},distanceMap:{value:sdf}},vertexColors:mesh === body};
+      mesh.material = new THREE.ShaderMaterial({...options,defines,transparent:brows,depthWrite:!brows});
+      if (brows) mesh.renderOrder = 3;
+      if (!brows && toon.outline && mesh.geometry.attributes._outline && triangles+count(mesh) <= 25000) {
+        const ink = new THREE.SkinnedMesh(mesh.geometry,new THREE.ShaderMaterial({...options,
+          defines:{...defines,INK:1},side:THREE.BackSide}));
+        ink.bind(mesh.skeleton,mesh.bindMatrix);
+        ink.morphTargetInfluences = mesh.morphTargetInfluences;
+        mesh.add(ink);
+        triangles += count(mesh);
+      }
+    }
+    mounted = true;
+    return {root,bones,baked,expression:toon.expression,dispose,update() {
+      const look = toon.expression;
+      left.rotation.set(-look.y*.38,look.x*.47,0);
+      right.rotation.copy(left.rotation);
+      expressions(parts,look);
+      toon.update(bones.head);
+    }};
+  } finally {
+    if (!mounted) dispose();
+  }
+}
