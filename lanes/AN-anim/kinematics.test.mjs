@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Line3, Ray, Vector3 } from 'three';
 import { roles, studio, point, dt } from './studio.mjs';
-import { bank } from './reel.ts';
+import { bank } from '../../src/character/reel.ts';
 
 test('paired GLBs: all 4 skin indices valid, compact palette and budget', async () => {
   const bytes = bank.reduce((total,data)=>total+Buffer.from(data,'base64').length,0);
@@ -138,6 +138,45 @@ for (const take of ['hands','hug','cheek','forehead','turnSmile','backHug','lift
   assert.ok(gap < .025 && minimum >= 0);
 });
 
+test('hug: head, neck, beret and hair after camera (5 mm penetration limit)', async () => {
+  const { actors:{her,him},pair,lens } = await studio();
+  lens('hug');
+  function bounds(actor) {
+    const female = actor === her;
+    const top = point(actor,'head',0,female ? .183 : .11,-.016);
+    return [
+      ['neck',.052,new Line3(point(actor,'neck'),point(actor,'head',0,.04))],
+      ['head',.1,new Line3(point(actor,'head',0,.074),point(actor,'head',0,.113))],
+      [female ? 'beret' : 'hair',female ? .155 : .132,new Line3(top,point(actor,'head',0,female ? .185 : .117,-.032))],
+    ];
+  }
+  let clearance = Infinity, worst = '', chin = Infinity, shoulder = 0;
+  const ray = new Ray(), sample = new Vector3(), nearest = new Vector3();
+  for (let frame=0;frame<=300;frame++) {
+    pair('hug',frame/300);
+    const partner = bounds(him);
+    for (const [name,radius,line] of bounds(her)) for (const [other,width,segment] of partner) {
+      ray.origin.copy(line.start);
+      line.delta(ray.direction).normalize();
+      ray.distanceSqToSegment(segment.start,segment.end,sample,nearest);
+      if (sample.distanceToSquared(line.start) > line.distanceSq()) {
+        sample.copy(line.end);
+        segment.closestPointToPoint(sample,true,nearest);
+      }
+      const space = sample.distanceTo(nearest)-radius-width;
+      if (space < clearance) { clearance = space; worst = name+'/'+other+'@'+frame; }
+    }
+    if (frame>=104 && frame<=222) {
+      const cap = point(her,'head',0,.268,-.014);
+      chin = Math.min(chin,point(him,'head',0,.01,.067).y-cap.y);
+      shoulder = Math.max(shoulder,point(her,'head',.068,.057,.071).distanceTo(point(him,'leftUpperArm')));
+    }
+  }
+  console.log('hug mm: crown/neck min', (clearance*1000).toFixed(2),worst,'chin above crown', (chin*1000).toFixed(2),'cheek to left shoulder axis max', (shoulder*1000).toFixed(2));
+  assert.ok(clearance >= -.005,worst);
+  assert.ok(chin > 0 && shoulder < .14);
+});
+
 test('T5 and 667x375 game camera preserve cheek contact and closed eyes', async () => {
   const { actors:{her,him},lens,pair,ctx } = await studio();
   lens('cheek');
@@ -156,6 +195,94 @@ test('T5 and 667x375 game camera preserve cheek contact and closed eyes', async 
   }
   console.log('Post-camera gap (mm)',gap*1000);
   assert.ok(gap<.005);
+});
+
+function angle(actor, side) {
+  const elbow = point(actor,side+'LowerArm');
+  const upper = elbow.clone().sub(point(actor,side+'UpperArm'));
+  return upper.angleTo(point(actor,side+'Hand').sub(elbow))*180/Math.PI;
+}
+
+function smile(actor) {
+  const face = actor.body.getObjectByName('Face');
+  return face.morphTargetInfluences[face.morphTargetDictionary.smile];
+}
+
+test('cheek: bent arm, loose far hand and shy recovery after contact', async () => {
+  const { actors:{her,him},pair,lens,ctx } = await studio();
+  lens('cheek');
+  let low = 180, high = 0, recovery = 0, waist = 0;
+  let start, anticipation;
+  for (let frame=0; frame<=360; frame++) {
+    pair('cheek',frame/360);
+    if (frame===0) start = him.body.position.x;
+    if (frame===12) anticipation = him.body.position.x;
+    if (frame>=58 && frame<=197) {
+      const bend = angle(him,'right');
+      low = Math.min(low,bend);
+      high = Math.max(high,bend);
+      const elbow = point(him,'rightLowerArm').project(ctx.camera);
+      assert.ok(Math.abs(elbow.y)<1 && Math.abs(elbow.x)<1,'cropped elbow at '+frame);
+      assert.ok(angle(him,'left') < 35);
+    }
+    if (frame>=125 && frame<=180) {
+      const belt = point(her,'hips',.167,.09,.089);
+      waist = Math.max(waist,point(him,'rightHand').distanceTo(belt));
+    }
+    if (frame>=274 && frame<=310) {
+      const glove = point(her,'rightHand',-.063,-.104,0);
+      const mark = point(her,'head',-.057,.066,.079);
+      recovery = Math.max(recovery,glove.distanceTo(mark));
+      assert.ok(her.rig.bones.head.getWorldDirection(new Vector3()).y < -.09 && smile(her) > .44);
+    }
+  }
+  console.log('cheek elbow deg',low.toFixed(2),high.toFixed(2),'wrist to waist mm',(waist*1000).toFixed(2),'mitten to cheek mm',(recovery*1000).toFixed(2));
+  assert.ok(anticipation < start-.01 && low >= 60 && high <= 100 && recovery < .015 && waist < .055);
+});
+
+test('turnSmile: head leads, two faces stay on screen and he answers', async () => {
+  const { actors:{her,him},pair,lens,ctx } = await studio();
+  lens('turnSmile');
+  const onset = new Map();
+  let width = 0, minFront = 1, minLook = 1;
+  for (let frame=0; frame<=300; frame++) {
+    pair('turnSmile',frame/300);
+    for (const actor of [her,him]) {
+      const { body,rig } = actor;
+      for (const joint of ['head','upperChest','hips']) {
+        const id = body.name+joint;
+        if (!onset.has(id) && rig.bones[joint].getWorldDirection(new Vector3()).z>.1) onset.set(id,frame);
+      }
+      if (frame < 200) continue;
+      const target = (actor===her ? him : her).body.position.clone().sub(body.position);
+      width = target.length();
+      assert.ok(width >= .6 && width <= .8 && body.getWorldDirection(new Vector3()).dot(target.normalize())>.995);
+      const direction = rig.bones.head.getWorldDirection(new Vector3());
+      minLook = Math.min(minLook,direction.dot(target));
+      minFront = Math.min(minFront,direction.dot(ctx.camera.getWorldDirection(new Vector3()).negate()));
+      for (const eye of ['leftEye','rightEye']) {
+        const image = point(actor,eye).project(ctx.camera);
+        assert.ok(Math.abs(image.x)<.85 && Math.abs(image.y)<.85 && Math.abs(image.z)<1);
+      }
+    }
+    if (frame === 153) assert.ok(smile(her) > smile(him)+.2);
+  }
+  console.log('turnSmile frames',Object.fromEntries(onset),'m',width,'min front',minFront.toFixed(3),'min partner',minLook.toFixed(3));
+  for (const role of roles) {
+    const head = onset.get(role+'head'), shoulders = onset.get(role+'upperChest'), hips = onset.get(role+'hips');
+    assert.ok(Math.abs(shoulders-head-6)<=1 && Math.abs(hips-shoulders-6)<=1);
+  }
+  assert.ok(onset.get('himhead') > onset.get('herhips') && smile(him)>.5 && minFront>.51 && minLook>.76);
+});
+
+test('CT locomotion signals only cue the matching actor', async () => {
+  const { actors:{her,him},ctx } = await studio();
+  const gait = {speed:0,grounded:true,emote:null,turn:0,vertical:0};
+  const target = new Vector3(0,0,1);
+  ctx.bus.dispatchEvent(new CustomEvent('character:locomotion',{detail:{character:'him',clip:'turn180',radians:-Math.PI,speed:0}}));
+  for (const actor of [her,him]) actor.animator.update(dt,gait,target,true);
+  assert.equal(him.status.take,'turn180');
+  assert.equal(her.status.take,'idle');
 });
 
 test('turn hooks, anticipation, airborne, soft and hard recovery', async () => {

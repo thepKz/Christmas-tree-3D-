@@ -210,6 +210,6 @@ for role, clips in encoded.items():
 source = (f'export const joints = {json.dumps(joints)} as const;\n'
           f'export const catalog = {json.dumps(catalog, indent=2)} as const;\n'
           f'export const bank = {json.dumps(list(bank), indent=2)};\n')
-(lane/'reel.ts').write_text(source, encoding='utf-8', newline='\n')
+(repo/'src/character/reel.ts').write_text(source, encoding='utf-8', newline='\n')
 print('actions', len(bpy.data.actions), 'unique', len(bank), 'dense samples', samples,
       'bytes', sum(len(base64.b64decode(blob)) for blob in bank), 'TS', len(source))

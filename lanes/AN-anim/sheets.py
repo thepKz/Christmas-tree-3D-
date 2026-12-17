@@ -5,7 +5,7 @@ from PIL import Image, ImageDraw, ImageOps, ImageFilter
 lane = Path(__file__).resolve().parent
 repo = lane.parents[1]
 folder = repo/'assets-src/AN-anim/frames'
-output = lane/'sheets'
+output = lane/'sheets3'
 output.mkdir(exist_ok=True)
 background = Image.open(repo/'public/textures/AN-anim/moon.webp').convert('RGB')
 preview = []
@@ -35,9 +35,10 @@ for take, info in json.loads((folder/'takes.json').read_text()).items():
     else:
         shadow = Image.new('RGBA',stage.size)
         draw = ImageDraw.Draw(shadow)
-        center = height*.934
+        scale = 2.4 if take=='liftSpin' else info['span']
+        center = height*(.5+(.96 if take!='liftSpin' else 1.09)/scale)
         for side in (-1,1):
-            foot = width*.5+side*.22*height
+            foot = width*.5+side*.51*height/scale
             draw.ellipse((foot-height*.18,center-6,foot+height*.18,center+6),fill=(8,15,36,175))
         shadow = shadow.filter(ImageFilter.GaussianBlur(6))
         stage.paste(shadow,(0,0),shadow)
@@ -45,7 +46,22 @@ for take, info in json.loads((folder/'takes.json').read_text()).items():
     for index in range(8):
         sheet.paste(stage,(width*(index%4),height*(index//4)))
     sheet.paste(actor,(0,0),actor)
-    sheet.save(output/(take+'.webp'),quality=87,method=5)
+    sheet.save(folder/(take+'.webp'),quality=93,method=4)
+    previous = Image.open(lane/'sheets'/(take+'.webp')).convert('RGB')
+    assert previous.size == sheet.size
+    gutter, header = 24, 48
+    comparison = Image.new('RGB',(4*width+gutter,4*height+header),'#09162B')
+    labels = ImageDraw.Draw(comparison)
+    for column, (title, panel) in enumerate([('BEFORE',previous),('ROUND 3',sheet)]):
+        start = column*(2*width+gutter)
+        labels.text((start+16,13),f'{title}     /     {take}',fill='#EBC783' if column else '#C2D1EC',font_size=21)
+        for index, frame in enumerate(info['moments']):
+            left, top = width*(index%4), height*(index//4)
+            frame_image = panel.crop((left,top,left+width,top+height))
+            target = start+width*(index%2), header+height*(index//2)
+            comparison.paste(frame_image,target)
+            labels.text((target[0]+10,target[1]+8),f'{frame:03}',font_size=15,fill='#FFF2D7',stroke_width=1,stroke_fill='#09162B')
+    comparison.save(output/(take+'.webp'),quality=85,method=5)
     preview.append(sheet.crop((width*3,0,width*4,height)).resize((356,200) if width==667 else (200,200)))
 strip = Image.new('RGB',(1068,200*((len(preview)+2)//3)),(5,14,30))
 for index, image in enumerate(preview):

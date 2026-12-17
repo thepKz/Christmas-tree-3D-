@@ -10,7 +10,7 @@ import { createRoomServer, invite } from '../../server/room.mjs';
 const mime = { html: 'text/html; charset=utf-8', css: 'text/css', js: 'application/javascript',
   webmanifest: 'application/manifest+json', json: 'application/json', jpg: 'image/jpeg', png: 'image/png',
   webp: 'image/webp', mp3: 'audio/mpeg', mp4: 'video/mp4', glb: 'model/gltf-binary', vrm: 'application/octet-stream',
-  ktx2: 'image/ktx2', woff2: 'font/woff2', txt: 'text/plain' };
+  ktx2: 'image/ktx2', bin: 'application/octet-stream', woff2: 'font/woff2', txt: 'text/plain' };
 
 export async function production(test) {
   const files = new Set((await readdir('dist', { recursive: true })).map(name => name.replaceAll('\\', '/')));
