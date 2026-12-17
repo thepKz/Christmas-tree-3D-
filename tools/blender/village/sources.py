@@ -35,11 +35,11 @@ ART = {
 }
 
 
-def generate(name):
+def generate(name, size='1024x1024'):
     destination = WORK / f'{name}.png'
     if not destination.exists():
         subprocess.run(['node', 'tools/gen-image.mjs', str(destination), ART[name],
-                        'opaque', '1024x1024'], cwd=ROOT, check=True)
+                        'opaque', size], cwd=ROOT, check=True)
 
 
 if __name__ == '__main__':

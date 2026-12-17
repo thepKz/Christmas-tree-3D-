@@ -11,7 +11,7 @@ from bake_rooms import lighting
 from rooms import Room, layout
 from sources import ROOT, WORK
 
-PROOF = ROOT/'lanes/L-village-blender/renders'
+PROOF = ROOT/'lanes/L-village-blender/renders/r6'
 VIEWS = {
     '08': [('nave', (0, -3.473), (0, 3.93, 2.934), 15),
            ('rose', (-.378, 1.504), (0, 5.391, 3.673), 16),
@@ -36,6 +36,18 @@ VIEWS = {
     '07': [('couple', (.729, -1.444), (-.421, 1.998, 1.246), 17),
            ('fire', (-.358, .584), (-2.118, 1.105, 1.189), 18),
            ('kitchen', (.77, -.142), (-1.699, -2.056, 1.155), 18)]
+}
+
+
+DETAIL = {
+    '01': ('lantern', (.332, 1.01), (.061, 2.185, 1.26), 27),
+    '02': ('reader', (-2.225, -.073), (-3.378, -.147, .709), 28),
+    '03': ('bear', (1.103, -.321), (2.254, -.237, 1.079), 33),
+    '04': ('tea', (-.431, -.267), (.102, .807, 1.799), 24),
+    '05': ('recipes', (1.289, .989), (2.476, 2.236, 1.342), 21),
+    '06': ('music', (-1.03, 1.862), (-1.256, 2.738, 1.35), 36),
+    '07': ('pair', (-.872, .443), (-1.934, 1.138, 1.46), 31),
+    '08': ('vespers', (-1.217, -1.506), (-1.949, -2.477, .749), 23),
 }
 
 
@@ -101,7 +113,7 @@ def load(label):
     post.links.new(glare.outputs['Image'], post.nodes.new('NodeGroupOutput').inputs['Image'])
     bpy.ops.object.camera_add()
     camera = scene.camera = bpy.context.object
-    for view, eye, target, lens in VIEWS[label]:
+    for view, eye, target, lens in [VIEWS[label][0], DETAIL[label], WINDOWS[label]]:
         camera.data.lens = lens
         camera.location = room.frame @ Vector((*eye, 1.6))
         camera.rotation_euler = (room.frame @ Vector(target)-camera.location).to_track_quat('-Z', 'Y').to_euler()
@@ -109,6 +121,17 @@ def load(label):
         bpy.ops.render.render(write_still=True)
 
 
-PROOF.mkdir(exist_ok=True)
+WINDOWS = {
+    '01': ('street', (-1.132, -1.019), (-2.091, -2.911, 1.194), 22),
+    '02': ('street', (1.773, .655), (3.837, 1.527, 1.461), 25),
+    '03': ('street', (-.813, -1.331), (-1.824, -3.17, 1.246), 24),
+    '04': ('street', (1.475, -.538), (2.623, -2.612, 1.266), 24),
+    '05': ('street', (1.372, 1.178), (3.377, 1.981, 1.432), 25),
+    '06': ('street', (-1.86, -.899), (-3.864, -1.868, 1.468), 24),
+    '07': ('street', (-.308, -1.682), (-1.673, -3.62, 1.218), 24),
+    '08': ('street', (-.539, -3.464), (-2.338, -5.584, 1.677), 22),
+}
+
+PROOF.mkdir(exist_ok=True, parents=True)
 for label in sys.argv[sys.argv.index('--')+1:] or VIEWS:
     load(label)

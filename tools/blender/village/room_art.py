@@ -4,6 +4,7 @@ import sys
 
 from PIL import Image, ImageOps
 from sources import ART, TILE, WORK, generate
+from room_tiles import BASE, INLAY, STREET, KNIT, BULB
 
 ILLUSTRATIONS = {
     'train': ('Landscape gouache Christmas postcard painting, scarlet red antique steam train with a plume of white '
@@ -46,15 +47,24 @@ MINIATURES = {
 
 def inset_atlases(canvas):
     """Reserve dense texels for the room-specific art. Pad the small tiles for mipmaps."""
-    for label, subject, size in [('02', 'bindings', 224), ('03', None, 0), ('05', None, 0),
-                                 ('06', 'nocturne', 288), ('08', 'rose', 304)]:
-        result = Image.new('RGB', (1024, 1024), 'white')
-        result.paste(canvas.resize((416, 416), Image.Resampling.LANCZOS), (0, 608))
-        if subject:
-            image = Image.open(WORK / (subject + '.png')).convert('RGB')
-            if subject == 'nocturne':
-                image = ImageOps.fit(image, (size, size), Image.Resampling.LANCZOS)
-            result.paste(image.resize((size, size), Image.Resampling.LANCZOS), (512, 1024-size))
+    shared = Image.new('RGB', (1024, 1024), 'white')
+    shared.paste(canvas.resize((BASE, BASE), Image.Resampling.LANCZOS), (0, 1024-BASE))
+    for source, (left, bottom, width, height) in [('street', STREET), ('knit', KNIT)]:
+        image = Image.open(WORK / 'r6' / (source+'.png')).convert('RGB')
+        if source == 'street':
+            image = image.point(lambda value: value*.805)
+        else:
+            image = image.crop((0, 0, image.width*3//5, image.height*3//5))
+        shared.paste(ImageOps.fit(image, (width, height), Image.Resampling.LANCZOS), (left, 1024-bottom-height))
+    across, down = BULB[0], 1024-BULB[1]
+    shared.paste('#ffca7a', (across-64, down-64, across+64, down+64))
+    shared.save(WORK / 'textiles.png')
+    for label, subject, size in [('02', 'bindings', 224), ('06', 'nocturne', 288), ('08', 'rose', 304)]:
+        result = shared.copy()
+        image = Image.open(WORK / (subject + '.png')).convert('RGB')
+        if subject == 'nocturne':
+            image = ImageOps.fit(image, (size, size), Image.Resampling.LANCZOS)
+        result.paste(image.resize((size, size), Image.Resampling.LANCZOS), (INLAY, 1024-size))
         result.save(WORK / ('inlay_' + label + '.png'))
 
 
@@ -69,15 +79,29 @@ def atlas():
     canvas.paste('white', (768, 768, 1024, 1024))
     train = Image.open(WORK / 'train.png').convert('RGB')
     canvas.paste(train.resize((204, 204), Image.Resampling.LANCZOS), (768, 820))
-    if '--miniatures' in sys.argv:
-        inset_atlases(canvas)
-    else:
-        canvas.save(WORK / 'textiles.png')
+    inset_atlases(canvas)
 
 
 if __name__ == '__main__':
     if '--atlas' in sys.argv:
         atlas()
+    elif '--winter' in sys.argv:
+        ART['r6/street'] = ('An uninterrupted close view across a narrow snowy pedestrian street at Christmas night, '
+                            'wide panoramic gorgeous hand-painted animated movie background. From 1.6m eye level looking '
+                            'straight across to intricately detailed timber alpine houses with snow covered roofs, '
+                            'many amber lit windows draped with pine garlands and red bows, a single street lantern '
+                            'left of center, snowy firs and a winding path of blue snow. Luminous midnight cobalt, '
+                            'lilac and teal aurora sky with stars in the top third. Golden light reflecting on snow below. '
+                            'Magical intimate atmosphere with individual snowflakes, crisp edges, rich textures. Full bleed. '
+                            'No text, no people or animals, no foreground window glass, no frame or borders, no vignette.')
+        ART['r6/knit'] = ('Seamless tileable texture, orthographic top down flat sample of a beautiful hand knitted '
+                          'Nordic Fair Isle blanket. Cranberry burgundy yarn background with small rows of ivory and '
+                          'gold eight pointed snowflakes, spruce trees and tiny hearts, thin forest green stripes, '
+                          'Christmas heirloom, impeccable realistic knit loops sharply in focus. Pattern repeat 5 times '
+                          'across. Fabric fills square, even flat illumination, no perspective, no wrinkles, no shading, '
+                          'no borders, no text.')
+        generate('r6/street', '1536x1024')
+        generate('r6/knit')
     else:
         ART.update(ILLUSTRATIONS)
         ART.update(MINIATURES)

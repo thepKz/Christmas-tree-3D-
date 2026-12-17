@@ -40,7 +40,7 @@ class Room(Piece):
         self.back = self.depth/2
         self.accent = paint(colour, 'oak')
         self.velvet = {1: BERRY, 2: BERRY, 3: SAGE, 4: BLUE, 5: BERRY, 6: PLUM, 7: SAGE, 8: BERRY}[index]
-        self.atlas = 'textiles.png' if index in (1, 4, 7) else f'inlay_{index:02}.png'
+        self.atlas = f'inlay_{index:02}.png' if index in (2, 6, 8) else 'textiles.png'
         self.material = material
         self.finish_name = 'joinery'
         self.colliders = {}
@@ -231,8 +231,8 @@ def floorboards(room):
                 end = half
             level = row*step-back
             grain = room.random.uniform(.334, .682)
-            room.picture([(start, level, 0), (end-.004, level, 0), (end-.004, level+step-.004, 0),
-                          (start, level+step-.004, 0)], (0, .5, .5), (grain, grain*.492, grain*.232))
+            room.picture([(start, level, 0), (end, level, 0), (end, level+step, 0),
+                          (start, level+step, 0)], (0, .5, .5), (grain, grain*.492, grain*.232))
             start = end
 
 
@@ -693,6 +693,7 @@ def counter(room):
 
 
 def layout(room):
+    from keepsakes import dress
     if room.index == 8:
         from chapel import nave
         nave(room)
@@ -704,6 +705,7 @@ def layout(room):
             from winter_rooms import furnish
             furnish(room)
     door_lamps(room)
+    dress(room)
 
 
 def family(room):
@@ -773,4 +775,4 @@ def door_lamps(room):
             room.lathe((0, 0, 0), [(-.119, .048), (-.088, .104), (.114, .086)], LAMP, 10)
             room.lathe((0, 0, 0), [(.111, .14), (.148, .124), (.208, .031)], BRASS, 10)
             room.light((0, -.13, 0), 23, .146)
-    room.light((0, 0, 2.24), 74, .719, (1., .794, .581))
+    room.light((0, 0, 2.24), 39, .719, (1., .794, .581))

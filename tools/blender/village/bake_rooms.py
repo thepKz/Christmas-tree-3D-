@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from craft import bake
 from rooms import Room, layout
 from sources import WORK
+from room_tiles import BASE, BULB
 
 RESOLUTION = 2048
 
@@ -50,15 +51,14 @@ def material(name, atlas):
     shader.inputs['Roughness'].default_value = {'brass': .34, 'porcelain': .23}.get(name, .77)
     if name=='brass':
         shader.inputs['Metallic'].default_value = .54
-    if name=='glass_emissive':
+    if name in ('glass_emissive', 'lamp_emissive'):
         image = bpy.data.images.load(str(WORK/atlas), check_existing=True)
         graph.links.new(texture(graph, image, 'UVMap').outputs[0], shader.inputs['Emission Color'])
         shader.inputs['Base Color'].default_value = (.005, .009, .028, 1.)
-        shader.inputs['Emission Strength'].default_value = 2.2
+        shader.inputs['Emission Strength'].default_value = 2.2 if name=='glass_emissive' else 3.4
     elif name.endswith('_emissive'):
-        lamp = name=='lamp_emissive'
-        shader.inputs['Emission Color'].default_value = (1., .565 if lamp else .142, .174 if lamp else .015, 1.)
-        shader.inputs['Emission Strength'].default_value = 4.7 if lamp else 6.4
+        shader.inputs['Emission Color'].default_value = (1., .142, .015, 1.)
+        shader.inputs['Emission Strength'].default_value = 6.4
         shader.inputs['Base Color'].default_value = (1., .44, .104, 1.)
     else:
         image = bpy.data.images.load(str(WORK/atlas), check_existing=True)
@@ -179,13 +179,16 @@ def export(index):
     root = link_object(room.name, None, (0, 0, 0))
     furniture = []
     for name, batch in room.parts.items():
+        if name == 'lamp_emissive':
+            warm = (BULB[0]/BASE, BULB[1]/BASE)
+            batch.uvs = [warm if uv[1] <= 1 else uv for uv in batch.uvs]
         part = batch.finish()
         part.parent = root
-        if name in ('lamp_emissive', 'ember_emissive'):
+        if name == 'ember_emissive':
             part.data.uv_layers.remove(part.data.uv_layers[0])
-        elif room.atlas != 'textiles.png':
+        else:
             for corner in part.data.uv_layers[0].data:
-                corner.uv *= 416/1024
+                corner.uv *= BASE/1024
         if name=='room_gi':
             shell = part
         elif not name.endswith('_emissive'):

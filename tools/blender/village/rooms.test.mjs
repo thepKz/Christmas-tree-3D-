@@ -62,7 +62,23 @@ for (const [label, expectedBoxes] of Object.entries(boxes)) {
     const shell = materials.get('room_gi');
     assert.equal(shell.material.emissiveMap.channel, 1);
     assert.equal(shell.geometry.attributes.uv1.count, shell.geometry.attributes.position.count);
-    assert.ok(materials.get('lamp_emissive').material.emissiveIntensity > 1);
+    const lamps = materials.get('lamp_emissive');
+    assert.ok(lamps.material.emissiveIntensity > 1 && lamps.material.emissiveMap?.channel === 0);
+    const lights = lamps.geometry.getAttribute('uv');
+    let streetCorners = 0, bulbs = 0;
+    for (let index = 0; index < lights.count; index++) {
+      const across = lights.getX(index), down = lights.getY(index);
+      if (across < .75 && down < .375) streetCorners++;
+      if (Math.abs(across - .875) < .001 && Math.abs(down - .1875) < .001) bulbs++;
+    }
+    assert.equal(streetCorners, label === '08' ? 8 : 4);
+    assert.equal(streetCorners + bulbs, lights.count);
+    const cloth = materials.get('joinery').geometry.getAttribute('uv');
+    let knit = 0;
+    for (let index = 0; index < cloth.count; index++) {
+      if (cloth.getX(index) > .64 && cloth.getY(index) > .406 && cloth.getY(index) < .688) knit++;
+    }
+    assert.ok(knit >= 120, 'missing Fair Isle folds');
     for (const offset of [-.2, 0, .2]) {
       for (let step = 0; step <= 24; step++) {
         const point = spawn.clone().lerp(exit, step / 24 * .72);

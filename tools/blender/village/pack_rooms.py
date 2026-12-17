@@ -20,7 +20,7 @@ def pack(label):
     pending = WORK / (name+'-packed.glb')
     decoded = WORK / (name+'-decoded.glb')
     original = label in ('01', '04', '07')
-    gltf('webp', WORK / (name+'.glb'), stage, '--quality', '68' if original else '12')
+    gltf('webp', WORK / (name+'.glb'), stage, '--quality', '24')
     gltf('meshopt', stage, pending, '--level', 'high', '--quantize-texcoord', '14',
          '--quantize-position', '15', '--quantize-normal', '10')
     doc = manifest(pending)
