@@ -1,7 +1,12 @@
 import type { Ctx } from '../types';
 
 type Spot = { x: number; z: number; time: number };
-type Visit = { opened: boolean; muted: boolean; character: 'her' | 'him'; spot?: Spot };
+const moments = ['letter', 'santa', 'outfit', 'attic', 'memory', 'dance', 'finale'] as const;
+export type Moment = typeof moments[number];
+type Visit = {
+  opened: boolean; muted: boolean; character: 'her' | 'him'; spot?: Spot;
+  moments?: Moment[]; hideGuide?: boolean;
+};
 
 export function visitFor(url: URL) {
   const key = 'gift:visit:1:' + url.pathname + '?r=' + encodeURIComponent(url.searchParams.get('r') || '');
@@ -11,6 +16,10 @@ export function visitFor(url: URL) {
     state.opened = saved?.opened === true;
     state.muted = saved?.muted === true;
     if (saved?.character === 'him') state.character = 'him';
+    if (saved?.hideGuide === true) state.hideGuide = true;
+    if (state.opened && Array.isArray(saved?.moments)) {
+      state.moments = moments.filter(moment => saved.moments.includes(moment));
+    }
     const spot = saved?.spot;
     if (state.opened && spot && [spot.x, spot.z, spot.time].every(Number.isFinite)) {
       state.spot = { x: spot.x, z: spot.z, time: spot.time };
@@ -40,5 +49,10 @@ export function visitFor(url: URL) {
     const clear = world.resolve(x, z, floor, radius);
     if (Math.hypot(clear.x - x, clear.z - z) < .001) player.position.set(x, floor, z);
   }
-  return { state, save, remember, restore };
+  function mark(moment: Moment) {
+    if (!state.opened || state.moments?.includes(moment)) return false;
+    save({ moments: [...(state.moments ?? []), moment] });
+    return true;
+  }
+  return { state, save, remember, restore, mark };
 }

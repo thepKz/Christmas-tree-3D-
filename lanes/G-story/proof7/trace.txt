@@ -1,0 +1,28 @@
+Chrome "159.0.8154.107"
+01-tree {"size":[667,375],"next":"letter","stars":0,"prints":4,"time":10.26,"feet":[0,0,7]}
+02-map {"size":[667,375],"next":"letter","stars":0,"prints":0,"time":10.73,"feet":[0,0,7]}
+03-hidden {"size":[667,375],"next":"letter","stars":0,"prints":0,"time":11.03,"feet":[0,0,7]}
+04-letter {"size":[667,375],"next":"santa","stars":1,"prints":0,"time":12.14,"feet":[0,0,7]}
+05-tracks {"size":[667,375],"next":"santa","stars":1,"prints":6,"time":13.14,"feet":[0,0,7]}
+06-santa {"size":[667,375],"next":"santa","stars":1,"prints":0,"time":14.64,"feet":[-3.87,0,5.63]}
+07-outfit-map {"size":[667,375],"next":"outfit","stars":2,"prints":0,"time":18.39,"feet":[-3.87,0,5.63]}
+08-outfit {"size":[667,375],"next":"outfit","stars":2,"prints":0,"time":20.33,"feet":[-3.87,0,5.63]}
+before reload [["story:letter-read","",11.26],["inventory:add","santa-moonlight",17.94],["net:send","wardrobe",21.32]]
+09-resume {"size":[667,375],"next":"attic","stars":3,"prints":0,"time":2.86,"feet":[-3.87,0,5.63]}
+10-tracks {"size":[667,375],"next":"attic","stars":3,"prints":7,"time":4.05,"feet":[3.5,0,-7]}
+11-attic {"size":[667,375],"next":"memory","stars":3,"prints":0,"time":9.51,"feet":[7.55,0.01,-21.03]}
+12-memory {"size":[667,375],"next":"dance","stars":4,"prints":0,"time":11.21,"feet":[7.55,0.01,-21.03]}
+13-dance-map {"size":[667,375],"next":"dance","stars":4,"prints":0,"time":14.43,"feet":[0,0,6.15]}
+14-dance {"size":[667,375],"next":"finale","stars":5,"prints":0,"time":26.68,"feet":[0,0,6.15]}
+15-finale-map {"size":[667,375],"next":"finale","stars":5,"prints":0,"time":27.46,"feet":[0,0,6.15]}
+16-heart {"size":[667,375],"next":"complete","stars":6,"prints":0,"time":3.47}
+17-fireworks {"size":[667,375],"next":"complete","stars":6,"prints":0,"time":6.95}
+18-stars {"size":[667,375],"next":"complete","stars":6,"prints":0,"time":10.42}
+19-sleigh {"size":[667,375],"next":"complete","stars":6,"prints":0,"time":13.64}
+20-closing {"size":[667,375],"next":"complete","stars":6,"prints":0,"time":17.02}
+after reload [["world:enter","house_06",5.48],["memory:open",0,10.04],["world:exit","house_06",12.31],["finale:heart","",27.5]]
+21-desktop {"size":[1366,768],"next":"complete","stars":6,"prints":0,"time":18.14,"feet":[0,0,7]}
+22-portrait {"size":[375,812],"next":"complete","stars":6,"prints":0,"time":18.57,"feet":[0,0,7]}
+23-complete {"size":[667,375],"next":"complete","stars":6,"prints":0,"time":19.89,"feet":[0,0,7]}
+page errors []
+http errors ["/characters/vrm/him.vrm","/characters/vrm/her.vrm"]

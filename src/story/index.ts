@@ -1,6 +1,7 @@
 import { Group } from 'three';
 import type { BusEvents, Ctx, SceneModule } from '../types';
 import { createCamera } from './camera';
+import { guide } from './guide';
 import { characterNames, nameplates } from './names';
 import { playOpening, warmReveal } from './opening';
 import { mountStory, trackRing, writeLetter } from './view';
@@ -38,6 +39,8 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
   const sheet = get('.gs-sheet');
   const skip = get('.gs-skip');
   const wish = get('.gs-wish');
+  const actions = get('.gs-letter-actions');
+  const onward = get('.gs-continue');
   const finale = get('.gs-finale');
   let opening: ReturnType<typeof playOpening> | undefined;
   let warmPending = true;
@@ -51,6 +54,9 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
   let nextCheck = 0;
   let hud: HTMLElement | null = null;
   let stickPointer: number | undefined;
+  const map = guide(ctx, root, visit, signal, () => {
+    if (walking && !explore.inert) endStory();
+  });
 
   root.dataset.tier = String(quality.tier);
   const greeting = 'Gửi ' + names.her;
@@ -89,6 +95,7 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
   function ready() {
     stopLoad();
     hud = document.querySelector('.walk-controls');
+    if (hud) map.ready();
     const stick = hud?.querySelector('.walk-stick');
     stick?.addEventListener('gotpointercapture', event => { stickPointer = (event as PointerEvent).pointerId; }, { signal });
     stick?.addEventListener('lostpointercapture', () => { stickPointer = undefined; }, { signal });
@@ -220,6 +227,7 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
   }
   function setWalk(active: boolean) {
     if (active === walking || (active && (!hud?.isConnected || explore.inert))) return;
+    map.close();
     camera.pause();
     held.clear();
     if (!active) remember();
@@ -276,7 +284,10 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
     if (!type?.(elapsed)) return;
     type = undefined;
     get('.gs-signature').hidden = false;
-    wish.hidden = false;
+    ctx.bus.dispatchEvent(new CustomEvent('story:letter-read'));
+    actions.hidden = wish.hidden = false;
+    onward.hidden = !hud || !!visit.state.hideGuide || !!visit.state.moments?.includes('finale');
+    onward.textContent = walking ? 'Về làng' : 'Dạo làng';
     if (document.activeElement === skip) wish.focus({ preventScroll: true });
     skip.hidden = true;
   }
@@ -285,7 +296,7 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
     camera.pause();
     suspendWalk();
     hint.hidden = true;
-    get('.gs-signature').hidden = wish.hidden = true;
+    get('.gs-signature').hidden = actions.hidden = wish.hidden = true;
     skip.hidden = false;
     type = writeLetter(get('.gs-copy'), config.letter.map(display), () => sfx('page'));
     letterStart = uniforms.uTime.value + 0.45;
@@ -306,6 +317,10 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
     }
   }
   get('.gs-close').addEventListener('click', closeLetter);
+  onward.addEventListener('click', () => {
+    closeLetter();
+    if (!walking) setWalk(true);
+  });
   window.addEventListener('keydown', event => {
     if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || inMemory) return;
     const target = event.target instanceof Element ? event.target : null;
@@ -323,7 +338,9 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
     }
     if (event.key === 'Escape' && !event.repeat) {
       if (!letter.inert) closeLetter();
-      else if (walking && !explore.inert) back.click();
+      else if (walking && !explore.inert) {
+        if (!map.dismiss()) back.click();
+      }
       else return;
     } else if (event.code === 'KeyE' || event.key === 'Enter') {
       if (event.key === 'Enter' && target?.closest('button, a')) return;
@@ -337,14 +354,17 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
     event.preventDefault();
     event.stopImmediatePropagation();
   }, { capture: true, signal });
-  wish.addEventListener('click', () => {
-    if (letter.inert || wish.hidden) return;
+  function endStory() {
+    finale.toggleAttribute('data-journey', walking && !explore.inert);
     setWalk(false);
     enter('finale');
     ctx.emit('finale:heart', { name: names.her });
-    camera.finale();
+    camera.finale(finale.hasAttribute('data-journey'));
     sfx('sparkle');
     get('.gs-finale h2').focus({ preventScroll: true });
+  }
+  wish.addEventListener('click', () => {
+    if (!letter.inert && !wish.hidden) endStory();
   });
   get('.gs-replay').addEventListener('click', () => {
     camera.pause();
@@ -369,7 +389,10 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
         else opening.update(uniforms.uTime.value);
       }
       if (!walking) camera.update(dt);
-      else if (!explore.inert && projectNames && !hud?.hidden) queueMicrotask(projectNames);
+      else if (!explore.inert && !hud?.hidden) {
+        if (projectNames) queueMicrotask(projectNames);
+        queueMicrotask(map.update);
+      }
       if (walking && !explore.inert && uniforms.uTime.value >= nextCheck) {
         nextCheck = uniforms.uTime.value + .1;
         const available = !!nearby.nearest();
