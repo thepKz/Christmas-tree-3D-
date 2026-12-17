@@ -19,9 +19,9 @@ export function cost(root: THREE.Object3D) {
 
 function boughs(tier: Tier) {
   const random = randomSequence(123);
-  const levels = [7, 11, 15][tier];
-  const branches = [7, 9, 11][tier];
-  const segments = [1, 2, 3][tier];
+  const levels = [7, 9, 12][tier];
+  const branches = [7, 8, 9][tier];
+  const segments = [1, 2, 2][tier];
   const positions = [];
   const coords = [];
   const colors = [];
@@ -79,7 +79,9 @@ function populate(group: THREE.Group, source: THREE.Object3D, sites: PineSite[])
       scale.set(site.width, 1, site.width).multiplyScalar(site.height / height);
       placement.makeRotationY(site.angle).scale(scale).setPosition(site.position).multiply(transform);
       forest.setMatrixAt(index, placement);
-      forest.setColorAt(index, tint.setRGB(.88, .95, 1).multiplyScalar(.81 + .23 * Math.sin(site.angle)));
+      const distance = THREE.MathUtils.smoothstep(site.position.length(), 17, 34);
+      tint.setRGB(.62, .79, 1).multiplyScalar((.74 + .17 * Math.sin(site.angle)) * (1 - .62 * distance));
+      forest.setColorAt(index, tint);
     }
     forest.name = `Fir: ${child.material.name || child.name}`;
     group.add(forest);
@@ -88,7 +90,7 @@ function populate(group: THREE.Group, source: THREE.Object3D, sites: PineSite[])
 
 export async function forest(ctx: Ctx, group: THREE.Group, sites: PineSite[], pine?: THREE.Group) {
   const tier = ctx.quality.tier;
-  const budget = [57000, 105000, 270000][tier];
+  const budget = [57000, 84000, 159000][tier];
   const used = cost(group);
   const model = pine && cost(pine);
   if (pine && model?.triangles && used.draws + model.draws <= 25 && used.triangles + model.triangles * sites.length <= budget) {
