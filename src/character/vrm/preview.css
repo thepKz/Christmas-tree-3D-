@@ -1,0 +1,76 @@
+html[data-vrm] #ui { display: none; }
+.vrm-preview {
+  --edge: clamp(12px, 2.5vmin, 28px);
+  position: fixed;
+  inset: calc(var(--safe-top, 0px) + var(--edge)) calc(var(--safe-right, 0px) + var(--edge))
+    calc(var(--safe-bottom, 0px) + var(--edge)) calc(var(--safe-left, 0px) + var(--edge));
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  color: var(--ivory);
+  font: 500 1rem/var(--leading-ui) var(--sans);
+  z-index: 30;
+}
+.vrm-preview.drag { outline: 2px dashed var(--foil); outline-offset: 5px; }
+.vrm-preview [hidden], .vrm-top output:empty { display: none; }
+.vrm-preview :is(button,select) {
+  min-width: 46px;
+  min-height: 46px;
+  display: grid;
+  place-items: center;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  border: none;
+  border-radius: 24px;
+  cursor: pointer;
+}
+.vrm-preview :focus-visible { outline: 2px solid var(--foil); outline-offset: 2px; }
+.vrm-preview svg { width: 24px; height: 24px; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.vrm-top, .vrm-tools { display: flex; gap: 4px; align-items: center; }
+.vrm-top :is(button, output), .vrm-tools, .vrm-invite {
+  background: rgba(9, 21, 40, .91);
+  border: 1px solid rgb(235 199 131 / 58%);
+  box-shadow: 0 8px 24px rgb(2 7 16 / 32%);
+}
+.vrm-top output { padding: 7px 14px; border-radius: 14px; font-size: .875rem; }
+.vrm-top button:last-child { margin-left: auto; }
+.vrm-invite {
+  place-self: center;
+  width: min(100%, 24rem);
+  max-height: 100%;
+  overflow: auto;
+  padding: 0 20px 22px;
+  text-align: center;
+  border-radius: 18px;
+}
+.vrm-invite::before {
+  content: '';
+  display: block;
+  margin: 0 -20px 14px;
+  height: clamp(36px, 10vh, 94px);
+  border-bottom: 2px solid var(--champagne);
+  background: var(--burgundy) url('./noel.webp') center / 336px;
+}
+.vrm-invite h1 { margin: 0; font: 600 clamp(2rem, 7vh, 3rem)/var(--leading-title) var(--serif); }
+.vrm-invite p { margin: 6px 0 16px; text-wrap: balance; }
+.vrm-invite button { margin: auto auto 10px; padding: 0 26px; background: var(--foil); color: var(--ink); }
+.vrm-tools {
+  grid-row: 3;
+  justify-self: center;
+  padding: 4px;
+  max-width: 100%;
+  min-width: 0;
+  border-radius: 30px;
+  overflow-x: auto;
+  scrollbar-color: var(--champagne) transparent;
+}
+.vrm-tools select { padding: 0 6px; color-scheme: dark; flex: none; }
+.vrm-tools option { color: var(--ivory); background: var(--midnight); }
+.vrm-preview button:is([aria-pressed=true],:hover) { background: var(--champagne); color: var(--midnight); }
+@media (max-height: 440px) {
+  .vrm-invite { padding-bottom: 12px; }
+  .vrm-invite::before { margin-bottom: 6px; }
+  .vrm-invite p { margin: 0 0 8px; }
+  .vrm-tools { gap: 0; }
+}
