@@ -1,0 +1,131 @@
+.gs-intro[aria-busy="true"] {
+  --velvet: url('./midwinter.webp');
+  --portrait: var(--velvet);
+}
+.gs-intro[aria-busy="true"]::before, .gs-intro[aria-busy="true"]::after {
+  background-size: max(100%, 124svh) 100%;
+}
+.gs-intro[aria-busy="true"] .gs-invite {
+  background: radial-gradient(ellipse at center, #061328ad 8%, transparent 73%);
+}
+.net-loader {
+  display: grid;
+  place-items: center;
+  gap: 14px;
+}
+.net-alone, .net-message, .net-emotes, .net-embrace {
+  position: fixed;
+  z-index: 96;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.net-alone { bottom: 14%; }
+.net-loader progress {
+  display: block;
+  appearance: none;
+  width: 158px;
+  height: 3px;
+  border: 0;
+  background: #ebc78333;
+  accent-color: var(--champagne);
+}
+.net-loader progress::-webkit-progress-bar { background: transparent; }
+.net-loader progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #d8a457, var(--ivory));
+  box-shadow: 0 0 9px #fbb761aa;
+  transition: width 350ms ease-out;
+}
+.net-loader progress::-moz-progress-bar { background: var(--champagne); }
+.net-loader button:not([hidden]), .net-emotes button:not([hidden]), .net-letter button, .net-letter input {
+  min-height: 44px;
+  padding: 0 20px;
+  cursor: pointer;
+  color: var(--ivory);
+  background: #0b1930ed;
+  border: 1px solid #ebc78399;
+  border-radius: 24px;
+  font: 500 0.9375rem var(--sans);
+}
+.net-loader button:not([hidden]), .net-letter button[type=submit], .net-emotes button:hover {
+  color: var(--midnight);
+  background: var(--champagne);
+}
+.net-loader button:focus-visible, .net-emotes button:focus-visible, .net-letter :focus-visible {
+  outline: 2px solid var(--ivory);
+  outline-offset: 3px;
+}
+.net-letter {
+  color: var(--ivory);
+  background: var(--midnight) url('./midwinter.webp') center / cover;
+  padding: 0;
+  border: none;
+  min-width: 100%;
+  min-height: 100%;
+  text-align: center;
+}
+.net-letter article {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-height: 100dvh;
+  padding: 44px 7vw;
+  gap: 20px;
+  background: #040d20b8;
+  font: 400 clamp(1.12rem, 3.6vw, 1.5rem)/1.55 var(--serif);
+}
+.net-letter h2, .net-letter p { margin: 0; }
+.net-letter p { max-width: 46ch; white-space: pre-line; overflow-wrap: anywhere; }
+.net-letter input { max-width: 100%; margin-bottom: 10px; font-size: 1rem; }
+.net-dot {
+  position: fixed;
+  z-index: 95;
+  top: calc(env(safe-area-inset-top) + 18px);
+  left: calc(env(safe-area-inset-left) + 18px);
+  width: 9px;
+  height: 9px;
+  background: #afa496;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px #0b1930b8;
+}
+.net-dot[data-state=connected] { background: #92ffcf; }
+.net-message {
+  top: calc(64px + env(safe-area-inset-top));
+  width: max-content;
+  max-width: min(85vw, 32rem);
+  padding: 10px 17px;
+  border-radius: 12px;
+  background: #08162df2;
+  font-size: 0.9375rem;
+  text-align: center;
+  pointer-events: none;
+}
+.net-message:empty { display: none; }
+.net-emotes:not([hidden]) {
+  display: flex;
+  gap: 8px;
+  white-space: nowrap;
+  bottom: calc(env(safe-area-inset-bottom) + 24px);
+}
+.net-embrace {
+  top: max(12svh, env(safe-area-inset-top));
+  width: min(36vw, 27svh, 165px);
+  pointer-events: none;
+}
+@media (max-width: 520px) {
+  .net-emotes:not([hidden]) { bottom: calc(env(safe-area-inset-bottom) + 150px); }
+  .gs-intro[aria-busy="true"]::before { background-size: 185% 100%; background-position: left center; }
+  .gs-intro[aria-busy="true"]::after {
+    background-size: 185% 100%;
+    background-position: right center;
+    mask-image: linear-gradient(to right, transparent 42%, black 58%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .net-embrace { animation: net-hug 2s both; }
+  .net-presence:not([data-tier="0"]) .net-embrace { filter: drop-shadow(0 8px 14px #230b2caa); }
+}
+@keyframes net-hug {
+  0% { opacity: 0; transform: translate(-50%, 15%) scale(.86); }
+  16%, 76% { opacity: 1; transform: translate(-50%, 0); }
+  100% { opacity: 0; transform: translate(-50%, -20%); }
+}
