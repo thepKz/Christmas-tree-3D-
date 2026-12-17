@@ -1,20 +1,153 @@
-// STUB (lane F replaces): plain photo planes at memorySlots.
 import * as THREE from 'three';
-import type { Ctx, SceneModule } from '../types';
+import type { BusEvents, Ctx, SceneModule } from '../types';
 import { memorySlots } from '../tree/profile';
+import { createLightbox } from './lightbox';
+import { makePrints } from './prints';
+import './memories.css';
 
 export async function createMemories(ctx: Ctx): Promise<SceneModule> {
-  const g = new THREE.Group();
-  const loader = new THREE.TextureLoader();
-  const items = ctx.config.memories;
-  memorySlots(items.length).forEach((s, i) => {
-    const item = items[i];
-    const tex = loader.load(`${ctx.base}gift/${item.type === 'video' ? item.poster : item.src}`);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    const plane = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.34), new THREE.MeshBasicMaterial({ map: tex }));
-    plane.position.copy(s.position).addScaledVector(s.normal, 0.05);
-    plane.lookAt(plane.position.clone().add(s.normal));
-    g.add(plane);
+  const group = new THREE.Group();
+  group.name = 'memories';
+  if (!ctx.config.memories.length) return { name: group.name, object: group };
+  const prints = await makePrints(ctx);
+  const targets = prints.frames.map(print => print.frame);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const viewer = createLightbox(ctx, prints.frames, reduced);
+  const { canvas, camera, uniforms } = ctx;
+  const pendulums = memorySlots(targets.length).map((slot, index) => {
+    const { frame, size } = prints.frames[index];
+    const yaw = Math.atan2(slot.normal.x, slot.normal.z);
+    const pitch = -.26 + slot.h * .22;
+    const roll = Math.sin(slot.angle * 1.7) * .06;
+    frame.rotation.set(pitch, yaw, roll, 'YXZ');
+    frame.position.copy(slot.position).addScaledVector(slot.normal, .06);
+    const hook = new THREE.Vector3(0, size.outerHeight / 2 + .097, -.115);
+    const anchor = hook.clone().applyQuaternion(frame.quaternion).add(frame.position);
+    group.add(frame);
+    ctx.interactive.push(frame);
+    return { frame, anchor, hook, yaw, pitch, roll, phase: slot.angle, tiltX: 0, tiltY: 0 };
   });
-  return { name: 'memories', object: g };
+
+  const controller = new AbortController();
+  const { signal } = controller;
+  const enter = document.createElement('button');
+  enter.type = 'button';
+  enter.className = 'memories-enter';
+  enter.textContent = 'Xem kỷ niệm';
+  enter.disabled = true;
+  document.body.append(enter);
+  let phase: BusEvents['story:phase']['phase'] | undefined;
+  let press: PointerEvent | null = null;
+  let hover = -1;
+  let towardX = 0;
+  let towardY = 0;
+  function exploring() {
+    return phase === 'explore' || ((!phase || phase === 'reveal') && uniforms.uReveal.value >= .999);
+  }
+  function clearHover() {
+    if (hover < 0) return;
+    hover = -1;
+    canvas.classList.remove('memories-hover');
+  }
+  ctx.bus.addEventListener('story:phase', event => {
+    phase = (event as CustomEvent<BusEvents['story:phase']>).detail.phase;
+    press = null;
+    clearHover();
+  }, { signal });
+
+  const ray = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  function pick(event: PointerEvent) {
+    const bounds = canvas.getBoundingClientRect();
+    pointer.set((event.clientX - bounds.left) * 2 / bounds.width - 1, 1 - (event.clientY - bounds.top) * 2 / bounds.height);
+    ray.setFromCamera(pointer, camera);
+    const hit = ray.intersectObjects(targets, false)[0];
+    if (hit) {
+      towardX = (hit.uv!.x - .5) * .25;
+      towardY = (hit.uv!.y - .5) * -.2;
+      return hit.object.userData.memoryIndex as number;
+    }
+    if (event.pointerType === 'mouse') return -1;
+    let closest = -1;
+    let distance = 22;
+    targets.forEach((frame, index) => {
+      const center = frame.getWorldPosition(new THREE.Vector3());
+      const normal = frame.getWorldDirection(new THREE.Vector3());
+      if (normal.dot(camera.position.clone().sub(center)) <= 0) return;
+      center.project(camera);
+      if (center.z < -1 || center.z > 1) return;
+      const offset = Math.hypot((pointer.x - center.x) * bounds.width / 2, (pointer.y - center.y) * bounds.height / 2);
+      if (offset < distance) {
+        closest = index;
+        distance = offset;
+      }
+    });
+    return closest;
+  }
+  function open(index: number) {
+    if (index < 0 || !exploring()) return;
+    clearHover();
+    viewer.open(index);
+  }
+  enter.onclick = () => open(0);
+  const dragged = (event: PointerEvent) => !press || event.pointerId !== press.pointerId ||
+    Math.hypot(event.clientX - press.clientX, event.clientY - press.clientY) >= 8;
+  canvas.addEventListener('pointerdown', event => {
+    press = event.isPrimary && event.button === 0 && exploring() && viewer.active < 0 ? event : null;
+    clearHover();
+  }, { signal });
+  canvas.addEventListener('pointermove', event => {
+    if (dragged(event)) press = null;
+    if (event.pointerType !== 'mouse' || event.buttons || !exploring() || viewer.active >= 0) return;
+    hover = pick(event);
+    canvas.classList.toggle('memories-hover', hover >= 0);
+  }, { signal });
+  canvas.addEventListener('pointerup', event => {
+    const tap = !dragged(event);
+    press = null;
+    if (tap) open(pick(event));
+  }, { signal });
+  function cancel() {
+    press = null;
+    clearHover();
+  }
+  canvas.addEventListener('pointercancel', cancel, { signal });
+  canvas.addEventListener('pointerleave', cancel, { signal });
+
+  const offset = new THREE.Vector3();
+  return {
+    name: group.name,
+    object: group,
+    update(dt) {
+      const enabled = exploring();
+      if (enter.disabled === enabled) enter.disabled = !enabled;
+      const time = uniforms.uTime.value;
+      const wind = reduced.matches ? 0 : uniforms.uWind.value;
+      pendulums.forEach((swing, index) => {
+        if (index === viewer.active) return;
+        const { frame, anchor, hook, pitch, yaw, roll, phase: seed } = swing;
+        const active = !reduced.matches && hover === index;
+        swing.tiltX = THREE.MathUtils.damp(swing.tiltX, active ? towardY : 0, 11, dt);
+        swing.tiltY = THREE.MathUtils.damp(swing.tiltY, active ? towardX : 0, 11, dt);
+        frame.rotation.set(
+          pitch + swing.tiltX + wind * .029 * Math.sin(time * 1.49 + seed),
+          yaw + swing.tiltY + wind * .058 * Math.sin(time * 1.17 + seed),
+          roll + wind * .062 * Math.sin(time * 1.78 + seed), 'YXZ',
+        );
+        frame.position.copy(anchor).sub(offset.copy(hook).applyQuaternion(frame.quaternion));
+      });
+    },
+    dispose() {
+      controller.abort();
+      cancel();
+      viewer.dispose();
+      enter.remove();
+      for (const frame of targets) {
+        const index = ctx.interactive.indexOf(frame);
+        if (index !== -1) ctx.interactive.splice(index, 1);
+      }
+      group.clear();
+      prints.dispose();
+    },
+  };
 }
