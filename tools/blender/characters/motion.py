@@ -91,10 +91,12 @@ def pose(model, clip, time):
         leg = bones[side+'UpperLeg']
         shin = leg @ bones[side+'LowerLeg']
         ankle_pos = leg @ (Vector(upper['tail'])-Vector(upper['head'])) + shin @ (Vector(lower['tail'])-Vector(lower['head']))
-        if idle:
-            pivot = Vector(upper['head'])-Vector(model.bones['hips']['head'])
-            ankle_pos = bones['hips'] @ (pivot+ankle_pos)
-        level = max(level,.084-ankle_pos.y)
+        pivot = Vector(upper['head'])-Vector(model.bones['hips']['head'])
+        ankle_pos = bones['hips'] @ (pivot+ankle_pos)
+        sole = (bones['hips'] @ shin @ bones[side+'Foot']).to_matrix()[1]
+        depth = model.bones[side+'Foot']['head'][1]*sole.y-.068*sole.z
+        support_depth = depth+((.063*sole.x)**2+(.135*sole.z)**2)**.5
+        level = max(level,support_depth-ankle_pos.y)
         morph[index+2] = clamp(knee/87)
         reach = 1-33*pump*stride+58*squat+22*sit+air*sign*44
         spread = (14.2 if model.her else 12.4) + .85*breath + 2.7*turning + 5*sit
@@ -138,10 +140,13 @@ def pose(model, clip, time):
         bones[side+'LowerArm'] = rotation(-bend,0,sign*cross)
         bones[side+'Hand'] = rotation(-2,sign*25 if idle else 0,sign*(9*sin(phase*3)*wave*enter-4*idle))
         morph[index] = clamp((max(spread,reach)-33)/70)
-        bones['coat_tail_'+side+'_1'] = rotation(-68*sit-32*squat+5*stride*max(0,-pump))
-        bones['coat_tail_'+side+'_2'] = rotation(4*stride*(1-step)-13*sit-9*squat)
+        bones['coat_tail_'+side+'_1'] = rotation(-86*sit-43*squat+5*stride*max(0,-pump))
+        bones['coat_tail_'+side+'_2'] = rotation(4*stride*(1-step)-3*sit-9*squat)
         bones['hair_'+side+'_1'] = rotation(-head*.42+stride*7+3*sway+7*air,0,2*breath)
         bones['hair_'+side+'_2'] = rotation(2*breath+stride*6,0,2*sway)
+        tuck = enter*cold if model.her else 0
+        bones['hair_side_'+side+'_1'] = rotation(breath-2*stride-4*tuck,0,sign*(sway-14*tuck))
+        bones['hair_side_'+side+'_2'] = rotation(2*sway-3*air,0,1.5*breath)
     bones['scarf_back_1'] = rotation(14*stride+3*breath,0,4*sway)
     bones['scarf_back_2'] = rotation(17*stride+2*sway,0,5*breath)
     bones['ahoge'] = rotation(4*breath,0,5*sway)

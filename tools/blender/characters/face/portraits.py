@@ -79,11 +79,11 @@ def export(who, low):
     print('GLB', who, path.name, path.stat().st_size, flush=True)
 
 
-def costume(who, rig):
+def costume(who, rig, low):
     from build import Tailor, assemble, dress, style, textile, toon as wool
     source = Path('assets-src/characters')/who/'paint.png'
     paint = next(folder/source for folder in (ROOT, ROOT.parent/'S-char-body') if (folder/source).exists())
-    model = Tailor(who, False)
+    model = Tailor(who, low)
     dress(model)
     style(model)
     before = set(bpy.context.scene.objects)
@@ -136,7 +136,7 @@ def shoot(who, result, mode):
     camera.data.type = 'ORTHO'
     camera.data.ortho_scale = .302
     scene.camera = camera
-    outfit = costume(who, face.parent)
+    outfit = costume(who, face.parent, mode == 'low')
     directory = RAW/mode
     directory.mkdir(parents=True, exist_ok=True)
 

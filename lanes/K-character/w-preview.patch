@@ -9,5 +9,5 @@ diff --git a/src/character/vrm/preview.ts b/src/character/vrm/preview.ts
 @@ -63,3 +64,4 @@
        rig = next;
        rig.mood = mood.value as Mood;
-+      tuneMToon(rig.root);
++      tuneMToon(rig.root, /^him\b/i.test(file.name) ? 'him' : 'her');
        studio.mount(rig);
