@@ -5,7 +5,7 @@ import { AnimationMixer, Matrix4, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
-const root = 'public/characters';
+const root = process.argv[3] ?? 'public/characters';
 const shared = process.argv[2] ?? (existsSync(`${root}/her/skeleton.json`) ? root : `../S-char-body/${root}`);
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const keys = ['blinkLeft','blinkRight','smile','A','I','U','E','O','surprised','shy','angry','sad','wink','laugh','pout'];
@@ -59,7 +59,7 @@ function verifyLids(eyes, who) {
   const keys = eyes.morphTargetDictionary;
   const span = (who === 'her' ? .73*.238 : .74*.232)*.241;
   const gap = span*(who === 'her' ? .94 : 1);
-  const aperture = span*(who === 'her' ? .345 : .32);
+  const aperture = span*(who === 'her' ? .302 : .278);
   for (const sign of [1,-1]) {
     const lid = Array.from({length:position.count}, (_, index) => index).filter(index =>
       Math.sign(position.getX(index)) === sign && uv.getX(index) < 416/1024);
@@ -122,6 +122,15 @@ function verify(mesh, contract, body) {
   if (mesh.name === 'Face') {
     assert.deepEqual(groups, new Set(['neck','head','jaw']));
     assert.deepEqual(Object.keys(mesh.morphTargetDictionary), keys);
+    const uv = mesh.geometry.attributes.uv;
+    const neck = [], ears = [];
+    for (let index=0; index<uv.count; index++) {
+      if (uv.getX(index)*1024 > 656 && uv.getY(index)*1024 >= 780) neck.push(uv.getY(index)*1024);
+      if (uv.getY(index)*1024 === 727) ears.push(position.getY(index));
+    }
+    assert(Math.max(...neck)-Math.min(...neck) > 145, 'neck UV spans shadow and collar');
+    const ear = Math.max(...ears)-Math.min(...ears);
+    assert(ear > .036 && ear < (contract.character === 'him' ? .039 : .045), 'ear height');
     verifyInk(mesh.geometry);
   } else {
     assert.deepEqual(groups, new Set(['head','leftEye','rightEye']));
@@ -161,7 +170,16 @@ function verifyPaint(face, who) {
   for (const x of [452, 508]) assert(Math.min(...sample(x, 784)) > 159, 'reflections');
   const mark = sample(712, 397), other = sample(311, 397);
   assert(Math.min(...other) > 170 && (who === 'her' ? Math.max(...mark) < 105 : Math.min(...mark) > 170), 'beauty mark');
-  console.log(who, 'sRGB iris', [...iris], 'cheeks', [...other], [...mark]);
+  const plain = sample(480, 426), fringe = sample(475, 315), jaw = sample(512, 602);
+  const neck = sample(832, 826), collar = sample(832, 931);
+  assert(plain[1]-fringe[1] > 25 && plain[1]-jaw[1] > 6, 'warm fringe and chin');
+  assert(collar[1]-neck[1] > 50 && collar[0]-neck[0] > 40, 'shadow below chin');
+  assert(who === 'her' ? neck[0]-neck[2] > 40 : neck[2] > neck[1]+4, 'neck temperature');
+  if (who === 'her') {
+    assert(plain[1]-sample(350, 398)[1] > 18 && plain[1]-sample(512, 455)[1] > 18, 'cheek and nose glaze');
+    assert(sample(512, 540)[1]-sample(512, 530)[1] > 14, 'lip reflection');
+  }
+  console.log(who, 'sRGB iris', [...iris], 'cheeks', [...other], [...mark], 'neck', [...neck], [...collar]);
 }
 
 let payload = 0, maps = 0;
@@ -203,6 +221,23 @@ for (const who of ['her','him']) {
     for (const mesh of model.meshes) verify(mesh, contract, body);
     verifyLids(eyes, who);
     verifyPaint(face, who);
+    if (contract.faceGuide.crown >= 1.70 && contract.faceGuide.halfWidth < .1) {
+      const suit = body.meshes[0].geometry.attributes;
+      const skin = face.geometry.attributes.position;
+      let crown = -Infinity, sole = Infinity, chin = Infinity;
+      for (let slot=0; slot<suit.position.count; slot++) {
+        const level = suit.position.getY(slot);
+        if (suit._surface.getX(slot) === 4) crown = Math.max(crown, level);
+        sole = Math.min(sole, level);
+      }
+      for (let slot=0; slot<skin.count; slot++) {
+        if (skin.getZ(slot) > .07 && Math.abs(skin.getX(slot)) < .02) chin = Math.min(chin, skin.getY(slot));
+      }
+      const heads = (crown-sole)/(crown-chin);
+      assert(Math.abs(crown-sole-(who === 'her' ? 1.70 : 1.80)) < .00001, 'height without hat');
+      assert(Math.abs(chin-contract.faceGuide.chin) < .0001 && Math.abs(heads-7.5) < .01, 'head proportion');
+      console.log(who+suffix, 'height', (crown-sole).toFixed(6), 'chin', chin.toFixed(6), 'heads', heads.toFixed(3));
+    }
     const {skinIndex, position} = eyes.geometry.attributes;
     for (const name of ['leftEye','rightEye']) {
       const bone = body.scene.getObjectByName(name);
