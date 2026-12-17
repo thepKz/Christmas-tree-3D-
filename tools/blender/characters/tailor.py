@@ -44,6 +44,7 @@ class Piece:
     def __init__(self):
         self.points, self.faces, self.loops = [], [], []
         self.weights, self.tint, self.surface = [], [], []
+        self.hair_normals = []
 
     @property
     def count(self):

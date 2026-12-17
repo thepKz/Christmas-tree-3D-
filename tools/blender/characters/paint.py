@@ -9,12 +9,12 @@ from rig import ROOT, SOURCE
 PLATES = {
     'damask': 'Ivory brushed wool flannel jacquard, subtle pearl on warm ivory woven damask, exquisite small repeating symmetrical snow crystals in a fine elegant diagonal lattice of embroidered winter vines. Low contrast tone-on-tone, realistic soft fibres, subtle painterly variations. 6 motifs across.',
     'scarf': 'Wine red luxury merino scarf textile, tiny intricate braided vertical cables interleaved with stockinette stitches. One single narrow horizontal ornamental Nordic Fair Isle band of ivory eight-pointed snowflakes with tiny golden diamonds, crossing the whole image near the bottom. Real fine yarn fibres. No edges or fringe.',
-    'filigree': 'Seamless tileable top down PBR texture, macro flat albedo of straight jet black silky hair, hundreds of extremely fine parallel vertical hair fibers from the top edge to the bottom edge, distinct hairline threads, cool slate lavender filament highlights interspersed in the dark strands, subtle groups of individual strands. Uniform density throughout. Perfectly vertical. Flat even lighting, no shadows, no curves, no hairline, no ends, no text, no people, no border, full bleed square.',
+    'filigree': 'Seamless tileable straight silk hair albedo texture. Extreme macro scan of a single broad veil of perfectly combed soft black Asian hair. Hundreds of hair-thin parallel vertical fibres from edge to edge, subtle layered ribbons of dark graphite, charcoal black, cool slate lavender, jet black. Uniform density, flat even diffuse lighting, restrained painterly value variation. Flat texture fills the square, no part, no skin, no ends, no gloss hotspots, no shadows, no text, no border, no horizontal bands.',
 }
 
 
 def plate(name):
-    return ROOT/'assets-src/S-char-body/r12/silk.png' if name=='filigree' else SOURCE/(name+'.png')
+    return ROOT/'assets-src/S-char-body/r13/veil.png' if name=='filigree' else SOURCE/(name+'.png')
 
 
 def request(name):
@@ -41,22 +41,18 @@ def silk(luma, rows, cols, her):
     height = rows/495
     strip = cols//124
     across = 2*(cols%124)/123-1
-    fibres = np.clip((luma-luma.mean())/max(1,luma.std()),-1.6,2.6)
-    drift = np.sin(6*height+2*strip)*.037 + .014*np.cos(13*height+4*across)
-    flow = across+drift
-    fine = np.sin(flow*104+strip)+.61*np.sin(flow*179+2*strip)
-    thick = np.cos(flow*21+strip)+.6*np.sin(flow*46+strip)
-    root = .86-.058*strip
-    gap = np.abs(flow)-root+.24*height**4
-    edge = gap+.10*thick+.10*fine-.065*fibres
-    opacity = np.clip(.5-edge*5,0,1)
-    core = np.where(strip<2,.53,.24)*(1-height**7)
-    opacity = np.where(np.abs(across)<core,1.,opacity)
-    opacity *= np.clip((1-np.abs(across))*11,0,1)
-    value = 153+33*np.sin(np.pi*height)+19*height+18*fibres+11*fine+9*thick
-    glint = np.exp(-((height-.32+.009*thick+.004*fine)/.052)**2)
-    shine = [36,49,84] if her else [55,49,80]
-    return value[...,None]+glint[...,None]*shine, np.rint(opacity*255).astype('uint8')
+    fibres = np.clip((luma-luma.mean())/max(1,luma.std()),-1.8,2.5)
+    flow = across+.017*np.sin(5*height+2*strip)+.008*np.cos(9*height+4*across)
+    fine = np.sin(flow*84+strip)+.56*np.sin(flow*157+2*strip)
+    thick = np.cos(flow*17+strip)+.56*np.sin(flow*39+strip)
+    edge = np.abs(flow)+.026*thick+.032*fine-.034*fibres
+    tips = height+.019*thick+.026*fine-.019*fibres+.035*across**2
+    opacity = np.minimum((.952-edge)*10,(.983-tips)*15).clip(0,1)
+    opacity *= np.clip((1-np.abs(across))*13,0,1)
+    opacity = np.where((strip==0) | ((np.abs(across)<.73) & (height<.82)),1.,opacity)
+    value = 151+53*height+22*np.sin(np.pi*height)+13*fibres+7*fine+6*thick
+    tint = [1.,1.,1.075] if her else [1.04,1.,1.06]
+    return value[...,None]*tint, np.rint(opacity*255).astype('uint8')
 
 
 def bake(who):
