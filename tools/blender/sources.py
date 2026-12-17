@@ -1,5 +1,6 @@
 """Run from repo root. Keep the original Astra images out of public/ and git."""
 
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from subprocess import run
@@ -43,13 +44,32 @@ PROMPTS = {
 }
 
 
+WINTER = {
+    'express': TILE + 'Old fashioned maroon crimson enamel tin toy train lithography. Fine warm golden '
+        'filigree curls, Christmas poinsettia flowers, gold stars, tiny holly sprigs. Repeating horizontal '
+        'scrollwork frieze, three identical wide rows stacked vertically. Mostly deep candy red. No vehicle.',
+    'wool': TILE + 'Macro straight-on swatch of a burgundy wool hand knit Christmas scarf in real yarn. '
+        'Clearly legible V stitches with visible fuzz. One single narrow horizontal band of repeating '
+        'large cream Nordic eight-pointed snowflakes across the centre. Rich plain dark cherry red '
+        'knitting above and below. No folds or perspective.',
+    'cellophane': TILE + 'Jewel red fibrous translucent mulberry paper, mottled crimson vermilion '
+        'fibres and sparse tiny gold foil flecks, traditional Vietnamese handmade lantern tissue, '
+        'delicate embossed tone on tone lotus scrolls, saturated, very subtle decoration. No lantern.',
+    'slate': TILE + 'Blue grey paper-mache crinkled and painted to look like irregular layered slate, '
+        'dark cobalt indigo with smoky mauve patches and silver dry-brush on the ridges, tiny mineral '
+        'flecks, exquisite storybook diorama craft. No grout, no masonry, no individual stones.',
+}
+
+
 def generate(name):
     target = ROOT / f'{name}.png'
     if not target.exists():
-        run(['node', 'tools/gen-image.mjs', str(target), PROMPTS[name],
+        prompt = WINTER[name] if name in WINTER else PROMPTS[name]
+        run(['node', 'tools/gen-image.mjs', str(target), prompt,
              'transparent' if name in ('spray', 'snowy') else 'opaque', '1024x1024'], check=True)
 
 
 if __name__ == '__main__':
+    requests = [*WINTER, 'cedar', 'wine', 'tartan'] if '--winter' in sys.argv else PROMPTS
     with ThreadPoolExecutor(3) as pool:
-        list(pool.map(generate, PROMPTS))
+        list(pool.map(generate, requests))
