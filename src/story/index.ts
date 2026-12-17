@@ -49,10 +49,14 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
   let stickPointer: number | undefined;
 
   root.dataset.tier = String(quality.tier);
-  const greeting = `Gửi ${display(config.herName)}`;
+  const recipient = display(config.herName).normalize('NFC').replace(/\s+/gu, ' ').trim() || 'Em';
+  const greeting = `Gửi ${recipient}`;
+  const title = `Thư gửi ${recipient}`;
+  get('.gs-read span').textContent = title;
+  letter.setAttribute('aria-label', title);
   get('.gs-name').textContent = greeting;
   get('.gs-dedication').textContent = greeting;
-  envelope.setAttribute('aria-label', `Mở phong bì gửi ${display(config.herName)}`);
+  envelope.setAttribute('aria-label', `Mở phong bì gửi ${recipient}`);
   envelope.style.setProperty('--name-size', `${Math.min(8.5, 96 / greeting.length)}cqw`);
   const initials = display(config.initials);
   root.querySelectorAll<HTMLElement>('.gs-wax span').forEach(label => {

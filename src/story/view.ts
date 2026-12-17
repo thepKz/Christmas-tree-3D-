@@ -68,10 +68,10 @@ export function mountStory() {
       <button class="gs-read gs-secondary">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true">
           <rect x="2" y="5" width="20" height="14" rx="1.5"/><path d="m3 6 9 7 9-7M3 18l6.5-7M21 18l-6.5-7"/>
-        </svg>Thư gửi Em
+        </svg><span>Đọc thư</span>
       </button>
     </div>
-    <section class="gs-letter" aria-label="Thư gửi Em" inert>
+    <section class="gs-letter" aria-label="Thư" inert>
       ${motes}
       <button class="gs-close gs-round" aria-label="Đóng thư">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg>

@@ -76,6 +76,15 @@
 .net-letter h2, .net-letter p { margin: 0; }
 .net-letter p { max-width: 46ch; white-space: pre-line; overflow-wrap: anywhere; }
 .net-letter input { max-width: 100%; margin-bottom: 10px; font-size: 1rem; }
+.gs-explore button.gs-read { max-width: calc(100% - 178px); }
+.gs-read span { overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 410px) {
+  .gs-explore button.gs-read { font-size: .875rem; padding-inline: 12px; }
+  .gs-explore button.gs-read svg { display: none; }
+}
+@media (max-width: 365px) {
+  .gs-explore button.gs-read { max-width: calc(100% - 137px); }
+}
 .net-dot {
   position: fixed;
   z-index: 95;

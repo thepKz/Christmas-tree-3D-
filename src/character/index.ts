@@ -100,7 +100,7 @@ export async function createCharacter(ctx: Ctx): Promise<SceneModule> {
     orbit.update(0,position,player.yaw,false);
   }
   const input = controls(ctx.canvas,orbit,choice => { player.character = choice; },respawn,
-    () => { wavingUntil = ctx.uniforms.uTime.value + 1.72; });
+    () => { wavingUntil = ctx.uniforms.uTime.value + 1.72; }, ctx.config.herName);
   function visible(active: boolean) {
     if (active === player.active) return;
     object.visible = player.active = active;

@@ -146,6 +146,7 @@ function speaker(parent: HTMLElement, mine: boolean, ctx: Ctx, still: boolean) {
 }
 
 export function hud(ctx: Ctx, commands: Commands, signal: AbortSignal, still: boolean) {
+  const herName = ctx.config?.herName?.normalize('NFC').replace(/[\u00b7\u2014\s]+/gu, ' ').trim() || 'Em';
   const root = element(document.body, 'section', 'qs');
   root.hidden = true;
   root.lang = 'vi';
@@ -384,7 +385,7 @@ export function hud(ctx: Ctx, commands: Commands, signal: AbortSignal, still: bo
     say(mine: boolean, text: string, character: string) {
       (mine ? self : partner).say(text);
       const row = element(history, 'p', '');
-      element(row, 'strong', '', !mine && offline ? 'Bạn đồng hành' : character === 'her' ? 'Em' : 'Anh');
+      element(row, 'strong', '', !mine && offline ? 'Bạn đồng hành' : character === 'her' ? herName : 'Anh');
       element(row, 'span', '', text);
       if (history.childElementCount > 50) history.firstChild?.remove();
       if (!log.hidden) showLatest();
