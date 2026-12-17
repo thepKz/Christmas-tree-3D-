@@ -1,0 +1,238 @@
+{
+  "firstAndConcurrent": [
+    {
+      "release": "c9ac1260df7c11e0f51e",
+      "pids": [
+        29472,
+        65060
+      ],
+      "readyMs": 5880,
+      "sockets": 2,
+      "wire": [
+        {
+          "sent": 2152,
+          "received": 3071,
+          "sentRide": 0,
+          "receivedRide": 0,
+          "closed": 0
+        },
+        {
+          "sent": 3056,
+          "received": 2167,
+          "sentRide": 0,
+          "receivedRide": 0,
+          "closed": 0
+        }
+      ],
+      "checkpoints": 36,
+      "connectedCheckpoints": 36,
+      "sleigh": [
+        [
+          [
+            "net:send",
+            "start"
+          ],
+          [
+            "net:send",
+            "exit"
+          ]
+        ],
+        []
+      ],
+      "rideSeconds": 76.25010000000171,
+      "offline": {
+        "online": false,
+        "memories": 6,
+        "probe": 0,
+        "before": [
+          0,
+          0,
+          7
+        ],
+        "after": [
+          1.8083780376045338,
+          0,
+          7
+        ],
+        "fromCache": 151,
+        "errors": []
+      },
+      "completed": true
+    },
+    {
+      "release": "c9ac1260df7c11e0f51e",
+      "pids": [
+        62796,
+        31840
+      ],
+      "readyMs": 4268,
+      "sockets": 3,
+      "wire": [
+        {
+          "sent": 2116,
+          "received": 3028,
+          "sentRide": 0,
+          "receivedRide": 0,
+          "closed": 1
+        },
+        {
+          "sent": 3024,
+          "received": 2135,
+          "sentRide": 0,
+          "receivedRide": 0,
+          "closed": 0
+        }
+      ],
+      "checkpoints": 36,
+      "connectedCheckpoints": 36,
+      "sleigh": [
+        [
+          [
+            "net:send",
+            "start"
+          ],
+          [
+            "net:send",
+            "exit"
+          ]
+        ],
+        []
+      ],
+      "rideSeconds": 76.18670000000266,
+      "completed": false,
+      "failure": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert(data.wire.every(counts => counts.sent > 0 && counts.received > 0 && counts.closed === 0))"
+    },
+    {
+      "release": "101125a858aa3d46e0f5",
+      "pids": [
+        35524,
+        56692
+      ],
+      "readyMs": 24947,
+      "sockets": 3,
+      "wire": [
+        {
+          "sent": 2213,
+          "received": 3345,
+          "sentRide": 0,
+          "receivedRide": 0,
+          "closed": 1
+        },
+        {
+          "sent": 3338,
+          "received": 2237,
+          "sentRide": 0,
+          "receivedRide": 0,
+          "closed": 0
+        }
+      ],
+      "checkpoints": 38,
+      "connectedCheckpoints": 38,
+      "sleigh": [
+        [
+          [
+            "net:send",
+            "start"
+          ],
+          [
+            "net:send",
+            "exit"
+          ]
+        ],
+        []
+      ],
+      "rideSeconds": 76.33160000000143,
+      "returned": [
+        {
+          "group": true,
+          "actors": [
+            {
+              "role": "her",
+              "visible": true,
+              "center": [
+                -0.07168270459634868,
+                -0.1036810194199046,
+                0.9721431935155428
+              ]
+            },
+            {
+              "role": "him",
+              "visible": true,
+              "center": [
+                -0.3085941617735953,
+                -0.10810885858189946,
+                0.9716500352904726
+              ]
+            }
+          ],
+          "active": true,
+          "position": [
+            0,
+            0,
+            7
+          ]
+        },
+        {
+          "group": true,
+          "actors": [
+            {
+              "role": "her",
+              "visible": true,
+              "center": [
+                -0.0710989790563851,
+                -0.10335131009955811,
+                0.972143934782882
+              ]
+            },
+            {
+              "role": "him",
+              "visible": true,
+              "center": [
+                -1.0025055544955939,
+                -0.12072399774060893,
+                0.9702086069970233
+              ]
+            }
+          ],
+          "active": true,
+          "position": [
+            2.313996792676419,
+            0,
+            7
+          ]
+        },
+        {
+          "group": true,
+          "actors": [
+            {
+              "role": "her",
+              "visible": true,
+              "center": [
+                -0.07168270459634868,
+                -0.1036810194199046,
+                0.9721431935155428
+              ]
+            },
+            {
+              "role": "him",
+              "visible": true,
+              "center": [
+                -0.3085941617735953,
+                -0.10810885858189946,
+                0.9716500352904726
+              ]
+            }
+          ],
+          "active": true,
+          "position": [
+            0,
+            0,
+            7
+          ]
+        }
+      ],
+      "completed": false,
+      "failure": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert(data.wire.every(counts => counts.sent > 0 && counts.received > 0 && counts.closed === 0))"
+    }
+  ]
+}

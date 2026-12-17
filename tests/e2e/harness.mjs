@@ -3,17 +3,18 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
-const round = process.argv.slice(2).find(name => /^r[56]-/.test(name))?.slice(0, 2) ?? 'r4';
+const round = process.argv.slice(2).find(name => /^r[567]-/.test(name))?.slice(0, 2) ?? 'r4';
 export const output = 'assets-src/V-qa/' + round;
 export const dev = `http://127.0.0.1:${process.env.QA_PORT ?? 5190}/?debug=perf`;
 const redact = text => text.replace(/([?#&](?:r|k|token)=)[\w-]+/g, '$1…');
 mkdirSync(output, { recursive: true });
 
-export async function run(cases, { twoBrowsers = false } = {}) {
-  const browser = await chromium.launch({ executablePath: process.env.QA_CHROME });
+export async function run(cases, { twoBrowsers = false, args = [] } = {}) {
+  const launch = () => chromium.launch({ executablePath: process.env.QA_CHROME, args });
+  const browser = await launch();
   let peer;
   try {
-    if (twoBrowsers) peer = await chromium.launch({ executablePath: process.env.QA_CHROME });
+    if (twoBrowsers) peer = await launch();
     for (const [name, test] of Object.entries(cases)) {
       if (process.argv.length > 2 && !process.argv.slice(2).includes(name)) continue;
       const data = { name, chromium: browser.version(), console: [], checks: [] };
