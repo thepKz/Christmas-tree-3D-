@@ -3,12 +3,19 @@ import { run, ready, phase, startWalk, perf, shot, back } from './harness.mjs';
 
 const routes = [
   ['01', 'Vào nhà', [['s', 16], ['d', 6.25], ['s', 18.3]]],
+  ['02', 'Vào hiệu sách', [['s', 15.6], ['d', 9.5], ['w', 12.35], ['d', 13.1]]],
+  ['03', 'Vào xưởng đồ chơi', [['d', 6], ['w', 0], ['d', 16], ['s', 6.25], ['d', 18.1]]],
   ['04', 'Vào tiệm bánh', [['d', 6], ['w', 0], ['d', 16], ['w', -6.3], ['d', 18.55]]],
+  ['05', 'Vào bếp bánh', [['d', 6], ['w', 0], ['d', 15.6], ['w', -9.5], ['a', 12.45], ['w', -13.2]]],
+  ['06', 'Vào phòng áp mái', [['d', 6], ['w', -6], ['a', 0], ['w', -16], ['d', 6.35], ['w', -18.15]]],
   ['07', 'Vào nhà mình', [['d', 6], ['w', -6], ['a', 0], ['w', -16], ['a', -6.1], ['w', -17.25]]],
+  ['08', 'Vào nhà thờ', [['d', 6], ['w', -6], ['a', -1.45], ['w', -31.4]]],
 ];
 
 async function approach(page, route) {
   await page.locator('[data-role="home"]').tap();
+  await page.waitForFunction(() => __ctx.player.position.length() < 7.1 && document.querySelector('.village-door').hidden);
+  const dragX = Math.round(page.viewportSize().width * .7);
   await page.keyboard.down('Shift');
   try {
     for (const [key, target] of route) {
@@ -16,10 +23,10 @@ async function approach(page, route) {
       const direction = 'ds'.includes(key) ? 1 : -1;
       await page.keyboard.down(key);
       try {
-        await page.mouse.move(470, 150);
+        await page.mouse.move(dragX, 150);
         await page.mouse.down();
-        await page.mouse.move(470, 151);
-        await page.mouse.move(470, 150);
+        await page.mouse.move(dragX, 174);
+        await page.mouse.move(dragX, 150);
         await page.mouse.up();
         await page.waitForFunction(({ axis, target, direction }) =>
           (__ctx.player.position[axis] - target) * direction >= -.28 ||
@@ -45,9 +52,6 @@ async function doors(open, data) {
   const page = await open(667, 375);
   data.load = await ready(page);
   await page.evaluate(() => {
-    for (const event of ['world:enter', 'world:exit']) {
-      __ctx.bus.addEventListener(event, ({ detail }) => qaEvents.push([event, detail.house]));
-    }
     document.querySelector('.gs-envelope').addEventListener('click', () => { window.qaTap = performance.now(); }, { once: true });
   });
   await page.locator('.gs-envelope').tap();
@@ -100,13 +104,24 @@ async function doors(open, data) {
   await page.waitForFunction(() => __ctx.player.character === 'her');
   data.checks.push('switch him and her');
 
+  await visitRooms(page, data);
+  await returnToTree(page, data);
+}
+
+export async function visitRooms(page, data, prefix = '', firstDoor) {
+  await page.evaluate(() => {
+    for (const event of ['world:enter', 'world:exit']) {
+      __ctx.bus.addEventListener(event, ({ detail }) => qaEvents.push([event, detail.house]));
+    }
+  });
   const door = page.locator('.village-door');
   const curtain = page.locator('.village-curtain');
   const hitTest = () => door.evaluate(button => {
     const { x, y, width, height } = button.getBoundingClientRect();
     const hit = document.elementFromPoint(x + width / 2, y + height / 2);
     const top = hit?.closest('button');
-    return { x, y, width, height, reachable: button.contains(hit),
+    const free = [.25, .75].find(ratio => button.contains(document.elementFromPoint(x + width * ratio, y + height / 2)));
+    return { x, y, width, height, reachable: button.contains(hit), free,
       target: top?.ariaLabel || top?.innerText || hit?.tagName || 'none' };
   });
   const plaza = () => page.evaluate(() => {
@@ -121,24 +136,31 @@ async function doors(open, data) {
   data.visits = [];
   for (const [number, label, route] of routes) {
     const id = `interior_${number}`;
-    const visit = { id, label, input: number === '04' ? 'E' : 'tap' };
+    const visit = { id, label };
     data.visits.push(visit);
     try {
       await approach(page, route);
       await door.waitFor();
       assert.equal(await door.getAttribute('aria-label'), label);
-      await shot(page, `enter-${number}`);
+      visit.threshold = await page.evaluate(() => __ctx.player.position.toArray());
+      if (number === '01' && firstDoor) await firstDoor();
+      await shot(page, `${prefix}enter-${number}`);
       if (number === '01') {
         await page.mouse.move(630, 162);
         await page.mouse.down();
         for (const left of [48, 630]) {
           await page.mouse.move(left, 162, { steps: 10 });
           await page.waitForTimeout(500);
-          if (left === 48) await shot(page, 'enter-01-reverse');
+          if (left === 48) await shot(page, prefix + 'enter-01-reverse');
         }
         await page.mouse.up();
       }
-      const interact = probe => visit.input === 'E' || !probe.reachable ? page.keyboard.press('e') : door.tap();
+      const interact = async probe => {
+        if (probe.reachable) await door.tap();
+        else if (probe.free) await page.touchscreen.tap(probe.x + probe.width * probe.free, probe.y + probe.height / 2);
+        else await page.keyboard.press('e');
+        probe.input = probe.reachable ? 'tap' : probe.free ? 'edge tap' : 'E (occluded)';
+      };
       visit.entryButton = await hitTest();
       await interact(visit.entryButton);
       await page.waitForFunction(id => !!__ctx.scene.getObjectByName(id), id, { timeout: 12000 });
@@ -147,19 +169,21 @@ async function doors(open, data) {
       assert(!visit.inside.visible && visit.inside.walking && visit.inside.colliders >= 4);
       visit.model = await page.evaluate(id => {
         const room = __ctx.scene.getObjectByName(id);
-        const file = performance.getEntriesByType('resource').find(entry => entry.name.endsWith(`/${id}.glb`) && entry.decodedBodySize);
+        const resources = performance.getEntriesByType('resource').filter(entry => entry.name.endsWith('/' + id + '.glb'));
+        const file = resources.find(entry => entry.decodedBodySize);
         return { bytes: file?.decodedBodySize, status: file?.responseStatus, mount: room.getObjectByName('spawn_in')?.userData.mount,
-          loadMs: file && Math.round(file.duration), cameraDistance: __ctx.camera.position.distanceTo(__ctx.player.position) };
+          requests: resources.length, loadMs: file && Math.round(file.duration),
+          cameraDistance: __ctx.camera.position.distanceTo(__ctx.player.position) };
       }, id);
       assert(visit.model.status === 200 && visit.model.bytes > 0 && visit.model.mount === 'spawn', `No GLB for ${id}`);
-      await shot(page, `room-${number}`);
+      await shot(page, `${prefix}room-${number}`);
       visit.exitKey = await exitKey(page);
       await page.keyboard.down(visit.exitKey);
       try { await door.waitFor({ timeout: 2500 }); }
       finally { await page.keyboard.up(visit.exitKey); }
       assert.equal(await door.getAttribute('aria-label'), 'Ra quảng trường');
       visit.exitButton = await hitTest();
-      await shot(page, `leave-${number}`);
+      await shot(page, `${prefix}leave-${number}`);
       await interact(visit.exitButton);
       await page.waitForFunction(id => !__ctx.scene.getObjectByName(id), id);
       await curtain.waitFor({ state: 'hidden' });
@@ -167,7 +191,7 @@ async function doors(open, data) {
       assert.deepEqual(visit.outside, before);
       visit.events = await page.evaluate(() => qaEvents.filter(([name]) => name.startsWith('world:')).slice(-2));
       assert.deepEqual(visit.events, [['world:enter', `house_${number}`], ['world:exit', `house_${number}`]]);
-      const keys = [visit.entryButton, visit.exitButton].map(probe => probe.reachable ? visit.input : 'E (occluded)');
+      const keys = [visit.entryButton.input, visit.exitButton.input];
       data.checks.push(id + ' in and out: ' + keys.join(' / '));
       console.log(id, visit.model, visit.events);
     } finally {
@@ -175,6 +199,9 @@ async function doors(open, data) {
       console.log(id, 'last position', visit.position);
     }
   }
+}
+
+async function returnToTree(page, data) {
   await page.locator('[data-role="home"]').tap();
   await page.waitForTimeout(600);
   data.homeStillWalking = await page.evaluate(() => !!__ctx.player?.active);
@@ -192,4 +219,4 @@ async function doors(open, data) {
   await shot(page, 'doors-close');
 }
 
-await run({ doors });
+if (import.meta.main) await run({ doors });

@@ -176,3 +176,54 @@ R2 có `src/social/index.ts:13` và `src/social/channel.ts:17`, nhưng danh sác
 | V07 p2, M | **Đã sửa ở góc thử** | D3, 667×375. Đến thềm 01, kéo từ x=630 tới 48 rồi trở lại. [Hai hướng](shots/r3/door-hud.webp) không còn cành cây che kín màn hình. Góc rất sát chuyển sang nhìn từ mắt nhân vật, `src/village/doorView.ts:71`. V11 là lỗi nút riêng. |
 | V08 p2, M + Z | **Đã sửa** | D3, 667×375. [Ba phòng](shots/r3/rooms.webp): không có tuyết bay trong phòng. Cả 3 lần vào đều có `snowVisible=false`, ra ngoài trở lại `true`. Lớp cảnh ngoài được ẩn tại `src/village/doorView.ts:103`. |
 | V09 p3, M | **Đã sửa phần che mặt** | D3, 667×375. Bước tới lối ra. [Cột cuối](shots/r3/rooms.webp) cho thấy nút Ra quảng trường ở dưới phải, không che mặt, không đè joystick; 3/3 tâm nhận đúng nút, chạm thật 01 và 07, dùng E tại 04. `src/village/doors.css:33`. |
+
+## Vòng 4
+
+**Chưa nên phát hành.** Trong 12 lỗi cũ, 11 đạt ở phạm vi thử và **V11 vẫn chặn lối vào**. Thêm V13 và V14. Chỉ chấm mã tích hợp tại `5fd9fbb` (sau `a63b2b7`), không chấm nhánh riêng đang làm. [Kết quả và cách chạy](result4.md) | [Dữ liệu](r4/flows.json) | [Perf](r4/perf.json) | [Console](r4/console.log).
+
+- **D4** = `http://127.0.0.1:5190/?debug=perf`. **P4** = `http://localhost:5191/?debug=perf`, bản Vite preview có worker đóng dấu. **R4** = `http://localhost:5191/?r=<phòng>&debug=perf#k=<khóa>`, hai phiên riêng trên máy. Ảnh khoanh đỏ là đánh dấu của QA.
+
+### p1 | Chặn phát hành
+
+#### V11 | Còn mở: tim Cùng nhau chặn cả tám lối vào
+
+**Q-social + M-village** | D4 667×375 và P4 offline 844×390, DPR 2 | [Cả tám cửa](shots/r4/doors.webp) | [Cửa 01 hai hướng](shots/r4/porch.webp) | [Thử chạm trước và sau](shots/r4/control.webp)
+
+1. Mở quà, Để sau, Dạo làng. Về gốc cây, đi ra đường phía nam rồi rẽ sang đông, đến bậc cửa 01 gần x=6,22 z=18,05. Xem tám tuyến tại `tests/e2e/doors.mjs:4`. Có bạn đồng hành, vòng đang thu gọn. Chạm tâm **Vào nhà**.
+2. Ở 667×375, cửa 50×50 bắt đầu tại (585,223); tim 54×54 ở (581,209). Tâm (610,248) nhận **Cùng nhau, gợi ý: Ôm nhau**. Ở 844×390, tâm (787,263) cũng vậy. Trên hai lượt gốc, 16/16 tâm bị chặn; không tìm được chỗ chạm ở 25% và 75% chiều rộng trên đường ngang qua tâm. Không suy ra mọi pixel đều bị che. Dùng E để kiểm phòng, không tính E là chạm. 16/16 lối ra chạm được.
+3. Ca đối chứng riêng chạm màn hình tại tâm cửa 01 **trước khi chèn CSS**: thực sự mở vòng, không vào nhà, cả hai cỡ. `src/social/social.css:3` đặt lớp 96 và `:105` neo tim gần đáy. `src/village/doors.css:3` đặt cửa ở lớp 10, `:33` đặt trùng khu vực.
+4. [Đối chứng tách nút](r4/offset.json) tại `tests/e2e/door-control.mjs:6`: chỉ trong tab thử, khi có tim thu gọn, dịch cửa vào sang trái 72 px. Khoảng hở 18 px, qua 16/16 lần vào và 16/16 lần ra bằng chạm. **Đây không phải bản sửa đã ghép.** Nghiệm thu trên sản phẩm: chạm cả hai nút đúng chức năng, thử cả vòng đang mở, ngưỡng cao 400/430 px và vùng khuyết, không chỉ đảo lớp.
+
+### p3 | Lỗi hình ảnh mới trên bản tích hợp
+
+#### V13 | Còn mở: tên mất chữ viết tay khi tải lại offline không dùng cache HTTP
+
+**P-type + O-net + điều phối** | P4 844×390 | [Cột trái, hàng 2 và 3](shots/r4/welcome.webp)
+
+1. Mở quà, vào làng, tải lại khi có mạng. Chọn Vào làng rồi tắt cache HTTP bằng CDP, ngắt mạng, tải lại. Worker đã lưu 228 mục, trang vẫn hoạt động. Không xóa Cache Storage.
+2. Cùng cỡ chữ 48,906 px, sau `document.fonts.ready`, Great Vibes từ đã tải thành không tải. Khung tên từ 212,30 lên 234,22 px, chữ nghiêng viết tay thành serif đứng. CSS Google Fonts báo `ERR_INTERNET_DISCONNECTED`. Đối chứng 1366×768 giữ cache HTTP vẫn thấy Great Vibes. Không kết luận do DPR và không thấy mất dấu tiếng Việt.
+3. Nghi ngờ phụ thuộc stylesheet ngoài tại `index.html:17`. `src/story/story.css:241` dùng `--script`; danh sách làm ấm tại `src/net/boot.ts:35` và `deploy/stamp-sw.mjs:12` chưa gồm phông này. Nghiệm thu: giữ kiểu chữ khi chỉ còn cache của worker, gồm dấu tiếng Việt; nếu phân phối phông nội bộ làm theo `lanes/TYPE.md`.
+
+#### V14 | Còn mở: tên Anh hiện trên tường khi không thấy người
+
+**G-story + M-village** | D4 667×375 và P4 offline 844×390 | [Bốn vị trí đã khoanh](shots/r4/names.webp)
+
+1. Đi cùng bạn đồng hành tới hiệu sách 02 hoặc tiệm bánh 04, dùng E nếu vướng V11. Không kéo camera, quan sát sau khi rèm tan.
+2. Ở 02, tên Anh hiện phía trên đèn đứng dù chỉ thấy tường và sofa; ở 04, nhãn hiện trên khung cửa sau lưng người chơi. Phân biệt với tên bên dưới hai nút chọn nhân vật cố định. Cùng hiện tượng ở hai cỡ màn hình, không chỉ do thay font.
+3. `src/story/names.ts:95` chiếu điểm neo đầu và xét khung hình, độ xa. Cần kiểm thêm vật che và thời điểm camera được chỉnh trong `src/village/doorView.ts:103`. Chưa kết luận nguyên nhân duy nhất. Nghiệm thu: ẩn nhãn khi không thấy bạn đồng hành, hiện lại khi nhìn thấy người, không mất tên ở HUD.
+
+### Mười một lỗi cũ còn lại
+
+| ID, mức, lane | Kết luận vòng 4 | Bằng chứng mới |
+|---|---|---|
+| V01 p1 R + G | Đã sửa | D4 cả 6 cỡ chạm mũi tên, `walk → story` và mở được thư. [Chạm cây khác chạm mũi tên](shots/r4/return.webp). |
+| V02 p1 PF | Đã sửa trong ma trận | [12 mẫu chính](shots/r4/budget.webp) và 2 mẫu cửa đạt trần theo tier. Đỉnh tier 1 là 80 calls, 443.366 tris. Tier 2 là 89 calls, 752.975 tris. Không khẳng định 60 fps. |
+| V03 p2 Q + O | Đã sửa | R4 844×390 và 915×412, [chat hai chiều](shots/r4/social.webp) trên bản mặc định. Ôm có đồng ý, tin cuối ở 87/95 px sau mô phỏng bàn phím. Thu gọn 3/3, mở 8/8 tâm nhận đúng khi không có cửa tại 667 và 844. |
+| V04 p2 O | Đạt lượt thử, không tái hiện | P4 844×390, 400 ms, 50.000 byte/s mỗi chiều, chặn worker, không cache HTTP. [Vào luôn ở 44.038 ms](shots/r4/slow.webp), thư hiện trước khi gỡ giới hạn, so khớp từng đoạn, sẵn sàng ở 53.910 ms. |
+| V05 p2 O + PF | Đã sửa trong bản đóng dấu | P4 844×390, [trước và sau](shots/r4/offline.webp): 6 nhà đầy đủ và 2 giản lược giữ nguyên, không nhà dự phòng. 51 GLB trong cache, 8 nội thất vẫn mở khi ngắt mạng. |
+| V06 p2 M | Đạt góc thử | D4 667×375, [ngắm và phóng gần](shots/r4/return.webp), tâm 4 nhà GLB và 2 GLB LOD ở 36,05–52,18 m. Thấy mái, ban công, khung và đèn. |
+| V07 p2 M | Đạt góc thử | [Hai hướng tại 01](shots/r4/porch.webp), D4 và P4. Không còn cành thông kín khung, kéo ngược thấy cửa và hai người. |
+| V08 p2 M + Z | Đã sửa | [Có mạng](shots/r4/rooms.webp) và [offline](shots/r4/offline-rooms.webp). 16/16 vào phòng ẩn tuyết, ra ngoài khôi phục tuyết và 350 collider. |
+| V09 p3 M | Đạt góc thử | [Tám lối ra](shots/r4/exits.webp), nút ở dưới phải, không che mắt ở các khung có người. 16/16 lần chạm ra đúng, không dùng E. |
+| V10 p3 PF + core | Đã sửa trong lượt thử | 16/16 phòng đúng ID, một mục Resource Timing cho mỗi GLB, 200 và có spawn. [Log](r4/console.log) không có `[gltf] timeout`. `src/core/gltf.ts:35` hủy timer. |
+| V12 p2 O + U + R | Đã sửa trong cache ấm | [Video 04 và các nút](shots/r4/offline.webp). P4 1366×768 DPR 1 và 844×390 DPR 2, signs 13.670 và 29.208 byte, HTTP 200. Chạm âm thanh, tiếp theo, đóng đều được; không có 503 từ UI. Chưa ép mất riêng atlas. |

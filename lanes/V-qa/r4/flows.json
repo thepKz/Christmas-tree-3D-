@@ -1,0 +1,2894 @@
+{
+  "844x390": {
+    "name": "844x390",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "mute, envelope, reveal",
+      "explore",
+      "3D tap, gallery, playback",
+      "move, run, jump, drag, pinch",
+      "back, letter, wish, finale, replay"
+    ],
+    "load": {
+      "readyMs": 4189,
+      "width": 844,
+      "height": 390,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "media": [
+      {
+        "index": 3,
+        "width": 720,
+        "height": 720,
+        "playback": 0.4398
+      },
+      {
+        "index": 4,
+        "width": 1024,
+        "height": 683
+      },
+      {
+        "index": 5,
+        "width": 1024,
+        "height": 683
+      },
+      {
+        "index": 0,
+        "width": 936,
+        "height": 1024
+      },
+      {
+        "index": 1,
+        "width": 1024,
+        "height": 683
+      },
+      {
+        "index": 2,
+        "width": 1024,
+        "height": 683
+      }
+    ],
+    "walk": 1.08,
+    "run": 4.34,
+    "dragRadians": 0.388,
+    "pinchDelta": -1.563,
+    "back": {
+      "display": "none",
+      "backVisible": true,
+      "nearbyVisible": false
+    },
+    "events": [
+      [
+        "sound:mute",
+        {
+          "muted": true
+        }
+      ],
+      [
+        "sound:mute",
+        {
+          "muted": false
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "reveal"
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "explore"
+        }
+      ],
+      [
+        "mode:change",
+        {
+          "mode": "walk"
+        }
+      ],
+      [
+        "sound:sfx",
+        {
+          "name": "jump"
+        }
+      ],
+      [
+        "mode:change",
+        {
+          "mode": "story"
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "letter"
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "finale"
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "intro"
+        }
+      ]
+    ],
+    "completed": true
+  },
+  "915x412": {
+    "name": "915x412",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "mute, envelope, reveal",
+      "fullscreen",
+      "3D tap, gallery, playback",
+      "move, run, jump, drag, pinch",
+      "back, letter, wish, finale, replay"
+    ],
+    "load": {
+      "readyMs": 2400,
+      "width": 915,
+      "height": 412,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "media": [
+      {
+        "index": 3,
+        "width": 720,
+        "height": 720,
+        "playback": 0.1741
+      },
+      {
+        "index": 4,
+        "width": 1024,
+        "height": 683
+      },
+      {
+        "index": 5,
+        "width": 1024,
+        "height": 683
+      },
+      {
+        "index": 0,
+        "width": 936,
+        "height": 1024
+      },
+      {
+        "index": 1,
+        "width": 1024,
+        "height": 683
+      },
+      {
+        "index": 2,
+        "width": 1024,
+        "height": 683
+      }
+    ],
+    "walk": 1.08,
+    "run": 4.34,
+    "dragRadians": 0.414,
+    "pinchDelta": -1.565,
+    "back": {
+      "display": "none",
+      "backVisible": true,
+      "nearbyVisible": false
+    },
+    "events": [
+      [
+        "sound:mute",
+        {
+          "muted": true
+        }
+      ],
+      [
+        "sound:mute",
+        {
+          "muted": false
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "reveal"
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "explore"
+        }
+      ],
+      [
+        "mode:change",
+        {
+          "mode": "walk"
+        }
+      ],
+      [
+        "sound:sfx",
+        {
+          "name": "jump"
+        }
+      ],
+      [
+        "mode:change",
+        {
+          "mode": "story"
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "letter"
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "finale"
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "intro"
+        }
+      ]
+    ],
+    "completed": true
+  },
+  "667x375": {
+    "name": "667x375",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "mute, envelope, reveal",
+      "explore",
+      "3D tap, gallery, playback",
+      "move, run, jump, drag, pinch",
+      "back, letter, wish, finale, replay"
+    ],
+    "load": {
+      "readyMs": 2773,
+      "width": 667,
+      "height": 375,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "media": [
+      {
+        "index": 3,
+        "width": 720,
+        "height": 720,
+        "playback": 0.1794
+      },
+      {
+        "index": 4,
+        "width": 1024,
+        "height": 683
+      },
+      {
+        "index": 5,
+        "width": 1024,
+        "height": 683
+      },
+      {
+        "index": 0,
+        "width": 936,
+        "height": 1024
+      },
+      {
+        "index": 1,
+        "width": 1024,
+        "height": 683
+      },
+      {
+        "index": 2,
+        "width": 1024,
+        "height": 683
+      }
+    ],
+    "walk": 0.98,
+    "run": 4.34,
+    "dragRadians": 0.456,
+    "pinchDelta": -1.564,
+    "back": {
+      "display": "none",
+      "backVisible": true,
+      "nearbyVisible": false
+    },
+    "events": [
+      [
+        "sound:mute",
+        {
+          "muted": true
+        }
+      ],
+      [
+        "sound:mute",
+        {
+          "muted": false
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "reveal"
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "explore"
+        }
+      ],
+      [
+        "mode:change",
+        {
+          "mode": "walk"
+        }
+      ],
+      [
+        "sound:sfx",
+        {
+          "name": "jump"
+        }
+      ],
+      [
+        "mode:change",
+        {
+          "mode": "story"
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "letter"
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "finale"
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "intro"
+        }
+      ]
+    ],
+    "completed": true
+  },
+  "390x844": {
+    "name": "390x844",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "portrait, rotate",
+      "mute, envelope, reveal",
+      "explore",
+      "3D tap, gallery, playback",
+      "move, run, jump, drag, pinch",
+      "back, letter, wish, finale, replay"
+    ],
+    "load": {
+      "readyMs": 7878,
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "media": [
+      {
+        "index": 3,
+        "width": 720,
+        "height": 720,
+        "playback": 0.2377
+      },
+      {
+        "index": 4,
+        "width": 1024,
+        "height": 683
+      },
+      {
+        "index": 5,
+        "width": 1024,
+        "height": 683
+      },
+      {
+        "index": 0,
+        "width": 936,
+        "height": 1024
+      },
+      {
+        "index": 1,
+        "width": 1024,
+        "height": 683
+      },
+      {
+        "index": 2,
+        "width": 1024,
+        "height": 683
+      }
+    ],
+    "walk": 1.08,
+    "run": 4.34,
+    "dragRadians": 0.386,
+    "pinchDelta": -1.566,
+    "back": {
+      "display": "none",
+      "backVisible": true,
+      "nearbyVisible": false
+    },
+    "events": [
+      [
+        "sound:mute",
+        {
+          "muted": true
+        }
+      ],
+      [
+        "sound:mute",
+        {
+          "muted": false
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "reveal"
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "explore"
+        }
+      ],
+      [
+        "mode:change",
+        {
+          "mode": "walk"
+        }
+      ],
+      [
+        "sound:sfx",
+        {
+          "name": "jump"
+        }
+      ],
+      [
+        "mode:change",
+        {
+          "mode": "story"
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "letter"
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "finale"
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "intro"
+        }
+      ]
+    ],
+    "completed": true
+  },
+  "1366x768": {
+    "name": "1366x768",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "mute, envelope, reveal",
+      "explore",
+      "3D tap, gallery, playback",
+      "move, run, jump, drag, pinch",
+      "back, letter, wish, finale, replay"
+    ],
+    "load": {
+      "readyMs": 4376,
+      "width": 1366,
+      "height": 768,
+      "dpr": 1,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": false,
+      "memories": 6
+    },
+    "media": [
+      {
+        "index": 3,
+        "width": 720,
+        "height": 720,
+        "playback": 0.4093
+      },
+      {
+        "index": 4,
+        "width": 1024,
+        "height": 683
+      },
+      {
+        "index": 5,
+        "width": 1024,
+        "height": 683
+      },
+      {
+        "index": 0,
+        "width": 936,
+        "height": 1024
+      },
+      {
+        "index": 1,
+        "width": 1024,
+        "height": 683
+      },
+      {
+        "index": 2,
+        "width": 1024,
+        "height": 683
+      }
+    ],
+    "walk": 1.08,
+    "run": 4.3,
+    "dragRadians": 0.419,
+    "pinchDelta": -1.567,
+    "back": {
+      "display": "none",
+      "backVisible": true,
+      "nearbyVisible": false
+    },
+    "events": [
+      [
+        "sound:mute",
+        {
+          "muted": true
+        }
+      ],
+      [
+        "sound:mute",
+        {
+          "muted": false
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "reveal"
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "explore"
+        }
+      ],
+      [
+        "mode:change",
+        {
+          "mode": "walk"
+        }
+      ],
+      [
+        "sound:sfx",
+        {
+          "name": "jump"
+        }
+      ],
+      [
+        "mode:change",
+        {
+          "mode": "story"
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "letter"
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "finale"
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "intro"
+        }
+      ]
+    ],
+    "completed": true
+  },
+  "1920x1080": {
+    "name": "1920x1080",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "mute, envelope, reveal",
+      "explore",
+      "3D tap, gallery, playback",
+      "move, run, jump, drag, pinch",
+      "back, letter, wish, finale, replay"
+    ],
+    "load": {
+      "readyMs": 2481,
+      "width": 1920,
+      "height": 1080,
+      "dpr": 1,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": false,
+      "memories": 6
+    },
+    "media": [
+      {
+        "index": 3,
+        "width": 720,
+        "height": 720,
+        "playback": 0.202
+      },
+      {
+        "index": 4,
+        "width": 1024,
+        "height": 683
+      },
+      {
+        "index": 5,
+        "width": 1024,
+        "height": 683
+      },
+      {
+        "index": 0,
+        "width": 936,
+        "height": 1024
+      },
+      {
+        "index": 1,
+        "width": 1024,
+        "height": 683
+      },
+      {
+        "index": 2,
+        "width": 1024,
+        "height": 683
+      }
+    ],
+    "walk": 0.94,
+    "run": 4.32,
+    "dragRadians": 0.428,
+    "pinchDelta": -1.566,
+    "back": {
+      "display": "none",
+      "backVisible": true,
+      "nearbyVisible": false
+    },
+    "events": [
+      [
+        "sound:mute",
+        {
+          "muted": true
+        }
+      ],
+      [
+        "sound:mute",
+        {
+          "muted": false
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "reveal"
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "explore"
+        }
+      ],
+      [
+        "mode:change",
+        {
+          "mode": "walk"
+        }
+      ],
+      [
+        "sound:sfx",
+        {
+          "name": "jump"
+        }
+      ],
+      [
+        "mode:change",
+        {
+          "mode": "story"
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "letter"
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "finale"
+        }
+      ],
+      [
+        "story:phase",
+        {
+          "phase": "intro"
+        }
+      ]
+    ],
+    "completed": true
+  },
+  "passcode": {
+    "name": "passcode",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "empty, wrong, correct",
+      "portrait texture, keyboard gallery, walk letter return",
+      "reload while walking: locked"
+    ],
+    "load": {
+      "readyMs": 4614,
+      "width": 667,
+      "height": 375,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "errors": [
+      "Nhập mật mã để mở quà nhé.",
+      "Chưa đúng rồi, thử lại nhé."
+    ],
+    "completed": true
+  },
+  "lifecycle": {
+    "name": "lifecycle",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "rotate mid-walk",
+      "CDP freeze/resume",
+      "GL loss, restore, jump"
+    ],
+    "load": {
+      "readyMs": 3806,
+      "width": 844,
+      "height": 390,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "far": {
+      "ms": 15326,
+      "batches": {
+        "house_01/glb": 1,
+        "house_01/glb-lod": 1,
+        "house_02/glb": 0,
+        "house_02/glb-lod": 0,
+        "house_03/glb": 0,
+        "house_03/glb-lod": 0,
+        "house_05/glb": 1,
+        "house_05/glb-lod": 0,
+        "house_08/glb": 1,
+        "house_08/glb-lod": 0,
+        "house_07/glb": 1,
+        "house_07/glb-lod": 1,
+        "house_04/glb": 1,
+        "house_04/glb-lod": 0,
+        "house_06/glb": 1,
+        "house_06/glb-lod": 0
+      },
+      "downloads": [
+        {
+          "responseEnd": 708.1000000014901,
+          "responseStatus": 200,
+          "decodedBodySize": 1475652
+        }
+      ]
+    },
+    "near": {
+      "ms": 17439,
+      "batches": {
+        "house_01/glb": 1,
+        "house_01/glb-lod": 1,
+        "house_02/glb": 0,
+        "house_02/glb-lod": 1,
+        "house_03/glb": 0,
+        "house_03/glb-lod": 0,
+        "house_05/glb": 1,
+        "house_05/glb-lod": 0,
+        "house_08/glb": 1,
+        "house_08/glb-lod": 0,
+        "house_07/glb": 1,
+        "house_07/glb-lod": 1,
+        "house_04/glb": 1,
+        "house_04/glb-lod": 1,
+        "house_06/glb": 1,
+        "house_06/glb-lod": 0
+      },
+      "downloads": [
+        {
+          "responseEnd": 708.1000000014901,
+          "responseStatus": 200,
+          "decodedBodySize": 1475652
+        }
+      ]
+    },
+    "hiddenByTab": false,
+    "visibility": [],
+    "before": {
+      "time": 17.142800000000733,
+      "calls": 78,
+      "lost": false,
+      "active": true
+    },
+    "after": {
+      "time": 25.85199999999999,
+      "calls": 79,
+      "lost": false,
+      "active": true
+    },
+    "completed": true
+  },
+  "desktop": {
+    "name": "desktop",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "mouse, E, resize, Shift+D, Space, Escape, letter close"
+    ],
+    "load": {
+      "readyMs": 4355,
+      "width": 1366,
+      "height": 768,
+      "dpr": 1,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": false,
+      "memories": 6
+    },
+    "start": [
+      0,
+      0,
+      7
+    ],
+    "end": [
+      0.48246593183805986,
+      0,
+      7
+    ],
+    "completed": true
+  },
+  "background": {
+    "name": "background",
+    "chromium": "Chrome/158.0.8127.18",
+    "checks": [
+      "hidden, visible, walk and jump"
+    ],
+    "visibility": [
+      {
+        "state": "hidden",
+        "ms": 16655,
+        "frame": 1362
+      },
+      {
+        "state": "visible",
+        "ms": 19246,
+        "frame": 1362
+      }
+    ],
+    "completed": true
+  },
+  "social": {
+    "name": "social",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "chat and mic on both pages",
+      "compact arc 844x390",
+      "compact arc 667x375",
+      "two players, wave",
+      "hug accepted and controls restored",
+      "chat in both directions",
+      "touch hold and quick phrase delivered",
+      "latest message visible and Enter delivered above simulated keyboard",
+      "bench suggestion, sit invite declined, controls restored",
+      "430 compact, 431 direct, 375 collapsed"
+    ],
+    "loads": [
+      {
+        "readyMs": 4022,
+        "width": 844,
+        "height": 390,
+        "dpr": 2,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "mobile": true,
+        "memories": 6
+      },
+      {
+        "readyMs": 4106,
+        "width": 915,
+        "height": 412,
+        "dpr": 2,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "mobile": true,
+        "memories": 6
+      }
+    ],
+    "chatButtons": [
+      1,
+      1
+    ],
+    "voiceButtons": [
+      1,
+      1
+    ],
+    "arc": [
+      {
+        "width": 844,
+        "height": 390,
+        "state": "near",
+        "boxes": [
+          {
+            "name": "Vẫy tay",
+            "x": 688,
+            "y": 304,
+            "width": 50,
+            "height": 50,
+            "medallion": true,
+            "reachable": true
+          },
+          {
+            "name": "Nhảy",
+            "x": 752,
+            "y": 296,
+            "width": 70,
+            "height": 70,
+            "medallion": true,
+            "reachable": true
+          },
+          {
+            "name": "Cùng nhau, gợi ý: Ôm nhau",
+            "x": 758,
+            "y": 224,
+            "width": 54,
+            "height": 54,
+            "medallion": true,
+            "reachable": true
+          }
+        ]
+      },
+      {
+        "width": 844,
+        "height": 390,
+        "state": "wheel",
+        "boxes": [
+          {
+            "name": "Cùng nhau, gợi ý: Ôm nhau",
+            "x": 758,
+            "y": 224,
+            "width": 54,
+            "height": 54,
+            "medallion": true,
+            "reachable": true
+          },
+          {
+            "name": "hug",
+            "x": 615.5,
+            "y": 172.5,
+            "width": 54,
+            "height": 54,
+            "medallion": false,
+            "reachable": true
+          },
+          {
+            "name": "hands",
+            "x": 673.515625,
+            "y": 206,
+            "width": 54,
+            "height": 54,
+            "medallion": false,
+            "reachable": true
+          },
+          {
+            "name": "dance",
+            "x": 673.515625,
+            "y": 273,
+            "width": 54,
+            "height": 54,
+            "medallion": false,
+            "reachable": true
+          },
+          {
+            "name": "sit",
+            "x": 615.5,
+            "y": 306.5,
+            "width": 54,
+            "height": 54,
+            "medallion": false,
+            "reachable": true
+          },
+          {
+            "name": "throw",
+            "x": 557.46875,
+            "y": 273,
+            "width": 54,
+            "height": 54,
+            "medallion": false,
+            "reachable": true
+          },
+          {
+            "name": "photo",
+            "x": 557.46875,
+            "y": 206,
+            "width": 54,
+            "height": 54,
+            "medallion": false,
+            "reachable": true
+          },
+          {
+            "name": "more",
+            "x": 615.5,
+            "y": 239.5,
+            "width": 54,
+            "height": 54,
+            "medallion": true,
+            "reachable": true
+          }
+        ]
+      },
+      {
+        "width": 667,
+        "height": 375,
+        "state": "near",
+        "boxes": [
+          {
+            "name": "Vẫy tay",
+            "x": 511,
+            "y": 289,
+            "width": 50,
+            "height": 50,
+            "medallion": true,
+            "reachable": true
+          },
+          {
+            "name": "Nhảy",
+            "x": 575,
+            "y": 281,
+            "width": 70,
+            "height": 70,
+            "medallion": true,
+            "reachable": true
+          },
+          {
+            "name": "Cùng nhau, gợi ý: Ôm nhau",
+            "x": 581,
+            "y": 209,
+            "width": 54,
+            "height": 54,
+            "medallion": true,
+            "reachable": true
+          }
+        ]
+      },
+      {
+        "width": 667,
+        "height": 375,
+        "state": "wheel",
+        "boxes": [
+          {
+            "name": "Cùng nhau, gợi ý: Ôm nhau",
+            "x": 581,
+            "y": 209,
+            "width": 54,
+            "height": 54,
+            "medallion": true,
+            "reachable": true
+          },
+          {
+            "name": "hug",
+            "x": 438.5,
+            "y": 157.5,
+            "width": 54,
+            "height": 54,
+            "medallion": false,
+            "reachable": true
+          },
+          {
+            "name": "hands",
+            "x": 496.515625,
+            "y": 191,
+            "width": 54,
+            "height": 54,
+            "medallion": false,
+            "reachable": true
+          },
+          {
+            "name": "dance",
+            "x": 496.515625,
+            "y": 258,
+            "width": 54,
+            "height": 54,
+            "medallion": false,
+            "reachable": true
+          },
+          {
+            "name": "sit",
+            "x": 438.5,
+            "y": 291.5,
+            "width": 54,
+            "height": 54,
+            "medallion": false,
+            "reachable": true
+          },
+          {
+            "name": "throw",
+            "x": 380.46875,
+            "y": 258,
+            "width": 54,
+            "height": 54,
+            "medallion": false,
+            "reachable": true
+          },
+          {
+            "name": "photo",
+            "x": 380.46875,
+            "y": 191,
+            "width": 54,
+            "height": 54,
+            "medallion": false,
+            "reachable": true
+          },
+          {
+            "name": "more",
+            "x": 438.5,
+            "y": 224.5,
+            "width": 54,
+            "height": 54,
+            "medallion": true,
+            "reachable": true
+          }
+        ]
+      }
+    ],
+    "keyboardSim": {
+      "focused": true,
+      "viewportBottom": 168,
+      "formBottom": 153,
+      "historyBottom": 95,
+      "lastBottom": 87,
+      "latestVisible": true
+    },
+    "completed": true
+  },
+  "control": {
+    "name": "control",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "chat and mic on both pages",
+      "compact arc 844x390",
+      "compact arc 667x375",
+      "two players, wave",
+      "hug accepted and controls restored",
+      "chat in both directions",
+      "touch hold and quick phrase delivered",
+      "latest message visible and Enter delivered above simulated keyboard",
+      "bench suggestion, sit invite declined, controls restored",
+      "430 compact, 431 direct, 375 collapsed"
+    ],
+    "loads": [
+      {
+        "readyMs": 4087,
+        "width": 844,
+        "height": 390,
+        "dpr": 2,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "mobile": true,
+        "memories": 6
+      },
+      {
+        "readyMs": 4311,
+        "width": 915,
+        "height": 412,
+        "dpr": 2,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "mobile": true,
+        "memories": 6
+      }
+    ],
+    "chatButtons": [
+      1,
+      1
+    ],
+    "voiceButtons": [
+      1,
+      1
+    ],
+    "arc": [
+      {
+        "width": 844,
+        "height": 390,
+        "state": "near",
+        "boxes": [
+          {
+            "name": "Vẫy tay",
+            "x": 688,
+            "y": 304,
+            "width": 50,
+            "height": 50,
+            "medallion": true,
+            "reachable": true
+          },
+          {
+            "name": "Nhảy",
+            "x": 752,
+            "y": 296,
+            "width": 70,
+            "height": 70,
+            "medallion": true,
+            "reachable": true
+          },
+          {
+            "name": "Cùng nhau, gợi ý: Ôm nhau",
+            "x": 758,
+            "y": 224,
+            "width": 54,
+            "height": 54,
+            "medallion": true,
+            "reachable": true
+          }
+        ]
+      },
+      {
+        "width": 844,
+        "height": 390,
+        "state": "wheel",
+        "boxes": [
+          {
+            "name": "Cùng nhau, gợi ý: Ôm nhau",
+            "x": 758,
+            "y": 224,
+            "width": 54,
+            "height": 54,
+            "medallion": true,
+            "reachable": true
+          },
+          {
+            "name": "hug",
+            "x": 615.5,
+            "y": 172.5,
+            "width": 54,
+            "height": 54,
+            "medallion": false,
+            "reachable": true
+          },
+          {
+            "name": "hands",
+            "x": 673.515625,
+            "y": 206,
+            "width": 54,
+            "height": 54,
+            "medallion": false,
+            "reachable": true
+          },
+          {
+            "name": "dance",
+            "x": 673.515625,
+            "y": 273,
+            "width": 54,
+            "height": 54,
+            "medallion": false,
+            "reachable": true
+          },
+          {
+            "name": "sit",
+            "x": 615.5,
+            "y": 306.5,
+            "width": 54,
+            "height": 54,
+            "medallion": false,
+            "reachable": true
+          },
+          {
+            "name": "throw",
+            "x": 557.46875,
+            "y": 273,
+            "width": 54,
+            "height": 54,
+            "medallion": false,
+            "reachable": true
+          },
+          {
+            "name": "photo",
+            "x": 557.46875,
+            "y": 206,
+            "width": 54,
+            "height": 54,
+            "medallion": false,
+            "reachable": true
+          },
+          {
+            "name": "more",
+            "x": 615.5,
+            "y": 239.5,
+            "width": 54,
+            "height": 54,
+            "medallion": true,
+            "reachable": true
+          }
+        ]
+      },
+      {
+        "width": 667,
+        "height": 375,
+        "state": "near",
+        "boxes": [
+          {
+            "name": "Vẫy tay",
+            "x": 511,
+            "y": 289,
+            "width": 50,
+            "height": 50,
+            "medallion": true,
+            "reachable": true
+          },
+          {
+            "name": "Nhảy",
+            "x": 575,
+            "y": 281,
+            "width": 70,
+            "height": 70,
+            "medallion": true,
+            "reachable": true
+          },
+          {
+            "name": "Cùng nhau, gợi ý: Ôm nhau",
+            "x": 581,
+            "y": 209,
+            "width": 54,
+            "height": 54,
+            "medallion": true,
+            "reachable": true
+          }
+        ]
+      },
+      {
+        "width": 667,
+        "height": 375,
+        "state": "wheel",
+        "boxes": [
+          {
+            "name": "Cùng nhau, gợi ý: Ôm nhau",
+            "x": 581,
+            "y": 209,
+            "width": 54,
+            "height": 54,
+            "medallion": true,
+            "reachable": true
+          },
+          {
+            "name": "hug",
+            "x": 438.5,
+            "y": 157.5,
+            "width": 54,
+            "height": 54,
+            "medallion": false,
+            "reachable": true
+          },
+          {
+            "name": "hands",
+            "x": 496.515625,
+            "y": 191,
+            "width": 54,
+            "height": 54,
+            "medallion": false,
+            "reachable": true
+          },
+          {
+            "name": "dance",
+            "x": 496.515625,
+            "y": 258,
+            "width": 54,
+            "height": 54,
+            "medallion": false,
+            "reachable": true
+          },
+          {
+            "name": "sit",
+            "x": 438.5,
+            "y": 291.5,
+            "width": 54,
+            "height": 54,
+            "medallion": false,
+            "reachable": true
+          },
+          {
+            "name": "throw",
+            "x": 380.46875,
+            "y": 258,
+            "width": 54,
+            "height": 54,
+            "medallion": false,
+            "reachable": true
+          },
+          {
+            "name": "photo",
+            "x": 380.46875,
+            "y": 191,
+            "width": 54,
+            "height": 54,
+            "medallion": false,
+            "reachable": true
+          },
+          {
+            "name": "more",
+            "x": 438.5,
+            "y": 224.5,
+            "width": 54,
+            "height": 54,
+            "medallion": true,
+            "reachable": true
+          }
+        ]
+      }
+    ],
+    "keyboardSim": {
+      "focused": true,
+      "viewportBottom": 168,
+      "formBottom": 153,
+      "historyBottom": 95,
+      "lastBottom": 87,
+      "latestVisible": true
+    },
+    "completed": true
+  },
+  "slow": {
+    "name": "slow",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "3G loading, skip, quick letter response",
+      "network recovery"
+    ],
+    "profile": {
+      "offline": false,
+      "latency": 400,
+      "downloadThroughput": 50000,
+      "uploadThroughput": 50000,
+      "connectionType": "cellular3g"
+    },
+    "atSkip": {
+      "ms": 44038,
+      "progress": 0
+    },
+    "recovery": {
+      "readyMs": 53910,
+      "width": 844,
+      "height": 390,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "letterStatus": "matched",
+    "completed": true
+  },
+  "offline": {
+    "name": "offline",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "SW and media cached",
+      "welcome twice, offline direct walk",
+      "offline wardrobe and Santa",
+      "offline local chat",
+      "interior_01 in and out: E (occluded) / tap",
+      "interior_02 in and out: E (occluded) / tap",
+      "interior_03 in and out: E (occluded) / tap",
+      "interior_04 in and out: E (occluded) / tap",
+      "interior_05 in and out: E (occluded) / tap",
+      "interior_06 in and out: E (occluded) / tap",
+      "interior_07 in and out: E (occluded) / tap",
+      "interior_08 in and out: E (occluded) / tap",
+      "offline back to story",
+      "offline video and seek"
+    ],
+    "load": {
+      "readyMs": 3075,
+      "width": 844,
+      "height": 390,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "cache": {
+      "names": [
+        "giang-sinh:/:8f7d774fe6406d596fd9"
+      ],
+      "count": 228,
+      "hasSocket": false,
+      "assets": [
+        "/assets/rooms-DPW-kaY9.js",
+        "/assets/visit-DVQyyGnv.js",
+        "/ui/signs.webp",
+        "/ui/signs@2x.webp"
+      ],
+      "models": [
+        "/characters/her/face.glb",
+        "/characters/her/face_lod1.glb",
+        "/characters/her/her.glb",
+        "/characters/her/her_lod1.glb",
+        "/characters/him/face.glb",
+        "/characters/him/face_lod1.glb",
+        "/characters/him/him.glb",
+        "/characters/him/him_lod1.glb",
+        "/models/cabin.glb",
+        "/models/gifts.glb",
+        "/models/grotto.glb",
+        "/models/lantern_star.glb",
+        "/models/pine.glb",
+        "/models/santa/deer.glb",
+        "/models/santa/deer_lod1.glb",
+        "/models/santa/present.glb",
+        "/models/santa/santa.glb",
+        "/models/santa/santa_lod1.glb",
+        "/models/santa/sleigh.glb",
+        "/models/santa/sleigh_lod1.glb",
+        "/models/sleigh.glb",
+        "/models/snowman.glb",
+        "/models/train.glb",
+        "/models/village/church.glb",
+        "/models/village/houses.glb",
+        "/models/village/interior_01.glb",
+        "/models/village/interior_02.glb",
+        "/models/village/interior_03.glb",
+        "/models/village/interior_04.glb",
+        "/models/village/interior_05.glb",
+        "/models/village/interior_06.glb",
+        "/models/village/interior_07.glb",
+        "/models/village/interior_08.glb",
+        "/models/village/market.glb",
+        "/models/village/plaza.glb",
+        "/wardrobe/berry.glb",
+        "/wardrobe/crown.glb",
+        "/wardrobe/gold.glb",
+        "/wardrobe/halo.glb",
+        "/wardrobe/her-lantern.glb",
+        "/wardrobe/her-snow.glb",
+        "/wardrobe/her-star.glb",
+        "/wardrobe/her-winter.glb",
+        "/wardrobe/him-lantern.glb",
+        "/wardrobe/him-snow.glb",
+        "/wardrobe/him-star.glb",
+        "/wardrobe/him-winter.glb",
+        "/wardrobe/ice.glb",
+        "/wardrobe/mist.glb",
+        "/wardrobe/muffs.glb",
+        "/wardrobe/silk.glb"
+      ]
+    },
+    "online": {
+      "full": 6,
+      "reduced": 2,
+      "fallback": 0
+    },
+    "first": {
+      "online": true,
+      "character": "him",
+      "muted": true,
+      "position": [
+        2.1108638896724243,
+        7
+      ],
+      "direct": 0
+    },
+    "returning": {
+      "readyMs": 1952,
+      "width": 844,
+      "height": 390,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6,
+      "script": {
+        "loaded": true,
+        "width": 212.296875,
+        "size": "48.906px"
+      },
+      "fromWorker": true,
+      "online": true,
+      "character": "him",
+      "muted": true,
+      "position": [
+        2.1108641289055097,
+        7
+      ],
+      "direct": 1
+    },
+    "second": {
+      "readyMs": 2044,
+      "width": 844,
+      "height": 390,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6,
+      "script": {
+        "loaded": false,
+        "width": 234.21875,
+        "size": "48.906px"
+      },
+      "fromWorker": true,
+      "online": false,
+      "character": "him",
+      "muted": true,
+      "position": [
+        2.1108641289055097,
+        7
+      ],
+      "direct": 1
+    },
+    "probe": "net::ERR_INTERNET_DISCONNECTED",
+    "outfits": [
+      {
+        "outfit": "snow",
+        "thumbnails": 4
+      },
+      {
+        "outfit": "star",
+        "thumbnails": 4
+      }
+    ],
+    "santa": {
+      "position": [
+        -3.5517973554245916,
+        0,
+        4.342294714612777
+      ],
+      "gift": true,
+      "signals": 1
+    },
+    "visits": [
+      {
+        "id": "interior_01",
+        "label": "Vào nhà",
+        "threshold": [
+          6.219790472180019,
+          0.0014402297397919455,
+          17.983041076938203
+        ],
+        "entryButton": {
+          "x": 762,
+          "y": 238,
+          "width": 50,
+          "height": 50,
+          "reachable": false,
+          "target": "Cùng nhau, gợi ý: Ôm nhau",
+          "input": "E (occluded)"
+        },
+        "inside": {
+          "colliders": 13,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 888176,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 2,
+          "cameraDistance": 3.5254640252189815
+        },
+        "exitKey": "w",
+        "exitButton": {
+          "x": 762,
+          "y": 238,
+          "width": 50,
+          "height": 50,
+          "reachable": true,
+          "free": 0.25,
+          "target": "Ra quảng trường",
+          "input": "tap"
+        },
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_01"
+          ],
+          [
+            "world:exit",
+            "house_01"
+          ]
+        ],
+        "position": [
+          6.140215393061977,
+          0.0036673181101232522,
+          17.832480335803115
+        ]
+      },
+      {
+        "id": "interior_02",
+        "label": "Vào hiệu sách",
+        "threshold": [
+          13.001676268124594,
+          0.21124491462061287,
+          12.340258358002313
+        ],
+        "entryButton": {
+          "x": 762,
+          "y": 238,
+          "width": 50,
+          "height": 50,
+          "reachable": false,
+          "target": "Cùng nhau, gợi ý: Ôm nhau",
+          "input": "E (occluded)"
+        },
+        "inside": {
+          "colliders": 17,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 651040,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 2,
+          "cameraDistance": 1.49
+        },
+        "exitKey": "a",
+        "exitButton": {
+          "x": 762,
+          "y": 238,
+          "width": 50,
+          "height": 50,
+          "reachable": true,
+          "free": 0.25,
+          "target": "Ra quảng trường",
+          "input": "tap"
+        },
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_02"
+          ],
+          [
+            "world:exit",
+            "house_02"
+          ]
+        ],
+        "position": [
+          12.593571772932412,
+          0.247608009863354,
+          12.593571772932414
+        ]
+      },
+      {
+        "id": "interior_03",
+        "label": "Vào xưởng đồ chơi",
+        "threshold": [
+          17.461968651826304,
+          0.024014536456553538,
+          6.219224141247121
+        ],
+        "entryButton": {
+          "x": 762,
+          "y": 238,
+          "width": 50,
+          "height": 50,
+          "reachable": false,
+          "target": "Cùng nhau, gợi ý: Ôm nhau",
+          "input": "E (occluded)"
+        },
+        "inside": {
+          "colliders": 11,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 520868,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 2,
+          "cameraDistance": 2.862134719181039
+        },
+        "exitKey": "a",
+        "exitButton": {
+          "x": 762,
+          "y": 238,
+          "width": 50,
+          "height": 50,
+          "reachable": true,
+          "free": 0.25,
+          "target": "Ra quảng trường",
+          "input": "tap"
+        },
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_03"
+          ],
+          [
+            "world:exit",
+            "house_03"
+          ]
+        ],
+        "position": [
+          17.37863141951544,
+          0.047829472801859785,
+          5.983942678922541
+        ]
+      },
+      {
+        "id": "interior_04",
+        "label": "Vào tiệm bánh",
+        "threshold": [
+          18.232937145993525,
+          0.0017852006713725726,
+          -6.265985558778774
+        ],
+        "entryButton": {
+          "x": 762,
+          "y": 238,
+          "width": 50,
+          "height": 50,
+          "reachable": false,
+          "target": "Cùng nhau, gợi ý: Ôm nhau",
+          "input": "E (occluded)"
+        },
+        "inside": {
+          "colliders": 14,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 1023152,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 5,
+          "cameraDistance": 3.465174165783244
+        },
+        "exitKey": "a",
+        "exitButton": {
+          "x": 762,
+          "y": 238,
+          "width": 50,
+          "height": 50,
+          "reachable": true,
+          "free": 0.25,
+          "target": "Ra quảng trường",
+          "input": "tap"
+        },
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_04"
+          ],
+          [
+            "world:exit",
+            "house_04"
+          ]
+        ],
+        "position": [
+          18.068859979702946,
+          0.002029259970199805,
+          -6.221607431676265
+        ]
+      },
+      {
+        "id": "interior_05",
+        "label": "Vào bếp bánh",
+        "threshold": [
+          12.444637197667728,
+          0.12579461761282318,
+          -13.206517126923762
+        ],
+        "entryButton": {
+          "x": 762,
+          "y": 238,
+          "width": 50,
+          "height": 50,
+          "reachable": false,
+          "target": "Cùng nhau, gợi ý: Ôm nhau",
+          "input": "E (occluded)"
+        },
+        "inside": {
+          "colliders": 10,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 637492,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 2,
+          "cameraDistance": 1.49
+        },
+        "exitKey": "s",
+        "exitButton": {
+          "x": 762,
+          "y": 238,
+          "width": 50,
+          "height": 50,
+          "reachable": true,
+          "free": 0.25,
+          "target": "Ra quảng trường",
+          "input": "tap"
+        },
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_05"
+          ],
+          [
+            "world:exit",
+            "house_05"
+          ]
+        ],
+        "position": [
+          12.77034846822905,
+          0.15862821428842525,
+          -12.770348468229049
+        ]
+      },
+      {
+        "id": "interior_06",
+        "label": "Vào phòng áp mái",
+        "threshold": [
+          6.3422725882929365,
+          0.002668641286458299,
+          -17.923262202005937
+        ],
+        "entryButton": {
+          "x": 762,
+          "y": 238,
+          "width": 50,
+          "height": 50,
+          "reachable": false,
+          "target": "Cùng nhau, gợi ý: Ôm nhau",
+          "input": "E (occluded)"
+        },
+        "inside": {
+          "colliders": 11,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 500036,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 2,
+          "cameraDistance": 1.49
+        },
+        "exitKey": "s",
+        "exitButton": {
+          "x": 762,
+          "y": 238,
+          "width": 50,
+          "height": 50,
+          "reachable": true,
+          "free": 0.25,
+          "target": "Ra quảng trường",
+          "input": "tap"
+        },
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_06"
+          ],
+          [
+            "world:exit",
+            "house_06"
+          ]
+        ],
+        "position": [
+          6.123936985339115,
+          0.007070797958094636,
+          -17.785204407023148
+        ]
+      },
+      {
+        "id": "interior_07",
+        "label": "Vào nhà mình",
+        "threshold": [
+          -6.086433468864179,
+          0.08766186338750291,
+          -17.234341793157988
+        ],
+        "entryButton": {
+          "x": 762,
+          "y": 238,
+          "width": 50,
+          "height": 50,
+          "reachable": false,
+          "target": "Cùng nhau, gợi ý: Ôm nhau",
+          "input": "E (occluded)"
+        },
+        "inside": {
+          "colliders": 13,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 881104,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 2,
+          "cameraDistance": 1.49
+        },
+        "exitKey": "s",
+        "exitButton": {
+          "x": 762,
+          "y": 238,
+          "width": 50,
+          "height": 50,
+          "reachable": true,
+          "free": 0.25,
+          "target": "Ra quảng trường",
+          "input": "tap"
+        },
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_07"
+          ],
+          [
+            "world:exit",
+            "house_07"
+          ]
+        ],
+        "position": [
+          -5.896039277219103,
+          0.14654730541478894,
+          -17.12334140410363
+        ]
+      },
+      {
+        "id": "interior_08",
+        "label": "Vào nhà thờ",
+        "threshold": [
+          -1.4358858372981271,
+          0.0000013618355907749036,
+          -31.14942506001483
+        ],
+        "entryButton": {
+          "x": 762,
+          "y": 238,
+          "width": 50,
+          "height": 50,
+          "reachable": false,
+          "target": "Cùng nhau, gợi ý: Ôm nhau",
+          "input": "E (occluded)"
+        },
+        "inside": {
+          "colliders": 22,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 666552,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 2,
+          "cameraDistance": 1.49
+        },
+        "exitKey": "s",
+        "exitButton": {
+          "x": 762,
+          "y": 238,
+          "width": 50,
+          "height": 50,
+          "reachable": true,
+          "free": 0.25,
+          "target": "Ra quảng trường",
+          "input": "tap"
+        },
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_08"
+          ],
+          [
+            "world:exit",
+            "house_08"
+          ]
+        ],
+        "position": [
+          -1.4444,
+          0.0000015111082532313035,
+          -30.96
+        ]
+      }
+    ],
+    "back": {
+      "display": "none",
+      "backVisible": true,
+      "nearbyVisible": false
+    },
+    "offline": {
+      "full": 6,
+      "reduced": 2,
+      "fallback": 0
+    },
+    "icons": {
+      "signs": [
+        {
+          "path": "/ui/signs@2x.webp",
+          "status": 200,
+          "bytes": 29208
+        }
+      ],
+      "video": {
+        "before": 0.2484,
+        "target": 3.5999999999999996,
+        "after": 3.615
+      }
+    },
+    "completed": true
+  },
+  "offline1x": {
+    "name": "offline1x",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "offline direct walk, sound, gallery and close at DPR 1"
+    ],
+    "load": {
+      "readyMs": 3327,
+      "width": 1366,
+      "height": 768,
+      "dpr": 1,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": false,
+      "memories": 6
+    },
+    "second": {
+      "readyMs": 2729,
+      "width": 1366,
+      "height": 768,
+      "dpr": 1,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": false,
+      "memories": 6,
+      "script": {
+        "loaded": true,
+        "width": 412.53125,
+        "size": "95.04px"
+      },
+      "fromWorker": true,
+      "online": false,
+      "character": "her",
+      "muted": false,
+      "position": [
+        0,
+        7
+      ],
+      "direct": 1
+    },
+    "back": {
+      "display": "none",
+      "backVisible": true,
+      "nearbyVisible": false
+    },
+    "icons": {
+      "signs": [
+        {
+          "path": "/ui/signs.webp",
+          "status": 200,
+          "bytes": 13670
+        }
+      ],
+      "video": {
+        "before": 0.2301,
+        "target": 3.5999999999999996,
+        "after": 3.6198
+      }
+    },
+    "completed": true
+  },
+  "doors": {
+    "name": "doors",
+    "chromium": "158.0.8127.18",
+    "checks": [
+      "switch him and her",
+      "interior_01 in and out: E (occluded) / tap",
+      "interior_02 in and out: E (occluded) / tap",
+      "interior_03 in and out: E (occluded) / tap",
+      "interior_04 in and out: E (occluded) / tap",
+      "interior_05 in and out: E (occluded) / tap",
+      "interior_06 in and out: E (occluded) / tap",
+      "interior_07 in and out: E (occluded) / tap",
+      "interior_08 in and out: E (occluded) / tap",
+      "story restored after doors"
+    ],
+    "load": {
+      "readyMs": 2981,
+      "width": 667,
+      "height": 375,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "revealMs": 19,
+    "promptMs": 4442,
+    "walkUsableMs": 4596,
+    "houses": [
+      {
+        "name": "house_01/glb-lod",
+        "distance": 51.75,
+        "pixel": [
+          201,
+          195
+        ]
+      },
+      {
+        "name": "house_05/glb",
+        "distance": 36.97,
+        "pixel": [
+          562,
+          203
+        ]
+      },
+      {
+        "name": "house_08/glb",
+        "distance": 36.05,
+        "pixel": [
+          59,
+          204
+        ]
+      },
+      {
+        "name": "house_07/glb",
+        "distance": 39.31,
+        "pixel": [
+          214,
+          201
+        ]
+      },
+      {
+        "name": "house_07/glb-lod",
+        "distance": 52.18,
+        "pixel": [
+          420,
+          195
+        ]
+      },
+      {
+        "name": "house_06/glb",
+        "distance": 39.71,
+        "pixel": [
+          415,
+          200
+        ]
+      }
+    ],
+    "hud": {
+      "faces": 2,
+      "backHidden": false,
+      "backBoxes": 1,
+      "dockDisplay": "block",
+      "buttons": [
+        "Chơi Công Túa",
+        "Chơi Anh",
+        "Về gốc cây",
+        "Mở tủ đồ",
+        "Thư gửi Công Túa",
+        "Vẫy tay",
+        "Nhảy"
+      ]
+    },
+    "visits": [
+      {
+        "id": "interior_01",
+        "label": "Vào nhà",
+        "threshold": [
+          6.221066655051019,
+          0.0010665705740793515,
+          18.050338595891706
+        ],
+        "entryButton": {
+          "x": 585,
+          "y": 223,
+          "width": 50,
+          "height": 50,
+          "reachable": false,
+          "target": "Cùng nhau, gợi ý: Ôm nhau",
+          "input": "E (occluded)"
+        },
+        "inside": {
+          "colliders": 13,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 888176,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 5,
+          "cameraDistance": 3.525464025752358
+        },
+        "exitKey": "w",
+        "exitButton": {
+          "x": 585,
+          "y": 223,
+          "width": 50,
+          "height": 50,
+          "reachable": true,
+          "free": 0.25,
+          "target": "Ra quảng trường",
+          "input": "tap"
+        },
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_01"
+          ],
+          [
+            "world:exit",
+            "house_01"
+          ]
+        ],
+        "position": [
+          6.140215393061977,
+          0.0036673181101232522,
+          17.832480335803115
+        ]
+      },
+      {
+        "id": "interior_02",
+        "label": "Vào hiệu sách",
+        "threshold": [
+          12.866182953187783,
+          0.23634492207442195,
+          12.372473730723657
+        ],
+        "entryButton": {
+          "x": 585,
+          "y": 223,
+          "width": 50,
+          "height": 50,
+          "reachable": false,
+          "target": "Cùng nhau, gợi ý: Ôm nhau",
+          "input": "E (occluded)"
+        },
+        "inside": {
+          "colliders": 17,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 651040,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 9,
+          "cameraDistance": 1.49
+        },
+        "exitKey": "a",
+        "exitButton": {
+          "x": 585,
+          "y": 223,
+          "width": 50,
+          "height": 50,
+          "reachable": true,
+          "free": 0.25,
+          "target": "Ra quảng trường",
+          "input": "tap"
+        },
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_02"
+          ],
+          [
+            "world:exit",
+            "house_02"
+          ]
+        ],
+        "position": [
+          12.593571772932412,
+          0.247608009863354,
+          12.593571772932414
+        ]
+      },
+      {
+        "id": "interior_03",
+        "label": "Vào xưởng đồ chơi",
+        "threshold": [
+          17.461968651826304,
+          0.02152363722274437,
+          6.287456052357812
+        ],
+        "entryButton": {
+          "x": 585,
+          "y": 223,
+          "width": 50,
+          "height": 50,
+          "reachable": false,
+          "target": "Cùng nhau, gợi ý: Ôm nhau",
+          "input": "E (occluded)"
+        },
+        "inside": {
+          "colliders": 11,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 520868,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 4,
+          "cameraDistance": 2.862134718922382
+        },
+        "exitKey": "a",
+        "exitButton": {
+          "x": 585,
+          "y": 223,
+          "width": 50,
+          "height": 50,
+          "reachable": true,
+          "free": 0.25,
+          "target": "Ra quảng trường",
+          "input": "tap"
+        },
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_03"
+          ],
+          [
+            "world:exit",
+            "house_03"
+          ]
+        ],
+        "position": [
+          17.37863141951544,
+          0.047829472801859785,
+          5.983942678922541
+        ]
+      },
+      {
+        "id": "interior_04",
+        "label": "Vào tiệm bánh",
+        "threshold": [
+          18.211083304962774,
+          0.0018498673090321602,
+          -6.325156265658066
+        ],
+        "entryButton": {
+          "x": 585,
+          "y": 223,
+          "width": 50,
+          "height": 50,
+          "reachable": false,
+          "target": "Cùng nhau, gợi ý: Ôm nhau",
+          "input": "E (occluded)"
+        },
+        "inside": {
+          "colliders": 14,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 1023152,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 9,
+          "cameraDistance": 3.4651741728674508
+        },
+        "exitKey": "a",
+        "exitButton": {
+          "x": 585,
+          "y": 223,
+          "width": 50,
+          "height": 50,
+          "reachable": true,
+          "free": 0.25,
+          "target": "Ra quảng trường",
+          "input": "tap"
+        },
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_04"
+          ],
+          [
+            "world:exit",
+            "house_04"
+          ]
+        ],
+        "position": [
+          18.068859979702946,
+          0.002029259970199805,
+          -6.221607431676265
+        ]
+      },
+      {
+        "id": "interior_05",
+        "label": "Vào bếp bánh",
+        "threshold": [
+          12.471274893745937,
+          0.129942204137529,
+          -13.165644222828071
+        ],
+        "entryButton": {
+          "x": 585,
+          "y": 223,
+          "width": 50,
+          "height": 50,
+          "reachable": false,
+          "target": "Cùng nhau, gợi ý: Ôm nhau",
+          "input": "E (occluded)"
+        },
+        "inside": {
+          "colliders": 10,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 637492,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 16,
+          "cameraDistance": 1.49
+        },
+        "exitKey": "s",
+        "exitButton": {
+          "x": 585,
+          "y": 223,
+          "width": 50,
+          "height": 50,
+          "reachable": true,
+          "free": 0.25,
+          "target": "Ra quảng trường",
+          "input": "tap"
+        },
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_05"
+          ],
+          [
+            "world:exit",
+            "house_05"
+          ]
+        ],
+        "position": [
+          12.77034846822905,
+          0.15862821428842525,
+          -12.770348468229049
+        ]
+      },
+      {
+        "id": "interior_06",
+        "label": "Vào phòng áp mái",
+        "threshold": [
+          6.309815615957135,
+          0.0027363780541388907,
+          -17.926563921684885
+        ],
+        "entryButton": {
+          "x": 585,
+          "y": 223,
+          "width": 50,
+          "height": 50,
+          "reachable": false,
+          "target": "Cùng nhau, gợi ý: Ôm nhau",
+          "input": "E (occluded)"
+        },
+        "inside": {
+          "colliders": 11,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 500036,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 5,
+          "cameraDistance": 1.49
+        },
+        "exitKey": "s",
+        "exitButton": {
+          "x": 585,
+          "y": 223,
+          "width": 50,
+          "height": 50,
+          "reachable": true,
+          "free": 0.25,
+          "target": "Ra quảng trường",
+          "input": "tap"
+        },
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_06"
+          ],
+          [
+            "world:exit",
+            "house_06"
+          ]
+        ],
+        "position": [
+          6.123936985339115,
+          0.007070797958094636,
+          -17.785204407023148
+        ]
+      },
+      {
+        "id": "interior_07",
+        "label": "Vào nhà mình",
+        "threshold": [
+          -6.083883468443516,
+          0.08786013097641275,
+          -17.234574235134065
+        ],
+        "entryButton": {
+          "x": 585,
+          "y": 223,
+          "width": 50,
+          "height": 50,
+          "reachable": false,
+          "target": "Cùng nhau, gợi ý: Ôm nhau",
+          "input": "E (occluded)"
+        },
+        "inside": {
+          "colliders": 13,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 881104,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 9,
+          "cameraDistance": 1.49
+        },
+        "exitKey": "s",
+        "exitButton": {
+          "x": 585,
+          "y": 223,
+          "width": 50,
+          "height": 50,
+          "reachable": true,
+          "free": 0.25,
+          "target": "Ra quảng trường",
+          "input": "tap"
+        },
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_07"
+          ],
+          [
+            "world:exit",
+            "house_07"
+          ]
+        ],
+        "position": [
+          -5.896039277219103,
+          0.14654730541478894,
+          -17.12334140410363
+        ]
+      },
+      {
+        "id": "interior_08",
+        "label": "Vào nhà thờ",
+        "threshold": [
+          -1.4352198339397602,
+          0.0000013464883300529554,
+          -31.236170750652658
+        ],
+        "entryButton": {
+          "x": 585,
+          "y": 223,
+          "width": 50,
+          "height": 50,
+          "reachable": false,
+          "target": "Cùng nhau, gợi ý: Ôm nhau",
+          "input": "E (occluded)"
+        },
+        "inside": {
+          "colliders": 22,
+          "visible": false,
+          "walking": true,
+          "snowVisible": false
+        },
+        "model": {
+          "bytes": 666552,
+          "status": 200,
+          "mount": "spawn",
+          "requests": 1,
+          "loadMs": 6,
+          "cameraDistance": 1.49
+        },
+        "exitKey": "s",
+        "exitButton": {
+          "x": 585,
+          "y": 223,
+          "width": 50,
+          "height": 50,
+          "reachable": true,
+          "free": 0.25,
+          "target": "Ra quảng trường",
+          "input": "tap"
+        },
+        "outside": {
+          "colliders": 350,
+          "visible": true,
+          "walking": true,
+          "snowVisible": true
+        },
+        "events": [
+          [
+            "world:enter",
+            "house_08"
+          ],
+          [
+            "world:exit",
+            "house_08"
+          ]
+        ],
+        "position": [
+          -1.4444,
+          0.0000015111082532313035,
+          -30.96
+        ]
+      }
+    ],
+    "homeStillWalking": true,
+    "back": {
+      "display": "none",
+      "backVisible": true,
+      "nearbyVisible": false
+    },
+    "far": 16.839209215838462,
+    "close": 6.463915317279273,
+    "completed": true
+  }
+}

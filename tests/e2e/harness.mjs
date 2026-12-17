@@ -3,7 +3,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
-export const output = 'assets-src/V-qa/r3';
+export const output = 'assets-src/V-qa/r4';
 export const dev = `http://127.0.0.1:${process.env.QA_PORT ?? 5190}/?debug=perf`;
 const redact = text => text.replace(/([?#&](?:r|k|token)=)[\w-]+/g, '$1…');
 mkdirSync(output, { recursive: true });
@@ -43,7 +43,7 @@ export async function run(cases) {
             window.qaReady = Math.round(performance.now());
             for (const key of ['story:phase', 'mode:change', 'net:emote', 'sound:mute', 'sound:sfx']) {
               window.__ctx?.bus.addEventListener(key, ({ detail }) => {
-                if (key !== 'sound:sfx' || detail.name === 'jump') qaEvents.push([key, detail]);
+                if (key !== 'sound:sfx' || ['jump', 'santa'].includes(detail.name)) qaEvents.push([key, detail]);
               });
             }
           });

@@ -5,7 +5,8 @@ import { tmpdir } from 'node:os';
 import { once } from 'node:events';
 import { build, preview } from 'vite';
 import { createRoomServer, invite } from '../../server/room.mjs';
-import { run, ready, enter, shot, startWalk, output } from './harness.mjs';
+import { run, ready, enter, shot, startWalk, output, back } from './harness.mjs';
+import { visitRooms } from './doors.mjs';
 
 const origin = 'http://localhost:5191';
 const url = origin + '/?debug=perf';
@@ -174,17 +175,93 @@ async function social(open, data) {
   data.checks.push('430 compact, 431 direct, 375 collapsed');
 }
 
+async function welcome(page, stage) {
+  const response = await page.reload({ waitUntil: 'domcontentloaded', timeout: 30000 });
+  const load = await ready(page, null);
+  await page.locator('.gs-welcome').waitFor();
+  assert.equal(await page.locator('.gs-label').innerText(), 'Vào làng');
+  await page.locator('.gs-reread').waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  const script = await page.evaluate(() => {
+    const recipient = document.querySelector('.gs-recipient');
+    const style = getComputedStyle(recipient);
+    return { loaded: [...document.fonts].some(font => font.family.includes('Great Vibes') && font.status === 'loaded'),
+      width: recipient.getBoundingClientRect().width, size: style.fontSize };
+  });
+  await shot(page, stage + '-welcome');
+  await page.locator('.gs-start').tap();
+  await page.waitForFunction(() => __ctx.player?.active && !document.querySelector('.walk-controls').hidden);
+  await page.locator('.gs-mobile[open]').waitFor({ state: 'hidden' });
+  await page.waitForTimeout(900);
+  await shot(page, stage + '-walk');
+  return { ...load, script, fromWorker: response.fromServiceWorker(), ...await player(page) };
+}
+
+function player(page) {
+  return page.evaluate(() => ({
+    online: navigator.onLine, character: __ctx.player.character,
+    muted: document.querySelector('.gs-sound').getAttribute('aria-pressed') === 'true',
+    position: [__ctx.player.position.x, __ctx.player.position.z],
+    direct: performance.getEntriesByName('story:direct').length,
+  }));
+}
+
+async function tryOutfit(page, outfit) {
+  await page.locator('.wardrobe-trigger').tap();
+  const dialog = page.locator('.wardrobe[open]');
+  const card = dialog.locator('[data-slot="outfit"][data-value="' + outfit + '"]');
+  await card.tap();
+  await dialog.locator('.wardrobe-apply:enabled').waitFor();
+  await dialog.locator('img').evaluateAll(images => Promise.all(images.map(image => image.decode())));
+  await page.waitForTimeout(550);
+  await shot(page, 'outfit-' + outfit);
+  const thumbnails = await dialog.locator('img').count();
+  await dialog.locator('.wardrobe-apply').tap();
+  await page.locator('.wardrobe-trigger').tap();
+  assert.equal(await card.getAttribute('aria-pressed'), 'true');
+  await dialog.locator('header button').tap();
+  return { outfit, thumbnails };
+}
+
+async function greetSanta(page) {
+  await page.waitForFunction(() => !!__ctx.scene.getObjectByName('Xe trượt tuyết'));
+  await page.locator('[data-role="home"]').tap();
+  for (const key of ['a', 'w']) {
+    await page.keyboard.down(key);
+    try {
+      await page.waitForFunction(key => key === 'a' ? __ctx.player.position.x < -3.45 : __ctx.player.position.z < 4.45, key);
+    } finally { await page.keyboard.up(key); }
+  }
+  await page.mouse.move(660, 155);
+  await page.mouse.down();
+  await page.mouse.move(510, 155, { steps: 8 });
+  await page.mouse.up();
+  await page.waitForTimeout(400);
+  await shot(page, 'santa-arrival');
+  await page.waitForFunction(() => __ctx.scene.getObjectByName('Quà Noel')?.visible, null, { timeout: 12000 });
+  await shot(page, 'santa-give');
+  await page.waitForFunction(() => qaEvents.some(([, detail]) => detail?.name === 'santa'));
+  await page.waitForTimeout(1000);
+  await shot(page, 'santa-received');
+  return page.evaluate(() => ({
+    position: __ctx.player.position.toArray(), gift: __ctx.scene.getObjectByName('Quà Noel').visible,
+    signals: qaEvents.filter(([, detail]) => detail?.name === 'santa').length,
+  }));
+}
+
 async function offline(open, data) {
   const page = await open(844, 390);
   data.load = await ready(page, url);
   await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 30000 });
   await page.waitForFunction(async () => Boolean(await caches.match('/gift/v1.mp4')), null, { timeout: 30000 });
-  await page.waitForTimeout(4500);
+  await shot(page, 'first-visit');
+  await enter(page, { mobile: true });
   data.cache = await page.evaluate(async () => {
     const names = await caches.keys();
     const requests = (await Promise.all(names.map(async name => (await caches.open(name)).keys()))).flat();
     return { names, count: requests.length, hasSocket: requests.some(req => new URL(req.url).pathname === '/ws'),
-      models: requests.map(req => new URL(req.url).pathname).filter(path => path.endsWith('.glb')) };
+      assets: requests.map(req => new URL(req.url).pathname).filter(path => /\/(rooms-|visit-|signs)/.test(path)).sort(),
+      models: requests.map(req => new URL(req.url).pathname).filter(path => path.endsWith('.glb')).sort() };
   });
   assert(!data.cache.hasSocket);
   data.checks.push('SW and media cached');
@@ -193,28 +270,82 @@ async function offline(open, data) {
     const count = suffix => houses.filter(mesh => mesh.name.endsWith(suffix)).reduce((total, mesh) => total + mesh.count, 0);
     return { full: count('/glb'), reduced: count('/glb-lod'), fallback: count('/lod') + count('/craft') };
   });
-  await enter(page, { mobile: true });
   data.online = await countHouses();
   await shot(page, 'offline-baseline');
+  await startWalk(page);
+  await page.locator('[data-role="him"]').tap();
+  await page.waitForFunction(() => __ctx.player.character === 'him');
+  await page.locator('.gs-sound').tap();
+  await page.keyboard.down('d');
+  try { await page.waitForFunction(() => __ctx.player.position.x > 2); }
+  finally { await page.keyboard.up('d'); }
+  await page.waitForTimeout(750);
+  data.first = await player(page);
+  await shot(page, 'first-walk');
+  data.returning = await welcome(page, 'return');
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Network.enable');
+  await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
   await page.context().setOffline(true);
-  const documentResponse = await page.reload({ waitUntil: 'domcontentloaded', timeout: 30000 });
-  data.fromWorker = documentResponse.fromServiceWorker();
-  data.second = await ready(page, null);
-  assert(data.fromWorker && data.second.memories === data.load.memories && data.second.memories > 0);
-  await enter(page, { mobile: true });
+  await cdp.send('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
+  data.second = await welcome(page, 'offline');
+  const probe = page.waitForEvent('requestfailed', req => req.url() === origin + '/qa-outside-cache');
+  await page.evaluate(() => fetch('/qa-outside-cache', { cache: 'no-store' }).catch(() => {}));
+  data.probe = (await probe).failure().errorText;
+  assert(data.probe === 'net::ERR_INTERNET_DISCONNECTED' && data.second.fromWorker);
+  assert(data.second.memories === data.load.memories && data.second.memories > 0);
+  data.checks.push('welcome twice, offline direct walk');
+  data.outfits = [await tryOutfit(page, 'snow')];
+  await page.locator('[data-role="her"]').tap();
+  await page.waitForFunction(() => __ctx.player.character === 'her');
+  data.outfits.push(await tryOutfit(page, 'star'));
+  data.santa = await greetSanta(page);
+  data.checks.push('offline wardrobe and Santa');
+  await page.getByRole('button', { name: /^Trò chuyện/ }).tap();
+  await page.locator('.qs-log input').fill('Quà Noel đây rồi!');
+  await page.locator('.qs-log [aria-label="Gửi"]').tap();
+  await page.locator('.qs-history').getByText('Quà Noel đây rồi!', { exact: true }).waitFor();
+  await shot(page, 'offline-chat');
+  await page.getByRole('button', { name: 'Đóng trò chuyện' }).tap();
+  data.checks.push('offline local chat');
+  await visitRooms(page, data, 'offline-');
+  await back(page, data);
   data.offline = await countHouses();
   await shot(page, 'offline-explore');
-  data.checks.push('offline reload and reveal');
+  data.checks.push('offline back to story');
+  data.icons = await gallery(page, 'offline');
+  data.checks.push('offline video and seek');
+}
+
+async function offline1x(open, data) {
+  const page = await open(1366, 768);
+  data.load = await ready(page, url);
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 30000 });
+  await enter(page);
+  await page.context().setOffline(true);
+  data.second = await welcome(page, 'desktop');
+  assert(data.second.fromWorker && data.second.dpr === 1);
+  await back(page, data);
+  data.icons = await gallery(page, 'desktop');
+  data.checks.push('offline direct walk, sound, gallery and close at DPR 1');
+}
+
+async function gallery(page, stage) {
+  const sound = page.locator('.gs-sound');
+  const muted = await sound.getAttribute('aria-pressed');
+  await sound.tap();
+  assert.notEqual(await sound.getAttribute('aria-pressed'), muted);
   await page.locator('.memories-enter').focus();
   await page.keyboard.press('Enter');
   await page.locator('.memories-view[open]').waitFor();
-  for (let index = 0; index < data.second.memories; index++) {
+  const count = await page.evaluate(() => __ctx.config.memories.length);
+  for (let index = 0; index < count; index++) {
     if (await page.locator('.memories-view video').count()) break;
-    await page.keyboard.press('ArrowRight');
+    await page.locator('.memories-view nav button').last().tap();
     await page.waitForTimeout(500);
   }
   await page.waitForFunction(() => document.querySelector('.memories-view video')?.currentTime > .2);
-  data.video = await page.locator('.memories-view video').evaluate(video => {
+  const seek = await page.locator('.memories-view video').evaluate(video => {
     const before = video.currentTime, target = video.duration * .6;
     video.currentTime = target;
     return { before, target };
@@ -222,10 +353,15 @@ async function offline(open, data) {
   await page.waitForFunction(target => {
     const video = document.querySelector('.memories-view video');
     return !video.seeking && video.readyState >= 2 && video.currentTime >= target;
-  }, data.video.target);
-  data.video.after = await page.locator('.memories-view video').evaluate(video => video.currentTime);
-  await shot(page, 'offline-video');
-  data.checks.push('offline video and seek');
+  }, seek.target);
+  seek.after = await page.locator('.memories-view video').evaluate(video => video.currentTime);
+  await shot(page, stage + '-video');
+  await page.locator('.memories-close').tap();
+  await page.locator('.memories-view[open]').waitFor({ state: 'detached' });
+  const signs = await page.evaluate(() => performance.getEntriesByType('resource')
+    .filter(entry => entry.name.includes('/ui/signs'))
+    .map(entry => ({ path: new URL(entry.name).pathname, status: entry.responseStatus, bytes: entry.decodedBodySize })));
+  return { signs, video: seek };
 }
 
 async function slow(open, data) {
@@ -290,7 +426,7 @@ try {
     await run({ control: social });
   } else {
     web = await preview({ preview: options });
-    await run({ social, offline, slow });
+    await run({ social, offline, offline1x, slow });
   }
 } finally {
   await web?.close();

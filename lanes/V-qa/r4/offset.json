@@ -1,0 +1,172 @@
+[
+  {
+    "name": "offset-667",
+    "load": {
+      "readyMs": 3739,
+      "width": 667,
+      "height": 375,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "before": {
+      "x": 585,
+      "y": 223,
+      "width": 50,
+      "height": 50
+    },
+    "after": {
+      "x": 513,
+      "y": 223,
+      "width": 50,
+      "height": 50
+    },
+    "heart": {
+      "x": 581,
+      "y": 209,
+      "width": 54,
+      "height": 54
+    },
+    "checks": [
+      "unmodified: tapping the door opens the wheel",
+      "interior_01 in and out: tap / tap",
+      "interior_02 in and out: tap / tap",
+      "interior_03 in and out: tap / tap",
+      "interior_04 in and out: tap / tap",
+      "interior_05 in and out: tap / tap",
+      "interior_06 in and out: tap / tap",
+      "interior_07 in and out: tap / tap",
+      "interior_08 in and out: tap / tap",
+      "control only: all eight entries and exits by touch"
+    ],
+    "doors": [
+      {
+        "id": "interior_01",
+        "entry": "tap",
+        "exit": "tap"
+      },
+      {
+        "id": "interior_02",
+        "entry": "tap",
+        "exit": "tap"
+      },
+      {
+        "id": "interior_03",
+        "entry": "tap",
+        "exit": "tap"
+      },
+      {
+        "id": "interior_04",
+        "entry": "tap",
+        "exit": "tap"
+      },
+      {
+        "id": "interior_05",
+        "entry": "tap",
+        "exit": "tap"
+      },
+      {
+        "id": "interior_06",
+        "entry": "tap",
+        "exit": "tap"
+      },
+      {
+        "id": "interior_07",
+        "entry": "tap",
+        "exit": "tap"
+      },
+      {
+        "id": "interior_08",
+        "entry": "tap",
+        "exit": "tap"
+      }
+    ],
+    "completed": true
+  },
+  {
+    "name": "offset-844",
+    "load": {
+      "readyMs": 2710,
+      "width": 844,
+      "height": 390,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "before": {
+      "x": 762,
+      "y": 238,
+      "width": 50,
+      "height": 50
+    },
+    "after": {
+      "x": 690,
+      "y": 238,
+      "width": 50,
+      "height": 50
+    },
+    "heart": {
+      "x": 758,
+      "y": 224,
+      "width": 54,
+      "height": 54
+    },
+    "checks": [
+      "unmodified: tapping the door opens the wheel",
+      "interior_01 in and out: tap / tap",
+      "interior_02 in and out: tap / tap",
+      "interior_03 in and out: tap / tap",
+      "interior_04 in and out: tap / tap",
+      "interior_05 in and out: tap / tap",
+      "interior_06 in and out: tap / tap",
+      "interior_07 in and out: tap / tap",
+      "interior_08 in and out: tap / tap",
+      "control only: all eight entries and exits by touch"
+    ],
+    "doors": [
+      {
+        "id": "interior_01",
+        "entry": "tap",
+        "exit": "tap"
+      },
+      {
+        "id": "interior_02",
+        "entry": "tap",
+        "exit": "tap"
+      },
+      {
+        "id": "interior_03",
+        "entry": "tap",
+        "exit": "tap"
+      },
+      {
+        "id": "interior_04",
+        "entry": "tap",
+        "exit": "tap"
+      },
+      {
+        "id": "interior_05",
+        "entry": "tap",
+        "exit": "tap"
+      },
+      {
+        "id": "interior_06",
+        "entry": "tap",
+        "exit": "tap"
+      },
+      {
+        "id": "interior_07",
+        "entry": "tap",
+        "exit": "tap"
+      },
+      {
+        "id": "interior_08",
+        "entry": "tap",
+        "exit": "tap"
+      }
+    ],
+    "completed": true
+  }
+]

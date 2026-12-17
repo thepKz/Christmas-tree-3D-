@@ -1,12 +1,12 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
-const directory = 'lanes/V-qa/r3';
+const directory = 'lanes/V-qa/r4';
 const cases = ['844x390', '915x412', '667x375', '390x844', '1366x768', '1920x1080',
-  'passcode', 'lifecycle', 'desktop', 'background', 'social', 'control', 'slow', 'offline', 'doors'];
+  'passcode', 'lifecycle', 'desktop', 'background', 'social', 'control', 'slow', 'offline', 'offline1x', 'doors'];
 const perf = [], results = {}, messages = new Map();
 for (const name of cases) {
-  const record = JSON.parse(readFileSync(`assets-src/V-qa/r3/${name}.json`, 'utf8'));
+  const record = JSON.parse(readFileSync(`assets-src/V-qa/r4/${name}.json`, 'utf8'));
   assert(record.completed && record.name === name, `Review incomplete run: ${name}`);
   for (const item of record.console) {
     const key = `${item.type}: ${item.text.replaceAll('\n', ' ')}`;
