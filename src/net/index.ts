@@ -42,8 +42,20 @@ export async function createNet(ctx: Ctx): Promise<SceneModule> {
   if (!globalThis.crypto?.randomUUID || !globalThis.crypto?.subtle) {
     return { name: 'net', object, dispose: ui.dispose };
   }
+  const tab = crypto.randomUUID();
+  const ownerKey = `village:${link.room}:tab`;
+  let claimed = false;
   const session = connect(link, identity(link.room), {
-    state: ui.state,
+    state(status) {
+      if (status === 'connected' && !claimed) {
+        try {
+          localStorage.setItem(ownerKey, tab);
+          claimed = true;
+        } catch {}
+      }
+      ui.state(status);
+    },
+    history: ui.history,
     dial: socialDial(ctx),
     wardrobe(character, look) {
       ctx.bus.dispatchEvent(new CustomEvent('net:event',{ detail:{action:'wardrobe', character, look, self:false} }));
@@ -81,7 +93,21 @@ export async function createNet(ctx: Ctx): Promise<SceneModule> {
       if (!(event as CustomEvent).detail?.remote) session.action(action);
     }, { signal });
   }
-  const visibility = () => session.visibility(document.hidden);
+  function checkOwner() {
+    if (!claimed) return;
+    try {
+      const owner = localStorage.getItem(ownerKey);
+      if (owner && owner !== tab) session.replaced();
+    } catch {}
+  }
+  const visibility = () => {
+    checkOwner();
+    if (!document.hidden && navigator.onLine) session.network(true);
+    session.visibility(document.hidden);
+  };
+  window.addEventListener('storage', event => { if (event.key === ownerKey) checkOwner(); }, { signal });
+  window.addEventListener('offline', () => session.network(false), { signal });
+  window.addEventListener('online', () => { checkOwner(); session.network(true); }, { signal });
   document.addEventListener('visibilitychange', visibility, { signal });
   window.addEventListener('pagehide', () => session.visibility(true), { signal });
   window.addEventListener('pageshow', visibility, { signal });

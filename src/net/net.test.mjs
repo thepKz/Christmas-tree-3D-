@@ -8,10 +8,11 @@ const link = invitation(new URL(`https://christmas.example/?r=${'R'.repeat(22)}#
 const pose = { position: { x: 0, y: 0, z: 2 }, velocity: { x: 4, y: 0, z: 0 },
   yaw: Math.PI - 0.1, anim: 'run', character: 'him', age: 0, emote: null };
 
-function setup(dial) {
+function setup(dial, history) {
   let time = 0;
   const attempts = [], states = [], packets = [], events = [];
   const session = connect(link, 'one-persistent-id', {
+    history,
     now: () => time,
     state: state => states.push(state),
     event: (...args) => events.push(args),
@@ -124,6 +125,42 @@ test('100 ms buffer, short turn at pi, local clock ignores skew, extrapolation c
   assert.equal(track.read(5100).opacity, 1);
   assert.equal(track.read(5550).opacity, 0.5);
   assert.equal(track.read(6001), null);
+});
+
+test('offline stops dialing; latest look and history follow the first new pose, not every frame', () => {
+  const history = [];
+  const { socket, session, attempts, packets, advance, states } = setup(undefined, rows => history.push(rows));
+  socket.receive('joined');
+  session.frame(pose);
+  session.network(false);
+  session.wardrobe('him', { outfit: 'star' });
+  session.wardrobe('him', { outfit: 'wool' });
+  advance(60000);
+  assert.equal(attempts.length, 1);
+  session.network(true);
+  const returned = attempts[1];
+  returned.receive('joined');
+  session.frame(pose);
+  advance(100);
+  session.frame(pose);
+  assert.deepEqual(states, ['connected', 'solo', 'connected']);
+  assert.deepEqual(packets.map(packet => packet.type), ['history', 'pose', 'history', 'event', 'pose', 'pose']);
+  assert.equal(packets[3].look.outfit, 'wool');
+  const rows = Array(50).fill({ mine: false, text: '🎁'.repeat(200), character: 'her' });
+  socket.receive('history', { rows });
+  returned.receive('history', { rows: [...rows, rows[0]] });
+  returned.receive('history', { rows: [null] });
+  returned.receive('history', { rows });
+  session.visibility(true);
+  returned.receive('history', { rows });
+  assert.deepEqual(history, [rows]);
+  session.replaced();
+  session.visibility(false);
+  session.network(false);
+  session.network(true);
+  advance(60000);
+  assert.equal(attempts.length, 2);
+  assert.equal(states.at(-1), 'replaced');
 });
 
 test('bad packet cannot overwrite pose; only known events go through', () => {

@@ -1,0 +1,83 @@
+{
+  "chromium": "158.0.8127.18",
+  "quick": false,
+  "results": [
+    {
+      "name": "her first",
+      "status": "PASS",
+      "ms": 17836
+    },
+    {
+      "name": "him first",
+      "status": "PASS",
+      "ms": 9875
+    },
+    {
+      "name": "simultaneous",
+      "status": "PASS",
+      "ms": 9321
+    },
+    {
+      "name": "reload mid-walk",
+      "status": "PASS",
+      "offset": 1.481703648664734e-10,
+      "ms": 8778
+    },
+    {
+      "name": "drop 10s",
+      "status": "PASS",
+      "down": 10014,
+      "recovery": 2228,
+      "outfit": "snow",
+      "ms": 12397
+    },
+    {
+      "name": "drop 60s",
+      "status": "PASS",
+      "down": 60003,
+      "recovery": 11820,
+      "outfit": "star",
+      "ms": 71949
+    },
+    {
+      "name": "background",
+      "status": "PASS",
+      "down": 300144,
+      "recovery": 198,
+      "events": [
+        "pagehide",
+        "pageshow"
+      ],
+      "ms": 300769
+    },
+    {
+      "name": "solo",
+      "status": "PASS",
+      "ms": 4411
+    },
+    {
+      "name": "duplicate tab",
+      "status": "PASS",
+      "ms": 9681
+    },
+    {
+      "name": "restart",
+      "status": "PASS",
+      "recovery": 3729,
+      "retries": [
+        [
+          1267,
+          3505,
+          7758
+        ],
+        [
+          1179,
+          3431,
+          7680
+        ]
+      ],
+      "ms": 7938
+    }
+  ],
+  "errors": []
+}
