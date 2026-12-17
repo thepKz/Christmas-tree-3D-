@@ -17,6 +17,7 @@ registerHooks({
   },
 });
 const { doors, thresholds } = await import('./doors.ts');
+const { clearApproaches } = await import('./doorView.ts');
 const { layout, register } = await import('./layout.ts');
 const { loadRoom } = await import('./rooms.ts');
 const folder = process.env.L_MODELS || 'public/models/village';
@@ -36,7 +37,8 @@ function fixture(run, tier=1, real=false) {
   const elements = [], events = [], requests = [], prints = [];
   globalThis.HTMLElement = Control;
   globalThis.window = new EventTarget();
-  globalThis.document = {createElement:() => new Control(),body:{append:(...nodes) => elements.push(...nodes)}};
+  const hud = new Control();
+  globalThis.document = {createElement:() => new Control(),querySelector:()=>hud,body:{append:(...nodes) => elements.push(...nodes)}};
   run.mock.method(THREE.TextureLoader.prototype,'loadAsync',async () => new THREE.Texture());
   run.mock.method(THREE.ImageLoader.prototype,'loadAsync',async path => {
     prints.push(path);
@@ -51,12 +53,13 @@ function fixture(run, tier=1, real=false) {
     if (url.startsWith('blob:')) return native(request,options);
     if (options?.method === 'HEAD') requests.push(url);
     if (!real) return new Response(null,{status:404});
-    const path = folder+'/'+url.split('/').at(-1);
+    const path = url.endsWith('/cabin.glb') ? 'public/models/cabin.glb' : folder+'/'+url.split('/').at(-1);
+    if (!existsSync(path)) return new Response(null,{status:404});
     return new Response(options?.method==='HEAD' ? null : readFileSync(path),{headers:{'content-type':'model/gltf-binary'}});
   });
   const world = new World(), position = new THREE.Vector3(), motion = locomotion(world,position);
   const maps = {uTime:{value:0},uWind:{value:.2},uReveal:{value:1},timber:{value:new THREE.Texture()},wreath:{value:new THREE.Texture()}};
-  const ctx = {world,scene,quality:{tier},player:{active:true,position,velocity:motion.velocity},bus:new EventTarget(),
+  const ctx = {world,scene,camera:new THREE.PerspectiveCamera(43,844/390,.05,400),quality:{tier},player:{active:true,position,velocity:motion.velocity,character:'her'},bus:new EventTarget(),
     base:'https://offline.invalid/public/',uniforms:maps,config:{memories:[{type:'video'},{type:'video',poster:'still.jpg'},{type:'image',src:'pair.jpg'}]},
     renderer:{getRenderTarget:()=>null,setRenderTarget() {},render() { assert.equal(actor.visible,false); }},
     emit(name,detail) { events.push([name,detail.name]); },
@@ -94,7 +97,7 @@ function fixture(run, tier=1, real=false) {
     const free = world.resolve(position.x,position.z,position.y,.276);
     assert.ok(Math.hypot(position.x-free.x,position.z-free.z)<.001);
   }
-  return {ctx,controls,scene,group,entries,button,veil,position,motion,maps,frame,aim,press,settle,outside,requests,events,prints};
+  return {ctx,controls,scene,group,entries,button,veil,position,motion,maps,frame,aim,press,settle,outside,requests,events,prints,hud};
 }
 
 for (const tier of [0,1,2]) test(`ring doors, touch, E, cache, escape and restore (tier ${tier})`,async run => {
@@ -109,6 +112,9 @@ for (const tier of [0,1,2]) test(`ring doors, touch, E, cache, escape and restor
     const landing = ctx.world.resolve(position.x,position.z,position.y,.276);
     assert.ok(Math.hypot(landing.x-position.x,landing.z-position.z)<.001);
     assert.ok(!button.hidden);
+    assert.match(button.ariaLabel,/^Vào /);
+    assert.equal(button['data-exit'],'false');
+    assert.equal(button['aria-keyshortcuts'],'E');
     assert.ok(press(true) && veil.hidden);
     if (index===1) button.dispatchEvent(new Event('click'));
     else assert.ok(press());
@@ -128,7 +134,8 @@ for (const tier of [0,1,2]) test(`ring doors, touch, E, cache, escape and restor
     for (let tick=0;tick<18;tick++) motion.advance(1/60,forward.x*2,forward.z*2,false);
     frame();
     assert.ok(!button.hidden);
-    assert.equal(button.textContent,'Ra quảng trường');
+    assert.equal(button.ariaLabel,'Ra quảng trường');
+    assert.equal(button['data-exit'],'true');
     press();
     await settle();
     outside(door);
@@ -146,6 +153,68 @@ for (const tier of [0,1,2]) test(`ring doors, touch, E, cache, escape and restor
   assert.ok(prints.every(path=>!path.includes('undefined')));
   controls.dispose();
   assert.ok(button.removed && veil.removed && !press());
+});
+
+test('hidden walk HUD blocks interaction; camera clears wreath, particles and beams then returns',async run => {
+  const {ctx,entries,scene,button,group,aim,press,settle,controls,hud,position,frame} = fixture(run);
+  const {camera} = ctx;
+  const lead = new THREE.Group();
+  lead.name = 'her';
+  scene.getObjectByName('character').add(lead);
+  const active = scene.onBeforeRender;
+  aim(entries[0],1.35);
+  hud.hidden = true;
+  frame();
+  assert.ok(button.hidden && !press());
+  hud.hidden = false;
+  assert.ok(press());
+  await settle();
+  assert.equal(camera.fov,60);
+  function render(distance,height) {
+    lead.visible = group.visible = true;
+    camera.position.copy(position).add(new THREE.Vector3(0,height,distance));
+    camera.lookAt(position.clone().add(new THREE.Vector3(0,1.09,0)));
+    scene.onBeforeRender(ctx.renderer,scene,camera,null);
+    assert.ok(!group.visible);
+  }
+  render(1.29,1.34);
+  assert.equal(camera.position.z,position.z);
+  assert.ok(!lead.visible && Math.abs(camera.position.y-position.y-1.49)<.001);
+  render(2.13,1.3);
+  assert.ok(!lead.visible);
+  render(2.8,1.6);
+  assert.ok(lead.visible);
+  render(2.5,3.6);
+  assert.ok(camera.position.y<=position.y+2.281);
+  ctx.bus.dispatchEvent(new CustomEvent('mode:change',{detail:{mode:'story'}}));
+  assert.ok(group.visible && camera.fov===43);
+  controls.dispose();
+  assert.notEqual(scene.onBeforeRender,active);
+});
+
+test('only obstructing trees and powder move, and dispose restores both',async run => {
+  const {scene,entries,controls} = fixture(run);
+  const fir = new THREE.InstancedMesh(new THREE.BoxGeometry(),new THREE.MeshBasicMaterial(),2);
+  fir.name = 'Fir: needles';
+  const first = new THREE.Matrix4().setPosition(entries[0].point);
+  fir.setMatrixAt(0,first);
+  fir.setMatrixAt(1,new THREE.Matrix4());
+  const original = fir.instanceMatrix.array.slice();
+  const snow = new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial());
+  snow.material.name = 'Windblown powder';
+  const surface = new THREE.Float32BufferAttribute([...entries[0].point.toArray(),0,.3,0],3);
+  snow.geometry.setAttribute('position',surface);
+  const heights = surface.array.slice();
+  scene.add(fir,snow);
+  const restore = clearApproaches(scene,entries);
+  assert.notEqual(fir.instanceMatrix.array[12],original[12]);
+  assert.deepEqual(fir.instanceMatrix.array.slice(16),original.slice(16));
+  assert.ok(surface.getY(0)<0);
+  assert.equal(surface.getY(1),heights[4]);
+  restore();
+  assert.deepEqual(fir.instanceMatrix.array,original);
+  assert.deepEqual(surface.array,heights);
+  controls.dispose();
 });
 
 test('return to story during load cannot re-enter; a failed snapshot leaves a safe landing',async run => {
@@ -177,6 +246,30 @@ test('timeout includes HEAD, no active player cannot enter',async run => {
   controls.dispose();
 });
 
+test('667x375: keep the ring in Blender geometry on phones and refresh when looking back',{
+  skip:!existsSync(folder+'/houses.glb'),
+},async run => {
+  const {createVillage} = await import('./index.ts');
+  const {ctx,controls} = fixture(run,1,true);
+  controls.dispose();
+  const timer = globalThis.setTimeout;
+  run.mock.method(globalThis,'setTimeout',(fn,ms)=>timer(fn,ms).unref());
+  for (const tier of [0,1,2]) {
+    const camera = new THREE.PerspectiveCamera(40,667/375,.05,400);
+    camera.position.set(-1.04,4.35,16.81);
+    camera.lookAt(0,4.2,0);
+    const village = await createVillage({...ctx,camera,quality:{tier},world:new World(),player:null});
+    const visible = () => village.object.children.filter(node=>node.visible && node.name.startsWith('house_'));
+    const houses = visible();
+    assert.ok(houses.filter(mesh=>mesh.name.endsWith('/glb')).length>=4);
+    assert.ok(houses.every(mesh=>mesh.name.includes('/glb') && mesh.material.uniforms.atlas.value));
+    camera.rotateY(Math.PI);
+    village.update(.017,.017);
+    assert.notDeepEqual(visible().map(mesh=>mesh.name),houses.map(mesh=>mesh.name));
+    village.dispose();
+  }
+});
+
 test('GLB: spawn, exit, UV2, fireplace and mounted prints',{
   skip:!process.env.L_MODELS && !existsSync(folder+'/interior_01.glb'),
 },async run => {
@@ -188,6 +281,17 @@ test('GLB: spawn, exit, UV2, fireplace and mounted prints',{
     assert.notEqual(room.model.name,'handmade');
     assert.ok(room.contains(room.spawn) && room.spawn.distanceTo(room.exit)>1.5);
     assert.ok(room.fires.length && room.photos.length && room.colliders.length>=4);
+    const tree = room.colliders.find(item=>item.tag==='col_tree');
+    assert.ok(Math.abs(tree.maxX-tree.minX-1.34)<.001 && Math.abs(tree.maxZ-tree.minZ-1.34)<.001);
+    assert.ok(room.colliders.every(item=>item.top-room.spawn.y>1));
+    const world = new World();
+    world.colliders.push(...room.colliders);
+    world.groundHeight = () => room.spawn.y;
+    const feet = room.spawn.clone();
+    const motion = locomotion(world,feet);
+    const forward = room.exit.clone().sub(feet).normalize();
+    for (let step=0;step<60;step++) motion.advance(1/60,forward.x*1.88,forward.z*1.88,false);
+    assert.ok(room.contains(feet) && feet.distanceTo(room.exit)<1.5 && feet.distanceTo(room.exit)>.27);
     assert.ok(room.root.getObjectByName('memory-print'));
     let gi = false;
     room.model.traverse(node=>{

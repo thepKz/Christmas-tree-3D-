@@ -1,5 +1,6 @@
 import { Group, Vector3 } from 'three';
 import type { Ctx, SceneModule } from '../types';
+import { cueVfx } from '../vfx/cue';
 import type { Partner } from '../net/sync';
 import { durations, invitationMs, type Activity, type Filter, type Keepsake, type Pair } from '../../server/social-rules';
 import { listen, type Notice } from './channel';
@@ -55,7 +56,10 @@ export async function createSocial(ctx: Ctx): Promise<SceneModule> {
     triggered = shot = false;
     ui.pair(pair);
     if (!pair.active) return;
-    if (pair.kind === 'hug') sound.effect(false);
+    if (pair.kind === 'hug') {
+      sound.effect(false);
+      cueVfx(ctx, { kind:'hug', point:new Vector3(pair.x,ctx.world.groundHeight(pair.x,pair.z)+1.52,pair.z) });
+    }
     if (pair.kind === 'sit' && solo) say(false, 'Ngồi sát vào nhé.');
     if (pair.kind === 'lantern') {
       say(pair.mine, pair.text);

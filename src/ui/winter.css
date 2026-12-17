@@ -6,6 +6,19 @@
   --winter-notice: url('/ui/notice.webp');
   --winter-frost: url('/ui/frost.webp');
   --winter-rail: url('/ui/rail.webp');
+  --winter-holly: url('/ui/holly.webp');
+  --winter-chalet: url('/ui/chalet.webp');
+  --winter-ruby: url('/ui/ruby.webp');
+  --winter-snowcap: url('/ui/snowcap.webp');
+  --winter-speech: url('/ui/speech.webp');
+  --winter-enamel: url('/ui/enamel.webp');
+  --winter-tile: url('/ui/tile.webp');
+  --winter-gilt: url('/ui/gilt.webp');
+  --winter-globe: url('/ui/globe.webp');
+  --winter-compass: url('/ui/compass.webp');
+  --winter-plate: url('/ui/plate.webp');
+  --winter-garland: url('/ui/garland.webp');
+  --winter-tokens: url('/ui/tokens.webp');
   --winter-depth: 0 4px 10px #03051b85, 0 1px 3px #03051b6b;
   --winter-glow: 0 4px 12px #03051b99, 0 0 0 1px #ffe1a8, 0 0 14px #efa942ad;
 }
@@ -19,6 +32,19 @@
     --winter-notice: url('/ui/notice@2x.webp');
     --winter-frost: url('/ui/frost@2x.webp');
     --winter-rail: url('/ui/rail@2x.webp');
+    --winter-holly: url('/ui/holly@2x.webp');
+    --winter-chalet: url('/ui/chalet@2x.webp');
+    --winter-ruby: url('/ui/ruby@2x.webp');
+    --winter-snowcap: url('/ui/snowcap@2x.webp');
+    --winter-speech: url('/ui/speech@2x.webp');
+    --winter-enamel: url('/ui/enamel@2x.webp');
+    --winter-tile: url('/ui/tile@2x.webp');
+    --winter-gilt: url('/ui/gilt@2x.webp');
+    --winter-globe: url('/ui/globe@2x.webp');
+    --winter-compass: url('/ui/compass@2x.webp');
+    --winter-plate: url('/ui/plate@2x.webp');
+    --winter-garland: url('/ui/garland@2x.webp');
+    --winter-tokens: url('/ui/tokens@2x.webp');
   }
 }
 
@@ -84,8 +110,9 @@
 :root .walk-stick.is-run i { box-shadow: 0 0 20px #eab974ad, inset 0 0 16px #efb7547a; border-color: var(--foil); }
 
 :root :is(.gift-story .gs-action, .gift-story .gs-secondary, .gs-mobile button, .gs-mobile a,
-  .memories-enter, .memories-mat button, .qs-sheet > button, .qs-wheel button:not(.qs-icon), .qs .qs-near,
-  .qs-detail button:not(.qs-icon), .qs-bar button:not(.qs-icon), .qs a, .net-loader button:not([hidden])) {
+  .memories-enter, .memories-mat button, .qs-sheet > button, .qs-wheel :where(button):not(.qs-icon), .qs .qs-near,
+  .qs-detail :where(button):not(.qs-icon), .qs-bar :where(button):not(.qs-icon), .qs :where(a):not(.qs-icon), .net-loader :where(button):not([hidden]),
+  .net-letter button) {
   color: var(--ivory);
   text-shadow: 0 1px 3px #03051b;
   background: #0b1930eb;
@@ -99,11 +126,6 @@
   --frame: var(--winter-rime);
   --cap: 19px;
 }
-:root :is(.gs-start, .gs-wish, .gs-walk, .gs-mobile .gs-gold, .qs .qs-yes, .qs-wheel .qs-picked) {
-  --frame: var(--winter-garnet);
-  box-shadow: var(--winter-depth), 0 0 20px #f4bc5845;
-}
-:root .gift-story .gs-start { --cap: 28px; }
 :root .gs-explore .gs-photo { --cap: 14px; }
 :root .gs-explore .gs-photo kbd { color: var(--foil); box-shadow: 0 1px var(--foil); }
 :root .gs-explore :is(.gs-back, .gs-read) { --cap: 10px; }
@@ -111,42 +133,19 @@
   :root .gs-explore :is(.gs-back, .gs-read) { --frame: var(--winter-rime); --cap: 21px; }
 }
 :root .gift-story .gs-wish:hover svg { transform: none; }
-:root .gift-story .gs-start svg { color: var(--foil); opacity: 1; }
-:root .gs-lock input:not([aria-invalid]):not(:focus-visible), .qs .qs-compose {
-  background: #070f23de;
-  border-color: #e9cc8a9c;
-  box-shadow: inset 0 3px 8px #05081acc, inset 0 0 0 3px #ffe5b015;
-}
 
-:root :is(.qs .qs-toast, .walk-switch, .walk-keys, .gs-room, .gs-hint) {
+:root :is(.walk-switch, .walk-keys) {
   border-image: var(--winter-notice) 32% 20% fill / 11px 12px / 1px stretch;
   border-color: transparent;
   box-shadow: var(--winter-depth);
 }
 :root .walk-switch { border-image-width: 10px 7px; }
-:root .qs .qs-bar {
+:root .qs .qs-bar.qs-glass {
   border-color: #ebc7834d;
   background: #07112bb8;
   box-shadow: var(--winter-depth);
 }
-.gs-mobile section { position: relative; isolation: isolate; }
-.gs-mobile section::before {
-  content: '';
-  position: absolute;
-  inset: -10px -12px;
-  border-radius: 16px;
-  background: #08132bea;
-  box-shadow: 0 12px 40px #020518a6;
-  pointer-events: none;
-  z-index: -1;
-}
-.gs-stock::after { content: ''; position: absolute; inset: -3px; pointer-events: none; }
-.gs-stock::after, .memories-mat::after, .gs-mobile section::before, .qs .qs-sheet, .qs .qs-frame {
-  border-image: var(--winter-frost) 37% 30% / var(--inlay, 22px) / 0 stretch;
-}
-.gs-mobile section::before { --inlay: 30px; }
-.qs .qs-sheet { --inlay: 18px; border-radius: 12px; border-color: transparent; }
-.gs-stock::after, .memories-mat::after { --inlay: 18px; }
+.qs .qs-frame { border-image: var(--winter-frost) 37% 30% / 22px / 0 stretch; }
 
 .walk-jump { --sign: 0% 0%; }
 .walk-wave { --sign: 25% 0%; }
@@ -156,13 +155,13 @@
 .gs-sound[aria-pressed=true] { --sign: 0% 25%; }
 .gs-expand, .gs-mobile [data-act=enter] { --sign: 25% 25%; }
 .qs-bar button:nth-child(1) { --sign: 50% 25%; }
-.qs-bar button:nth-child(3) { --sign: 75% 25%; }
-.qs-list button:nth-child(2) { --sign: 100% 25%; }
-.qs-list button:nth-child(1) { --sign: 0% 50%; }
-.qs-list button:nth-child(3) { --sign: 25% 50%; }
-.qs-list button:nth-child(4) { --sign: 50% 50%; }
-.qs-list button:nth-child(5) { --sign: 75% 50%; }
-.qs-list button:nth-child(8), .gs-photo { --sign: 100% 50%; }
+.qs-bar button[data-call] { --sign: 75% 25%; }
+.qs-list button:nth-child(2), .qs [data-action=hug] { --sign: 100% 25%; }
+.qs-list button:nth-child(1), .qs [data-action=hands] { --sign: 0% 50%; }
+.qs-list button:nth-child(3), .qs [data-action=sit] { --sign: 25% 50%; }
+.qs-list button:nth-child(4), .qs [data-action=dance] { --sign: 50% 50%; }
+.qs-list button:nth-child(5), .qs [data-action=throw] { --sign: 75% 50%; }
+.qs-list button:nth-child(8), .qs [data-action=photo], .gs-photo { --sign: 100% 50%; }
 .gs-close, .memories-close, .qs-icon { --sign: 0% 75%; }
 .memories-view nav button:first-child { --sign: 25% 75%; }
 .memories-view nav button:last-child { --sign: 50% 75%; }
@@ -170,7 +169,7 @@
 .qs-compose .qs-icon { --sign: 100% 75%; }
 .qs-list button:nth-child(6) { --sign: 0% 100%; }
 .qs-list button:nth-child(9) { --sign: 25% 100%; }
-.qs-bar button:nth-child(2), .gs-start { --sign: 50% 100%; }
+.qs-bar.qs-glass button:nth-child(2):not([data-call]) { --sign: 50% 100%; }
 .gs-walk { --sign: 75% 100%; }
 .gs-replay { --sign: 100% 100%; }
 
@@ -189,6 +188,12 @@
     -webkit-mask: var(--winter-signs) var(--sign) / 500% 500% no-repeat;
     mask: var(--winter-signs) var(--sign) / 500% 500% no-repeat;
     filter: drop-shadow(0 1px 1px #03051bba);
+  }
+  .qs [data-action=more] svg, .qs .qs-download svg,
+  .qs .qs-bar:not(.qs-glass) button:not(:first-child, [data-call]) svg {
+    background: none;
+    -webkit-mask: none;
+    mask: none;
   }
 }
 
@@ -258,6 +263,8 @@
 @keyframes winter-warm {
   to {
     background-image: var(--winter-crests), var(--winter-signs), var(--winter-frost),
-      var(--winter-notice), var(--winter-garnet), var(--winter-rime), var(--winter-rail);
+      var(--winter-notice), var(--winter-garnet), var(--winter-rime), var(--winter-rail),
+      var(--winter-holly), var(--winter-chalet), var(--winter-ruby), var(--winter-tokens),
+      var(--winter-gilt), var(--winter-enamel), var(--winter-garland), var(--winter-plate);
   }
 }

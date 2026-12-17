@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Ctx } from '../types';
 import { Batch } from './batch';
+import { clearApproaches, doorView } from './doorView';
 import type { Site } from './layout';
 import type { Paints } from './materials';
 import type { Room } from './rooms';
@@ -64,16 +65,23 @@ function teleport(ctx: Ctx, point: THREE.Vector3) {
   player.velocity?.setScalar(0);
 }
 
-export function doors(ctx: Ctx, group: THREE.Group, sites: Site[], models: Map<string, THREE.Object3D>, maps: Paints) {
+export function doors(ctx: Ctx, group: THREE.Group, sites: Site[], models: Map<string, THREE.Object3D>, maps: Paints,
+  frameWindow?: (camera: THREE.PerspectiveCamera) => void) {
   const entries = thresholds(sites,models);
   group.add(illuminate(entries,maps));
   const { world, scene, bus } = ctx;
+  const restoreApproaches = clearApproaches(scene,entries);
+  const view = doorView(ctx);
   const listeners = new AbortController();
   const { signal } = listeners;
   const prompt = document.createElement('button');
   prompt.type = 'button';
   prompt.className = 'village-door';
   prompt.setAttribute('aria-keyshortcuts','E');
+  prompt.innerHTML = `<svg viewBox="0 0 28 28" aria-hidden="true">
+    <path d="M9 9V8a7 7 0 0 1 14 0v16H9v-4M6 25h20M13 8q3-4 6 0M19 15v1"/>
+    <path class="door-arrow" d="M3 14.5h11m-4-4 4 4-4 4"/>
+  </svg>`;
   const veil = document.createElement('div');
   veil.className = 'village-curtain';
   veil.setAttribute('role','status');
@@ -108,16 +116,15 @@ export function doors(ctx: Ctx, group: THREE.Group, sites: Site[], models: Map<s
   }
 
   function enter(room: Room) {
-    room.capture();
+    room.capture(frameWindow);
     const terrain = world.groundHeight;
     const exterior = world.colliders.splice(0,world.colliders.length,...room.colliders);
     world.groundHeight = () => room.spawn.y;
-    const hidden = scene.children.filter(node => node.visible && node.name !== 'character' && node !== ctx.camera);
-    for (const node of hidden) node.visible = false;
+    view.enter(room.spawn.y);
     restore = () => {
       world.colliders.splice(0,world.colliders.length,...exterior);
       world.groundHeight = terrain;
-      for (const node of hidden) node.visible = true;
+      view.leave();
     };
     inside = room;
     scene.add(room.root);
@@ -126,8 +133,11 @@ export function doors(ctx: Ctx, group: THREE.Group, sites: Site[], models: Map<s
     ctx.emit('sound:sfx',{name:'fire'});
   }
 
+  let hud: HTMLElement | null | undefined;
   function target() {
     if (change || opacity || !ctx.player?.active) return;
+    hud ??= document.querySelector<HTMLElement>('.walk-controls');
+    if (hud?.hidden || hud?.inert) return;
     const feet = ctx.player.position;
     if (inside) return near(feet,inside.exit) ? inside.door : undefined;
     return entries.find(door => near(feet,door.point));
@@ -165,6 +175,7 @@ export function doors(ctx: Ctx, group: THREE.Group, sites: Site[], models: Map<s
     change = undefined;
     opacity = 0;
     prompt.hidden = veil.hidden = true;
+    view.approach(false);
     leave();
   }
   bus.addEventListener('mode:change',event => {
@@ -176,7 +187,8 @@ export function doors(ctx: Ctx, group: THREE.Group, sites: Site[], models: Map<s
       if (inside || change || opacity || !prompt.hidden) cancel();
       return false;
     }
-    if (inside && !inside.contains(ctx.player.position)) cancel();
+    const feet = ctx.player.position;
+    if (inside && !inside.contains(feet)) cancel();
     if (change || opacity) {
       opacity = THREE.MathUtils.clamp(opacity + (change ? dt : -dt)/duration,0,1);
       if (change) change.elapsed += dt;
@@ -198,9 +210,13 @@ export function doors(ctx: Ctx, group: THREE.Group, sites: Site[], models: Map<s
       veil.hidden = !opacity;
     }
     const door = target();
+    view.approach(!inside && entries.some(entry => feet.distanceToSquared(entry.point) < 9));
     if (door) {
       const label = inside ? 'Ra quảng trường' : invitations[door.house];
-      if (prompt.textContent !== label) prompt.textContent = label;
+      if (prompt.ariaLabel !== label) {
+        prompt.ariaLabel = label;
+        prompt.setAttribute('data-exit',String(!!inside));
+      }
     }
     if (prompt.hidden === !!door) prompt.hidden = !door;
     inside?.update();
@@ -209,6 +225,8 @@ export function doors(ctx: Ctx, group: THREE.Group, sites: Site[], models: Map<s
   return {update,dispose() {
     listeners.abort();
     cancel();
+    view.dispose();
+    restoreApproaches();
     prompt.remove();
     veil.remove();
     for (const load of cache.values()) void load.then(room => room.dispose(),() => {});
