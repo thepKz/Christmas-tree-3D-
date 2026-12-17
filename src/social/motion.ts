@@ -1,8 +1,8 @@
-import { MathUtils, Object3D, Quaternion, Vector3 } from 'three';
+import { MathUtils, Object3D, Quaternion, Vector3, type Mesh } from 'three';
 import type { Ctx } from '../types';
 import type { Partner } from '../net/sync';
 import type { Character } from '../character/rig';
-import { locomotion } from '../character/physics';
+import { boomLimit, locomotion } from '../character/physics';
 import { layout } from '../village/layout';
 import type { Pair } from '../../server/social-rules';
 
@@ -26,7 +26,7 @@ function joint(body: Object3D, name: string) {
   return bone;
 }
 
-export function reach(body: Object3D, side: 'left' | 'right', goal: Vector3) {
+export function reach(body: Object3D, side: 'left' | 'right', goal: Vector3, onSnow = false) {
   const upper = joint(body, `${side}UpperArm`), lower = joint(body, `${side}LowerArm`), hand = joint(body, `${side}Hand`);
   if (!upper?.parent || !lower || !hand) return;
   upper.parent.worldToLocal(toward.copy(goal)).sub(upper.position);
@@ -34,7 +34,7 @@ export function reach(body: Object3D, side: 'left' | 'right', goal: Vector3) {
   const distance = MathUtils.clamp(toward.length(), Math.abs(first - second) + .0001, first + second - .0001);
   const along = (distance * distance + first * first - second * second) / (2 * distance);
   toward.normalize();
-  bend.set(side === 'left' ? .45 : -.45, -1, -.44);
+  bend.set(side === 'left' ? .45 : -.45, -1, onSnow ? .05 : -.44);
   bend.addScaledVector(toward, -bend.dot(toward)).normalize();
   arm.copy(toward).multiplyScalar(along).addScaledVector(bend, Math.sqrt(Math.max(0, first * first - along * along)));
   upper.quaternion.setFromUnitVectors(rest.copy(lower.position).normalize(), arm.normalize());
@@ -72,7 +72,8 @@ export function motion(ctx: Ctx, cast: Object3D, still: boolean) {
   const local = new Vector3(), other = new Vector3(), center = new Vector3();
   const head = new Vector3(), partnerHead = new Vector3(), target = new Vector3(), goal = new Vector3();
   const focus = new Vector3(), eye = new Vector3(), original = new Quaternion();
-  const stage = { local, other, center, head, partnerHead, near: false, byBench: false, blocked: false, wave: false, yaw: 0 };
+  const track = new Vector3(), step = new Vector3(), parcel = new Vector3();
+  const stage = { local, other, center, head, partnerHead, parcel, near: false, byBench: false, blocked: false, wave: false, yaw: 0 };
   let following = false, buddyYaw = 0, waving = false, waveUntil = 0, phase = 0, stuck = 0, lastId = '';
   let seat: typeof benches[number] | undefined;
   function floor(point: Vector3) {
@@ -94,8 +95,205 @@ export function motion(ctx: Ctx, cast: Object3D, still: boolean) {
     camera.quaternion.slerp(original, 1 - blend);
     camera.updateMatrixWorld();
   }
+  let riding = false, lying = false;
+  let unbind: (() => void) | undefined;
+  function kissShot(pair: Pair) {
+    const { scene, bus } = ctx;
+    const previous = scene.onBeforeRender;
+    const start = ctx.uniforms.uTime.value;
+    const contact: typeof previous = function (...args) {
+      previous.apply(scene, args);
+      if (args[2] !== camera) return;
+      const elapsed = ctx.uniforms.uTime.value - start;
+      const weight = still ? 1 : MathUtils.smootherstep(elapsed, .52, 1.75) - MathUtils.smootherstep(elapsed, 3.2, 4.6);
+      const bearing = pair.yaw + (pair.lead === 'her' ? -.22 : .22);
+      const distance = Math.max(1.02, 1.22 / camera.aspect) / (2 * Math.tan(camera.fov * Math.PI / 360));
+      target.set(Math.sin(bearing), .03, Math.cos(bearing)).normalize();
+      if (boomLimit(world, focus, target, distance) >= distance - .01) {
+        const blend = still ? 1 : MathUtils.smootherstep(elapsed, 0, .68);
+        eye.copy(focus).addScaledVector(target, distance);
+        original.copy(camera.quaternion);
+        camera.position.lerp(eye, blend);
+        camera.lookAt(focus);
+        camera.quaternion.slerp(original, 1 - blend);
+        camera.updateMatrixWorld();
+      }
+      for (const body of [actors.her, actors.him]) {
+        const giver = body.name === pair.lead;
+        const face = joint(body, 'head');
+        if (face) {
+          const sign = body === actors.her ? 1 : -1;
+          face.rotation.y = sign * (giver ? MathUtils.lerp(1.14, .035, weight) : 1.19);
+          face.rotation.x = MathUtils.lerp(face.rotation.x, body === actors.her ? -.17 : .12, weight);
+          face.updateWorldMatrix(true, true);
+        }
+        for (const name of ['Face', 'eye_over']) {
+          const mesh = joint(body, name) as Mesh | undefined;
+          if (!mesh?.morphTargetDictionary || !mesh.morphTargetInfluences) continue;
+          for (const key of ['blinkLeft', 'blinkRight']) {
+            const index = mesh.morphTargetDictionary[key];
+            if (index !== undefined) mesh.morphTargetInfluences[index] = Math.max(mesh.morphTargetInfluences[index], weight);
+          }
+        }
+      }
+    };
+    scene.onBeforeRender = contact;
+    bus.dispatchEvent(new CustomEvent('social:pair', { detail: { kind: 'hug', active: true } }));
+    unbind = () => {
+      if (scene.onBeforeRender === contact) scene.onBeforeRender = previous;
+      bus.dispatchEvent(new CustomEvent('social:pair', { detail: null }));
+    };
+  }
+  function release() {
+    unbind?.();
+    unbind = undefined;
+    if (lying || riding) {
+      for (const body of [actors.her, actors.him]) {
+        body.rotation.set(0, body.rotation.y, 0);
+        for (const side of sides) {
+          const thigh = joint(body, side + 'UpperLeg');
+          if (thigh) thigh.rotation.set(thigh.rotation.x, 0, 0, 'XYZ');
+        }
+        const shadow = body.children[0];
+        if (shadow?.type === 'Mesh') shadow.visible = true;
+      }
+    }
+    lying = riding = false;
+  }
+  function carry(player: Player, driver: boolean, yaw: number, speed: number, dt: number, elapsed: number) {
+    const { him, her } = actors;
+    if (driver) {
+      if (riding) {
+        step.subVectors(player.position, track).setY(0).clampLength(0, 1.48 * dt);
+        const safe = world.resolve(track.x + step.x, track.z + step.z, player.position.y, .276);
+        player.position.set(safe.x, player.position.y, safe.z);
+        speed = step.length() / Math.max(.001, dt);
+      }
+      const scale = Math.max(1, Math.hypot(player.velocity.x, player.velocity.z) / 1.48);
+      player.velocity.x /= scale;
+      player.velocity.z /= scale;
+      him.position.copy(player.position);
+    } else {
+      player.position.copy(him.position);
+      player.velocity.set(0, 0, 0);
+    }
+    riding = true;
+    track.copy(him.position);
+    phase += dt * speed * 4.6;
+    const lift = still ? 1 : MathUtils.smootherstep(elapsed, 0, .76);
+    const dip = lift >= 1 ? 0 : Math.sin(lift * Math.PI) * .115;
+    const bounce = still ? 0 : .016 * Math.sin(phase * 2) * Math.min(speed, 1);
+    him.rotation.y = her.rotation.y = yaw;
+    him.position.y -= dip;
+    stride(him, phase, Math.min(.42, speed * .245), 0, dip * 2);
+    joint(him, 'spine')?.rotation.set(.25 + dip, 0, 0);
+    joint(him, 'head')?.rotation.set(-.23, -.13, .04);
+    her.position.set(.025, .412 * lift + bounce, -.54 + .203 * lift).applyAxisAngle(up, yaw).add(him.position);
+    const shadow = her.children[0];
+    if (shadow?.type === 'Mesh') shadow.visible = false;
+    stride(her, 0, 0, .91 * lift);
+    joint(her, 'spine')?.rotation.set(.19, 0, -.105);
+    joint(her, 'head')?.rotation.set(-.12, -.19, .14);
+    for (const side of sides) {
+      const sign = side === 'left' ? 1 : -1;
+      joint(her, side + 'UpperLeg')?.rotation.set(-1.36 * lift, 0, sign * .64 * lift, 'YXZ');
+      joint(her, side + 'LowerLeg')?.rotation.set(1.83 * lift, 0, 0);
+      goal.set(sign * .255, 1.04 + bounce, -.074).applyAxisAngle(up, yaw).add(him.position);
+      reach(him, side, goal);
+      goal.set(sign * .145, 1.45 - dip, .245).applyAxisAngle(up, yaw).add(him.position);
+      reach(her, side, goal);
+    }
+    center.lerpVectors(him.position, her.position, .5);
+    const rear = target.set(0, 0, -.29).applyAxisAngle(up, yaw).add(him.position);
+    const safe = world.resolve(rear.x, rear.z, rear.y + .55, .32);
+    stage.blocked = Math.hypot(safe.x - rear.x, safe.z - rear.z) > .14;
+    focus.copy(center).y += 1.026;
+    eye.subVectors(camera.position, center).applyAxisAngle(up, -.72);
+    eye.y = .67;
+    eye.normalize();
+    const distance = Math.max(3.18, 1.86 / camera.aspect) / (2 * Math.tan(camera.fov * Math.PI / 360));
+    eye.multiplyScalar(boomLimit(world, focus, eye, distance)).add(focus);
+    original.copy(camera.quaternion);
+    camera.position.lerp(eye, lift);
+    camera.lookAt(focus);
+    camera.quaternion.slerp(original, 1 - lift);
+    camera.updateMatrixWorld();
+  }
+  function together(kind: 'gift' | 'kiss' | 'stars', lead: Object3D, yaw: number, elapsed: number) {
+    lying = kind === 'stars';
+    const kiss = kind === 'kiss';
+    const ease = MathUtils.smootherstep;
+    const blend = still ? 1 : ease(elapsed, 0, .84);
+    const touch = still ? 1 : ease(elapsed, .48, 1.85) - ease(elapsed, 3.15, 4.68);
+    const handoff = still ? .5 : ease(elapsed, .83, 2.55);
+    if (lying) {
+      if (center.lengthSq() < .01) center.z = 1;
+      center.setLength(6.2);
+      yaw = Math.atan2(center.x, center.z);
+    }
+    floor(center);
+    parcel.set(.125 - .22 * handoff, 1.13 + .065 * handoff, .16).applyAxisAngle(up, yaw).add(center);
+    for (const body of [actors.her, actors.him]) {
+      const giver = body === lead;
+      const sign = body === (kiss ? actors.her : lead) ? 1 : -1;
+      const half = lying ? .365 : kiss ? .268 - .095 * touch : .511;
+      const offset = lying ? .85 : kiss ? (giver ? .026 : -.026) : 0;
+      body.position.set(sign * half, 0, offset).applyAxisAngle(up, yaw).add(center);
+      floor(body.position);
+      const facing = lying ? yaw + .065 * sign : yaw - sign * (kiss ? 1.36 : 1.18);
+      body.rotation.set(0, facing, 0);
+      stride(body, 0, 0);
+      const face = joint(body, 'head');
+      if (lying) {
+        const shadow = body.children[0];
+        if (shadow?.type === 'Mesh') shadow.visible = false;
+        body.rotateX(-Math.PI / 2);
+        body.position.y += .177;
+        face?.rotation.set(.05, -sign * .16, sign * .04);
+        for (const side of sides) {
+          const spread = side === 'left' ? 1 : -1;
+          const outer = sign === spread;
+          if (outer) {
+            joint(body, side + 'UpperArm')?.rotation.set(.015, 0, spread * .36);
+            joint(body, side + 'LowerArm')?.rotation.set(-.17, 0, -spread * .122);
+          } else {
+            goal.set(sign * .047, .176, -.007).applyAxisAngle(up, yaw).add(center);
+            reach(body, side, goal, true);
+          }
+          joint(body, side + 'UpperLeg')?.rotation.set(0, 0, spread * .075);
+        }
+      } else if (kiss) {
+        if (sign > 0) body.position.y += .038 * touch;
+        joint(body, 'spine')?.rotation.set((giver ? .226 : .064) * touch, 0, 0);
+        face?.rotation.set(0, giver ? 0 : sign * 1.1, (giver ? -.18 : .1) * touch);
+        for (const side of sides) {
+          const spread = side === 'left' ? 1 : -1;
+          goal.set(-sign * .15, sign > 0 ? 1.26 : 1.055, spread * sign * .261 + offset).applyAxisAngle(up, yaw).add(center);
+          reach(body, side, goal);
+        }
+      } else {
+        face?.rotation.set(.21 - .17 * ease(elapsed, 2.8, 4), sign * .205, sign * .055);
+        for (const side of sides) {
+          const spread = side === 'left' ? 1 : -1;
+          goal.set(.21 * sign, -.07 + sign * .022, spread * sign * .096).applyAxisAngle(up, yaw).add(parcel);
+          reach(body, side, goal);
+        }
+      }
+    }
+    const height = lying ? 2.28 : kiss ? 1.14 : 1.39;
+    const range = Math.max(height, (lying ? 1.95 : kiss ? 1.1 : 1.78) / camera.aspect) / (2 * Math.tan(camera.fov * Math.PI / 360));
+    focus.copy(center).y += lying ? .25 : kiss ? 1.431 : 1.272;
+    eye.set(0, lying ? range : .1, lying ? .008 : range).applyAxisAngle(up, yaw).add(focus);
+    original.copy(camera.quaternion);
+    camera.position.lerp(eye, blend);
+    camera.lookAt(focus);
+    camera.quaternion.slerp(original, 1 - blend);
+    camera.updateMatrixWorld();
+    return yaw;
+  }
   function update(player: Player, remote: Partner | null, pair: Pair | undefined, elapsed: number, dt: number, time: number) {
     const active = pair?.active ? pair : undefined;
+    if ((lying && active?.kind !== 'stars') || (riding && active?.kind !== 'carry')) release();
     const first = active?.lead ?? player.character;
     const lead = actors[first], follower = actors[first === 'her' ? 'him' : 'her'];
     const mine = active?.mine !== false;
@@ -165,7 +363,13 @@ export function motion(ctx: Ctx, cast: Object3D, still: boolean) {
       lead.visible = follower.visible = true;
       center.set(active.x, 0, active.z);
       let yaw = active.yaw;
-      if (kind === 'hands') {
+      if (kind === 'carry') {
+        const driver = !remote || me === actors.him;
+        yaw = driver ? player.yaw : remote.yaw;
+        carry(player, driver, yaw, driver ? Math.hypot(player.velocity.x, player.velocity.z) : speed, dt, elapsed);
+      } else if (kind === 'gift' || kind === 'stars' || kind === 'kiss') {
+        yaw = together(kind, lead, yaw, elapsed);
+      } else if (kind === 'hands') {
         yaw = mine ? player.yaw : remote?.yaw ?? yaw;
         speed = mine ? Math.hypot(player.velocity.x, player.velocity.z) : speed;
         phase += dt * speed * 3.65;
@@ -262,5 +466,5 @@ export function motion(ctx: Ctx, cast: Object3D, still: boolean) {
     partnerHead.copy(other).y += 1.83;
     return stage;
   }
-  return { update, reset() { following = waving = false; waveUntil = 0; lastId = ''; } };
+  return { update, kissShot, release, reset() { release(); following = waving = false; waveUntil = 0; lastId = ''; } };
 }

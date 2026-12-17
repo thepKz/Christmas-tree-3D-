@@ -20,6 +20,7 @@ const loader = registerHooks({
   },
 });
 const { motion } = await import('./motion.ts');
+const { dedication, parcel, shower } = await import('./keepsake.ts');
 const { snowman } = await import('../props/welcome.ts');
 const { layout } = await import('../village/layout.ts');
 loader.deregister();
@@ -112,7 +113,8 @@ for (const aspect of [375/812, 1366/768]) {
       const pose = director.update(player, remote, pair, 4, 1/60, 4);
       assert.ok(Number.isFinite(pose.local.length() + pose.other.length()));
       if (kind !== 'hands') {
-        const mirror = guest.director.update({ ...guest.player, character: 'him' }, guest.remote, { ...pair, mine: false }, 4, 1/60, 4);
+        const host = { ...guest.player, character: 'him', position: remote.position.clone(), yaw: remote.yaw };
+        const mirror = guest.director.update(host, player, { ...pair, mine: false }, 4, 1/60, 4);
         assert.ok(mirror.local.distanceTo(pose.other) < .0001);
         assert.ok(mirror.other.distanceTo(pose.local) < .0001);
       }
@@ -125,6 +127,90 @@ for (const aspect of [375/812, 1366/768]) {
     }
   });
 }
+
+test('carry: he steers for either inviter; the offline companion follows local input', () => {
+  for (const lead of ['her', 'him']) {
+    const { director, active, player, cast, remote } = fixture(1, 667 / 375);
+    const pair = { ...active, kind: 'carry', lead, mine: lead === 'him' };
+    player.character = 'him';
+    director.update(player, remote, pair, 1, 1/60, 1);
+    const start = player.position.clone();
+    for (let frame = 1; frame <= 60; frame++) {
+      player.position.x += 5.6 / 60;
+      player.velocity.x = 5.6;
+      const stage = director.update(player, remote, pair, 1 + frame / 60, 1/60, 1 + frame / 60);
+      assert.equal(stage.blocked, false);
+      assert.ok(stage.other.y - stage.local.y > .35);
+      assert.ok(player.velocity.x <= 1.481);
+    }
+    assert.ok(Math.abs(player.position.distanceTo(start) - 1.48) < .001);
+    pair.mine = lead === 'her';
+    director.update(player, remote, pair, 2.1, 1/60, 2.1);
+    assert.ok(player.position.equals(remote.position));
+    director.release();
+    player.character = lead;
+    pair.mine = true;
+    director.update(player, null, pair, 2.2, 1/60, 2.2);
+    assert.ok(cast.getObjectByName('him').position.equals(player.position));
+    director.release();
+    assert.equal(cast.getObjectByName('leftUpperLeg').rotation.z, 0);
+  }
+});
+
+test('gift lines are short, safe text, stable for the pair and optional', () => {
+  assert.equal(dedication({ gifts: [null, {}, ' ', 'Ễ'.repeat(61), { line: '  Tặng Em  ' }] }, 'a'), 'Tặng Em');
+  assert.equal(dedication({ gifts: ['Anh', 'Em'] }, 'ab'), 'Em');
+  assert.equal(dedication({}, 'abc'), dedication({ gifts: true }, 'abc'));
+});
+
+test('duets: render counts, shooting-star repeat, clean release and no orphan meshes', context => {
+  context.mock.method(THREE.TextureLoader.prototype, 'load', () => new THREE.Texture());
+  for (const tier of [0, 1, 2]) {
+    const { ctx, director, active, player, cast } = fixture(tier, 667 / 375);
+    ctx.canvas = { height: 375 };
+    const group = new THREE.Group();
+    const visuals = effects(ctx, group, false);
+    const gift = parcel(ctx, group);
+    const meteors = shower(ctx, group);
+    function count() {
+      let calls = 0, triangles = 0;
+      group.traverseVisible(node => {
+        if (!node.isMesh) return;
+        const geometry = node.geometry;
+        calls++;
+        triangles += (geometry.index ?? geometry.attributes.position).count / 3 * (node.count ?? geometry.instanceCount ?? 1);
+      });
+      return [calls, triangles];
+    }
+    meteors.update(0);
+    gift.update(new THREE.Vector3(), 0, 4, false);
+    const open = count();
+    assert.equal(open[0], 6);
+    gift.box.visible = false;
+    const pair = { ...active, kind: 'stars' };
+    const step = time => {
+      ctx.uniforms.uTime.value = time;
+      const stage = director.update(player, null, pair, time, 1/60, time);
+      visuals.update(stage, [0,0], pair, time);
+      meteors.update(time);
+      return count();
+    };
+    assert.deepEqual(step(1), [2,4]);
+    assert.deepEqual(step(3.5), [1,2]);
+    assert.deepEqual(step(5.7), [2,4]);
+    director.release();
+    for (const body of cast.children) assert.equal(body.rotation.x, 0);
+    pair.kind = 'kiss';
+    meteors.update(0);
+    visuals.update(director.update(player, null, pair, 2, 1/60, 2), [0,0], pair, 2);
+    console.log('Q9 tier', tier, 'gift', open, 'stars [2, 4] kiss', count());
+    assert.equal(count()[0], 1);
+    gift.dispose();
+    meteors.dispose();
+    visuals.dispose();
+    assert.equal(group.children.length, 0);
+  }
+});
 
 test('instancing counts with full splat, mic rings, five inscriptions and J snowman', context => {
   context.mock.method(THREE.TextureLoader.prototype, 'load', () => new THREE.Texture());

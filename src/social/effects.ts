@@ -105,6 +105,38 @@ function powder(detail: number) {
   return geometry;
 }
 
+function snowBed(frost: THREE.Texture) {
+  const material = new THREE.ShaderMaterial({
+    uniforms: { frost: { value: frost } }, transparent: true, depthWrite: false,
+    vertexShader: `varying vec2 point;
+      void main() {
+        point = position.xy;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
+      }`,
+    fragmentShader: `uniform sampler2D frost;
+      varying vec2 point;
+      float hollow(vec2 offset, vec2 radii) {
+        vec2 unit = offset / radii;
+        return exp(-dot(unit,unit));
+      }
+      void main() {
+        vec2 pair = vec2(abs(point.x)-.319, point.y);
+        float grain = texture2D(frost, point * .31 + .5).b;
+        float edge = length(point*vec2(.61,.69)) + (grain-.6)*.23;
+        float body = hollow(pair, vec2(.29,.87)) + .64*hollow(pair-vec2(0.,.67),vec2(.2,.24));
+        float wing = hollow(vec2(pair.x-.33, pair.y-.414+pair.x*.78),vec2(.29,.12));
+        float shadow = min(.94,body+wing*.83);
+        float crystal = smoothstep(.91,.99,grain);
+        vec3 snow = mix(vec3(.11,.20,.38),vec3(.62,.74,.94),grain) + crystal*vec3(.32,.59,.94);
+        gl_FragColor = vec4(mix(snow,vec3(.024,.04,.115),shadow), 1.-smoothstep(.61,1.0,edge));
+      }`,
+  });
+  const bed = new THREE.Mesh(new THREE.PlaneGeometry(4,3.6), material);
+  bed.rotation.order = 'YXZ';
+  bed.rotation.x = -Math.PI / 2;
+  return bed;
+}
+
 export function effects(ctx: Ctx, group: THREE.Group, still: boolean) {
   const { tier } = ctx.quality;
   const loader = new THREE.TextureLoader();
@@ -141,6 +173,7 @@ export function effects(ctx: Ctx, group: THREE.Group, still: boolean) {
       }`,
   }), 2);
   const batches = [hearts, dust, rings];
+  let bed: ReturnType<typeof snowBed> | undefined;
   for (const batch of batches) {
     batch.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     batch.frustumCulled = false;
@@ -220,6 +253,12 @@ export function effects(ctx: Ctx, group: THREE.Group, still: boolean) {
     batch.setMatrixAt(batch.count++, stamp.matrix);
   }
   function update(stage: Stage, levels: number[], pair: Pair | undefined, elapsed: number) {
+    if (pair?.active && pair.kind === 'stars') {
+      if (!bed) group.add(bed = snowBed(frost));
+      bed.visible = true;
+      bed.rotation.y = stage.yaw;
+      bed.position.copy(stage.center).y += .042;
+    } else if (bed) bed.visible = false;
     for (const batch of batches) batch.count = 0;
     stamp.rotation.set(-Math.PI / 2, 0, 0);
     if (pair?.kind !== 'photo') levels.forEach((value, index) => {
@@ -227,13 +266,17 @@ export function effects(ctx: Ctx, group: THREE.Group, still: boolean) {
       stamp.position.copy(index ? stage.other : stage.local).y += .043;
       batchItem(rings, .79 + .46 * value);
     });
-    if (pair?.active && pair.kind === 'hug') {
+    if (pair?.active && (pair.kind === 'hug' || (pair.kind === 'kiss' && elapsed > 1.1))) {
       for (let index = 0; index < heartCount; index++) {
         const seed = index * 2.39996;
         const progress = still ? (index + .5) / heartCount : (elapsed * .42 + index / heartCount) % 1;
         const angle = seed + progress * 2.7;
         const radius = .32 + .55 * progress;
         stamp.position.set(radius * Math.sin(angle), .8 + 1.78 * progress, radius * Math.cos(angle)).add(stage.center);
+        if (pair.kind === 'kiss') {
+          stamp.position.set((index % 2 ? 1 : -1) * (.32 + .29 * progress + .064 * Math.sin(angle)),
+            1.02 + progress * 1.04, .18 * Math.cos(angle)).applyAxisAngle(THREE.Object3D.DEFAULT_UP, stage.yaw).add(stage.center);
+        }
         stamp.quaternion.copy(ctx.camera.quaternion);
         stamp.rotateZ(.32 * Math.sin(angle * 2));
         batchItem(hearts, .122 * Math.sin(progress * Math.PI) * (.78 + .22 * Math.cos(seed)));
@@ -276,6 +319,8 @@ export function effects(ctx: Ctx, group: THREE.Group, still: boolean) {
   }
   return { update, snow, release, dispose() {
     marks.forEach(mark => mark.dispose());
+    bed?.geometry.dispose();
+    bed?.material.dispose();
     for (const batch of batches) { batch.dispose(); batch.geometry.dispose(); batch.material.dispose(); }
     frost.dispose(); gem.dispose(); group.clear();
   } };
