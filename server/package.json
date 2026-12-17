@@ -1,0 +1,7 @@
+{
+  "name": "giang-sinh-room",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "dependencies": { "ws": "8.23.3" }
+}

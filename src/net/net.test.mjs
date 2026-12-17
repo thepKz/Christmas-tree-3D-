@@ -1,0 +1,138 @@
+import assert from 'node:assert/strict';
+import { createHmac } from 'node:crypto';
+import { setImmediate } from 'node:timers/promises';
+import { test } from 'node:test';
+import { connect, invitation, Track } from './sync.ts';
+
+const link = invitation(new URL(`https://christmas.example/?r=${'R'.repeat(22)}#k=${'K'.repeat(43)}`));
+const pose = { position: { x: 0, y: 0, z: 2 }, velocity: { x: 4, y: 0, z: 0 },
+  yaw: Math.PI - 0.1, anim: 'run', character: 'him', age: 0, emote: null };
+
+function setup(dial) {
+  let time = 0;
+  const attempts = [], states = [], packets = [], events = [];
+  const session = connect(link, 'one-persistent-id', {
+    now: () => time,
+    state: state => states.push(state),
+    event: (...args) => events.push(args),
+    dial(url) {
+      assert.equal(url, 'wss://christmas.example/ws');
+      const socket = {
+        readyState: 1, bufferedAmount: 0,
+        send(data) { packets.push(JSON.parse(data)); },
+        close() { this.readyState = 3; },
+        receive(type, fields) { this.onmessage({ data: JSON.stringify({ type, ...fields }) }); },
+      };
+      attempts.push(socket);
+      return dial ? dial() : socket;
+    },
+  });
+  return { session, attempts, states, packets, events, socket: attempts[0], advance(ms) { time += ms; session.maintain(); } };
+}
+
+test('no link stays solo; malformed invite never dials', () => {
+  assert.equal(invitation(new URL('https://christmas.example/')), null);
+  const states = [];
+  connect({ ...link, key: '' }, 'test', { dial: assert.fail, state: status => states.push(status) });
+  assert.deepEqual(states, ['wrong']);
+});
+
+test('missing server, 404, refusal, stalled handshake and stale pong all degrade to solo', () => {
+  const missing = setup(() => { throw new Error('unavailable'); });
+  assert.deepEqual(missing.states, ['solo']);
+  for (const status of [404, 1006]) {
+    const { socket, states } = setup();
+    socket.onerror({ status });
+    socket.onclose({ code: 1006 });
+    assert.deepEqual(states, ['solo']);
+  }
+  const handshaking = setup();
+  handshaking.advance(6500);
+  assert.deepEqual(handshaking.states, ['solo']);
+  const stalled = setup();
+  stalled.socket.receive('joined');
+  stalled.advance(9600);
+  assert.deepEqual(stalled.states, ['connected', 'solo']);
+});
+
+test('wrong, full and replaced are terminal; no reconnect loop in older tab', () => {
+  for (const [code, state] of [[4403, 'wrong'], [4402, 'full'], [4409, 'replaced']]) {
+    const { socket, states, attempts, advance, session } = setup();
+    socket.onclose({ code });
+    session.visibility(true);
+    session.visibility(false);
+    advance(100000);
+    assert.deepEqual(states, [state]);
+    assert.equal(attempts.length, 1);
+  }
+});
+
+test('disconnect fades to ghost; backoff 1,2,4,8,16,30,30 seconds; identity retained', async () => {
+  const { attempts, packets, session, socket, advance } = setup();
+  const nonce = 'n'.repeat(32);
+  async function login() {
+    attempts.at(-1).receive('challenge', { nonce });
+    const before = packets.length;
+    for (let round = 0; round < 200 && packets.length === before; round++) await setImmediate();
+    const proof = createHmac('sha256', link.key).update(`v1:${link.room}:${nonce}:one-persistent-id`).digest('hex');
+    assert.deepEqual(packets.at(-1), { type: 'join', id: 'one-persistent-id', room: link.room, proof });
+    attempts.at(-1).receive('joined');
+  }
+  await login();
+  socket.receive('pose', pose);
+  socket.onclose({ code: 1006 });
+  assert.equal(session.remote.read(450).opacity, 0.5);
+  for (const seconds of [1, 2, 4, 8, 16, 30, 30]) {
+    const previous = attempts.length;
+    advance(seconds * 1000 - 1);
+    assert.equal(attempts.length, previous);
+    advance(1);
+    assert.equal(attempts.length, previous + 1);
+    if (previous < 7) attempts.at(-1).onerror();
+  }
+  await login();
+  session.close();
+  advance(60000);
+  assert.equal(attempts.length, 8);
+});
+
+test('15 Hz, hidden tab suppresses sends; resync on return', () => {
+  const { socket, packets, session, advance } = setup();
+  socket.receive('joined');
+  for (let frame = 0; frame < 60; frame++) { session.frame(pose); advance(1000 / 60); }
+  assert.equal(packets.length, 15);
+  socket.receive('pose', pose);
+  session.visibility(true);
+  assert.equal(packets.at(-1).type, 'away');
+  advance(600000);
+  session.frame(pose);
+  assert.equal(packets.length, 16);
+  assert.equal(session.remote.read(1000), null);
+  session.visibility(false);
+  session.frame(pose);
+  assert.deepEqual(packets.slice(-3).map(packet => packet.type), ['sync', 'ping', 'pose']);
+});
+
+test('100 ms buffer, short turn at pi, local clock ignores skew, extrapolation capped; freeze fades after 5s', () => {
+  const track = new Track();
+  track.push({ ...pose, time: 1e10 }, 0);
+  track.push({ ...pose, position: { ...pose.position, x: 0.4 }, yaw: -pose.yaw, time: -1e10 }, 100);
+  assert.equal(track.read(150).position.x, 0.2);
+  assert.equal(Math.abs(track.read(150).yaw), Math.PI);
+  assert.equal(track.read(900).position.x, 1);
+  assert.equal(track.read(900).anim, 'idle');
+  assert.equal(track.read(5100).opacity, 1);
+  assert.equal(track.read(5550).opacity, 0.5);
+  assert.equal(track.read(6001), null);
+});
+
+test('bad packet cannot overwrite pose; only known events go through', () => {
+  const { events, socket, session } = setup();
+  socket.receive('joined');
+  socket.onmessage({ data: '{' });
+  socket.receive('pose', { ...pose, position: null });
+  socket.receive('event', { action: 'other', self: false });
+  socket.receive('event', { action: 'hug', self: false });
+  assert.equal(session.remote.read(0), null);
+  assert.deepEqual(events, [['hug', false]]);
+});
