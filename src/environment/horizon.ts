@@ -168,7 +168,7 @@ function skyline(ctx: Ctx, maps: Landscape, moon: THREE.Vector3, forest: THREE.B
         if (face.a < .42) discard;
         vec3 ray = normalize(point - cameraPosition);
         float silver = pow(max(dot(ray, moon), 0.), 12.);
-        vec2 cloud = texture2D(wind, point.xz * .006 + vec2(.0015 * uTime * (.7 + uWind), point.y * .021)).rg;
+        vec2 cloud = texture2D(wind, point.xz * .006 + vec2(.001575 * uTime + .003 * (uWind - .35), point.y * .021)).rg;
         float bank = 1. - smoothstep(6., 26., point.y + 18. * (cloud.r - .5));
         vec3 fog = vec3(.052,.108,.22) + silver * vec3(.135,.16,.19);
         vec3 snow = face.rgb * (.39 + .14 * silver - .115 * depth);
@@ -231,7 +231,7 @@ function valley(ctx: Ctx, maps: Landscape, quay: THREE.Texture, moon: THREE.Vect
       void main() {
         vec2 ground = point.xz;
         vec3 view = normalize(cameraPosition - point);
-        vec2 cloud = texture2D(wind, ground * .009 - vec2(uTime * (.0016 + uWind * .001), 0.)).rg;
+        vec2 cloud = texture2D(wind, ground * .009 - vec2(.00195 * uTime + .005 * (uWind - .35), 0.)).rg;
         vec3 grain = texture2D(powder, ground * .076).rgb;
         float bank = abs(channel.x) - channel.y + 1.6 * (grain.g - .5);
         float shine = pow(max(dot(-view.xz,moon.xz),0.),12.);
@@ -290,7 +290,7 @@ function valleyMist(ctx: Ctx, wind: THREE.Texture, moon: THREE.Vector3) {
         vec3 ray = point - cameraPosition;
         float radius = length(point.xz);
         float edge = smoothstep(34.,72.,radius) * (1. - smoothstep(164.,201.,radius));
-        float drift = uTime * (.002 + .002 * uWind);
+        float drift = uTime * .0027 + .006 * (uWind - .35);
         vec2 wisps = texture2D(wind,point.xz * vec2(.007,.024) - vec2(drift,.001 * uTime)).rg;
         float bank = smoothstep(.43,.85,wisps.r + .24 * (wisps.g - .5));
         float silver = pow(max(0.,dot(normalize(ray),moon)),6.);
