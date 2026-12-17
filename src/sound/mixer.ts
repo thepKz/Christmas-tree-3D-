@@ -1,8 +1,9 @@
 import type { Tier } from '../types';
+import { renderFoley, type Foley } from './foley';
 import samples from './samples.json';
 import { MUSIC_LEVEL, span, type Hit } from './score';
 
-function impulse(audio: AudioContext, tier: Tier) {
+function impulse(audio: BaseAudioContext, tier: Tier) {
   const rate = audio.sampleRate;
   const length = Math.ceil(rate * [1.3, 1.55, 1.78][tier]);
   const buffer = audio.createBuffer(2, length, rate);
@@ -22,7 +23,7 @@ function impulse(audio: AudioContext, tier: Tier) {
   return buffer;
 }
 
-export function mixer(audio: AudioContext, bank: AudioBuffer, tier: Tier, muted: boolean) {
+export function mixer(audio: BaseAudioContext, bank: AudioBuffer, tier: Tier, muted: boolean) {
   function gain(destination: AudioNode, level: number) {
     const node = audio.createGain();
     node.gain.value = level;
@@ -42,7 +43,8 @@ export function mixer(audio: AudioContext, bank: AudioBuffer, tier: Tier, muted:
     return Math.abs(input) < .72 ? input : Math.sign(input) * (.72 + .15 * Math.tanh((Math.abs(input) - .72) / .15));
   });
   limiter.connect(ceiling).connect(audio.destination);
-  const master = gain(limiter, muted ? 0 : .82);
+  const level = tier === 0 ? .72 : .82;
+  const master = gain(limiter, muted ? 0 : level);
   const room = gain(master, 1);
   const reverb = audio.createConvolver();
   reverb.normalize = false;
@@ -52,29 +54,50 @@ export function mixer(audio: AudioContext, bank: AudioBuffer, tier: Tier, muted:
   warmth.frequency.value = 5500;
   room.connect(reverb).connect(warmth).connect(gain(master, .14));
 
-  const duck = gain(room, 1);
+  const walls = audio.createBiquadFilter();
+  walls.type = 'lowpass';
+  walls.Q.value = -3;
+  const open = Math.min(20000, audio.sampleRate * .48);
+  walls.frequency.value = open;
+  walls.connect(room);
+  const duck = gain(walls, 1);
   const music = gain(duck, 0);
   const ambience = gain(master, 0);
   const chimes = gain(room, 1);
   chimes.connect(gain(reverb, 1.4));
 
-  function play(bus: AudioNode, hit: Hit, origin: number) {
-    const [offset, length] = samples[hit.sample];
-    const start = Math.max(audio.currentTime, origin + hit.at);
-    const { duration, release } = span(hit, length);
+  function voice(bus: AudioNode, buffer: AudioBuffer, offset: number, start: number, duration: number,
+    release: number, volume: number, pan: number, rate: number) {
     const source = audio.createBufferSource();
     const envelope = audio.createGain();
     const stereo = audio.createStereoPanner();
-    source.buffer = bank;
-    source.playbackRate.value = hit.rate;
-    stereo.pan.value = hit.pan;
+    source.buffer = buffer;
+    source.playbackRate.value = rate;
+    stereo.pan.value = pan;
     envelope.gain.setValueAtTime(0, start);
-    envelope.gain.linearRampToValueAtTime(hit.level, start + .002);
-    envelope.gain.setValueAtTime(hit.level, start + duration - release);
+    envelope.gain.linearRampToValueAtTime(volume, start + .002);
+    envelope.gain.setValueAtTime(volume, start + duration - release);
     envelope.gain.linearRampToValueAtTime(0, start + duration);
     source.connect(envelope).connect(stereo).connect(bus);
     source.start(start, offset);
     source.stop(start + duration);
+  }
+
+  function play(bus: AudioNode, hit: Hit, origin: number) {
+    const [offset, length] = samples[hit.sample];
+    const start = Math.max(audio.currentTime, origin + hit.at);
+    const { duration, release } = span(hit, length);
+    voice(bus, bank, offset, start, duration, release, hit.level, hit.pan, hit.rate);
+  }
+
+  const sounds = new Map<Foley, AudioBuffer>();
+  function foley(name: Foley, volume: number, delay = 0, pan = 0, rate = 1) {
+    let buffer = sounds.get(name);
+    if (!buffer) {
+      buffer = renderFoley(audio, name);
+      sounds.set(name, buffer);
+    }
+    voice(room, buffer, 0, audio.currentTime + delay, buffer.duration / rate, .028, volume, pan, rate);
   }
 
   function bed(sample: 'fire' | 'wind', target: AudioNode, rate: number, shift: number) {
@@ -87,27 +110,42 @@ export function mixer(audio: AudioContext, bank: AudioBuffer, tier: Tier, muted:
     source.playbackRate.value = rate;
     source.connect(target);
     source.start(audio.currentTime, offset + shift);
+    return source.playbackRate;
   }
 
-  const breeze = gain(ambience, .083);
-  for (const side of [-1, 1]) {
+  const outdoors = gain(ambience, 1);
+  const breeze = gain(outdoors, .083);
+  const winds = [-1, 1].map(side => {
     const stereo = audio.createStereoPanner();
     stereo.pan.value = side * .74;
     stereo.connect(breeze);
-    bed('wind', stereo, 1 + side * .053, side < 0 ? 0 : 4.4);
-  }
+    const pitch = 1 + side * .053;
+    return { pitch, speed: bed('wind', stereo, pitch, side < 0 ? 0 : 4.4) };
+  });
   const cabin = audio.createPanner();
   cabin.panningModel = 'equalpower';
   cabin.distanceModel = 'inverse';
   cabin.refDistance = 7;
   cabin.rolloffFactor = .65;
-  cabin.connect(gain(ambience, .22));
+  const hearth = gain(ambience, .22);
+  cabin.connect(hearth);
   bed('fire', cabin, 1, 0);
 
   return {
-    play, music, room, chimes, cabin, breeze, ambience,
+    play, foley, music, room, chimes, cabin, breeze, ambience,
+    flight(open: boolean) {
+      for (const { pitch, speed } of winds) {
+        speed.setTargetAtTime(pitch * (open ? 1.39 : 1), audio.currentTime, open ? .19 : .32);
+      }
+    },
+    interior(inside: boolean, hasFire: boolean) {
+      walls.frequency.setTargetAtTime(inside ? 1550 : open, audio.currentTime, .086);
+      outdoors.gain.setTargetAtTime(inside ? .13 : 1, audio.currentTime, .16);
+      cabin.refDistance = inside ? 1.65 : 7;
+      hearth.gain.setTargetAtTime(inside ? (hasFire ? .36 : 0) : .22, audio.currentTime, .14);
+    },
     mute(value: boolean) {
-      master.gain.setTargetAtTime(value ? 0 : .82, audio.currentTime, .025);
+      master.gain.setTargetAtTime(value ? 0 : level, audio.currentTime, .018);
     },
     video(value: boolean) {
       duck.gain.setTargetAtTime(value ? 10 ** (-6 / 20) : 1, audio.currentTime, value ? .06 : .24);
