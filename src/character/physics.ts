@@ -3,6 +3,7 @@ import type { World } from '../core/world';
 
 const radius = .276, boundary = 70, stepHeight = .35;
 const margin = .001;
+const coyote = .12, buffer = .15;
 
 export function locomotion(world: World, position: Vector3) {
   const safe = new Vector3(0,0,7), velocity = new Vector3();
@@ -32,7 +33,7 @@ export function locomotion(world: World, position: Vector3) {
     safe.copy(position);
     velocity.setScalar(0);
     overlap = stopped = queued = 0;
-    grace = .12;
+    grace = coyote;
     grounded = true;
     return true;
   }
@@ -61,24 +62,35 @@ export function locomotion(world: World, position: Vector3) {
     if (!reset(safe.x,safe.z)) spawn();
   }
 
-  function advance(dt: number, targetX: number, targetZ: number, jump: boolean) {
+  function propAt(east: number, north: number) {
+    for (const obstacle of world.colliders) {
+      if (obstacle.top <= position.y + stepHeight) continue;
+      if (obstacle.kind === 'circle') {
+        if (obstacle.r <= 1.1 && (east-obstacle.x)**2+(north-obstacle.z)**2 < (obstacle.r+radius)**2) return true;
+      } else if (obstacle.maxX-obstacle.minX <= 2 && obstacle.maxZ-obstacle.minZ <= 2 &&
+        (east-MathUtils.clamp(east,obstacle.minX,obstacle.maxX))**2 +
+        (north-MathUtils.clamp(north,obstacle.minZ,obstacle.maxZ))**2 < radius**2) return true;
+    }
+    return false;
+  }
+
+  function stepBody(dt: number, targetX: number, targetZ: number, jump: boolean) {
     const terrain = world.groundHeight(position.x, position.z);
     if (!Number.isFinite(position.lengthSq()) || position.y < terrain - .38) {
       spawn();
       return { speed:0, grounded, jumped:false };
     }
     const originalX = position.x, originalZ = position.z;
-    if (jump) queued = .15;
-    if (grounded) grace = .11;
-    const jumped = queued > 0 && grace > 0;
+    if (jump) queued = buffer;
+    const jumped = queued > 0 && (grounded || grace > 0);
     if (jumped) {
       grace = queued = 0;
       velocity.y = 5.45;
       grounded = false;
     }
-    grace = Math.max(0,grace-dt);
+    grace = grounded ? coyote : Math.max(0,grace-dt);
     queued = Math.max(0,queued-dt);
-    const acceleration = grounded ? 16 : 5;
+    const acceleration = !grounded ? 5 : targetX || targetZ ? 18 : 24;
     velocity.x = MathUtils.damp(velocity.x,targetX,acceleration,dt);
     velocity.z = MathUtils.damp(velocity.z,targetZ,acceleration,dt);
     const distance = Math.hypot(position.x,position.z);
@@ -91,7 +103,40 @@ export function locomotion(world: World, position: Vector3) {
     const step = grounded ? stepHeight : 0;
     const stationary = grounded && east === originalX && north === originalZ && clear(east,north,position.y,radius);
     if (!stationary) {
-      const corrected = world.resolve(east,north,position.y+step-.05,radius);
+      let corrected = world.resolve(east,north,position.y+step-.05,radius);
+      const pushX = corrected.x-east, pushZ = corrected.z-north;
+      const depth = Math.hypot(pushX,pushZ);
+      if (grounded && depth > 1e-6 && depth <= radius) {
+        const normalX = pushX/depth, normalZ = pushZ/depth;
+        const inward = Math.min(0,velocity.x*normalX + velocity.z*normalZ);
+        velocity.x -= inward*normalX;
+        velocity.z -= inward*normalZ;
+        const tangent = velocity.z*normalX - velocity.x*normalZ;
+        const assist = Math.hypot(targetX,targetZ)*.48;
+        if (Math.abs(tangent) < assist && propAt(east,north)) {
+          const slide = (tangent < -1e-6 ? -assist : assist) - tangent;
+          corrected = world.resolve(corrected.x-normalZ*slide*dt,corrected.z+normalX*slide*dt,position.y+step-.05,radius);
+          velocity.x -= normalZ*slide;
+          velocity.z += normalX*slide;
+        }
+        const feet = position.y+step-.05;
+        if (!clear(corrected.x,corrected.z,feet) && clear(originalX,originalZ,feet)) {
+          const bearing = Math.atan2(normalZ,normalX);
+          const side = tangent < 0 ? -1 : 1;
+          corrected.x = originalX;
+          corrected.z = originalZ;
+          for (let probe = 0; probe < 5; probe++) {
+            const angle = bearing + side*(probe%2 ? -1 : 1)*(2-Math.floor(probe/2))*Math.PI/4;
+            const deltaX = Math.cos(angle)*assist, deltaZ = Math.sin(angle)*assist;
+            if (!clear(originalX+deltaX*dt,originalZ+deltaZ*dt,feet)) continue;
+            corrected.x += deltaX*dt;
+            corrected.z += deltaZ*dt;
+            velocity.x = deltaX;
+            velocity.z = deltaZ;
+            break;
+          }
+        }
+      }
       const level = world.groundHeight(corrected.x,corrected.z);
       const displacement = (corrected.x-originalX)**2 + (corrected.z-originalZ)**2;
       if (level - position.y <= stepHeight && displacement <= .36**2) {
@@ -100,10 +145,11 @@ export function locomotion(world: World, position: Vector3) {
       }
     }
     const previousHeight = position.y;
-    const floor = world.floorAt(position.x,position.z,position.y+step-stepHeight,radius);
+    const floor = world.floorAt(position.x,position.z,position.y+step-stepHeight,grounded ? radius*2 : radius);
     velocity.y -= 17.8*dt;
     position.y += velocity.y*dt;
-    grounded = position.y <= floor || (grounded && position.y-floor < .085);
+    const snap = stationary ? .085 : stepHeight+1e-6;
+    grounded = position.y <= floor || (grounded && previousHeight-floor <= snap);
     if (grounded) { position.y = floor; velocity.y = 0; }
     let speed = Math.hypot(position.x-originalX,position.z-originalZ) / Math.max(.00001,dt);
     const free = (stationary && position.y >= previousHeight) || clear(position.x,position.z,position.y);
@@ -112,6 +158,12 @@ export function locomotion(world: World, position: Vector3) {
     if (free && grounded && stopped === 0 && position.distanceToSquared(safe) > .49) safe.copy(position);
     if (overlap >= .5-margin || stopped >= 1.5-margin) { escape(); speed = 0; }
     return { speed, grounded, jumped };
+  }
+  function advance(dt: number, targetX: number, targetZ: number, jump: boolean) {
+    if (dt <= .04) return stepBody(dt,targetX,targetZ,jump);
+    const first = stepBody(dt/2,targetX,targetZ,jump);
+    const second = stepBody(dt/2,targetX,targetZ,false);
+    return { speed:(first.speed+second.speed)/2, grounded, jumped:first.jumped || second.jumped };
   }
   return { velocity, spawn, advance };
 }
