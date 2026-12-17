@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { shot } from './harness.mjs';
 
-function instrument(round9) {
+function instrument({ round9, round10 }) {
   const { player, camera, world, scene, uniforms, bus } = __ctx;
   const round = value => +value.toFixed(3);
   const vector = point => point.toArray().map(round);
@@ -32,6 +32,14 @@ function instrument(round9) {
         eyes: Boolean(eyes?.visible), blink: morph('blinkLeft'), smile: morph('smile') };
     };
   });
+  const locks = [];
+  if (round10) for (const body of ['her', 'him']) {
+    cast.getObjectByName(body).traverse(node => {
+      if (node.name.startsWith('hair_') && node.isBone) {
+        locks.push({ body, node, before: node.quaternion.clone(), previous: node.quaternion.clone() });
+      }
+    });
+  }
   let current;
   const time = () => round(uniforms.uTime.value);
   const snapshot = () => {
@@ -58,6 +66,16 @@ function instrument(round9) {
       if (distance > 2) current.jumps++;
       current.last = sample;
       current.frames++;
+      for (const { body, node, before, previous } of locks) {
+        const rotation = node.quaternion;
+        const delta = previous.angleTo(rotation) * 180 / Math.PI;
+        const hair = current.hair[body];
+        if (!Number.isFinite(delta)) hair.invalid++;
+        if (delta > hair.peak) Object.assign(hair, { peak: round(delta), joint: node.name, at: sample.at });
+        if (delta > 5 && before.angleTo(previous) > .087 && before.angleTo(rotation) < .018) hair.rebounds++;
+        before.copy(previous);
+        previous.copy(rotation);
+      }
       if (sample.dragging) current.held++;
       current.peakSpeed = Math.max(current.peakSpeed, sample.speed);
       current.peakY = Math.max(current.peakY, sample.pos[1]);
@@ -74,13 +92,23 @@ function instrument(round9) {
     const first = snapshot();
     current = { first, last: first, closest: first, frames: 0, held: 0, peakSpeed: 0, peakY: 0,
       inside: 0, missing: 0, badPose: 0, hidden: 0, cues: [], jumps: 0, cut: { distance: 0 } };
+    if (round10) {
+      current.hair = {};
+      for (const body of ['her', 'him']) current.hair[body] = { bones: 0, peak: 0, invalid: 0, rebounds: 0 };
+      for (const lock of locks) {
+        lock.before.copy(lock.node.quaternion);
+        lock.previous.copy(lock.node.quaternion);
+        current.hair[lock.body].bones++;
+      }
+    }
     requestAnimationFrame(frame);
   }, end() { const result = current; current = null; return result; } };
 }
 
 export async function focus({ her, him, both, home, hold, move, approach, data, tap }) {
-  const round9 = data.name === 'r9-focus';
-  await both(page => page.evaluate(instrument, round9));
+  const round10 = data.name === 'r10-focus';
+  const round9 = round10 || data.name === 'r9-focus';
+  await both(page => page.evaluate(instrument, { round9, round10 }));
   const probe = async (name, act) => {
     const samples = [];
     await both(page => page.evaluate(() => qa8.begin()));
@@ -100,6 +128,10 @@ export async function focus({ her, him, both, home, hold, move, approach, data, 
     await her.waitForTimeout(650);
   };
   const reset = async () => { await both(home); await her.waitForTimeout(850); };
+  if (round10) {
+    const { portraits } = await import('./round10.mjs');
+    await portraits({ her, both, reset, probe, hold, data });
+  }
   if (round9) {
     for (const page of [her, him]) {
       for (const speed of ['walk', 'sprint']) {

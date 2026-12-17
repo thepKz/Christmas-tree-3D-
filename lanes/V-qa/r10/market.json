@@ -1,0 +1,1451 @@
+{
+  "name": "r10-market",
+  "chromium": "158.0.8127.18",
+  "console": [
+    {
+      "tab": 1,
+      "type": "warning",
+      "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+      "count": 2
+    },
+    {
+      "tab": 2,
+      "type": "warning",
+      "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+      "count": 2
+    },
+    {
+      "tab": 2,
+      "type": "warning",
+      "text": "[.WebGL-0x6e400387800] GL_INVALID_VALUE: glGetProgramiv: Program object expected.",
+      "count": 12
+    },
+    {
+      "tab": 2,
+      "type": "warning",
+      "text": "THREE.WebGLProgram: Program Info Log: (124,1): warning X4000: use of potentially uninitialized variable (f_porcelain)",
+      "count": 1
+    },
+    {
+      "tab": 1,
+      "type": "warning",
+      "text": "THREE.WebGLProgram: Program Info Log: (124,1): warning X4000: use of potentially uninitialized variable (f_porcelain)",
+      "count": 1
+    }
+  ],
+  "checks": [
+    "shared baubles, two rejoins and gift exchange"
+  ],
+  "pids": [
+    41644,
+    48640
+  ],
+  "server": {
+    "sockets": 4,
+    "gift": 46,
+    "ranges": 0,
+    "br": 89
+  },
+  "steps": [
+    {
+      "name": "02-envelope",
+      "phones": [
+        {
+          "net": "connected",
+          "phase": "intro",
+          "stars": 0,
+          "eye": [
+            -8.1,
+            7.68,
+            14.12
+          ]
+        },
+        {
+          "net": "connected",
+          "phase": "intro",
+          "stars": 0,
+          "eye": [
+            -8.1,
+            7.68,
+            14.12
+          ]
+        }
+      ],
+      "peer": true
+    },
+    {
+      "name": "03-tree",
+      "phones": [
+        {
+          "net": "connected",
+          "phase": "explore",
+          "stars": 0,
+          "eye": [
+            -1.04,
+            4.35,
+            16.81
+          ]
+        },
+        {
+          "net": "connected",
+          "phase": "explore",
+          "stars": 0,
+          "eye": [
+            -1.04,
+            4.35,
+            16.81
+          ]
+        }
+      ],
+      "peer": false
+    },
+    {
+      "name": "04-letter",
+      "phones": [
+        {
+          "net": "connected",
+          "phase": "letter",
+          "stars": 1,
+          "eye": [
+            -1.04,
+            4.35,
+            16.81
+          ]
+        },
+        {
+          "net": "connected",
+          "phase": "letter",
+          "stars": 1,
+          "eye": [
+            -1.04,
+            4.35,
+            16.81
+          ]
+        }
+      ],
+      "peer": false
+    },
+    {
+      "name": "05-village",
+      "phones": [
+        {
+          "net": "connected",
+          "role": "her",
+          "sees": "him",
+          "phase": "explore",
+          "stars": 1,
+          "pos": [
+            0,
+            0,
+            7
+          ],
+          "eye": [
+            0,
+            1.51,
+            10.54
+          ]
+        },
+        {
+          "net": "connected",
+          "role": "him",
+          "sees": "her",
+          "phase": "explore",
+          "stars": 1,
+          "pos": [
+            0.88,
+            0,
+            7
+          ],
+          "eye": [
+            0.88,
+            1.51,
+            10.54
+          ]
+        }
+      ],
+      "peer": true
+    }
+  ],
+  "device": {
+    "width": 667,
+    "height": 375,
+    "dpr": 2,
+    "touch": 1,
+    "tier": 1,
+    "secure": true,
+    "readyMs": 4010
+  },
+  "posture": {
+    "05-village": [
+      [
+        {
+          "role": "her",
+          "up": 1,
+          "headY": 1.471,
+          "footY": 0.084,
+          "rotation": [
+            0,
+            3.142,
+            0
+          ]
+        },
+        {
+          "role": "him",
+          "up": 1,
+          "headY": 1.56,
+          "footY": 0.084,
+          "rotation": [
+            0,
+            3.142,
+            0
+          ]
+        }
+      ],
+      [
+        {
+          "role": "her",
+          "up": 1,
+          "headY": 1.472,
+          "footY": 0.084,
+          "rotation": [
+            0,
+            3.142,
+            0
+          ]
+        },
+        {
+          "role": "him",
+          "up": 1,
+          "headY": 1.559,
+          "footY": 0.084,
+          "rotation": [
+            0,
+            3.142,
+            0
+          ]
+        }
+      ]
+    ]
+  },
+  "game": [
+    {
+      "label": "pick-0",
+      "phones": [
+        {
+          "role": "her",
+          "peer": "him",
+          "net": "connected",
+          "pos": [
+            2.59,
+            0,
+            8.69
+          ],
+          "guide": null,
+          "action": "Nhặt châu",
+          "mounts": [
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          "won": 0,
+          "gifts": [],
+          "stars": 1
+        },
+        {
+          "role": "him",
+          "peer": "her",
+          "net": "connected",
+          "pos": [
+            0.88,
+            0,
+            7
+          ],
+          "guide": null,
+          "mounts": [
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          "won": 0,
+          "gifts": [],
+          "stars": 1
+        }
+      ]
+    },
+    {
+      "label": "basket-0",
+      "phones": [
+        {
+          "role": "her",
+          "peer": "him",
+          "net": "connected",
+          "pos": [
+            2.59,
+            0,
+            8.69
+          ],
+          "guide": "Tìm châu  1/5   7 m",
+          "mounts": [
+            0,
+            1,
+            1,
+            1,
+            0
+          ],
+          "won": 0,
+          "gifts": [],
+          "stars": 1
+        },
+        {
+          "role": "him",
+          "peer": "her",
+          "net": "connected",
+          "pos": [
+            0.88,
+            0,
+            7
+          ],
+          "guide": "Tìm châu  1/5   6 m",
+          "mounts": [
+            0,
+            1,
+            1,
+            1,
+            0
+          ],
+          "won": 0,
+          "gifts": [],
+          "stars": 1
+        }
+      ]
+    },
+    {
+      "label": "pick-1",
+      "phones": [
+        {
+          "role": "her",
+          "peer": "him",
+          "net": "connected",
+          "pos": [
+            2.59,
+            0,
+            8.69
+          ],
+          "guide": "Tìm châu  1/5   7 m",
+          "mounts": [
+            0,
+            1,
+            1,
+            1,
+            0
+          ],
+          "won": 0,
+          "gifts": [],
+          "stars": 1
+        },
+        {
+          "role": "him",
+          "peer": "her",
+          "net": "connected",
+          "pos": [
+            8.98,
+            0,
+            -1.64
+          ],
+          "guide": null,
+          "action": "Nhặt châu",
+          "mounts": [
+            0,
+            1,
+            1,
+            0,
+            0
+          ],
+          "won": 0,
+          "gifts": [],
+          "stars": 1
+        }
+      ]
+    },
+    {
+      "label": "basket-1",
+      "phones": [
+        {
+          "role": "her",
+          "peer": "him",
+          "net": "connected",
+          "pos": [
+            2.59,
+            0,
+            8.69
+          ],
+          "guide": "Tìm châu  2/5   7 m",
+          "mounts": [
+            0,
+            0,
+            1,
+            1,
+            0
+          ],
+          "won": 0,
+          "gifts": [],
+          "stars": 1
+        },
+        {
+          "role": "him",
+          "peer": "her",
+          "net": "connected",
+          "pos": [
+            8.98,
+            0,
+            -1.64
+          ],
+          "guide": "Tìm châu  2/5   10 m",
+          "mounts": [
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "won": 0,
+          "gifts": [],
+          "stars": 1
+        }
+      ]
+    },
+    {
+      "label": "pick-2",
+      "phones": [
+        {
+          "role": "her",
+          "peer": "him",
+          "net": "connected",
+          "pos": [
+            2.59,
+            0,
+            8.69
+          ],
+          "guide": "Tìm châu  2/5   7 m",
+          "mounts": [
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "won": 0,
+          "gifts": [],
+          "stars": 1
+        },
+        {
+          "role": "him",
+          "peer": "her",
+          "net": "connected",
+          "pos": [
+            1.86,
+            0,
+            -9.14
+          ],
+          "guide": null,
+          "action": "Nhặt châu",
+          "mounts": [
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "won": 0,
+          "gifts": [],
+          "stars": 1
+        }
+      ]
+    },
+    {
+      "label": "basket-2",
+      "phones": [
+        {
+          "role": "her",
+          "peer": "him",
+          "net": "connected",
+          "pos": [
+            2.59,
+            0,
+            8.69
+          ],
+          "guide": "Tìm châu  3/5   7 m",
+          "mounts": [
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "won": 0,
+          "gifts": [],
+          "stars": 1
+        },
+        {
+          "role": "him",
+          "peer": "her",
+          "net": "connected",
+          "pos": [
+            1.86,
+            0,
+            -9.14
+          ],
+          "guide": "Tìm châu  3/5   7 m",
+          "mounts": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "won": 0,
+          "gifts": [],
+          "stars": 1
+        }
+      ]
+    },
+    {
+      "label": "pick-3",
+      "phones": [
+        {
+          "role": "her",
+          "peer": "him",
+          "net": "connected",
+          "pos": [
+            2.59,
+            0,
+            8.69
+          ],
+          "guide": "Tìm châu  3/5   7 m",
+          "mounts": [
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "won": 0,
+          "gifts": [],
+          "stars": 1
+        },
+        {
+          "role": "him",
+          "peer": "her",
+          "net": "connected",
+          "pos": [
+            -5.28,
+            0,
+            -7.28
+          ],
+          "guide": null,
+          "action": "Nhặt châu",
+          "mounts": [
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "won": 0,
+          "gifts": [],
+          "stars": 1
+        }
+      ]
+    },
+    {
+      "label": "basket-3",
+      "phones": [
+        {
+          "role": "her",
+          "peer": "him",
+          "net": "connected",
+          "pos": [
+            2.59,
+            0,
+            8.69
+          ],
+          "guide": "Tìm châu  4/5   7 m",
+          "mounts": [
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "won": 0,
+          "gifts": [],
+          "stars": 1
+        },
+        {
+          "role": "him",
+          "peer": "her",
+          "net": "connected",
+          "pos": [
+            -5.28,
+            0,
+            -7.28
+          ],
+          "guide": "Tìm châu  4/5   16 m",
+          "mounts": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "won": 0,
+          "gifts": [],
+          "stars": 1
+        }
+      ]
+    },
+    {
+      "label": "pick-4",
+      "phones": [
+        {
+          "role": "her",
+          "peer": "him",
+          "net": "connected",
+          "pos": [
+            -4.87,
+            0,
+            8.69
+          ],
+          "guide": null,
+          "action": "Nhặt châu",
+          "mounts": [
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "won": 0,
+          "gifts": [],
+          "stars": 1
+        },
+        {
+          "role": "him",
+          "peer": "her",
+          "net": "connected",
+          "pos": [
+            -5.28,
+            0,
+            -7.28
+          ],
+          "guide": "Tìm châu  4/5   16 m",
+          "mounts": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "won": 0,
+          "gifts": [],
+          "stars": 1
+        }
+      ]
+    },
+    {
+      "label": "basket-4",
+      "phones": [
+        {
+          "role": "her",
+          "peer": "him",
+          "net": "connected",
+          "pos": [
+            -4.87,
+            0,
+            8.69
+          ],
+          "guide": "Về chợ  5/5   10 m",
+          "mounts": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "won": 0,
+          "gifts": [],
+          "stars": 1
+        },
+        {
+          "role": "him",
+          "peer": "her",
+          "net": "connected",
+          "pos": [
+            -5.28,
+            0,
+            -7.28
+          ],
+          "guide": "Về chợ  5/5   22 m",
+          "mounts": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "won": 0,
+          "gifts": [],
+          "stars": 1
+        }
+      ]
+    },
+    {
+      "label": "mount-0",
+      "phones": [
+        {
+          "role": "her",
+          "peer": "him",
+          "net": "connected",
+          "pos": [
+            -12.23,
+            0,
+            14.95
+          ],
+          "guide": null,
+          "action": "Treo châu 0/5",
+          "mounts": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "won": 0,
+          "gifts": [],
+          "stars": 1
+        },
+        {
+          "role": "him",
+          "peer": "her",
+          "net": "connected",
+          "pos": [
+            -13.65,
+            0,
+            15.04
+          ],
+          "guide": null,
+          "action": "Treo châu 0/5",
+          "mounts": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "won": 0,
+          "gifts": [],
+          "stars": 1
+        }
+      ]
+    },
+    {
+      "label": "mount-1",
+      "phones": [
+        {
+          "role": "her",
+          "peer": "him",
+          "net": "connected",
+          "pos": [
+            -12.23,
+            0,
+            14.95
+          ],
+          "guide": null,
+          "action": "Treo châu 1/5",
+          "mounts": [
+            2,
+            0,
+            0,
+            0,
+            0
+          ],
+          "won": 0,
+          "gifts": [],
+          "stars": 1
+        },
+        {
+          "role": "him",
+          "peer": "her",
+          "net": "connected",
+          "pos": [
+            -13.65,
+            0,
+            15.04
+          ],
+          "guide": null,
+          "action": "Treo châu 1/5",
+          "mounts": [
+            2,
+            0,
+            0,
+            0,
+            0
+          ],
+          "won": 0,
+          "gifts": [],
+          "stars": 1
+        }
+      ]
+    },
+    {
+      "label": "before-reload",
+      "phones": [
+        {
+          "role": "her",
+          "peer": "him",
+          "net": "connected",
+          "pos": [
+            -12.23,
+            0,
+            14.95
+          ],
+          "guide": null,
+          "action": "Treo châu 2/5",
+          "mounts": [
+            2,
+            2,
+            0,
+            0,
+            0
+          ],
+          "won": 0,
+          "gifts": [],
+          "stars": 1
+        },
+        {
+          "role": "him",
+          "peer": "her",
+          "net": "connected",
+          "pos": [
+            -13.65,
+            0,
+            15.04
+          ],
+          "guide": null,
+          "action": "Treo châu 2/5",
+          "mounts": [
+            2,
+            2,
+            0,
+            0,
+            0
+          ],
+          "won": 0,
+          "gifts": [],
+          "stars": 1
+        }
+      ]
+    },
+    {
+      "label": "rejoin-2",
+      "phones": [
+        {
+          "role": "her",
+          "peer": "him",
+          "net": "connected",
+          "pos": [
+            -12.23,
+            0,
+            14.95
+          ],
+          "guide": null,
+          "action": "Treo châu 2/5",
+          "mounts": [
+            2,
+            2,
+            0,
+            0,
+            0
+          ],
+          "won": 0,
+          "gifts": [],
+          "stars": 1
+        },
+        {
+          "role": "him",
+          "peer": "her",
+          "net": "connected",
+          "pos": [
+            -13.65,
+            0,
+            15.04
+          ],
+          "guide": null,
+          "action": "Treo châu 2/5",
+          "mounts": [
+            2,
+            2,
+            0,
+            0,
+            0
+          ],
+          "won": 0,
+          "gifts": [],
+          "stars": 1
+        }
+      ]
+    },
+    {
+      "label": "mount-2",
+      "phones": [
+        {
+          "role": "her",
+          "peer": "him",
+          "net": "connected",
+          "pos": [
+            -12.23,
+            0,
+            14.95
+          ],
+          "guide": null,
+          "action": "Treo châu 2/5",
+          "mounts": [
+            2,
+            2,
+            0,
+            0,
+            0
+          ],
+          "won": 0,
+          "gifts": [],
+          "stars": 1
+        },
+        {
+          "role": "him",
+          "peer": "her",
+          "net": "connected",
+          "pos": [
+            -13.55,
+            0,
+            14.95
+          ],
+          "guide": null,
+          "action": "Treo châu 2/5",
+          "mounts": [
+            2,
+            2,
+            0,
+            0,
+            0
+          ],
+          "won": 0,
+          "gifts": [],
+          "stars": 1
+        }
+      ]
+    },
+    {
+      "label": "mount-3",
+      "phones": [
+        {
+          "role": "her",
+          "peer": "him",
+          "net": "connected",
+          "pos": [
+            -12.23,
+            0,
+            14.95
+          ],
+          "guide": null,
+          "action": "Treo châu 3/5",
+          "mounts": [
+            2,
+            2,
+            2,
+            0,
+            0
+          ],
+          "won": 0,
+          "gifts": [],
+          "stars": 1
+        },
+        {
+          "role": "him",
+          "peer": "her",
+          "net": "connected",
+          "pos": [
+            -13.55,
+            0,
+            14.95
+          ],
+          "guide": null,
+          "action": "Treo châu 3/5",
+          "mounts": [
+            2,
+            2,
+            2,
+            0,
+            0
+          ],
+          "won": 0,
+          "gifts": [],
+          "stars": 1
+        }
+      ]
+    },
+    {
+      "label": "mount-4",
+      "phones": [
+        {
+          "role": "her",
+          "peer": "him",
+          "net": "connected",
+          "pos": [
+            -12.23,
+            0,
+            14.95
+          ],
+          "guide": null,
+          "action": "Treo châu 4/5",
+          "mounts": [
+            2,
+            2,
+            2,
+            2,
+            0
+          ],
+          "won": 0,
+          "gifts": [],
+          "stars": 1
+        },
+        {
+          "role": "him",
+          "peer": "her",
+          "net": "connected",
+          "pos": [
+            -13.55,
+            0,
+            14.95
+          ],
+          "guide": null,
+          "action": "Treo châu 4/5",
+          "mounts": [
+            2,
+            2,
+            2,
+            2,
+            0
+          ],
+          "won": 0,
+          "gifts": [],
+          "stars": 1
+        }
+      ]
+    },
+    {
+      "label": "won",
+      "phones": [
+        {
+          "role": "her",
+          "peer": "him",
+          "net": "connected",
+          "pos": [
+            -12.23,
+            0,
+            14.95
+          ],
+          "guide": "Hoan hô! Quà đã vào túi.",
+          "mounts": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "won": 1,
+          "gifts": [
+            "market-starlight"
+          ],
+          "stars": 1
+        },
+        {
+          "role": "him",
+          "peer": "her",
+          "net": "connected",
+          "pos": [
+            -13.55,
+            0,
+            14.95
+          ],
+          "guide": "Hoan hô! Quà đã vào túi.",
+          "mounts": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "won": 1,
+          "gifts": [
+            "market-starlight"
+          ],
+          "stars": 1
+        }
+      ]
+    },
+    {
+      "label": "settled",
+      "phones": [
+        {
+          "role": "her",
+          "peer": "him",
+          "net": "connected",
+          "pos": [
+            -12.23,
+            0,
+            14.95
+          ],
+          "guide": null,
+          "mounts": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "won": 1,
+          "gifts": [
+            "market-starlight"
+          ],
+          "stars": 1
+        },
+        {
+          "role": "him",
+          "peer": "her",
+          "net": "connected",
+          "pos": [
+            -13.55,
+            0,
+            14.95
+          ],
+          "guide": null,
+          "mounts": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "won": 1,
+          "gifts": [
+            "market-starlight"
+          ],
+          "stars": 1
+        }
+      ]
+    },
+    {
+      "label": "rejoin-5",
+      "phones": [
+        {
+          "role": "her",
+          "peer": "him",
+          "net": "connected",
+          "pos": [
+            -12.23,
+            0,
+            14.95
+          ],
+          "guide": "Hoan hô! Quà đã vào túi.",
+          "mounts": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "won": 1,
+          "gifts": [
+            "market-starlight"
+          ],
+          "stars": 1
+        },
+        {
+          "role": "him",
+          "peer": "her",
+          "net": "connected",
+          "pos": [
+            -13.55,
+            0,
+            14.95
+          ],
+          "guide": null,
+          "mounts": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "won": 1,
+          "gifts": [
+            "market-starlight"
+          ],
+          "stars": 1
+        }
+      ]
+    },
+    {
+      "label": "shared-gift",
+      "phones": [
+        {
+          "role": "her",
+          "peer": "him",
+          "net": "connected",
+          "pos": [
+            -12.23,
+            0,
+            14.95
+          ],
+          "guide": "Hoan hô! Quà đã vào túi.",
+          "mounts": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "won": 1,
+          "gifts": [
+            "market-starlight"
+          ],
+          "stars": 1
+        },
+        {
+          "role": "him",
+          "peer": "her",
+          "net": "connected",
+          "pos": [
+            -13.55,
+            0,
+            14.95
+          ],
+          "guide": null,
+          "mounts": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "won": 1,
+          "gifts": [
+            "market-starlight"
+          ],
+          "stars": 1
+        }
+      ]
+    }
+  ],
+  "wire": [
+    {
+      "sent": 1225,
+      "received": 1198,
+      "sentRide": 0,
+      "receivedRide": 0,
+      "closed": 0,
+      "connections": 2,
+      "baubles": [
+        {
+          "connection": 1,
+          "direction": "received",
+          "picked": 0,
+          "hung": 0
+        },
+        {
+          "connection": 1,
+          "direction": "sent",
+          "picked": 0,
+          "hung": 0
+        },
+        {
+          "connection": 1,
+          "direction": "sent",
+          "picked": 1,
+          "hung": 0
+        },
+        {
+          "connection": 1,
+          "direction": "received",
+          "picked": 3,
+          "hung": 0
+        },
+        {
+          "connection": 1,
+          "direction": "received",
+          "picked": 7,
+          "hung": 0
+        },
+        {
+          "connection": 1,
+          "direction": "received",
+          "picked": 15,
+          "hung": 0
+        },
+        {
+          "connection": 1,
+          "direction": "sent",
+          "picked": 31,
+          "hung": 0
+        },
+        {
+          "connection": 1,
+          "direction": "received",
+          "picked": 31,
+          "hung": 1
+        },
+        {
+          "connection": 1,
+          "direction": "sent",
+          "picked": 31,
+          "hung": 3
+        },
+        {
+          "connection": 1,
+          "direction": "sent",
+          "picked": 31,
+          "hung": 3
+        },
+        {
+          "connection": 1,
+          "direction": "received",
+          "picked": 31,
+          "hung": 7
+        },
+        {
+          "connection": 1,
+          "direction": "sent",
+          "picked": 31,
+          "hung": 15
+        },
+        {
+          "connection": 1,
+          "direction": "received",
+          "picked": 31,
+          "hung": 31
+        },
+        {
+          "connection": 2,
+          "direction": "received",
+          "picked": 31,
+          "hung": 31
+        },
+        {
+          "connection": 2,
+          "direction": "sent",
+          "picked": 31,
+          "hung": 31
+        }
+      ]
+    },
+    {
+      "sent": 1230,
+      "received": 1193,
+      "sentRide": 0,
+      "receivedRide": 0,
+      "closed": 0,
+      "connections": 2,
+      "baubles": [
+        {
+          "connection": 1,
+          "direction": "sent",
+          "picked": 0,
+          "hung": 0
+        },
+        {
+          "connection": 1,
+          "direction": "received",
+          "picked": 1,
+          "hung": 0
+        },
+        {
+          "connection": 1,
+          "direction": "sent",
+          "picked": 3,
+          "hung": 0
+        },
+        {
+          "connection": 1,
+          "direction": "sent",
+          "picked": 7,
+          "hung": 0
+        },
+        {
+          "connection": 1,
+          "direction": "sent",
+          "picked": 15,
+          "hung": 0
+        },
+        {
+          "connection": 1,
+          "direction": "received",
+          "picked": 31,
+          "hung": 0
+        },
+        {
+          "connection": 1,
+          "direction": "sent",
+          "picked": 31,
+          "hung": 1
+        },
+        {
+          "connection": 1,
+          "direction": "received",
+          "picked": 31,
+          "hung": 3
+        },
+        {
+          "connection": 2,
+          "direction": "received",
+          "picked": 31,
+          "hung": 3
+        },
+        {
+          "connection": 2,
+          "direction": "sent",
+          "picked": 31,
+          "hung": 3
+        },
+        {
+          "connection": 2,
+          "direction": "sent",
+          "picked": 31,
+          "hung": 7
+        },
+        {
+          "connection": 2,
+          "direction": "received",
+          "picked": 31,
+          "hung": 15
+        },
+        {
+          "connection": 2,
+          "direction": "sent",
+          "picked": 31,
+          "hung": 31
+        },
+        {
+          "connection": 2,
+          "direction": "sent",
+          "picked": 31,
+          "hung": 31
+        }
+      ]
+    }
+  ],
+  "completed": true
+}

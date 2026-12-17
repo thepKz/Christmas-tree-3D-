@@ -3,7 +3,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
-const round = process.argv.slice(2).find(name => /^r[5-9]-/.test(name))?.slice(0, 2) ?? 'r4';
+const round = process.argv.slice(2).find(name => /^r(?:[5-9]|10)-/.test(name))?.split('-')[0] ?? 'r4';
 export const output = 'assets-src/V-qa/' + round;
 export const dev = `http://127.0.0.1:${process.env.QA_PORT ?? 5190}/?debug=perf`;
 const redact = text => text.replace(/([?#&](?:r|k|token)=)[\w-]+/g, '$1…');

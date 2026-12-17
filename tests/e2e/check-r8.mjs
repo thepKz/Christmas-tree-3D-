@@ -3,8 +3,9 @@ import { writeFileSync } from 'node:fs';
 
 const separation = (first, second) => Math.hypot(...first.map((value, axis) => value - second[axis]));
 
-export async function checkFocus({ pack, load, raw, output, montage, round9 = false }) {
-  const test = load(pack ? raw + (round9 ? '/r9-focus.json' : '/r8-focus.json') : output + '/focus.json');
+export async function checkFocus({ pack, load, raw, output, montage, round }) {
+  const round9 = round !== 'r8';
+  const test = load(pack ? raw + '/' + round + '-focus.json' : output + '/focus.json');
   assert(test.completed && test.device.secure && test.device.touch > 0);
   assert.deepEqual([test.device.width, test.device.height], [667, 375]);
   assert.equal(new Set(test.pids).size, 2);
@@ -15,6 +16,16 @@ export async function checkFocus({ pack, load, raw, output, montage, round9 = fa
   const { scenes } = test;
   let frames = 0;
   const expected = { hug: 6, kiss: 6, shared: 3, reverse: 3, turn: 3, diagonal: 3, sprint: 2, jump: 2, wall: 4 };
+  if (round === 'r10') {
+    expected.play = 2;
+    expected.close = 8;
+    for (const distance of ['play', 'close']) {
+      assert.deepEqual(test[distance].map(view => view.role), ['her', 'him']);
+      assert(test[distance].every(view => distance === 'play' ? view.fov > 55 : view.fov < 44));
+      const front = scenes[distance].samples[distance === 'play' ? 1 : 0];
+      for (const { eye, pos } of front.phones) assert(eye[2] < pos[2] && Math.abs(eye[0] - pos[0]) < .3, 'Wrong portrait bearing');
+    }
+  }
   if (round9) {
     expected.hug = expected.kiss = 7;
     for (const [actor, name] of ['her', 'him'].entries()) {
@@ -44,6 +55,13 @@ export async function checkFocus({ pack, load, raw, output, montage, round9 = fa
       assert(phone.frames > 0 && phone.last.at > phone.first.at, name);
       frames += phone.frames;
       assert.equal(phone.badPose + phone.inside + phone.missing + phone.hidden, 0, name);
+      if (round === 'r10') {
+        for (const role of ['her', 'him']) {
+          const lock = phone.hair[role];
+          assert(lock.bones >= 2 && Number.isFinite(lock.peak), role + ' hair: ' + name);
+          assert.equal(lock.invalid + lock.rebounds, 0, role + ' hair: ' + name);
+        }
+      }
     }
     for (const { phones } of samples) {
       assert.equal(phones.length, 2);
@@ -105,6 +123,7 @@ export async function checkFocus({ pack, load, raw, output, montage, round9 = fa
     writeFileSync(output + '/focus.json', JSON.stringify(test, null, 2) + '\n');
     const circles = (height, points) => '<svg width="1336" height="' + height + '" stroke="#ff765f" stroke-width="3" fill="none">' +
       points.map(([x,y,rx,ry]) => '<ellipse cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + ry + '"/>').join('') + '</svg>';
+    if (round === 'r10') return;
     if (round9) {
       await montage('detail', [scenes.hug.samples[2], scenes.hug.samples[3], scenes.kiss.samples[3]]
         .flatMap(({label}) => [label, label + '-him']), circles(1129, [0,669].flatMap(left =>

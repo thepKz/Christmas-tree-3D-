@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
-const round9 = process.argv.includes('--r9');
+const round10 = process.argv.includes('--r10');
+const round9 = round10 || process.argv.includes('--r9');
 const round8 = process.argv.includes('--r8');
-const round = round9 ? 'r9' : round8 ? 'r8' : 'r7';
+const round = round10 ? 'r10' : round9 ? 'r9' : round8 ? 'r8' : 'r7';
 const output = 'lanes/V-qa/' + round;
 const shots = 'lanes/V-qa/shots/' + round;
 const raw = 'assets-src/V-qa/' + round;
@@ -145,7 +146,7 @@ if (round8 || round9) {
   assert(data.returned.every(sample => sample.actors.every(actor => actor.visible)));
   if (!inverted.length) console.log('V20: upright on both screens at', Object.keys(data.posture).length, 'checkpoints');
   const { checkFocus } = await import('./check-r8.mjs');
-  await checkFocus({ pack, load, raw, output, montage, round9 });
+  await checkFocus({ pack, load, raw, output, montage, round });
   if (round9) {
     for (const [start, end, sign] of [['05-together', '06-santa', -1], ['27-together', '27-moved', 1]]) {
       const [local, peer] = at(start);
@@ -159,7 +160,12 @@ if (round8 || round9) {
     }
     assert(data.light.late.at >= 33);
     console.log('D8: night until reload, offline dawn at start and after 32s');
-    const { checkMarket } = await import('./round9.mjs');
-    await checkMarket({ pack, load, raw, output, montage });
+    if (round10) {
+      const { checkRelease } = await import('./check-r10.mjs');
+      await checkRelease({ pack, load, raw, output, montage });
+    } else {
+      const { checkMarket } = await import('./round9.mjs');
+      await checkMarket({ pack, load, raw, output, montage });
+    }
   }
 }

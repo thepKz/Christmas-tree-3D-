@@ -11,6 +11,10 @@ async function phone(open) {
   await session.detach();
   await page.addInitScript(() => {
     window.events7 = [];
+    window.marketRewards = [];
+    addEventListener('boot-progress', () => {
+      __ctx.bus.addEventListener('inventory:add', ({ detail }) => marketRewards.push(detail.id));
+    }, { once: true });
     addEventListener('scene-ready', () => {
       __ctx.bus.addEventListener('net:partner', event => { window.other = event.detail; });
       for (const key of ['net:send', 'net:event']) __ctx.bus.addEventListener(key, ({ detail }) => {
@@ -25,10 +29,15 @@ async function phone(open) {
   });
   const wire = { sent: 0, received: 0, sentRide: 0, receivedRide: 0, closed: 0 };
   page.on('websocket', socket => {
+    if (mode === 'r10-market') wire.connections = (wire.connections ?? 0) + 1;
     const pid = processInfo.find(item => item.type === 'browser').id;
     console.log('socket opened', pid);
     for (const direction of ['sent', 'received']) socket.on('frame' + direction, ({ payload }) => {
       wire[direction]++;
+      if (mode === 'r10-market' && typeof payload === 'string' && payload.includes('"baubles"')) {
+        const { action, picked, hung } = JSON.parse(payload);
+        if (action === 'baubles') (wire.baubles ??= []).push({ connection: wire.connections, direction, picked, hung });
+      }
       if (typeof payload === 'string' && payload.includes('"sleigh"')) wire[direction + 'Ride']++;
     });
     socket.on('close', () => {
@@ -164,9 +173,9 @@ async function visit(open, data, url, server) {
   await both(pair);
   assert.equal(await her.evaluate(() => __ctx.player.character), 'her');
   await record('05-village', true);
-  if (mode.endsWith('-focus') || mode === 'r9-market') {
-    if (mode === 'r9-market') {
-      const { baubles } = await import('./round9.mjs');
+  if (mode.endsWith('-focus') || mode.endsWith('-market')) {
+    if (mode.endsWith('-market')) {
+      const { baubles } = mode === 'r10-market' ? await import('./round10.mjs') : await import('./round9.mjs');
       await baubles({ her, him, both, home, move, hold, cameraYaw, data, shot });
     } else {
       const { focus } = await import('./round8.mjs');
@@ -179,7 +188,8 @@ async function visit(open, data, url, server) {
     const wall = __ctx.scene.getObjectByName('market-keepsakes');
     return { anchor: wall.position.toArray(), normal: wall.getWorldDirection(wall.position.clone()).toArray() };
   });
-  if (mode === 'r9-journey') {
+  const sharedSpawn = mode === 'r9-journey' || mode === 'r10-journey';
+  if (sharedSpawn) {
     await both(home);
     await record('05-together', true);
     data.light = { first: await lighting(her) };
@@ -188,7 +198,7 @@ async function visit(open, data, url, server) {
     await move(him, 'north', 4);
     await record('05-apart', true);
   }
-  if (mode !== 'r9-journey') await home(her);
+  if (!sharedSpawn) await home(her);
   await move(her, 'west', -3.6);
   const santa = '.winter-prompt[data-kind=santa]';
   if (!await her.locator(santa).isVisible()) await move(her, 'north', santa);
@@ -254,11 +264,16 @@ async function visit(open, data, url, server) {
   await move(her, 'north', 12.4);
   const [east, , south] = await position(her);
   const [targetX, , targetZ] = data.market.anchor;
-  const sideView = mode === 'r9-journey' ? -.84 : 1.04;
+  const sideView = mode === 'r10-journey' ? -.56 : sharedSpawn ? -.84 : 1.04;
   await her.waitForTimeout(850);
-  const turn = Math.atan2(targetX - east, targetZ - south) - sideView - await cameraYaw(her);
-  const drag = Math.atan2(Math.sin(turn), Math.cos(turn)) / .0054;
-  for (let step = 0; step < 2; step++) await hold(her, '#scene', [-Math.round(drag / 2), 0], async () => {});
+  const bearing = Math.atan2(targetX - east, targetZ - south) - sideView;
+  if (mode === 'r10-journey') {
+    await faceTarget(her, bearing);
+  } else {
+    const turn = bearing - await cameraYaw(her);
+    const drag = Math.atan2(Math.sin(turn), Math.cos(turn)) / .0054;
+    for (let step = 0; step < 2; step++) await hold(her, '#scene', [-Math.round(drag / 2), 0], async () => {});
+  }
   await her.waitForTimeout(800);
   await record('18-market');
   await memory(her, data, record, 'market', '19-print');
@@ -318,7 +333,7 @@ async function visit(open, data, url, server) {
     return { group: group.visible, actors, active: __ctx.player.active, position: __ctx.player.position.toArray() };
   });
   data.returned = [await sample()];
-  if (mode === 'r9-journey') {
+  if (sharedSpawn) {
     await both(home);
     await record('27-together', true);
     data.light.stayed = await lighting(her);
@@ -338,10 +353,21 @@ async function visit(open, data, url, server) {
   data.events = await both(page => page.evaluate(() => events7));
   data.checks.push('journey 6/6', 'stayed');
   data.wire = [first.wire, second.wire].map(counts => ({ ...counts }));
-  if (mode === 'r9-journey') await offline(her, data, url);
+  if (sharedSpawn) await offline(her, data, url);
   assert(data.wire.every(counts => counts.sent > 0 && counts.received > 0 && counts.closed === 0));
   assert.equal(server.sockets, 2);
-  if (mode !== 'r9-journey') await offline(her, data, url);
+  if (!sharedSpawn) await offline(her, data, url);
+}
+
+async function faceTarget(page, bearing) {
+  for (let pass = 0; pass < 5; pass++) {
+    const delta = bearing - await cameraYaw(page);
+    const angle = Math.atan2(Math.sin(delta), Math.cos(delta));
+    if (Math.abs(angle) < .08) return;
+    const pixels = Math.max(-190, Math.min(190, Math.round(-angle / .0054)));
+    await hold(page, '#scene', [pixels, 0], () => page.waitForTimeout(100));
+    await page.waitForTimeout(500);
+  }
 }
 
 async function memory(page, data, record, source, name, video = false) {
@@ -496,9 +522,17 @@ async function offline(page, data, url) {
 }
 
 const mode = process.argv[2];
-assert(['r7-journey', 'r7-exit', 'r8-journey', 'r8-focus', 'r9-focus', 'r9-journey', 'r9-market'].includes(mode), 'Unknown production case');
+assert(['r7-journey', 'r7-exit', 'r8-journey', 'r8-focus', 'r9-focus', 'r9-journey', 'r9-market',
+  'r10-journey', 'r10-focus', 'r10-market', 'r10-load'].includes(mode), 'Unknown production case');
 await production((url, args, stats) => run({
   [mode]: (open, data) => visit(open, data, url, stats),
+  'r10-load': async (open, data) => {
+    const { cold } = await import('./round10.mjs');
+    const { page, pid } = await phone(open);
+    data.pid = pid;
+    data.server = stats;
+    await cold(page, url, data, shot);
+  },
   'r7-exit': async (open, data) => {
     const link = new URL(url);
     link.searchParams.set('debug', 'perf');
@@ -509,4 +543,4 @@ await production((url, args, stats) => run({
     }
     data.checks.push('5 visits to projector, 25 taps on prints');
   },
-}, { twoBrowsers: mode !== 'r7-exit', args }));
+}, { twoBrowsers: !['r7-exit', 'r10-load'].includes(mode), args }));

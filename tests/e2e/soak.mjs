@@ -75,14 +75,16 @@ function walk() {
   };
 }
 
-assert.equal(process.argv[2], 'r6-walk', 'Usage: node tests/e2e/soak.mjs r6-walk');
-await run({ 'r6-walk': async (open, data) => {
+const mode = process.argv[2];
+assert(['r6-walk', 'r10-walk'].includes(mode), 'Usage: node tests/e2e/soak.mjs r6-walk|r10-walk');
+async function soak(open, data, url) {
   const page = await open(667, 375);
-  data.load = await ready(page, dev + '&tier=0');
+  data.load = await ready(page, url);
+  if (mode === 'r10-walk') assert.equal(data.load.memories, 6);
   await enter(page, { mobile: true });
   await startWalk(page);
   data.tier = await page.evaluate(() => __ctx.quality.tier);
-  assert.equal(data.tier, 0);
+  if (mode === 'r6-walk') assert.equal(data.tier, 0);
   const cdp = await page.context().newCDPSession(page);
   data.samples = [];
   async function record(minute, frame) {
@@ -91,7 +93,7 @@ await run({ 'r6-walk': async (open, data) => {
     if (minute % 5 === 0) {
       await cdp.send('HeapProfiler.collectGarbage');
       row.afterGC = await heap();
-      await shot(page, 'r6-walk-' + minute);
+      await shot(page, mode + '-' + minute);
     }
     data.samples.push(row);
     console.log(JSON.stringify(row));
@@ -104,5 +106,13 @@ await run({ 'r6-walk': async (open, data) => {
   }
   assert(data.samples.at(-1).elapsedMs >= 900000);
   assert(data.samples.slice(1).every(row => row.inactive === 0 && row.metres > 30 && row.calls > 0));
-  data.checks.push('15 min tier 0, active motion each minute');
-} });
+  data.checks.push(`15 min tier ${data.tier}, active motion each minute`);
+}
+
+if (mode === 'r10-walk') {
+  const { production } = await import('./production.mjs');
+  await production((url, args) => run({ [mode]: (open, data) =>
+    soak(open, data, url.replace('debug=qa', 'debug=perf')) }, { args }));
+} else {
+  await run({ [mode]: (open, data) => soak(open, data, dev + '&tier=0') });
+}

@@ -386,3 +386,22 @@ Round 40 `c23aa8f` với brief `c489c01`. Hai Chromium cảm ứng 667×375, DPR
 **M-village, phối hợp CT/K.** `https://localhost:50136/`, cùng cấu hình. [Trước và sau chạm trên máy Công Túa](shots/r9/obstruction.webp), [hành trình](shots/r9/collect.webp), [trace](r9/market.json). Đi theo `tests/e2e/round9.mjs` tới quả thứ tư, từ z gần −6 đi về nam tới (−8,68; −3,52) theo X/Z, không xoay thêm. Khối phủ tuyết và đèn ở tiền cảnh che đầu và phần lớn thân, châu xanh còn lộ một phần. Nút Nhặt châu vẫn nhận chạm, tiến độ lên 4/5.
 
 Kiểm điểm thứ tư trong `src/village/baubles.ts:7` và tầm nhìn tới châu ở `src/village/marketLights.ts:131`. Đối chiếu lại cùng hướng và chiều ngược trước khi đổi điểm đặt. Không có bằng chứng mất mesh hoặc kẹt điều khiển. Đóng khi nhìn được nhân vật và mục tiêu trước chạm, vẫn nhặt đủ năm và chỉ nhận quà một lần.
+
+
+## Vòng 10
+
+Round 48 `fa4552f`, nhánh V với brief `54dc8f8`. [Hồ sơ nghiệm thu, lệnh và giới hạn](result10.md). Không có p1 trong các lượt hoàn tất. Máy Công Túa bên trái, máy Anh bên phải.
+
+### V19 đến V24 | Đóng trong phạm vi kiểm
+
+- [Xe](shots/r10/sleigh.webp), [cánh](shots/r10/wings.webp), [sau chuyến](r10/journey.json): hai máy nhận và kết thúc chuyến, trục đứng đúng tại 13 mốc. [V21](shots/r10/spawn.webp) và [V22](shots/r10/hug.webp): đi được khi người kia đứng yên, không có bước camera trên 2 m lúc ôm.
+- V23: [Ôm](shots/r10/hug.webp), [hôn](shots/r10/kiss.webp). Khuỷu gập và tay áo không còn chắn phần dưới mặt Em lúc giữ. Hai mắt nhắm, mũi và miệng đọc được khi không có hiệu ứng tiền cảnh. Phân biệt với V25.
+- V24: [Trước và sau nhặt](shots/r10/west.webp), [trace](r10/market.json) ở `pick-3` và `basket-3`. Anh đi từ châu thứ ba về tây rồi nam, X/Z (−5,28; −7,28). Thấy rõ người và châu xanh bên trái, hai máy lên 4/5, không còn tảng tuyết chắn giữa.
+
+### V25 p3 | Hạt tim che thoáng qua môi Em khi ôm
+
+**Q-social, phối hợp AN.** [Ảnh khoanh](shots/r10/heart.webp), [ảnh chưa khoanh](shots/r10/couple.webp). URL `https://localhost:<cổng phòng tạm>/?debug=qa` với lời mời do `tests/e2e/production.mjs` sinh; bỏ tham số riêng. Hai Chromium cảm ứng 667×375, DPR 2.
+
+1. Chạy `node tests/e2e/round7.mjs r10-journey`. Sau gác mái, chợ và ảnh cây, về gốc cây trên cả hai máy. Nắm tay, dừng, chọn Ôm và nhận lời. Giữ góc mặc định.
+2. Ở `22-hug` (đợi 1.550 ms rồi khoảng 330 ms trước khi chụp), tim đỏ đi qua miệng/cằm Em. Trái che môi rõ hơn phải. Hàng dưới là đối chứng từ lượt `r10-focus` ở khoảng 2,75 s, tay áo vẫn ở dưới và nụ cười hiện rõ. Không phải mặt trống. Mức che phụ thuộc thời điểm và số hạt từng tier.
+3. Nghi `src/social/effects.ts:270`: tim khi ôm bay vòng qua tâm đôi; chỉ nhánh hôn tại :277 tách hạt sang hai bên. Đề nghị Q kiểm độ chồng khi chiếu hạt lên vùng mặt; giảm hoặc lệch hạt ở vùng này. Kiểm lại cả hai vai có/không có cánh suốt pha giữ. Không thay hoạt ảnh để chữa hiệu ứng.

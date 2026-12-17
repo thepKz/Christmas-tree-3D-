@@ -1,0 +1,84 @@
+{
+  "name": "r10-load",
+  "chromium": "158.0.8127.18",
+  "console": [
+    {
+      "tab": 1,
+      "type": "warning",
+      "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+      "count": 1
+    },
+    {
+      "tab": 1,
+      "type": "request",
+      "text": "HEAD net::ERR_ABORTED https://localhost:60748/index.html",
+      "count": 1
+    },
+    {
+      "tab": 1,
+      "type": "warning",
+      "text": "THREE.WebGLProgram: Program Info Log: (124,1): warning X4000: use of potentially uninitialized variable (f_porcelain)",
+      "count": 1
+    }
+  ],
+  "checks": [
+    "cold envelope and walk"
+  ],
+  "pid": 66808,
+  "server": {
+    "sockets": 2,
+    "gift": 16,
+    "ranges": 0,
+    "br": 42
+  },
+  "profile": {
+    "latency": 150,
+    "downloadThroughput": 500000,
+    "uploadThroughput": 125000,
+    "connectionType": "cellular4g"
+  },
+  "cpu": 4,
+  "timing": {
+    "envelope": 38529,
+    "open": 45085,
+    "walkTap": 50127,
+    "walk": 50368,
+    "ready": 38418,
+    "tier": 0,
+    "width": 667,
+    "height": 375,
+    "dpr": 2,
+    "touch": 1,
+    "secure": true,
+    "memories": 6,
+    "requests": 156,
+    "transferred": 14229470,
+    "story": [
+      [
+        "story:seal",
+        45085
+      ],
+      [
+        "story:rise",
+        46176
+      ],
+      [
+        "story:card",
+        46673
+      ],
+      [
+        "story:fly",
+        46697
+      ],
+      [
+        "story:dock",
+        49586
+      ],
+      [
+        "story:ready",
+        49867
+      ]
+    ]
+  },
+  "completed": true
+}
