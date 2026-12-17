@@ -5,8 +5,8 @@ import { atelier, cloth, face, gem, gold, hair, knit, leather, skin, type Ring }
 const champagne = '#f5c67c', rose = '#962340', cocoa = '#482634', fleece = '#ffedd4';
 
 function portrait({ lathe, piping, jewel, strand }: ReturnType<typeof atelier>, female: boolean, tier: Tier) {
-  const complexion = female ? '#ffead6' : '#ffdfcb';
-  const mane = female ? ['#68293b', '#823447', '#592535'] : ['#261f35', '#413248', '#30293e'];
+  const complexion = female ? '#fff3ec' : '#f6e7df';
+  const mane = female ? ['#211e29', '#323043', '#16141d'] : ['#35313e', '#484357', '#24202d'];
   lathe('head', [complexion, face, .88], [
     [1.331,.009,.017,0,.084],[1.34,.032,.046,0,.063],[1.366,.076,.086,0,.032],
     [1.395,.103,.104,0,.018],[1.423,.12,.119,0,.009],[1.456,.134,.127,0,.001],

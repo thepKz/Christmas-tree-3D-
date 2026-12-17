@@ -44,7 +44,7 @@ function actor(ctx: Ctx, name: Character, fabricsShared: ReturnType<typeof fabri
   }).then(rig => {
     if (!rig) return;
     if (request.signal.aborted) { rig.dispose(); return; }
-    if (!rig.baked) tuneMToon(rig.root);
+    if (!rig.baked) tuneMToon(rig.root,name);
     const replacement = mount(rig);
     body.remove(original.root);
     animator.dispose();
