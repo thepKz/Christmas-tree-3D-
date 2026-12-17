@@ -4,7 +4,7 @@ import { promptSource } from '../ui/prompts';
 import { marketFir } from './layout';
 import './baubles.css';
 
-export const plaza = [[2.6,8.7],[9,-1.7],[1.75,-9.25],[-8.7,-3.4],[-4.9,8.6]]
+export const plaza = [[2.6,8.7],[9,-1.7],[1.75,-9.25],[-5.35,-7.25],[-4.9,8.6]]
   .map(([east,south])=>new THREE.Vector3(east,0,south));
 export const complete = (1 << plaza.length)-1;
 
@@ -54,6 +54,7 @@ export function baubles(ctx: Ctx) {
         (data.hung & data.picked)!==data.hung) return;
     state.paired = true;
     merge(data.picked,data.hung);
+    update(indoors);
   },{signal});
   bus.addEventListener('net:partner',event=>{
     const present = !!(event as CustomEvent).detail;
