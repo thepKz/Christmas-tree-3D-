@@ -48,6 +48,7 @@ export function moments(ctx: Ctx, cast: Group, actors: Record<Character,Subject>
   let station: Object3D | undefined;
   let angle = 0, tilt = 0, distance = 0, span = 0, depth = 0;
   let walkAngle = 0, returning = false;
+  let embrace = false, kiss: { lead: Character; yaw: number } | undefined;
   let hugUntil = 0, talkingUntil = 0, dialogue: HTMLDialogElement | null = null;
   let inside = false, withSanta = false, releaseFrom = 1;
 
@@ -66,7 +67,9 @@ export function moments(ctx: Ctx, cast: Group, actors: Record<Character,Subject>
   },{signal});
   bus.addEventListener('social:pair',event => {
     const pair = (event as CustomEvent).detail;
-    requested = pair?.active && ['hug','dance','hands','sit'].includes(pair.kind) ? pair.kind : undefined;
+    kiss = pair?.active && (pair.kind === 'kiss' ? pair : pair.kiss);
+    if (kiss && !inside && !reduced) event.preventDefault();
+    requested = kiss ? 'hug' : pair?.active && ['hug','dance','hands','sit'].includes(pair.kind) ? pair.kind : undefined;
   },{signal});
   bus.addEventListener('world:enter',() => { inside = true; reset(); },{signal});
   bus.addEventListener('world:exit',() => { inside = false; },{signal});
@@ -95,10 +98,17 @@ export function moments(ctx: Ctx, cast: Group, actors: Record<Character,Subject>
   function direction(yaw: number, pitch: number) {
     return ray.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
   }
+  function aim(bearing: number, ease: number) {
+    const cap = ease === 1 ? Math.PI : Math.min(.14,step*4.5);
+    angle += MathUtils.clamp(shortest(bearing-angle)*ease,-cap,cap);
+  }
   function present() {
     const next = current();
     const entering = !!next && shot !== next;
-    if (entering) cancelled = false;
+    if (entering) {
+      cancelled = false;
+      embrace = next === 'hug';
+    }
     if (next && pressed) cancelled = true;
     const running = next && !cancelled;
     if (running) returning = false;
@@ -112,7 +122,8 @@ export function moments(ctx: Ctx, cast: Group, actors: Record<Character,Subject>
       blur?.set(walkDistance+.46,1-smoothstep(walkDistance,1.3,1.96));
       return;
     }
-    progress = MathUtils.clamp(progress + (running ? step : -step)/duration,0,1);
+    const increment = embrace ? Math.min(step/duration,.12/Math.max(3.55,walkDistance)) : step/duration;
+    progress = MathUtils.clamp(progress + (running ? increment : -increment),0,1);
     const weight = smoothstep(progress,0,1);
     ray.set(0,0,1).applyQuaternion(rotation);
     walkAngle += shortest(Math.atan2(ray.x,ray.z)-walkAngle);
@@ -125,11 +136,21 @@ export function moments(ctx: Ctx, cast: Group, actors: Record<Character,Subject>
       const actress = performers.get(her.body), actor = performers.get(him.body);
       const contact = actress?.external && actor?.external;
       const reveal = next === 'turnSmile';
+      const ease = embrace && !entering ? 1-Math.exp(-14*step) : 1;
       if (entering) angle = walkAngle;
-      if (reveal || (next === 'hug' && contact)) {
+      if (kiss && next === 'hug') {
+        const left = her.body.position, right = him.body.position;
+        aim(kiss.yaw + (kiss.lead === 'her' ? -.22 : .22),ease);
+        focus.lerpVectors(left,right,.5);
+        focus.y = Math.min(left.y,right.y) + (contact ? 1.338 : 1.431);
+        tilt = .03;
+        distance = 2.14;
+        span = Math.max(contact ? 1.256 : 1.02,1.22/camera.aspect);
+        depth = 0;
+      } else if (reveal || (next === 'hug' && contact)) {
         const left = her.body.position, right = him.body.position;
         const bearing = reveal ? Math.atan2(right.z-left.z,left.x-right.x) : her.body.rotation.y-Math.PI/2+.29;
-        angle += shortest(bearing-angle);
+        aim(bearing,ease);
         focus.lerpVectors(left,right,.5);
         focus.y += reveal ? 1.422 : 1.376;
         tilt = reveal ? .036 : .087;
@@ -149,12 +170,12 @@ export function moments(ctx: Ctx, cast: Group, actors: Record<Character,Subject>
           her.bones.head.updateWorldMatrix(true,true);
           him.bones.head.updateWorldMatrix(true,true);
         }
-        angle += shortest(target.yaw-angle);
-        focus.copy(target.focus);
-        tilt = target.pitch;
-        distance = target.distance;
+        aim(target.yaw,ease);
+        focus.lerp(target.focus,ease);
+        tilt = lerp(tilt,target.pitch,ease);
+        distance = lerp(distance,target.distance,ease);
         if (linked) focus.y -= .095;
-        span = target.span + (linked ? .225 : 0);
+        span = lerp(span,target.span + (linked ? .225 : 0),ease);
         depth = target.depth;
       }
     }
@@ -197,7 +218,7 @@ export function moments(ctx: Ctx, cast: Group, actors: Record<Character,Subject>
         walkDistance = .08;
       }
       present();
-      faces.update(step,cancelled || shot === 'turnSmile' ? undefined : shot,role,walkDistance,host);
+      faces.update(step,cancelled || kiss || shot === 'turnSmile' ? undefined : shot,role,walkDistance,host);
       step = 0;
     }
   };
@@ -210,7 +231,8 @@ export function moments(ctx: Ctx, cast: Group, actors: Record<Character,Subject>
   function reset() {
     composition.restoreHost();
     shot = requested = undefined;
-    returning = cancelled = false;
+    returning = cancelled = embrace = false;
+    kiss = undefined;
     progress = step = hugUntil = talkingUntil = 0;
     dialogue = null;
     faces.reset();
