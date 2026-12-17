@@ -148,9 +148,10 @@ body:has(.qs:not(.qs-lock,[hidden])) .qs-detail:has(.qs-stop) { bottom: calc(var
 .qs-detail span { padding-left: 8px; }
 .qs-detail p { width: 100%; margin: 0; color: var(--foil); }
 .qs-wheel { --radius: min(30vw,32dvh,136px); position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: min(100%,394px); height: min(100%,394px); pointer-events: auto; background: radial-gradient(closest-side,#05081af5,#0b193099 65%,transparent); }
-.qs .qs-wheel button { position: absolute; left: 50%; top: 50%; width: min(32vw,122px); transform: translate(-50%,-50%) rotate(var(--angle)) translateX(var(--radius)) rotate(calc(-1 * var(--angle))); background: #0b1930f7; border: var(--qs-edge); font-size: .91rem; padding: 6px; text-wrap: balance; }
+.qs .qs-wheel button { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%) rotate(var(--angle)) translateX(var(--radius)) rotate(calc(-1 * var(--angle))); background: #0b1930f7; border: var(--qs-edge); font-size: .91rem; padding: 6px; text-wrap: balance; }
+.qs .qs-wheel button:not(.qs-icon) { width: max-content; min-width: min(32vw,122px); max-width: 44vw; }
 .qs .qs-wheel .qs-icon { transform: translate(-50%,-50%); width: 46px; }
-.qs-stack { position: absolute; width: max-content; max-width: min(45vw,260px); display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.qs-stack { position: absolute; width: max-content; max-width: min(45vw,260px); display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; }
 .qs-speech { position: relative; max-width: 100%; border-radius: 24px 22px 24px 16px; background: var(--ivory) var(--qs-paper) center/cover; color: var(--ink); border: 1px solid var(--champagne); box-shadow: 0 4px 15px #0b09176b, inset 0 1px #fff; font-size: .94rem; padding: 9px 15px; overflow-wrap: anywhere; text-wrap: pretty; }
 .qs-mine .qs-speech { color: var(--ink-red); border-radius: 22px 24px 16px 24px; }
 .qs-speech:last-child:after { content: ''; position: absolute; left: clamp(12px,50% + var(--tail),100% - 22px); top: calc(100% - 1px); width: 14px; height: 13px; background: #f7e8c9; clip-path: polygon(0 0,100% 0,25% 100%); }

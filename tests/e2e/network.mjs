@@ -19,34 +19,86 @@ async function social(open, data) {
   await Promise.all(tabs.map(page => page.locator('.net-dot[data-state="connected"]').waitFor({ state: 'attached' })));
   await Promise.all(tabs.map(page => enter(page, { mobile: true })));
   await Promise.all(tabs.map(startWalk));
+  await second.locator('button[data-role=him]').tap();
   await first.waitForTimeout(1200);
+  const chat = page => page.getByRole('button', { name: /^Trò chuyện/ });
+  await shot(first, `${data.name}-hud`);
+  data.chatButtons = await Promise.all(tabs.map(page => chat(page).count()));
+  data.voiceButtons = await Promise.all(tabs.map(page => page.getByRole('button', { name: /Bật hoặc tắt mic/ }).count()));
+  assert.deepEqual(data.chatButtons, [1, 1]);
+  assert.deepEqual(data.voiceButtons, [1, 1]);
+  data.checks.push('chat and mic on both pages');
   await first.locator('.walk-wave').tap();
   await second.waitForFunction(() => qaEvents.some(event => event[1]?.emote === 'wave' && event[1].partner));
   await shot(second, `${data.name}-wave`);
   data.checks.push('two players, wave');
   await first.waitForTimeout(1600);
-  if (data.name !== 'control') {
-    await second.locator('.net-emotes button').last().tap();
-    await first.waitForFunction(() => qaEvents.some(event => event[1]?.emote === 'hug' && event[1].partner));
-    await shot(first, `${data.name}-hug`);
-    data.checks.push('hug');
-    await first.waitForTimeout(2400);
-  }
-  await shot(first, `${data.name}-hud`);
-  data.chatButtons = await Promise.all(tabs.map(page => page.getByRole('button', { name: 'Trò chuyện' }).count()));
-  if (data.chatButtons.some(count => !count)) {
-    data.checks.push('chat unavailable');
-    assert.equal(data.name, 'social', 'Missing chat in control build');
-    return;
-  }
-  for (const page of tabs) await page.getByRole('button', { name: 'Trò chuyện' }).tap();
+  const hug = page => page.getByRole('button', { name: 'Ôm nhau', exact: true });
+  await hug(second).tap();
+  await first.locator('.qs-detail').getByText('Ôm nhau?', { exact: true }).waitFor();
+  await shot(first, `${data.name}-invite`);
+  await first.locator('.qs-yes').tap();
+  await Promise.all(tabs.map(page => page.locator('.qs-lock .qs-stop').waitFor()));
+  await first.waitForTimeout(1400);
+  await shot(first, `${data.name}-hug`);
+  await Promise.all(tabs.map(page => hug(page).waitFor({ timeout: 10000 })));
+  data.checks.push('hug accepted and controls restored');
+  for (const page of tabs) await chat(page).tap();
   for (const [sender, receiver, text] of [[first, second, 'Mình tới rồi!'], [second, first, 'Cùng ngắm tuyết nhé!']]) {
     await sender.locator('.qs-log input').fill(text);
     await sender.locator('.qs-log [aria-label="Gửi"]').tap();
     await receiver.locator('.qs-history').getByText(text, { exact: true }).waitFor();
   }
+  await shot(first, `${data.name}-chat-844`);
   await shot(second, `${data.name}-chat`);
   data.checks.push('chat in both directions');
+  for (const page of tabs) await page.getByRole('button', { name: 'Đóng trò chuyện' }).tap();
+  await first.locator('.qs-stack:not(.qs-mine)').getByText('Cùng ngắm tuyết nhé!', { exact: true }).waitFor();
+  await shot(first, `${data.name}-bubbles`);
+
+  const touch = await first.context().newCDPSession(first);
+  const button = await chat(first).boundingBox();
+  const point = { x: button.x + button.width / 2, y: button.y + button.height / 2 };
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+  const wheel = first.getByRole('dialog', { name: 'Nói nhanh' });
+  await wheel.waitFor();
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await touch.detach();
+  await shot(first, `${data.name}-phrases`);
+  await wheel.getByRole('button', { name: 'Đẹp quá' }).tap();
+  await second.locator('.qs-stack:not(.qs-mine)').getByText('Đẹp quá', { exact: true }).waitFor();
+  await shot(second, `${data.name}-phrase-received`);
+  data.checks.push('touch hold and quick phrase delivered');
+
+  await chat(first).tap();
+  await first.locator('.qs-history').getByText('Đẹp quá', { exact: true }).waitFor();
+  const input = first.locator('.qs-log input');
+  const reply = 'Mình cùng ngắm tuyết nhé!';
+  await input.fill(reply);
+  await first.evaluate(() => {
+    Object.defineProperties(visualViewport, { height: { value: 156, configurable: true }, offsetTop: { value: 12, configurable: true } });
+    visualViewport.dispatchEvent(new Event('resize'));
+  });
+  await first.locator('html[data-keyboard]').waitFor();
+  await shot(first, `${data.name}-keyboard-sim`);
+  data.keyboardSim = await input.evaluate(field => {
+    const log = document.querySelector('.qs-history');
+    const box = log.getBoundingClientRect(), last = log.lastElementChild.getBoundingClientRect();
+    return { focused: field === document.activeElement, viewportBottom: visualViewport.offsetTop + visualViewport.height,
+      formBottom: field.form.getBoundingClientRect().bottom, historyBottom: box.bottom, lastBottom: last.bottom,
+      latestVisible: last.top >= box.top && last.bottom <= box.bottom };
+  });
+  assert(data.keyboardSim.focused && data.keyboardSim.formBottom <= data.keyboardSim.viewportBottom);
+  assert(data.keyboardSim.latestVisible, 'Latest message clipped by the keyboard layout');
+  await input.press('Enter');
+  await second.locator('.qs-stack:not(.qs-mine)').getByText(reply, { exact: true }).waitFor();
+  await first.evaluate(() => {
+    delete visualViewport.height;
+    delete visualViewport.offsetTop;
+    visualViewport.dispatchEvent(new Event('resize'));
+  });
+  await first.locator('html[data-keyboard]').waitFor({ state: 'detached' });
+  data.checks.push('latest message visible and Enter delivered above simulated keyboard');
 }
 
 async function offline(open, data) {

@@ -1,5 +1,6 @@
 import { Group, Vector3 } from 'three';
 import type { Ctx, SceneModule } from '../types';
+import { socialDial } from '../social/channel';
 import { connect, identity, invitation, type Action, type Emote, type Pose } from './sync';
 import { presence } from './presence';
 import './boot';
@@ -43,6 +44,7 @@ export async function createNet(ctx: Ctx): Promise<SceneModule> {
   }
   const session = connect(link, identity(link.room), {
     state: ui.state,
+    dial: socialDial(ctx),
     event(action, self) {
       const detail = { action, self };
       ctx.bus.dispatchEvent(new CustomEvent('net:event', { detail }));
