@@ -1,0 +1,378 @@
+{
+  "name": "bubbles",
+  "chromium": "158.0.8127.18",
+  "console": [
+    {
+      "tab": 1,
+      "type": "warning",
+      "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+      "count": 1
+    },
+    {
+      "tab": 2,
+      "type": "warning",
+      "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+      "count": 1
+    },
+    {
+      "tab": 2,
+      "type": "warning",
+      "text": "[.WebGL-0x3b34003a3200] GL_INVALID_VALUE: glGetProgramiv: Program object expected.",
+      "count": 12
+    },
+    {
+      "tab": 1,
+      "type": "warning",
+      "text": "[gltf] timeout ./models/village/houses.glb",
+      "count": 1
+    },
+    {
+      "tab": 1,
+      "type": "warning",
+      "text": "[gltf] timeout ./models/village/church.glb",
+      "count": 1
+    },
+    {
+      "tab": 1,
+      "type": "warning",
+      "text": "[gltf] timeout ./models/village/market.glb",
+      "count": 1
+    },
+    {
+      "tab": 1,
+      "type": "warning",
+      "text": "[gltf] timeout ./models/village/plaza.glb",
+      "count": 1
+    },
+    {
+      "tab": 2,
+      "type": "warning",
+      "text": "[gltf] timeout ./models/village/houses.glb",
+      "count": 1
+    },
+    {
+      "tab": 2,
+      "type": "warning",
+      "text": "[gltf] timeout ./models/village/church.glb",
+      "count": 1
+    },
+    {
+      "tab": 2,
+      "type": "warning",
+      "text": "[gltf] timeout ./models/village/market.glb",
+      "count": 1
+    },
+    {
+      "tab": 2,
+      "type": "warning",
+      "text": "[gltf] timeout ./models/village/plaza.glb",
+      "count": 1
+    },
+    {
+      "tab": 2,
+      "type": "warning",
+      "text": "[gltf] timeout ./models/pine.glb",
+      "count": 1
+    },
+    {
+      "tab": 1,
+      "type": "warning",
+      "text": "[gltf] timeout ./models/pine.glb",
+      "count": 1
+    },
+    {
+      "tab": 2,
+      "type": "warning",
+      "text": "[gltf] timeout ./models/cabin.glb",
+      "count": 1
+    },
+    {
+      "tab": 2,
+      "type": "warning",
+      "text": "[gltf] timeout ./models/gifts.glb",
+      "count": 1
+    },
+    {
+      "tab": 1,
+      "type": "warning",
+      "text": "[gltf] timeout ./models/cabin.glb",
+      "count": 1
+    },
+    {
+      "tab": 1,
+      "type": "warning",
+      "text": "[gltf] timeout ./models/gifts.glb",
+      "count": 1
+    },
+    {
+      "tab": 1,
+      "type": "warning",
+      "text": "[gltf] timeout ./models/train.glb",
+      "count": 1
+    },
+    {
+      "tab": 1,
+      "type": "warning",
+      "text": "[gltf] timeout ./models/snowman.glb",
+      "count": 1
+    },
+    {
+      "tab": 1,
+      "type": "warning",
+      "text": "[gltf] timeout ./models/lantern_star.glb",
+      "count": 1
+    },
+    {
+      "tab": 1,
+      "type": "warning",
+      "text": "[gltf] timeout ./models/grotto.glb",
+      "count": 1
+    },
+    {
+      "tab": 2,
+      "type": "warning",
+      "text": "[gltf] timeout ./models/train.glb",
+      "count": 1
+    },
+    {
+      "tab": 2,
+      "type": "warning",
+      "text": "[gltf] timeout ./models/snowman.glb",
+      "count": 1
+    },
+    {
+      "tab": 2,
+      "type": "warning",
+      "text": "[gltf] timeout ./models/lantern_star.glb",
+      "count": 1
+    },
+    {
+      "tab": 2,
+      "type": "warning",
+      "text": "[gltf] timeout ./models/grotto.glb",
+      "count": 1
+    }
+  ],
+  "checks": [
+    "short",
+    "long",
+    "accents",
+    "limit",
+    "safe edges",
+    "two speakers"
+  ],
+  "boxes": [
+    {
+      "name": "short",
+      "width": 667,
+      "height": 375,
+      "left": 133.9296875,
+      "top": 93.1875,
+      "w": 196.140625,
+      "h": 33.1875,
+      "lines": 0.9995039682539683,
+      "fits": true,
+      "clamp": "2",
+      "headX": 231.868487233408,
+      "tip": 231.9999875,
+      "tail": true,
+      "overlaps": []
+    },
+    {
+      "name": "short",
+      "width": 844,
+      "height": 390,
+      "left": 298.9296875,
+      "top": 93.1875,
+      "w": 196.140625,
+      "h": 33.1875,
+      "lines": 0.9995039682539683,
+      "fits": true,
+      "clamp": "2",
+      "headX": 396.6366411040131,
+      "tip": 396.9999875,
+      "tail": true,
+      "overlaps": []
+    },
+    {
+      "name": "long",
+      "width": 844,
+      "height": 390,
+      "left": 219.765625,
+      "top": 68,
+      "w": 354.46875,
+      "h": 58.375,
+      "lines": 1.9990079365079365,
+      "fits": true,
+      "clamp": "2",
+      "headX": 396.6366411040131,
+      "tip": 396.99962500000004,
+      "tail": true,
+      "overlaps": []
+    },
+    {
+      "name": "long",
+      "width": 667,
+      "height": 375,
+      "left": 91.9375,
+      "top": 68,
+      "w": 280.125,
+      "h": 58.375,
+      "lines": 1.9990079365079365,
+      "fits": true,
+      "clamp": "2",
+      "headX": 231.868487233408,
+      "tip": 231.9995,
+      "tail": true,
+      "overlaps": []
+    },
+    {
+      "name": "accents",
+      "width": 844,
+      "height": 390,
+      "left": 219.765625,
+      "top": 68,
+      "w": 354.46875,
+      "h": 58.375,
+      "lines": 1.9990079365079365,
+      "fits": true,
+      "clamp": "2",
+      "headX": 396.6366411040131,
+      "tip": 396.99962500000004,
+      "tail": true,
+      "overlaps": []
+    },
+    {
+      "name": "accents",
+      "width": 667,
+      "height": 375,
+      "left": 91.9375,
+      "top": 68,
+      "w": 280.125,
+      "h": 58.375,
+      "lines": 1.9990079365079365,
+      "fits": true,
+      "clamp": "2",
+      "headX": 231.868487233408,
+      "tip": 231.9995,
+      "tail": true,
+      "overlaps": []
+    },
+    {
+      "name": "limit",
+      "width": 667,
+      "height": 375,
+      "left": 91.9375,
+      "top": 68,
+      "w": 280.125,
+      "h": 58.375,
+      "lines": 1.9990079365079365,
+      "fits": false,
+      "clamp": "2",
+      "headX": 231.868487233408,
+      "tip": 231.9995,
+      "tail": true,
+      "overlaps": []
+    },
+    {
+      "name": "limit",
+      "width": 844,
+      "height": 390,
+      "left": 219.765625,
+      "top": 68,
+      "w": 354.46875,
+      "h": 58.375,
+      "lines": 1.9990079365079365,
+      "fits": false,
+      "clamp": "2",
+      "headX": 396.6366411040131,
+      "tip": 396.99962500000004,
+      "tail": true,
+      "overlaps": []
+    }
+  ],
+  "edges": [
+    {
+      "width": 844,
+      "height": 390,
+      "headX": 422,
+      "headY": 0,
+      "tip": 421.99962500000004,
+      "left": 244.765625,
+      "right": 599.234375,
+      "top": 88,
+      "bottom": 146.375
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "headX": 70,
+      "headY": 290,
+      "tip": 70,
+      "left": 61,
+      "right": 415.46875,
+      "top": 222.625,
+      "bottom": 281
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "headX": 779,
+      "headY": 400,
+      "tip": 779.00025,
+      "left": 440.53125,
+      "right": 795,
+      "top": 297.625,
+      "bottom": 356
+    },
+    {
+      "width": 667,
+      "height": 375,
+      "headX": 333.5,
+      "headY": 0,
+      "tip": 333.4995,
+      "left": 193.4375,
+      "right": 473.5625,
+      "top": 88,
+      "bottom": 146.375
+    },
+    {
+      "width": 667,
+      "height": 375,
+      "headX": 70,
+      "headY": 275,
+      "tip": 70,
+      "left": 61,
+      "right": 341.125,
+      "top": 207.625,
+      "bottom": 266
+    },
+    {
+      "width": 667,
+      "height": 375,
+      "headX": 602,
+      "headY": 385,
+      "tip": 602,
+      "left": 337.875,
+      "right": 618,
+      "top": 282.625,
+      "bottom": 341
+    }
+  ],
+  "first": {
+    "text": "Đi thêm một vòng nhé?",
+    "width": 196,
+    "height": 33
+  },
+  "pair": [
+    [
+      74,
+      262.5
+    ],
+    [
+      282.6796875,
+      335.3203125
+    ]
+  ],
+  "completed": true
+}

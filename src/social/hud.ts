@@ -102,45 +102,49 @@ function composer(parent: HTMLElement, placeholder: string, max: number, submit:
 
 function speaker(parent: HTMLElement, mine: boolean, ctx: Ctx, still: boolean) {
   const stack = element(parent, 'div', `qs-stack ${mine ? 'qs-mine' : ''}`);
-  const lines: { node: HTMLElement; start: number; glyphs: string[]; shown: number }[] = [];
+  const lines: { node: HTMLElement; ink: HTMLElement; rest: HTMLElement; start: number; glyphs: string[]; shown: number }[] = [];
   const point = new Vector3();
   const segmenter = typeof Intl.Segmenter === 'function' && new Intl.Segmenter('vi');
   return {
-    speaking() { return lines.length > 0; },
     say(text: string) {
       if (lines.length === 3) lines.shift()!.node.remove();
       const node = element(stack, 'div', 'qs-speech');
+      const copy = element(node, 'span', 'qs-copy');
+      const ink = element(copy, 'span', '');
+      const rest = element(copy, 'span', 'qs-draft', text);
       const glyphs = segmenter ? Array.from(segmenter.segment(text), item => item.segment) : Array.from(text);
-      lines.push({ node, start: ctx.uniforms.uTime.value, glyphs, shown: 0 });
+      lines.push({ node, ink, rest, start: ctx.uniforms.uTime.value, glyphs, shown: 0 });
     },
     clear() { lines.length = 0; stack.replaceChildren(); },
-    update(head: Vector3, time: number, lane: number) {
+    update(head: Vector3, time: number) {
       while (lines.length && time - lines[0].start >= 6.45) lines.shift()!.node.remove();
       if (!lines.length) return;
       point.copy(head).project(ctx.camera);
       stack.hidden = Math.abs(point.z) > 1 || Math.abs(point.x) > 1.1 || Math.abs(point.y) > 1.25;
       if (stack.hidden) return;
-      const left = (point.x + 1) * innerWidth / 2;
-      const compact = innerHeight < 540 && innerWidth >= 760;
-      const inset = compact ? 232 : 8;
-      const half = Math.min(130, (innerWidth - 2 * inset - 12) / 4);
-      let center = Math.min(innerWidth - half - inset, Math.max(half + inset, left));
-      if (lane < 0) center = Math.min(center, innerWidth / 2 - half - 6);
-      if (lane > 0) center = Math.max(center, innerWidth / 2 + half + 6);
-      const top = Math.round((1 - point.y) * innerHeight / 2 - 8);
-      const ceiling = compact ? 'var(--qs-top)' : 'var(--qs-top) + 52px';
-      stack.style.maxWidth = `${half * 2}px`;
-      stack.style.transform = `translate3d(${Math.round(center)}px,max(${ceiling},${top}px - 100%),0) translateX(-50%)`;
-      stack.style.setProperty('--tail', `${Math.round(left - center)}px`);
+      const headX = Math.round((point.x + 1) * innerWidth / 2);
+      stack.style.setProperty('--head-x', `${headX}px`);
+      stack.style.setProperty('--head-y', `${Math.round((1 - point.y) * innerHeight / 2)}px`);
       for (const line of lines) {
         const age = time - line.start;
         const count = still ? line.glyphs.length : Math.min(line.glyphs.length, 1 + Math.floor(age * Math.max(32, line.glyphs.length / 2.2)));
         if (line.shown !== count) {
-          line.node.textContent = line.glyphs.slice(0, count).join('');
+          line.ink.textContent = line.glyphs.slice(0, count).join('');
+          line.rest.textContent = line.glyphs.slice(count).join('');
           line.shown = count;
         }
         if (age > 6) line.node.style.opacity = String(1 - (age - 6) / .45);
       }
+      return headX;
+    },
+    align(headX: number | undefined, otherX: number | undefined) {
+      if (headX === undefined) return;
+      let side = '';
+      if (otherX !== undefined) {
+        side = headX < otherX || (headX === otherX && mine) ? 'left' : 'right';
+        stack.style.setProperty('--midpoint', `${(headX + otherX) / 2}px`);
+      }
+      if (stack.dataset.side !== side) stack.dataset.side = side;
     },
   };
 }
@@ -154,7 +158,6 @@ export function hud(ctx: Ctx, commands: Commands, signal: AbortSignal, still: bo
   root.dataset.tier = String(ctx.quality.tier);
   root.setAttribute('aria-label', 'Chuyện hai ta');
   const self = speaker(root, true, ctx, still), partner = speaker(root, false, ctx, still);
-  const across = new Vector3(), horizontal = new Vector3();
   const bar = element(root, 'div', 'qs-bar');
   const chat = button(bar, 'Trò chuyện, nhấn giữ để nói nhanh', () => {
     if (!ignoreClick) open(log.hidden ? log : null);
@@ -436,10 +439,9 @@ export function hud(ctx: Ctx, commands: Commands, signal: AbortSignal, still: bo
         const number = elapsed >= 1 && elapsed < 4 ? String(Math.ceil(4 - elapsed)) : '';
         if (countdown.textContent !== number) countdown.textContent = number;
       }
-      const both = self.speaking() && partner.speaking();
-      const side = both ? (across.subVectors(first, second).dot(horizontal.setFromMatrixColumn(ctx.camera.matrixWorld, 0)) > 0 ? 1 : -1) : 0;
-      self.update(first, time, side);
-      partner.update(second, time, -side);
+      const selfX = self.update(first, time), partnerX = partner.update(second, time);
+      self.align(selfX, partnerX);
+      partner.align(partnerX, selfX);
     },
   };
 }
