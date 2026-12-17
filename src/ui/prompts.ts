@@ -25,6 +25,10 @@ const blockers = [
   '.qs-together[aria-expanded=true]', '.qs:is(.qs-lock,.qs-dialog,.qs-photo):not([hidden])',
 ].join(',');
 
+export function isWalkInputBlocked() {
+  return !!document.querySelector(blockers);
+}
+
 export function mountPrompts(ctx: Ctx, signal: AbortSignal) {
   const offers = new Map<string, Prompt>();
   const chip = document.createElement('button');
@@ -33,7 +37,7 @@ export function mountPrompts(ctx: Ctx, signal: AbortSignal) {
   chip.inert = chip.disabled = chip.hidden = true;
   document.body.append(chip);
   let active: Prompt | undefined;
-  const blocked = () => !ctx.player?.active || !!document.querySelector(blockers);
+  const blocked = () => !ctx.player?.active || isWalkInputBlocked();
   function refresh() {
     let best: Prompt | undefined;
     for (const offer of offers.values()) {
