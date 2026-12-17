@@ -10,7 +10,7 @@ const [lanesFile, outDir] = process.argv.slice(2);
 const onlyArg = process.argv.indexOf('--only');
 const only = onlyArg > 0 ? process.argv[onlyArg + 1].split(',').map(Number) : null;
 const { preamble, lanes } = JSON.parse(fs.readFileSync(lanesFile, 'utf8'));
-const MAX = Number(process.env.LANES_MAX || 5), TIMEOUT_MS = 20 * 60 * 1000, RETRIES = 2;
+const MAX = Number(process.env.LANES_MAX || 5), TIMEOUT_MS = Number(process.env.LANE_TIMEOUT_MIN || 20) * 60 * 1000, RETRIES = 2;
 fs.mkdirSync(outDir, { recursive: true });
 
 function extract(json) {
