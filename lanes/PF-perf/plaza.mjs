@@ -45,7 +45,7 @@ export async function plaza() {
 }
 
 export function phonePlaza() {
-  const invitation = fileURLToPath(new URL('../../src/net/invitation.ts', import.meta.url));
+  const invitation = fileURLToPath(new URL('../../src/net/invitation.ts', import.meta.url)).replaceAll('\\', '/');
   return {
     name: 'phone-plaza', apply:'build',
     async buildStart() {
@@ -56,7 +56,7 @@ export function phonePlaza() {
       order:'post',
       handler(html, { bundle }) {
         const pack = Object.values(bundle).find(item => item.type === 'asset' && item.names.includes('plaza.json'));
-        const entry = Object.values(bundle).find(item => item.type === 'chunk' && item.name === 'invitation');
+        const entry = Object.values(bundle).find(item => item.type === 'chunk' && item.moduleIds.includes(invitation));
         const boot = `<script>
           const timing = performance.getEntriesByType('navigation')[0];
           if (matchMedia('(pointer:coarse)').matches && !['1','2'].includes(new URLSearchParams(location.search).get('tier')) &&

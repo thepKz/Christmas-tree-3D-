@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { brotliCompressSync } from 'node:zlib';
 import { ImageLoader, Texture, TextureLoader } from 'three';
-import { plaza as buildPlaza } from './plaza.mjs';
+import { phonePlaza, plaza as buildPlaza } from './plaza.mjs';
 import { afterOpening, mounts, openPlaza, plaza, textures } from '../../src/render/plaza.ts';
 import { refineMobileTier } from '../../src/render/mobileTier.ts';
 import { plazaLink, preloadFetch } from '../../src/render/plazaLink.ts';
@@ -30,6 +31,18 @@ test('PF7: no pack or network on Node and partial DOMs', async context => {
     assert.equal(quality.tier, 1);
   }
   assert.equal(fetch.mock.callCount(), 0);
+});
+
+test('PF7: preload the invitation implementation, not a same-name forwarding chunk', () => {
+  const bundle = {
+    pack:{ type:'asset', names:['plaza.json'], fileName:'pack.json' },
+    facade:{ type:'chunk', name:'invitation', moduleIds:[], fileName:'facade.js' },
+    entry:{ type:'chunk', name:'invitation', fileName:'early.js',
+      moduleIds:[fileURLToPath(new URL('../../src/net/invitation.ts', import.meta.url)).replaceAll('\\', '/')] },
+  };
+  const html = phonePlaza().transformIndexHtml.handler('<head><script type="module" src="app.js"></script></head>', { bundle });
+  assert.match(html, /src="\.\/early\.js"[\s\S]*src="app\.js"/);
+  assert.doesNotMatch(html, /facade\.js/);
 });
 
 test('PF7: the pack is read at use time and preloads keep CORS and priority', context => {
