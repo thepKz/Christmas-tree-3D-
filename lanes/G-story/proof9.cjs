@@ -6,7 +6,7 @@ const { gzipSync } = require('node:zlib');
 const { chromium } = require('playwright');
 
 const dist = path.resolve('dist');
-const dir = path.join(__dirname, 'proof9');
+const dir = process.env.STORY_PROOF_DIR || path.join(__dirname, 'proof9');
 const types = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.json': 'application/json',
   '.woff2': 'font/woff2', '.glb': 'model/gltf-binary', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg',
   '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg' };

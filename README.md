@@ -10,8 +10,11 @@
 ```bash
 npm ci
 npm run dev      # http://127.0.0.1:5174
-npm run build    # dist/
+npm run build    # dist/ với thiệp mở đầu nhúng sẵn
 ```
+
+Thiệp hiện trước khi tải xong JavaScript. Bản build dùng phông cục bộ, không cần cấu hình Vite riêng.
+Để kiểm tra, đóng dấu và nén bản VPS, xem [hướng dẫn phát hành](deploy/README.md).
 
 Cách làm: dự án được xây bởi nhiều "làn" agent song song (xem `lanes/`), nghiên cứu nằm trong `research/`.
 Bản đầu tiên (đèn lồng bên sông, không cần build) nằm trong `legacy/v1-lantern/`.

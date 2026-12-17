@@ -4,6 +4,7 @@ cd "$(dirname "$0")/.."
 
 build() {
   npm run build
+  VERIFY_DIST=1 node --test src/story/postcard.test.mjs
   node deploy/prepare.mjs
   node deploy/local.mjs
 }

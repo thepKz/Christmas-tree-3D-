@@ -1,0 +1,8 @@
+Chrome "159.0.8154.107"
+cold-3g {"online":true,"html":1728,"dom":1731,"fcp":1840,"ttfb":1502,"story":0,"ready":0}
+early requests []
+3g-progress "2/15"
+after-unthrottle {"online":true,"html":1728,"dom":1731,"fcp":1840,"ttfb":1502,"story":3752,"ready":0,"bytes":"3875733","phase":"intro"}
+priorities [["index-CJ-SJ7Y6.js","High"],["index-BOUYN1Do.css","High"],["config.json","High"],["config.json","High"],["seal.webp","High"],["envelope.webp","High"]]
+under-2s-from-navigation true
+Proof OK
