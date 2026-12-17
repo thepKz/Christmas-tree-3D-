@@ -99,9 +99,84 @@ body:has(.qs-photo:not([hidden])) :is(#ui,.net-presence,.walk-controls,.gs-expan
   .qs [data-action=more]  { --col: 2.5; --row: .1; }
 }
 @media (max-height: 400px) {
-  .qs-arc { --step: 58px; }
   .qs .qs-speech { padding: 6px 12px; font-size: .875rem; }
-  .qs .qs-arc .qs-icon { width: 50px; height: 50px; }
+}
+@media (max-height: 430px) {
+  .qs .qs-together {
+    pointer-events: auto;
+    position: absolute;
+    right: calc(16px + var(--qs-right));
+    bottom: calc(112px + var(--safe-bottom, env(safe-area-inset-bottom)));
+    width: 54px;
+    height: 54px;
+    --bezel: 33.33333% 0%;
+  }
+  :root .qs .qs-together[aria-expanded=false] > svg {
+    width: 39px;
+    background: none;
+    -webkit-mask: none;
+    mask: none;
+    fill: var(--burgundy);
+    stroke: var(--foil);
+    stroke-width: 1;
+  }
+  .qs-together[aria-expanded=false] .qs-cue {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    bottom: 19px;
+    background: var(--ivory);
+    -webkit-mask: var(--winter-signs) var(--cue, 100% 25%) / 500% 500% no-repeat;
+    mask: var(--winter-signs) var(--cue, 100% 25%) / 500% 500% no-repeat;
+  }
+  .qs-together[data-suggestion=sit] { --cue: 25% 50%; }
+  body:has(.qs-together[aria-expanded=true]) :is(.walk-actions,.walk-keys) { display: none; }
+  .qs .qs-arc {
+    --radius: clamp(60px, 18dvh, 67px);
+    width: calc(3 * var(--radius) + 10px);
+    height: calc(3 * var(--radius) + 10px);
+    right: calc(80px + var(--qs-right));
+    pointer-events: auto;
+    touch-action: manipulation;
+    border-radius: 50%;
+    background: var(--winter-crests) 33.33333% 0 / 400% 200% no-repeat;
+    box-shadow: var(--winter-depth);
+  }
+  .qs-together[data-suggestion=sit] + .qs-arc { --sector: 150deg; }
+  .qs-arc::before {
+    content: '';
+    position: absolute;
+    inset: 8%;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px #ebc783a6;
+    background:
+      repeating-conic-gradient(from -30deg, #ebc7839c 0 .8deg, transparent 1deg 60deg),
+      radial-gradient(closest-side, #05081a91 30%, transparent 65%, #05081a73),
+      conic-gradient(from var(--sector, -30deg), var(--burgundy) 60deg, #112343 60deg);
+  }
+  .qs .qs-arc .qs-icon {
+    inset: 50% auto auto 50%;
+    translate: -50% -50%;
+    width: clamp(50px, 15dvh, 54px);
+    height: clamp(50px, 15dvh, 54px);
+  }
+  :root .qs .qs-arc .qs-icon:not([data-action=more]) {
+    left: calc(50% + sin(var(--angle)) * var(--radius));
+    top: calc(50% - cos(var(--angle)) * var(--radius));
+    background: none;
+    box-shadow: none;
+    border: none;
+    color: var(--ivory);
+  }
+  .qs .qs-arc .qs-icon svg { width: 27px; }
+  :root .qs .qs-together[data-suggestion=hug] + .qs-arc [data-action=hug],
+  :root .qs .qs-together[data-suggestion=sit] + .qs-arc [data-action=sit],
+  :root .qs .qs-arc .qs-icon:is(:active,:focus-visible) { color: var(--foil); }
+  .qs .qs-arc [data-action=more] { --bezel: 33.33333% 0%; }
+}
+@media (max-height: 430px) and (prefers-reduced-motion: no-preference) {
+  .qs-arc:not([hidden]) { animation: qs-unfold .16s cubic-bezier(.16,1,.3,1); transform-origin: right center; }
+  @keyframes qs-unfold { from { scale: .88; opacity: .65; } }
 }
 .qs .qs-icon:is(:hover,:focus-visible,[aria-expanded=true]), .qs .qs-icon:active { color: var(--foil); border-color: currentColor; }
 .qs .qs-unread:after { content: ''; position: absolute; top: 7px; right: 6px; width: 8px; height: 8px; background: var(--foil); border-radius: 50%; }

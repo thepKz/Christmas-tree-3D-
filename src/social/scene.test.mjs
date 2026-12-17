@@ -59,6 +59,22 @@ test('solo greets between spawn and tree, waves back and returns after disconnec
   assert.ok(step(null, 3).near && buddy.visible && buddy.position.x < -.7);
 });
 
+test('bench hint uses the invitation midpoint for peers, player position for a companion', () => {
+  const { director, player, remote } = fixture(1, 667 / 375);
+  const { center } = layout(1).find(site => site.kind === 'bench');
+  const hint = guest => director.update(player, guest, undefined, 0, 1/60, 0).byBench;
+  player.position.copy(center).x += 2.6;
+  remote.position.copy(center).x += 1.6;
+  assert.equal(hint(remote), true);
+  assert.equal(hint(null), false);
+  player.position.x -= .6;
+  assert.equal(hint(null), true);
+  remote.position.x += 1.4;
+  assert.equal(hint(remote), false);
+  remote.position.x -= 3;
+  assert.equal(hint(remote), false);
+});
+
 test('solo follows; measured hand IK, matching feet, blocked formation releases', () => {
   const { ctx, director, player, remote, active, cast } = fixture();
   for (let frame = 0; frame < 120; frame++) {
