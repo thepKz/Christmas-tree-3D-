@@ -153,7 +153,7 @@ export async function createWardrobe(ctx: Ctx): Promise<SceneModule> {
         const open = who===walker ? flying || editing===who : remoteAir;
         characters[who]?.applied?.animate(dt,open,reduced.matches);
       }
-      if (actor && editing && !document.hidden) ui.preview.draw(actor.model.root,!!actor.applied?.wings,reduced.matches);
+      if (actor && editing && !document.hidden) ui.preview.draw(actor.model.root,walker,actor.look,reduced.matches);
     },
     dispose() {
       control.abort();

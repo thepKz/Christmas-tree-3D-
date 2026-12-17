@@ -1,9 +1,9 @@
 import type { Character } from '../character/rig';
 
 export const options = {
-  outfit: { winter:'Đông ấm', snow:'Tuyết Tinh', star:'Đêm Sao', lantern:'Đèn Lồng' },
+  outfit: { winter:'Đông ấm', snow:'Tuyết Tinh', star:'Đêm Sao', lantern:'Đèn Lồng', wool:'Dạ đêm' },
   wings: { none:'Không cánh', ice:'Băng ngọc', gold:'Lông vũ', silk:'Dải sáng' },
-  head: { none:'Không đội', halo:'Hào quang', crown:'Vương miện', muffs:'Bịt tai' },
+  head: { none:'Không đội', halo:'Hào quang', crown:'Vương miện', muffs:'Bịt tai', rose:'Chấm hồng', glasses:'Kính tròn' },
   scarf: { none:'Khăn gốc', berry:'Đỏ lựu', mist:'Sương lam' },
   dye: { original:'Nguyên bản', blush:'Hồng trà', aqua:'Lam ngọc', lilac:'Tử đinh hương', honey:'Mật ong' },
 };

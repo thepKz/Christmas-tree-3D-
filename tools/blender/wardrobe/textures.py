@@ -6,7 +6,18 @@ import sys
 RAW = Path('assets-src/X-wardrobe')
 WEB = Path('public/wardrobe')
 WEB.mkdir(parents=True, exist_ok=True)
-if 'proof' not in sys.argv:
+def wool():
+    twill = Image.open(RAW/'wool.png').convert('L').resize((640,1024),Image.Resampling.LANCZOS)
+    ribs = Image.open(RAW/'rib.png').convert('L').resize((384,1024),Image.Resampling.LANCZOS)
+    atlas = Image.new('L',(1024,1024))
+    atlas.paste(ImageOps.autocontrast(twill,cutoff=1).point(lambda shade: 115+shade*.54))
+    atlas.paste(ImageOps.autocontrast(ribs,cutoff=1).point(lambda shade: 124+shade*.51),(640,0))
+    atlas.convert('RGB').save(WEB/'wool.webp',quality=82,method=6)
+
+if 'wool' in sys.argv:
+    wool()
+elif 'proof' not in sys.argv:
+    wool()
     for name in ['winter', 'snow', 'star', 'lantern', 'plume']:
         image = Image.open(RAW / f'{name}.png').convert('RGB')
         image = ImageOps.fit(image, (1024, 1024), Image.Resampling.LANCZOS)
@@ -20,14 +31,14 @@ else:
     thumbs = WEB / 'thumbs'
     thumbs.mkdir(exist_ok=True)
     for section, names in {
-        'outfits': [who+'-'+style for who in ['her','him'] for style in ['winter','snow','star','lantern']],
-        'regalia': ['ice','gold','silk','halo','crown','berry','mist','muffs']
+        'outfits': [who+'-'+style for who in ['her','him'] for style in ['winter','snow','star','lantern','wool']],
+        'regalia': ['ice','gold','silk','halo','crown','berry','mist','muffs','rose','glasses']
     }.items():
-        sheet = Image.new('RGB', (2048, 1160), '#060d20')
+        sheet = Image.new('RGB', (2560, 1160), '#060d20')
         for index,name in enumerate(names):
             photo = Image.open(RAW / f'{name}.png').convert('RGBA')
             photo.resize((288,288), Image.Resampling.LANCZOS).save(thumbs / f'{name}.webp',quality=88,method=6)
-            coordinates = (512*(index%4), 580*(index//4))
+            coordinates = (512*(index%5), 580*(index//5))
             card = Image.radial_gradient('L').resize((512,580)).point(lambda value: 255-min(255,value*1.28))
             card = ImageOps.colorize(card, '#060d20', '#37537c')
             image = photo.resize((512,512), Image.Resampling.LANCZOS)

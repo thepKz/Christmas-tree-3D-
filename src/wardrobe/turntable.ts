@@ -1,5 +1,16 @@
 import * as THREE from 'three';
 import type { Ctx } from '../types';
+import type { Character } from '../character/rig';
+import type { Look } from './style';
+
+export function framing(who: Character, look: Look | undefined, aspect: number) {
+  const height = who==='her' ? 1.70 : 1.80;
+  const wings = look && look.wings!=='none';
+  const headroom = look?.head==='halo' ? .19 : look?.head==='crown' ? .10 : .05;
+  const top = wings ? height+.53 : height+headroom;
+  const extent = Math.max(top/.78/2,(wings ? 1.31 : .57)/aspect);
+  return { extent, center: top*.5-.02*extent };
+}
 
 export function turntable(ctx: Ctx, canvas: HTMLCanvasElement, signal: AbortSignal) {
   const renderer = ctx.renderer, tier = ctx.quality.tier;
@@ -47,7 +58,7 @@ export function turntable(ctx: Ctx, canvas: HTMLCanvasElement, signal: AbortSign
     held = true;
     yaw += event.key === 'ArrowLeft' ? .35 : -.35;
   };
-  return { clear, draw(root: THREE.Object3D, wings: boolean, reduced: boolean) {
+  return { clear, draw(root: THREE.Object3D, who: Character, look: Look | undefined, reduced: boolean) {
     const now = ctx.uniforms.uTime.value;
     if (!context || now-drawn < 1/[16,24,30][tier] || !canvas.clientHeight || !canvas.clientWidth) return;
     if (!backdrop) {
@@ -89,14 +100,15 @@ export function turntable(ctx: Ctx, canvas: HTMLCanvasElement, signal: AbortSign
       copy.renderOrder = node.renderOrder;
     });
     for (const [node,copy] of copies) if (!copy.visible) { copy.removeFromParent(); copies.delete(node); }
-    const extent = Math.max(wings ? 1.32 : 1.15,(wings ? 1.32 : .59)/aspect);
+    const frame = framing(who,look,aspect);
+    const extent = frame.extent;
     camera.left = -extent*aspect;
     camera.right = extent*aspect;
     camera.top = extent;
     camera.bottom = -extent;
     camera.updateProjectionMatrix();
     const actor = root.parent ?? root;
-    actor.getWorldPosition(center).y += extent*.76;
+    actor.getWorldPosition(center).y += frame.center;
     actor.getWorldQuaternion(rotation);
     camera.position.set(4*Math.sin(yaw),.19,4*Math.cos(yaw)).applyQuaternion(rotation).add(center);
     camera.lookAt(center);

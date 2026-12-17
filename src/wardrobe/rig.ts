@@ -32,14 +32,17 @@ function remaining(body: THREE.SkinnedMesh, item: Item, head: Look['head']) {
   const geometry = body.geometry;
   const original = geometry.index!;
   const { cuts, bareCuts } = item.mesh.userData;
-  const removeHat = head==='crown' || head==='muffs';
+  const removeHat = head==='crown' || head==='muffs' || head==='rose' || item.mesh.userData.texture==='wool';
   const ranges: [number,number][] | undefined = (removeHat && bareCuts ? bareCuts : cuts)[original.count];
   const kept: number[] = [];
   if (geometry.attributes.surface) {
     const keep = body.skeleton.bones.map(bone => /head|locks|tips|Curl|Hand|Leg|Foot/.test(bone.name));
     for (let offset=0; offset<original.count; offset+=3) {
       const vertex = original.getX(offset);
-      if (keep[geometry.attributes.skinIndex.getX(vertex)] || geometry.attributes.surface.getX(vertex) === 3) {
+      const joint = geometry.attributes.skinIndex.getX(vertex);
+      const surface = geometry.attributes.surface.getX(vertex);
+      const hat = removeHat && body.skeleton.bones[joint].name==='head' && (surface<3 || surface>5) && geometry.attributes.position.getY(vertex)>1.49;
+      if (!hat && (keep[joint] || surface===3)) {
         kept.push(vertex,original.getX(offset+1),original.getX(offset+2));
       }
     }
@@ -56,20 +59,24 @@ function remaining(body: THREE.SkinnedMesh, item: Item, head: Look['head']) {
 function fallbackPose(geometry: THREE.BufferGeometry, source: THREE.Skeleton, who: Character) {
   const armBones = source.bones.map(bone => /Arm|Hand/.test(bone.name));
   const { position, normal, skinIndex, skinWeight } = geometry.attributes;
-  const female = who === 'her';
+  const bind = (joint: string) => {
+    const index = source.bones.findIndex(bone=>bone.name===joint);
+    return new THREE.Vector3().setFromMatrixPosition(source.boneInverses[index]).negate();
+  };
+  const shoulder = bind('leftUpperArm');
+  const sleeve = .483/shoulder.distanceTo(bind('leftHand'));
+  const torso = (1.195-.826)/(shoulder.y-bind('hips').y);
   const rotation = new THREE.Vector3(0,0,1), point = new THREE.Vector3(), direction = new THREE.Vector3();
   for (let index=0;index<position.count;index++) {
     const arm = Number(armBones[skinIndex.getX(index)])*skinWeight.getX(index)
       + Number(armBones[skinIndex.getY(index)])*skinWeight.getY(index);
     point.fromBufferAttribute(position,index);
     const sign = Math.sign(point.x), angle = -sign*arm*Math.PI/6;
-    const shift = female ? 0 : .15;
-    point.y -= 1.247+shift;
-    const span = female ? .165 : .196;
-    point.x -= sign*span;
+    point.y -= shoulder.y;
+    point.x -= sign*shoulder.x;
     point.applyAxisAngle(rotation,angle);
-    point.x += sign*(span+.012*arm);
-    point.y = 1.195+point.y*(female ? 1 : .882);
+    point.x += sign*THREE.MathUtils.lerp(shoulder.x,who==='her' ? .177 : .205,arm);
+    point.y = 1.195+point.y*THREE.MathUtils.lerp(torso,sleeve,arm);
     direction.fromBufferAttribute(normal,index).applyAxisAngle(rotation,angle);
     position.setXYZ(index,point.x,point.y,point.z);
     normal.setXYZ(index,direction.x,direction.y,direction.z);
@@ -162,8 +169,19 @@ export async function prepare(assets: ReturnType<typeof stock>, model: Model, wh
       undo.push(() => { mesh.removeFromParent(); });
       if (side) {
         mesh.scale.x *= side;
-        mesh.position.set(.045*side, parent.name==='spine' ? .19 : .015, -.257).multiplyScalar(scale);
         pair.push(mesh);
+      } else if (item===head && model.body?.geometry.attributes.surface) {
+        mesh.scale.setScalar(look.head==='glasses' ? 1.26 : 1.16);
+        mesh.position.y = look.head==='glasses' ? .018 : .062;
+      } else if (item===head && !model.vrm) {
+        if (look.head==='halo') mesh.position.y = who==='her' ? .054 : .036;
+        if (look.head==='crown' && who==='him') {
+          mesh.position.y = .034;
+          mesh.scale.set(1.17,1,1.15);
+        }
+        if (look.head==='muffs' || look.head==='rose') {
+          mesh.scale.set(who==='her' ? 1 : 1.09,who==='her' ? .90 : .97,1);
+        }
       } else if (item===scarf && !model.neck) mesh.position.y = -.083*scale;
     }
     let correct: (() => void) | undefined;
@@ -174,6 +192,8 @@ export async function prepare(assets: ReturnType<typeof stock>, model: Model, wh
       if (scarf) mount(scarf,(model.neck ?? model.head)!);
       if (wings) for (const side of [1,-1]) mount(wings,model.chest!,side);
     } catch (error) { dispose(); throw error; }
+    const hinge = new THREE.Vector3();
+    const mountDepth = look.outfit==='star' ? -.16 : -.095;
     let spread = 0;
     return { dispose, wings:!!wings, animate(dt: number, open: boolean, reduced: boolean) {
       correct?.();
@@ -185,6 +205,8 @@ export async function prepare(assets: ReturnType<typeof stock>, model: Model, wh
         const span = scale*(.56+.44*spread);
         mesh.scale.set(sign*span,span,span);
         mesh.rotation.set(0,sign*(.84-.69*spread+pulse*(.045+.16*spread)),sign*(-.84+.96*spread+.045*pulse),'YXZ');
+        hinge.set(-.046,.006,.132).multiply(mesh.scale).applyQuaternion(mesh.quaternion);
+        mesh.position.set(.046*sign,model.chest?.name==='spine' ? .19 : .015,mountDepth).multiplyScalar(scale).sub(hinge);
       }
     } };
   };
