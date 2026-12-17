@@ -57,9 +57,9 @@ function verifyLids(eyes, who) {
   const {uv,position} = eyes.geometry.attributes;
   const weights = eyes.morphTargetInfluences;
   const keys = eyes.morphTargetDictionary;
-  const span = who === 'her' ? .0374 : .0368;
-  const gap = (who === 'her' ? .0708 : .073)-span;
-  const aperture = who === 'her' ? .0136 : .0119;
+  const span = who === 'her' ? .0398 : .0384;
+  const gap = (who === 'her' ? .0782 : .0788)-span;
+  const aperture = who === 'her' ? .0161 : .0134;
   for (const sign of [1,-1]) {
     const lid = Array.from({length:position.count}, (_, index) => index).filter(index =>
       Math.sign(position.getX(index)) === sign && uv.getX(index) < 416/1024);
@@ -123,11 +123,12 @@ function verify(mesh, contract, body) {
     assert.deepEqual(groups, new Set(['neck','head','jaw']));
     assert.deepEqual(Object.keys(mesh.morphTargetDictionary), keys);
     const uv = mesh.geometry.attributes.uv;
-    const neck = [], ears = [];
+    const neck = [], ears = [], earDepth = [];
     for (let index=0; index<uv.count; index++) {
       if (uv.getX(index)*1024 > 656 && uv.getY(index)*1024 >= 780) neck.push(uv.getY(index)*1024);
       if (uv.getX(index)*1024 > 865 && uv.getY(index)*1024 > 650 && uv.getY(index)*1024 < 740) {
         ears.push(position.getY(index));
+        earDepth.push(position.getZ(index));
       }
     }
     assert(Math.max(...neck)-Math.min(...neck) > 145, 'neck UV spans shadow and collar');
@@ -137,6 +138,10 @@ function verify(mesh, contract, body) {
     const earCenter = (Math.min(...ears)+Math.max(...ears))/2;
     const drop = contract.character === 'him' ? .010935 : .013165;
     assert(Math.abs(contract.faceGuide.eyeLine-earCenter-drop) < .0001, 'ear placement');
+    if (contract.character === 'him') {
+      const center = (Math.min(...earDepth)+Math.max(...earDepth))/2;
+      assert(Math.abs(center-.036) < .004, 'ear forward of the jaw hinge');
+    }
     verifyInk(mesh.geometry);
   } else {
     assert.deepEqual(groups, new Set(['head','leftEye','rightEye']));
@@ -194,7 +199,7 @@ function verifyPaint(face, who) {
   assert(who === 'her' ? neck[0]-neck[2] > 40 : neck[2] > neck[1]+4, 'neck temperature');
   if (who === 'her') {
     assert(plain[1]-sample(350, 398)[1] > 18 && plain[1]-sample(482, 465)[1] > 18, 'cheek and nose glaze');
-    assert(sample(505, 525)[1]-sample(512, 515)[1] > 64, 'lip reflection');
+    assert(sample(501, 537)[1]-sample(512, 525)[1] > 64, 'lip reflection');
   }
   console.log(who, 'sRGB iris', [...iris], 'cheeks', [...other], [...mark], 'neck', [...neck], [...collar]);
 }
@@ -216,6 +221,20 @@ function verifyRelief(face, guide) {
   const mouth = front(-65, -48), groove = front(-42, -38);
   assert(tip-root > 15 && tip-root < 25, 'tip to root projection');
   assert(mouth-groove > 1 && tip-mouth > 10, 'lips project beyond philtrum, behind tip');
+  const chin = [];
+  for (let index=0; index<position.count; index++) {
+    const height = (position.getY(index)-guide.chin)*1000;
+    const depth = position.getZ(index)*1000;
+    if (Math.abs(position.getX(index)) < .0001 && height < 22 && depth > 70) chin.push({height,depth});
+  }
+  chin.sort((left,right)=>left.depth-right.depth);
+  assert(chin.length >= 5 && chin[0].height > 1 && chin[0].height < 3, 'chin rolls under the jaw');
+  assert(chin.some(({height,depth})=>Math.abs(height)<.01 && depth>86 && depth<90), 'rounded chin landmark');
+  const angles = chin.slice(1).map(({height,depth},index)=>
+    Math.atan2(height-chin[index].height,depth-chin[index].depth)*180/Math.PI);
+  const turn = Math.max(...angles.slice(1).map((angle,index)=>Math.abs(angle-angles[index])));
+  assert(turn < 35, 'no sharp corner along the chin profile');
+  console.log('chin samples',chin.length,'peak turn',turn.toFixed(1));
   console.log('profile mm', {root, tip, groove, mouth});
 }
 
@@ -227,7 +246,7 @@ for (const who of ['her','him']) {
   const field = decode(bytes);
   const threshold = column => field[(380*1024+column)*4];
   assert(threshold(242) > 185 && threshold(512) > 120 && threshold(512) < 145 && threshold(782) < 88);
-  const gloss = field[(525*1024+505)*4+2];
+  const gloss = field[((who === 'her' ? 537 : 528)*1024+501)*4+2];
   assert(gloss > 32 && gloss <= 60, 'wet lower lip');
   assert(field[(402*1024+479)*4]-field[(402*1024+545)*4] > 50, 'bridge shadow');
   for (const sign of [1,-1]) {

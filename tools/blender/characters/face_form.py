@@ -52,17 +52,26 @@ class Part:
         for index in range(len(before)):
             self.face([before[index-1], before[index], after[index], after[index-1]], shade)
 
-    def stroke(self, samples, shade):
+    def stroke(self, samples, shade, pointed=False):
         """Tapered closed triangular section; its keel is bedded in the skin."""
-        for index, (across, height, depth, wide, tall) in enumerate(samples):
+        def cap(section, end):
+            if not pointed:
+                self.face(section)
+                return
+            tip = self.point(end[:3], colour(shade))
+            for slot, vertex in enumerate(section):
+                self.face([section[slot-1], vertex, tip])
+
+        body = samples[1:-1] if pointed else samples
+        for index, (across, height, depth, wide, tall) in enumerate(body):
             ring = [self.point((across+offset, height+rise, depth+lift), colour(shade))
                     for offset, rise, lift in ((-wide, -tall, 0), (wide, tall, .1), (0, 0, -.88))]
             if index:
                 self.bridge(previous, ring)
             else:
-                self.face(ring)
+                cap(ring, samples[0])
             previous = ring
-        self.face(previous)
+        cap(previous, samples[-1])
 
 
 class Portrait:

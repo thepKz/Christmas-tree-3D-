@@ -11,6 +11,9 @@ IRIS = ('Original, delicate semi-realistic anime illustration, iris albedo textu
         'Round black pupil exactly centered, 34 percent of iris diameter. Matte, no catchlight, no text, '
         'no face, no lashes or eyelid, no eyeball, no objects or border. Only the flat iris design. ')
 PAINTINGS = {
+    'pearl': IRIS + 'Smoked silver and charcoal. A single delicate ring of extremely fine tapered radial '
+                    'fibres like pearlescent threads, interrupted by dark lacunae and faint cloudy arcs. '
+                    'Luminous lower silver fibres, dark grey upper half, monochrome, no specular spots.',
     'satin': 'Seamless tileable macro material texture of fine rose satin lip tint, a flat continuous field of '
              'muted pink red lip pigment with natural extremely fine faint mostly vertical vermilion creases, '
              'delicate irregular broken translucent peach streaks. Entire square covered in one uniform color '

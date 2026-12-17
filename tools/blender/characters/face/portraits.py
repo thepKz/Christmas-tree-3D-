@@ -42,7 +42,8 @@ def transfer(obj, rest):
                             -depth/110**2, (height-18)*(1-.2*plane)/122**2)).normalized()
             jaw = max(0., min(1., (-height-68)/28))
             relief = plane*max(0., min(1., (64-abs(across))/24, (62-height)/26))
-            normal = normal.lerp(proxy, (1-.24*jaw)*(1-.82*relief)).normalized()
+            focus = max(0., min(1., (42-abs(across))/17, (height+83)/15))
+            normal = normal.lerp(proxy, (1-.22*jaw)*(1-(.46+.4*focus)*relief)).normalized()
         normals.append(normal)
     mesh.color_attributes.active_color = colours
     mesh.normals_split_custom_set_from_vertices(normals)
