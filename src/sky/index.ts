@@ -10,6 +10,8 @@ import { starSigns } from './stars';
 import { aurora } from './aurora';
 import { wishCard } from './wish';
 import { snowLights } from './motes';
+import { cinematic, departure, firstShell, firstStar } from './finale';
+import { petals } from './petals';
 
 function skyPoint(ctx: Ctx, event: PointerEvent) {
   const bounds = ctx.canvas.getBoundingClientRect();
@@ -54,6 +56,13 @@ export async function createSky(ctx: Ctx): Promise<SceneModule> {
   const listeners = new AbortController();
   const options = { signal: listeners.signal, passive: true };
   const { uTime } = ctx.uniforms;
+  const petalsAt = petals(layers);
+  const film = await cinematic(ctx, flight.passage.moonDirection.value, flight.passage.moonRadius, motion, () => {
+    flight.reset();
+    lantern.finaleAt.value = uTime.value;
+    display.start('finale', uTime.value + firstShell);
+    signs.start('finale', uTime.value + firstStar);
+  });
   let phase: BusEvents['story:phase']['phase'] = 'intro';
   let focused = false;
   let pressed: PointerEvent | undefined;
@@ -70,6 +79,10 @@ export async function createSky(ctx: Ctx): Promise<SceneModule> {
   on('memory:open', () => { focused = true; pressed = undefined; wish.clear(); });
   on('memory:close', () => { focused = false; });
   on('story:phase', detail => {
+    if (phase === 'finale') {
+      film.end();
+      flight.reset();
+    }
     phase = detail.phase;
     wish.clear();
     pressed = undefined;
@@ -79,9 +92,13 @@ export async function createSky(ctx: Ctx): Promise<SceneModule> {
       lantern.clear();
       flight.reset();
     }
-    lantern.finaleAt.value = phase === 'finale' ? uTime.value : -100;
-    display.start(phase, uTime.value);
-    signs.start(phase, uTime.value);
+    if (phase === 'finale') {
+      film.begin();
+    } else {
+      lantern.finaleAt.value = -100;
+      display.start(phase, uTime.value);
+      signs.start(phase, uTime.value);
+    }
   });
   ctx.canvas.addEventListener('pointerdown', event => {
     pressed = event.isPrimary && event.button === 0 && phase === 'explore' && !focused ? event : undefined;
@@ -110,15 +127,22 @@ export async function createSky(ctx: Ctx): Promise<SceneModule> {
     update(dt) {
       const now = uTime.value;
       layers.pixels.value = ctx.canvas.height;
-      layers.still.value = motion.matches;
+      const finale = phase === 'finale';
+      if (finale) film.update(now);
+      const playing = finale && !film.finished;
+      layers.still.value = motion.matches || (playing && film.reduced);
       const exploring = phase === 'explore' && !focused;
       motes?.(now, dt, exploring);
-      const reserved = flight.update(now, !motion.matches && exploring, display.active);
-      display.update(now, !motion.matches && (exploring || phase === 'finale'), reserved);
-      signs.update(now, exploring, reserved || display.active);
+      const animate = playing && !film.reduced;
+      const reserved = flight.update(now, !motion.matches && exploring, display.active,
+        animate ? film.start + departure : undefined);
+      display.update(now, (!motion.matches && exploring) || animate, reserved);
+      signs.update(now, exploring, reserved || display.active, playing ? now - film.start : -1);
+      petalsAt(animate ? film.start : -1, now);
     },
     dispose() {
       listeners.abort();
+      film.end();
       wish.clear();
       flight.dispose();
       layers.dispose();

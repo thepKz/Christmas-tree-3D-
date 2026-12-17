@@ -1,0 +1,1101 @@
+[
+  {
+    "tier": 0,
+    "setup": {
+      "font": true,
+      "walk": true,
+      "phase": "explore",
+      "step": "finale",
+      "cast": [
+        [
+          "her",
+          true,
+          true
+        ],
+        [
+          "him",
+          true,
+          true
+        ]
+      ],
+      "dialogs": []
+    },
+    "hearing": {
+      "cues": [
+        "finale"
+      ],
+      "fireworks": [
+        25.26666666666666,
+        26.499999999999996,
+        27.76666666666666,
+        29.03333333333333
+      ]
+    },
+    "leave": {
+      "active": true,
+      "dialogs": 0,
+      "next": "complete",
+      "cues": [
+        "finale",
+        "finale"
+      ],
+      "fireworks": 4
+    },
+    "failed": [],
+    "missing": [
+      "/characters/vrm/her.vrm",
+      "/characters/vrm/him.vrm"
+    ],
+    "perf": [
+      {
+        "moment": 27.9,
+        "device": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "glError": 0,
+        "width": 533,
+        "height": 300,
+        "calls": 6,
+        "triangles": 2742,
+        "points": 1800,
+        "batch": 10,
+        "count": 30,
+        "p50": 0.0077824,
+        "p95": 0.0082944,
+        "max": 0.6378496,
+        "data": [
+          0.0062464,
+          0.6378496,
+          0.007679999999999999,
+          0.0078848,
+          0.0077824,
+          0.0078848,
+          0.0073728000000000005,
+          0.0073728000000000005,
+          0.0076736,
+          0.0075775999999999994,
+          0.0075775999999999994,
+          0.0074751999999999996,
+          0.0079872,
+          0.007679999999999999,
+          0.007568,
+          0.0079872,
+          0.007462399999999999,
+          0.0077824,
+          0.0078848,
+          0.0075775999999999994,
+          0.008089599999999999,
+          0.0077824,
+          0.008192000000000001,
+          0.0078848,
+          0.007679999999999999,
+          0.0078848,
+          0.0077824,
+          0.0078848,
+          0.0079872,
+          0.0082944
+        ]
+      },
+      {
+        "moment": 34.1,
+        "device": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "glError": 0,
+        "width": 533,
+        "height": 300,
+        "calls": 7,
+        "triangles": 4790,
+        "points": 100,
+        "batch": 10,
+        "count": 30,
+        "p50": 0.0100352,
+        "p95": 0.0105472,
+        "max": 0.0105472,
+        "data": [
+          0.0096256,
+          0.0104448,
+          0.0100352,
+          0.0096256,
+          0.01024,
+          0.009728,
+          0.0101376,
+          0.01024,
+          0.0099328,
+          0.009728,
+          0.0101376,
+          0.0100352,
+          0.0098304,
+          0.009728,
+          0.0105472,
+          0.0099328,
+          0.0094208,
+          0.0104448,
+          0.0100352,
+          0.0100352,
+          0.0100352,
+          0.0098304,
+          0.0099328,
+          0.009728,
+          0.0100352,
+          0.0101376,
+          0.0100352,
+          0.0100352,
+          0.009728,
+          0.0105472
+        ]
+      },
+      {
+        "moment": 49.8,
+        "device": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "glError": 0,
+        "width": 533,
+        "height": 300,
+        "calls": 6,
+        "triangles": 2812,
+        "points": 0,
+        "batch": 10,
+        "count": 30,
+        "p50": 0.0125952,
+        "p95": 0.013209599999999998,
+        "max": 0.013312,
+        "data": [
+          0.009728,
+          0.011673600000000001,
+          0.0113664,
+          0.011776,
+          0.011264,
+          0.0123904,
+          0.012185600000000001,
+          0.0124928,
+          0.0123904,
+          0.012185600000000001,
+          0.0124928,
+          0.0118784,
+          0.012288,
+          0.0125952,
+          0.0129024,
+          0.0129024,
+          0.0128,
+          0.0129024,
+          0.0123904,
+          0.0128,
+          0.0128,
+          0.0124928,
+          0.0129024,
+          0.0128,
+          0.0128,
+          0.0126976,
+          0.0131072,
+          0.013312,
+          0.013209599999999998,
+          0.0131072
+        ]
+      }
+    ],
+    "frames": [
+      {
+        "time": 1.4,
+        "fov": 40,
+        "couple": false,
+        "skip": false,
+        "card": false
+      },
+      {
+        "time": 3,
+        "fov": 40,
+        "couple": false,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 5.9,
+        "fov": 40.02,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 8,
+        "fov": 42.88,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 9.9,
+        "fov": 44,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 13.4,
+        "fov": 44,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 15.6,
+        "fov": 30.17,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 18.9,
+        "fov": 27.79,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 21.6,
+        "fov": 25.32,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 24.9,
+        "fov": 44,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 27.9,
+        "fov": 44,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 30.8,
+        "fov": 31.94,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 34.1,
+        "fov": 19,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 35.2,
+        "fov": 19,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 37.8,
+        "fov": 19,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 40.2,
+        "fov": 19,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 45.6,
+        "fov": 42.23,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 49.8,
+        "fov": 30.48,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 52.5,
+        "fov": 26.01,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 54,
+        "fov": 40,
+        "couple": false,
+        "skip": false,
+        "card": true
+      }
+    ],
+    "reduced": [
+      {
+        "time": 2,
+        "fov": 44,
+        "couple": true,
+        "skip": false,
+        "card": false
+      },
+      {
+        "time": 6,
+        "fov": 27.71,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 10,
+        "fov": 19,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 14,
+        "fov": 40,
+        "couple": false,
+        "skip": false,
+        "card": true
+      }
+    ]
+  },
+  {
+    "tier": 1,
+    "setup": {
+      "font": true,
+      "walk": true,
+      "phase": "explore",
+      "step": "finale",
+      "cast": [
+        [
+          "her",
+          true,
+          true
+        ],
+        [
+          "him",
+          true,
+          true
+        ],
+        [
+          "Portrait focus",
+          false,
+          false
+        ]
+      ],
+      "dialogs": []
+    },
+    "hearing": {
+      "cues": [
+        "finale"
+      ],
+      "fireworks": [
+        25.26666666666666,
+        26.499999999999996,
+        27.76666666666666,
+        29.03333333333333
+      ]
+    },
+    "leave": {
+      "active": true,
+      "dialogs": 0,
+      "next": "complete",
+      "cues": [
+        "finale",
+        "finale"
+      ],
+      "fireworks": 4
+    },
+    "failed": [],
+    "missing": [
+      "/characters/vrm/her.vrm",
+      "/characters/vrm/him.vrm"
+    ],
+    "perf": [
+      {
+        "moment": 27.9,
+        "device": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "glError": 0,
+        "width": 667,
+        "height": 375,
+        "calls": 7,
+        "triangles": 5490,
+        "points": 6028,
+        "batch": 10,
+        "count": 30,
+        "p50": 0.0169984,
+        "p95": 0.0176128,
+        "max": 0.0177152,
+        "data": [
+          0.013312,
+          0.0144384,
+          0.0165888,
+          0.016576,
+          0.016473599999999998,
+          0.016486400000000002,
+          0.0166912,
+          0.016672,
+          0.016486400000000002,
+          0.0166912,
+          0.016784,
+          0.016896,
+          0.016896,
+          0.0166912,
+          0.017305599999999997,
+          0.017305599999999997,
+          0.0169984,
+          0.0177152,
+          0.0172032,
+          0.017305599999999997,
+          0.0172032,
+          0.0169984,
+          0.0176128,
+          0.0171008,
+          0.0176128,
+          0.0176128,
+          0.017510400000000002,
+          0.0171008,
+          0.0171936,
+          0.017408
+        ]
+      },
+      {
+        "moment": 34.1,
+        "device": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "glError": 0,
+        "width": 667,
+        "height": 375,
+        "calls": 8,
+        "triangles": 7610,
+        "points": 308,
+        "batch": 10,
+        "count": 30,
+        "p50": 0.0150336,
+        "p95": 0.015359999999999999,
+        "max": 0.0156672,
+        "data": [
+          0.013824,
+          0.014848,
+          0.014848,
+          0.014950399999999999,
+          0.015155199999999999,
+          0.014848,
+          0.014848,
+          0.014950399999999999,
+          0.014835200000000002,
+          0.0150368,
+          0.0150528,
+          0.015359999999999999,
+          0.015132799999999998,
+          0.015046399999999998,
+          0.014848,
+          0.014950399999999999,
+          0.015136,
+          0.0150336,
+          0.0151392,
+          0.015155199999999999,
+          0.014950399999999999,
+          0.014918400000000002,
+          0.014950399999999999,
+          0.0152576,
+          0.014950399999999999,
+          0.015359999999999999,
+          0.015359999999999999,
+          0.014848,
+          0.0156672,
+          0.0150528
+        ]
+      },
+      {
+        "moment": 49.8,
+        "device": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "glError": 0,
+        "width": 667,
+        "height": 375,
+        "calls": 7,
+        "triangles": 5624,
+        "points": 88,
+        "batch": 10,
+        "count": 30,
+        "p50": 0.0162816,
+        "p95": 0.0166912,
+        "max": 0.0167936,
+        "data": [
+          0.014335999999999998,
+          0.016486400000000002,
+          0.0162752,
+          0.0165888,
+          0.0162816,
+          0.0162816,
+          0.0161728,
+          0.016384000000000003,
+          0.0159744,
+          0.016486400000000002,
+          0.0167936,
+          0.0162816,
+          0.0162816,
+          0.0162816,
+          0.0160768,
+          0.015942400000000002,
+          0.0160768,
+          0.0165888,
+          0.015872,
+          0.016179199999999998,
+          0.0166912,
+          0.0160768,
+          0.0157696,
+          0.0160608,
+          0.0165888,
+          0.0161536,
+          0.016688,
+          0.0159744,
+          0.015872,
+          0.0163776
+        ]
+      }
+    ],
+    "frames": [
+      {
+        "time": 1.4,
+        "fov": 40,
+        "couple": false,
+        "skip": false,
+        "card": false
+      },
+      {
+        "time": 3,
+        "fov": 40,
+        "couple": false,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 5.9,
+        "fov": 40.02,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 8,
+        "fov": 42.88,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 9.9,
+        "fov": 44,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 13.4,
+        "fov": 44,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 15.6,
+        "fov": 30.08,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 18.9,
+        "fov": 27.71,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 21.6,
+        "fov": 25.26,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 24.9,
+        "fov": 44,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 27.9,
+        "fov": 44,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 30.8,
+        "fov": 31.94,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 34.1,
+        "fov": 19,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 35.2,
+        "fov": 19,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 37.8,
+        "fov": 19,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 40.2,
+        "fov": 19,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 45.6,
+        "fov": 42.23,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 49.8,
+        "fov": 30.48,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 52.5,
+        "fov": 26.01,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 54,
+        "fov": 40,
+        "couple": false,
+        "skip": false,
+        "card": true
+      }
+    ],
+    "reduced": [
+      {
+        "time": 2,
+        "fov": 44,
+        "couple": true,
+        "skip": false,
+        "card": false
+      },
+      {
+        "time": 6,
+        "fov": 27.71,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 10,
+        "fov": 19,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 14,
+        "fov": 40,
+        "couple": false,
+        "skip": false,
+        "card": true
+      }
+    ]
+  },
+  {
+    "tier": 2,
+    "setup": {
+      "font": true,
+      "walk": true,
+      "phase": "explore",
+      "step": "finale",
+      "cast": [
+        [
+          "her",
+          true,
+          true
+        ],
+        [
+          "him",
+          true,
+          true
+        ],
+        [
+          "Portrait focus",
+          false,
+          false
+        ]
+      ],
+      "dialogs": []
+    },
+    "hearing": {
+      "cues": [
+        "finale"
+      ],
+      "fireworks": [
+        25.26666666666666,
+        26.499999999999996,
+        27.76666666666666,
+        29.03333333333333
+      ]
+    },
+    "leave": {
+      "active": true,
+      "dialogs": 0,
+      "next": "complete",
+      "cues": [
+        "finale",
+        "finale"
+      ],
+      "fireworks": 4
+    },
+    "failed": [],
+    "missing": [
+      "/characters/vrm/her.vrm",
+      "/characters/vrm/him.vrm"
+    ],
+    "perf": [
+      {
+        "moment": 27.9,
+        "device": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "glError": 0,
+        "width": 1366,
+        "height": 768,
+        "calls": 7,
+        "triangles": 9954,
+        "points": 15504,
+        "batch": 10,
+        "count": 30,
+        "p50": 0.0579584,
+        "p95": 0.12081919999999999,
+        "max": 0.1657856,
+        "data": [
+          0.055910400000000006,
+          0.0571392,
+          0.1066944,
+          0.0857056,
+          0.0566272,
+          0.08140800000000001,
+          0.0570368,
+          0.057324799999999995,
+          0.05784,
+          0.12081919999999999,
+          0.079872,
+          0.0576352,
+          0.1657856,
+          0.0573376,
+          0.0577536,
+          0.0577504,
+          0.0577536,
+          0.058265599999999994,
+          0.095744,
+          0.0576512,
+          0.0579584,
+          0.0876544,
+          0.058675200000000004,
+          0.11919360000000001,
+          0.0575136,
+          0.0579584,
+          0.0980992,
+          0.0571392,
+          0.103424,
+          0.0576512
+        ]
+      },
+      {
+        "moment": 34.1,
+        "device": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "glError": 0,
+        "width": 1366,
+        "height": 768,
+        "calls": 8,
+        "triangles": 17572,
+        "points": 524,
+        "batch": 10,
+        "count": 30,
+        "p50": 0.10083519999999999,
+        "p95": 0.184832,
+        "max": 0.1888992,
+        "data": [
+          0.07424,
+          0.129536,
+          0.0781312,
+          0.0756736,
+          0.07584959999999999,
+          0.0759808,
+          0.0759776,
+          0.1119232,
+          0.11128640000000001,
+          0.1360896,
+          0.0761792,
+          0.1888992,
+          0.0758784,
+          0.184832,
+          0.07618559999999999,
+          0.1222656,
+          0.07608319999999999,
+          0.0759808,
+          0.13864,
+          0.1744832,
+          0.1389568,
+          0.07608319999999999,
+          0.136704,
+          0.1286144,
+          0.10083519999999999,
+          0.13875200000000001,
+          0.0762688,
+          0.0994304,
+          0.0994304,
+          0.121136
+        ]
+      },
+      {
+        "moment": 49.8,
+        "device": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "glError": 0,
+        "width": 1366,
+        "height": 768,
+        "calls": 7,
+        "triangles": 10164,
+        "points": 144,
+        "batch": 10,
+        "count": 30,
+        "p50": 0.0744448,
+        "p95": 0.1777664,
+        "max": 0.1887232,
+        "data": [
+          0.072192,
+          0.1037312,
+          0.0741376,
+          0.0741376,
+          0.11100159999999999,
+          0.0736256,
+          0.11018239999999999,
+          0.0744448,
+          0.0741376,
+          0.07383039999999999,
+          0.0736256,
+          0.1374208,
+          0.0736096,
+          0.1777664,
+          0.07393279999999999,
+          0.0740352,
+          0.0737024,
+          0.10915840000000002,
+          0.0734976,
+          0.073728,
+          0.13844479999999998,
+          0.07383039999999999,
+          0.074752,
+          0.16066560000000002,
+          0.0736256,
+          0.09441279999999999,
+          0.1268736,
+          0.095408,
+          0.0935936,
+          0.1887232
+        ]
+      }
+    ],
+    "frames": [
+      {
+        "time": 1.4,
+        "fov": 40,
+        "couple": false,
+        "skip": false,
+        "card": false
+      },
+      {
+        "time": 3,
+        "fov": 40,
+        "couple": false,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 5.9,
+        "fov": 40.02,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 8,
+        "fov": 42.88,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 9.9,
+        "fov": 44,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 13.4,
+        "fov": 44,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 15.6,
+        "fov": 28.91,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 18.9,
+        "fov": 26.35,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 21.6,
+        "fov": 24.18,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 24.9,
+        "fov": 44,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 27.9,
+        "fov": 44,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 30.8,
+        "fov": 31.94,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 34.1,
+        "fov": 19,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 35.2,
+        "fov": 19,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 37.8,
+        "fov": 19,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 40.2,
+        "fov": 19,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 45.6,
+        "fov": 42.23,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 49.8,
+        "fov": 30.48,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 52.5,
+        "fov": 26.01,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 54,
+        "fov": 40,
+        "couple": false,
+        "skip": false,
+        "card": true
+      }
+    ],
+    "reduced": [
+      {
+        "time": 2,
+        "fov": 44,
+        "couple": true,
+        "skip": false,
+        "card": false
+      },
+      {
+        "time": 6,
+        "fov": 26.35,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 10,
+        "fov": 19,
+        "couple": true,
+        "skip": true,
+        "card": false
+      },
+      {
+        "time": 14,
+        "fov": 40,
+        "couple": false,
+        "skip": false,
+        "card": true
+      }
+    ]
+  }
+]

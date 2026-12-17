@@ -14,13 +14,14 @@ export function starSigns(ctx: Ctx, layers: Layers, moon: THREE.Vector3) {
   const field = new THREE.Vector2();
   const birth = { value: -100 };
   const meteor = { value: false };
+  const sequence = { value: false };
   const trail = new THREE.Vector4();
   const crown = new THREE.Vector3();
   const stars = layers.add('Chòm sao', segments, -1.8, {
-    uniforms: { frame: { value: frame }, field: { value: field }, birth, meteor, trail: { value: trail }, crown: { value: crown } },
+    uniforms: { frame: { value: frame }, field: { value: field }, birth, meteor, sequence, trail: { value: trail }, crown: { value: crown } },
     vertexShader: `
       uniform float birth;
-      uniform bool meteor;
+      uniform bool meteor, sequence;
       uniform mat3 frame;
       uniform vec2 field;
       uniform vec4 trail;
@@ -30,8 +31,9 @@ export function starSigns(ctx: Ctx, layers: Layers, moon: THREE.Vector3) {
       varying float span, brightness, line;
       vec2 form(vec2 target, float age) {
         vec2 scatter = .13 * sin(target.yx * vec2(34.,78.));
-        float join = still ? 1. : smoothstep(.16, 2.4, age - .17 * target.y);
-        float pulse = still ? 1. : 1. + .053 * exp(-16. * (age-2.74)*(age-2.74));
+        float join = still || sequence ? 1. : smoothstep(.16, 2.4, age - .17 * target.y);
+        float delta = age - (sequence ? 4.8 : 2.74);
+        float pulse = still ? 1. : 1. + .053 * exp(-16. * delta * delta);
         if (crown.z > 0.) return crown.xy + crown.z * (target * pulse + scatter * 9. * (1.-join));
         return field * vec2(.84,.824) + target * min(field.x*.22,field.y*.14) * pulse + scatter * (1.-join);
       }
@@ -49,6 +51,12 @@ export function starSigns(ctx: Ctx, layers: Layers, moon: THREE.Vector3) {
           float pulse = still ? .9 : .83 + .23 * sin(4. * age + float(gl_InstanceID) * 7.);
           brightness = fade(age,7.4,1.15) * pulse;
           line = brightness * (still ? 1. : smoothstep(1.45,2.6,age));
+          if (sequence && !still) {
+            float ignition = age - float(gl_InstanceID) * ${4.2 / count};
+            float spark = max(0., ignition - .12);
+            brightness = (pulse + 2.1 * exp(-6. * spark)) * smoothstep(0.,.18,ignition);
+            line = .85 * smoothstep(.08,.38,ignition);
+          }
         }
         vec2 axis = normalize(tail - head + vec2(.000001));
         float pixel = 2. * field.y / max(pixels,1.);
@@ -86,7 +94,8 @@ export function starSigns(ctx: Ctx, layers: Layers, moon: THREE.Vector3) {
   const eye = new THREE.Vector3();
   function start(phase: BusEvents['story:phase']['phase'], now: number) {
     finale = phase === 'finale';
-    next = finale ? now + (layers.still.value ? .15 : 7.85) : phase === 'explore' ? now + 4.5 : Infinity;
+    sequence.value = finale;
+    next = finale ? now : phase === 'explore' ? now + 4.5 : Infinity;
     birth.value = -100;
     pass = 0;
     hugUntil = -1;
@@ -104,20 +113,25 @@ export function starSigns(ctx: Ctx, layers: Layers, moon: THREE.Vector3) {
     const width = height * camera.aspect;
     const horizontal = eye.x / -eye.z;
     const top = eye.y / -eye.z;
-    const radius = THREE.MathUtils.clamp(1.08 / -eye.z, .172 * height, .34 * height);
+    const radius = finale ? .245 * height : THREE.MathUtils.clamp(1.08 / -eye.z, .172 * height, .34 * height);
     const size = Math.min(radius, .32 * width, (height - top) * .39);
     if (size < .058 * height || Math.abs(horizontal) + size > width || top < -height) return false;
-    if (!crown.z) birth.value = now;
+    if (!finale && !crown.z) birth.value = now;
     frame.setFromMatrix4(camera.matrixWorld);
     field.set(width, height);
     crown.set(horizontal, top + 1.35 * size, size);
     meteor.value = false;
     segments.instanceCount = count;
-    next = Math.max(next, birth.value + 9);
+    if (!finale) next = Math.max(next, birth.value + 9);
     return true;
   }
-  function update(now: number, exploring: boolean, wait: boolean) {
-    if (!finale && !exploring) {
+  function update(now: number, exploring: boolean, wait: boolean, elapsed: number) {
+    if (finale) {
+      birth.value = layers.still.value ? now - 4 : next;
+      stars.visible = elapsed >= 0 && (layers.still.value ? elapsed < 5 : now >= next && elapsed < 15) && overTree(now);
+      return;
+    }
+    if (!exploring) {
       stars.visible = false;
       return;
     }
@@ -126,28 +140,28 @@ export function starSigns(ctx: Ctx, layers: Layers, moon: THREE.Vector3) {
       if (!stars.visible) hugUntil = -1;
       return;
     }
-    if (crown.z || (!finale && layers.still.value)) {
+    if (crown.z || layers.still.value) {
       crown.z = 0;
       stars.visible = false;
       birth.value = -100;
       return;
     }
-    if (wait && !finale) next = Math.max(next, now + .65);
+    if (wait) next = Math.max(next, now + .65);
     if (now >= next) {
-      meteor.value = !finale;
-      segments.instanceCount = finale ? count : 1;
+      meteor.value = true;
+      segments.instanceCount = 1;
       birth.value = now;
       frame.setFromMatrix4(ctx.camera.matrixWorld);
       const half = 1 / ctx.camera.projectionMatrix.elements[5];
       eye.copy(moon).transformDirection(ctx.camera.matrixWorldInverse);
       const side = eye.z > -.7 ? (pass % 2 ? -1 : 1) : eye.x < 0 ? 1 : -1;
-      field.set(half * Math.min(ctx.camera.aspect, finale ? 1.15 : 1.85) * (finale ? 1 : side), half);
+      field.set(half * Math.min(ctx.camera.aspect, 1.85) * side, half);
       descent = .27 + .034 * (pass % 3);
-      next = finale ? Infinity : now + 16 + 1.35 * (pass % 3);
+      next = now + 16 + 1.35 * (pass % 3);
       pass++;
     }
     const age = now - birth.value;
-    stars.visible = age < (finale ? 7.4 : 2.4);
+    stars.visible = age < 2.4;
     if (stars.visible && meteor.value) {
       const head = Math.min(1, age / 1.92);
       const tail = Math.max(0, (age - .48) / 1.92);
