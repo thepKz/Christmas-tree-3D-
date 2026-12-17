@@ -7,6 +7,7 @@ import { build, preview } from 'vite';
 import { createRoomServer, invite } from '../../server/room.mjs';
 import { run, ready, enter, shot, startWalk, output, back } from './harness.mjs';
 import { visitRooms } from './doors.mjs';
+import { journey, offlineFonts } from './round5.mjs';
 
 const origin = 'http://localhost:5191';
 const url = origin + '/?debug=perf';
@@ -426,7 +427,19 @@ try {
     await run({ control: social });
   } else {
     web = await preview({ preview: options });
-    await run({ social, offline, offline1x, slow });
+    if (process.argv[2]?.startsWith('r5-')) {
+      const cases = {};
+      for (const [width, height] of [[667, 375], [844, 390], [1366, 768]]) {
+        cases[`r5-${width}`] = async (open, data) => {
+          const room = new URL(await invite(directory, origin));
+          room.searchParams.set('debug', 'perf');
+          await journey(open, data, width, height, room.href);
+        };
+        cases[`r5-font-${width}`] = (open, data) => offlineFonts(open, data, width, height, url);
+      }
+      assert(process.argv.slice(2).every(name => Object.hasOwn(cases, name)), 'Unknown round 5 case');
+      await run(cases);
+    } else await run({ social, offline, offline1x, slow });
   }
 } finally {
   await web?.close();

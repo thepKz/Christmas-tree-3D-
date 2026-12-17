@@ -3,7 +3,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
-export const output = 'assets-src/V-qa/r4';
+export const output = process.argv.slice(2).some(name => name.startsWith('r5-')) ? 'assets-src/V-qa/r5' : 'assets-src/V-qa/r4';
 export const dev = `http://127.0.0.1:${process.env.QA_PORT ?? 5190}/?debug=perf`;
 const redact = text => text.replace(/([?#&](?:r|k|token)=)[\w-]+/g, '$1…');
 mkdirSync(output, { recursive: true });
@@ -75,6 +75,17 @@ export function shot(page, name) {
   return page.screenshot({ path: `${output}/${name}.jpg`, quality: 92, scale: 'css', timeout: 15000 });
 }
 
+export async function activate(page, target) {
+  const control = typeof target === 'string' ? page.locator(target) : target;
+  if (await page.evaluate(() => navigator.maxTouchPoints > 0)) await control.tap();
+  else await control.click();
+}
+
+export async function hud(page, selector) {
+  if (!await page.locator(selector).isVisible()) await activate(page, '.winter-menu[aria-expanded=false]');
+  await activate(page, selector);
+}
+
 export async function ready(page, url = dev) {
   if (url) await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 });
   await page.locator('html[data-ready="1"]').waitFor({ timeout: 90000 });
@@ -111,7 +122,7 @@ export function phase(page, value) {
 }
 
 export async function enter(page, { mobile, fullscreen, name } = {}) {
-  await page.locator('.gs-envelope').tap();
+  await activate(page, '.gs-envelope');
   await phase(page, 'reveal');
   await phase(page, 'explore');
   if (mobile) {
@@ -126,7 +137,7 @@ export async function enter(page, { mobile, fullscreen, name } = {}) {
 }
 
 export async function startWalk(page) {
-  await page.locator('.gs-walk').tap();
+  await activate(page, '.gs-walk');
   await page.waitForFunction(() => __ctx.player?.active && !document.querySelector('.walk-controls').hidden);
   await page.waitForTimeout(700);
 }
