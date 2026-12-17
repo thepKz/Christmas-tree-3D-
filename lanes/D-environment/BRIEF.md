@@ -13,6 +13,7 @@ Goal: a moonlit snowy pine clearing that looks like a film still. Cold blue worl
   `src/core/gltf.ts` if it exists, otherwise build a decent procedural low-poly pine), snow on them, fog/atmospheric depth.
 - A distant glowing log cabin (load `public/models/cabin.glb` if present, else procedural) with warm windows (emissive > 1),
   chimney smoke (cheap animated sprite sheet or shader), maybe a lantern post near the path.
+- Gifts: place `public/models/gifts.glb` (if present) around the trunk base, nicely arranged, reflecting warm light.
 - Lighting: moon DirectionalLight (cool), hemisphere, and set `ctx.envMap` + `scene.environment` from a PMREM of your sky so
   ornaments reflect the night + aurora. Volumetric moon rays / ground fog layer (cheap planes with soft noise).
 Budgets: draw calls ≤ 25, GPU ≤ 2.5 ms on tier1. Triangles tier0 ≤ 60k, tier1 ≤ 120k, tier2 ≤ 300k.
