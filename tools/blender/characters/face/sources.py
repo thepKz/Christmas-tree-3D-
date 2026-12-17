@@ -4,18 +4,17 @@ from pathlib import Path
 import subprocess
 
 
-RAW = Path('assets-src/T-char-face/winter')
-IRIS = ('Original hand-painted anime RPG iris albedo. A SINGLE perfectly circular jewel iris, '
+RAW = Path('assets-src/T-char-face/look')
+IRIS = ('Original, delicate semi-realistic anime illustration, iris albedo texture. SINGLE perfectly round iris, '
         'diameter 90 percent of the canvas, dead center, front view on plain white, no perspective. '
-        'Painted broken crystal facets in the style of translucent gouache, broad brush strokes like '
-        'winter petals emerging radially, dark velvet upper third and a luminous lower crescent. '
-        'Small round dark pupil exactly centered. No big white reflections or specular spots, no text, '
+        'Black limbal rim, nearly black upper third, subtle diffused lighter lower crescent. '
+        'Round black pupil exactly centered, 34 percent of iris diameter. Matte, no catchlight, no text, '
         'no face, no lashes or eyelid, no eyeball, no objects or border. Only the flat iris design. ')
 PAINTINGS = {
-    'cider': IRIS + 'Mulled cranberry, pomegranate garnet, honey amber and warm champagne gold, '
-                    'a little scatter of tiny golden sparks near the base like lights in a Christmas tree.',
-    'spruce': IRIS + 'Midnight ink blue, deep evergreen teal with glacial turquoise and a hint of moonlit '
-                     'mint at the base, delicate shards refracting in the lower crescent like frosted glass.',
+    'sumi': IRIS + 'Sumi ink, soft charcoal black and pearl grey, translucent pools layered like smoke '
+                   'in glass, fine irregular fibers, softly feathered radial brushwork, muted and calm.',
+    'slate': IRIS + 'Cool graphite and silvery grey with a muted violet cast. Modern TV anime cel painting, '
+                    'two tones of broken angular graphite reflections with fine strokes along a dusk grey arc.',
 }
 
 
