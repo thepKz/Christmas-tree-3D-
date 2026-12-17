@@ -6,6 +6,7 @@ import {
 } from 'postprocessing';
 import type { Ctx, Tier } from '../types';
 import { facadeBatches } from './facades';
+import { refineMobileTier } from './mobileTier';
 
 export interface Post { render(dt: number): void; setSize(w: number, h: number): void; }
 
@@ -104,8 +105,10 @@ class FilmPrint extends Effect {
 
 export function createPost(ctx: Ctx): Post {
   const { renderer, scene, camera, quality } = ctx;
+  const query = new URLSearchParams(globalThis.location?.search);
+  refineMobileTier(quality, query);
   const desktop = quality.tier === 2;
-  const legacy = new URLSearchParams(globalThis.location?.search).get('look') === '0';
+  const legacy = query.get('look') === '0';
   const composer = new EffectComposer(renderer, { frameBufferType: THREE.HalfFloatType });
   composer.addPass(new RenderPass(scene, camera));
   const bloom = new BloomEffect({

@@ -191,6 +191,26 @@ export function railway(ctx: Ctx, material: THREE.Material, asset?: THREE.Group)
     rods = new THREE.Mesh(linkage.finish(),material);
     cars[0].add(rods);
   }
+  let syncTrain: (() => void) | undefined;
+  if (rods && ctx.renderer.extensions.has('WEBGL_multi_draw')) {
+    const linkage = rods;
+    const parts = [rails, ...cars, linkage];
+    const batch = new THREE.BatchedMesh(parts.length,
+      parts.reduce((total, mesh) => total + mesh.geometry.attributes.position.count, 0),
+      parts.reduce((total, mesh) => total + mesh.geometry.index!.count, 0), material);
+    batch.sortObjects = batch.frustumCulled = false;
+    const slots = parts.map(part => {
+      part.visible = false;
+      return batch.addInstance(batch.addGeometry(part.geometry));
+    });
+    group.add(batch);
+    const transform = new THREE.Matrix4();
+    syncTrain = () => {
+      for (let index = 0; index < cars.length; index++) batch.setMatrixAt(slots[index+1],cars[index].matrix);
+      linkage.updateMatrix();
+      batch.setMatrixAt(slots[parts.length-1],transform.multiplyMatrices(cars[0].matrix,linkage.matrix));
+    };
+  }
   const speed = tau/24;
   let angle = -.27;
   let tapped = -Infinity;
@@ -247,6 +267,7 @@ export function railway(ctx: Ctx, material: THREE.Material, asset?: THREE.Group)
     }
     if (wheelSet) wheelSet.instanceMatrix.needsUpdate = true;
     rods?.position.set(.019*Math.cos(roll),wheelRadius+.019*Math.sin(roll),0);
+    syncTrain?.();
     fx.halo(point.copy(lamp).applyMatrix4(cars[0].matrix).multiplyScalar(railwayScale),.32*railwayScale,1.04);
     fx.pool(point.set(lamp.x+.17,-level+.009,0).applyMatrix4(cars[0].matrix).multiplyScalar(railwayScale),.6*railwayScale,.26);
     strokes += travel*radius/(Math.PI*wheelRadius*gauge);

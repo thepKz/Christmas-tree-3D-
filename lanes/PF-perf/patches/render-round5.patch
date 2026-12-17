@@ -1,0 +1,129 @@
+diff --git a/src/character/animation.ts b/src/character/animation.ts
+index a030c8b..fd8cf89 100644
+--- a/src/character/animation.ts
++++ b/src/character/animation.ts
+@@ -106 +106,4 @@ export function animate(ctx: Ctx, body: THREE.Group, rig: Rig, clips: ClipSlots,
+-      for (const [index,pose] of played.entries()) bones[joints[index]].quaternion.copy(pose);
++      for (let index = 0; index < played.length; index++) {
++        const joint = bones[joints[index]].quaternion;
++        if (!joint.equals(played[index])) joint.copy(played[index]);
++      }
+diff --git a/src/character/physics.ts b/src/character/physics.ts
+index a82212a..426ae51 100644
+--- a/src/character/physics.ts
++++ b/src/character/physics.ts
+@@ -11 +11 @@ export function locomotion(world: World, position: Vector3) {
+-  function clear(east: number, north: number, height: number) {
++  function clear(east: number, north: number, height: number, padding = radius-margin) {
+@@ -16 +16 @@ export function locomotion(world: World, position: Vector3) {
+-        if ((east-collider.x)**2+(north-collider.z)**2 < (radius+collider.r-margin)**2) return false;
++        if ((east-collider.x)**2+(north-collider.z)**2 < (padding+collider.r)**2) return false;
+@@ -17,0 +18 @@ export function locomotion(world: World, position: Vector3) {
++        if (east < collider.minX-padding || east > collider.maxX+padding) continue;
+@@ -20 +21 @@ export function locomotion(world: World, position: Vector3) {
+-        if (width**2 + depth**2 < (radius-margin)**2) return false;
++        if (width**2 + depth**2 < padding**2) return false;
+@@ -91,6 +92,9 @@ export function locomotion(world: World, position: Vector3) {
+-    const corrected = world.resolve(east,north,position.y+step-.05,radius);
+-    const level = world.groundHeight(corrected.x,corrected.z);
+-    const displacement = (corrected.x-originalX)**2 + (corrected.z-originalZ)**2;
+-    if (level - position.y <= stepHeight && displacement <= .36**2) {
+-      position.x = corrected.x;
+-      position.z = corrected.z;
++    const stationary = grounded && east === originalX && north === originalZ && clear(east,north,position.y,radius);
++    if (!stationary) {
++      const corrected = world.resolve(east,north,position.y+step-.05,radius);
++      const level = world.groundHeight(corrected.x,corrected.z);
++      const displacement = (corrected.x-originalX)**2 + (corrected.z-originalZ)**2;
++      if (level - position.y <= stepHeight && displacement <= .36**2) {
++        position.x = corrected.x;
++        position.z = corrected.z;
++      }
+@@ -97,0 +102 @@ export function locomotion(world: World, position: Vector3) {
++    const previousHeight = position.y;
+@@ -104 +109 @@ export function locomotion(world: World, position: Vector3) {
+-    const free = clear(position.x,position.z,position.y);
++    const free = (stationary && position.y >= previousHeight) || clear(position.x,position.z,position.y);
+diff --git a/src/ornaments/index.ts b/src/ornaments/index.ts
+index 3401dcb..7682806 100644
+--- a/src/ornaments/index.ts
++++ b/src/ornaments/index.ts
+@@ -91 +91,2 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
+-    return { name, size, center, next: 0 };
++    const hitBox = new THREE.Matrix4().makeScale(size.x, size.y, size.z).setPosition(center);
++    return { name, size, hitBox, next: 0 };
+@@ -145,0 +147 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
++    target.matrixAutoUpdate = false;
+@@ -147 +149,2 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
+-    return { shape, target, pivot, normal, yaw, scale, pitch: pitches[index % 5],
++    const anchor = new THREE.Matrix4().makeRotationY(yaw).scale(new THREE.Vector3().setScalar(scale * 0.01)).setPosition(pivot);
++    return { anchor, hitBox: shape.hitBox, target, normal, scale, pitch: pitches[index % 5],
+@@ -151 +154 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
+-  const mount = new THREE.Object3D();
++  const mount = new THREE.Matrix4(), swing = new THREE.Matrix4();
+@@ -159 +162 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
+-      const { pivot, yaw, scale, phase, strike, amplitude, shape, target } = chimes[index];
++      const { anchor, hitBox, scale, phase, strike, amplitude, target } = chimes[index];
+@@ -163,7 +166,5 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
+-      mount.position.copy(pivot);
+-      mount.scale.setScalar(scale * 0.01);
+-      mount.rotation.set(0, yaw, breeze + tap, 'YXZ');
+-      mount.updateMatrix();
+-      mount.matrix.toArray(poses, index * 16);
+-      target.position.copy(shape.center).applyMatrix4(mount.matrix);
+-      target.quaternion.copy(mount.quaternion);
++      mount.multiplyMatrices(anchor, swing.makeRotationZ(breeze + tap));
++      mount.toArray(poses, index * 16);
++      target.matrix.multiplyMatrices(mount, hitBox);
++      target.position.setFromMatrixPosition(target.matrix);
++      target.matrixWorldNeedsUpdate = true;
+diff --git a/src/props/railway.ts b/src/props/railway.ts
+index 56176c1..103da7c 100644
+--- a/src/props/railway.ts
++++ b/src/props/railway.ts
+@@ -193,0 +194,20 @@ export function railway(ctx: Ctx, material: THREE.Material, asset?: THREE.Group)
++  let syncTrain: (() => void) | undefined;
++  if (rods && ctx.renderer.extensions.has('WEBGL_multi_draw')) {
++    const linkage = rods;
++    const parts = [rails, ...cars, linkage];
++    const batch = new THREE.BatchedMesh(parts.length,
++      parts.reduce((total, mesh) => total + mesh.geometry.attributes.position.count, 0),
++      parts.reduce((total, mesh) => total + mesh.geometry.index!.count, 0), material);
++    batch.sortObjects = batch.frustumCulled = false;
++    const slots = parts.map(part => {
++      part.visible = false;
++      return batch.addInstance(batch.addGeometry(part.geometry));
++    });
++    group.add(batch);
++    const transform = new THREE.Matrix4();
++    syncTrain = () => {
++      for (let index = 0; index < cars.length; index++) batch.setMatrixAt(slots[index+1],cars[index].matrix);
++      linkage.updateMatrix();
++      batch.setMatrixAt(slots[parts.length-1],transform.multiplyMatrices(cars[0].matrix,linkage.matrix));
++    };
++  }
+@@ -249,0 +270 @@ export function railway(ctx: Ctx, material: THREE.Material, asset?: THREE.Group)
++    syncTrain?.();
+diff --git a/src/santa/formation.ts b/src/santa/formation.ts
+index da206ee..8ccfa21 100644
+--- a/src/santa/formation.ts
++++ b/src/santa/formation.ts
+@@ -46,0 +47 @@ export function reindeer(asset: GLTF, stalls: THREE.Vector3[]) {
++  let parked = false;
+@@ -48,0 +50 @@ export function reindeer(asset: GLTF, stalls: THREE.Vector3[]) {
++    const moveReins = airborne > 0 || !parked;
+@@ -76 +78 @@ export function reindeer(asset: GLTF, stalls: THREE.Vector3[]) {
+-      drawbars.attach(index,height,depth);
++      if (moveReins) drawbars.attach(index,height,depth);
+@@ -77,0 +80 @@ export function reindeer(asset: GLTF, stalls: THREE.Vector3[]) {
++    parked = airborne === 0;
+diff --git a/src/santa/visit.ts b/src/santa/visit.ts
+index 6c6d82a..8581850 100644
+--- a/src/santa/visit.ts
++++ b/src/santa/visit.ts
+@@ -107,0 +108 @@ export async function visit(ctx: Ctx) {
++  const idleInterval = [1/12,1/20,1/30][tier];
+@@ -280 +281,2 @@ export async function visit(ctx: Ctx) {
+-    if (start < 0 && far && !ctx.player?.active && !present.visible && delta < [1/12,1/20,1/30][tier]) return;
++    if (start < 0 && far && delta < idleInterval && !journey && !pending && giving < 0 && greeted < 0 &&
++        !sparkle.trail.value && (!ctx.player?.active || ctx.player.position.distanceToSquared(station) > 13**2)) return;

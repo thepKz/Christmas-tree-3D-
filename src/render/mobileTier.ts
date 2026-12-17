@@ -1,0 +1,19 @@
+import type { Quality } from '../types';
+
+function sampleMotion() {
+  const start = performance.now();
+  let projection = 0;
+  for (let index = 0; index < 24000; index++) projection += Math.sin(index * .01) * Math.cos(index * .03);
+  return Number.isFinite(projection) ? performance.now() - start : 0;
+}
+
+export function refineMobileTier(quality: Quality, query: URLSearchParams, sample = sampleMotion) {
+  if (!quality.isMobile || quality.tier !== 1 || /^[012]$/.test(query.get('tier') ?? '')) return;
+  sample();
+  let slow = 0;
+  for (let count = 1; count <= 3; count++) {
+    if (sample() >= 1.2) slow++;
+    if (slow === 2) { quality.tier = 0; return; }
+    if (count - slow === 2) return;
+  }
+}

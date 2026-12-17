@@ -44,8 +44,10 @@ export function reindeer(asset: GLTF, stalls: THREE.Vector3[]) {
   herd.boundingSphere = new THREE.Sphere(new THREE.Vector3(0,1,4.2),3.8);
   const matrix = new THREE.Matrix4();
   const drawbars = traces(stalls);
+  let parked = false;
   const draw = (delta: number, now: number, departure: number) => {
     const airborne = THREE.MathUtils.smoothstep(departure,.88,1.9);
+    const moveReins = airborne > 0 || !parked;
     team.forEach((actor,index) => {
       const partner = index % 2;
       const local = (now + (index < 2 ? 0 : 8)) % 18;
@@ -73,8 +75,9 @@ export function reindeer(asset: GLTF, stalls: THREE.Vector3[]) {
       const depth = position.z + (index % 2 ? .71 : .04)*airborne;
       matrix.makeRotationY(side*.19*lean).setPosition(position.x,height,depth);
       herd.setMatrixAt(index,matrix);
-      drawbars.attach(index,height,depth);
+      if (moveReins) drawbars.attach(index,height,depth);
     });
+    parked = airborne === 0;
     poses.needsUpdate = true;
     herd.instanceMatrix.needsUpdate = true;
   };
