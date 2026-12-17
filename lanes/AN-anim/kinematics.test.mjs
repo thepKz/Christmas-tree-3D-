@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Line3, Ray, Vector3 } from 'three';
+import { BufferAttribute, BufferGeometry, Line3, Mesh, Ray, Raycaster, Vector3 } from 'three';
 import { roles, studio, point, dt } from './studio.mjs';
 import { bank } from '../../src/character/reel.ts';
 
@@ -207,6 +207,80 @@ function smile(actor) {
   const face = actor.body.getObjectByName('Face');
   return face.morphTargetInfluences[face.morphTargetDictionary.smile];
 }
+
+function skinForRays(actor) {
+  const meshes = [];
+  const vertex = new Vector3();
+  for (const name of [actor.body.name+'Body','Face','eye_over']) {
+    const source = actor.body.getObjectByName(name);
+    const geometry = new BufferGeometry();
+    const positions = new BufferAttribute(new Float32Array(source.geometry.attributes.position.count*3),3);
+    geometry.setIndex(source.geometry.index);
+    geometry.setAttribute('position',positions);
+    const mesh = new Mesh(geometry);
+    mesh.name = name;
+    meshes.push({mesh,source,positions});
+  }
+  function pose() {
+    for (const {mesh,source,positions} of meshes) {
+      for (let index = 0; index < positions.count; index++) {
+        source.getVertexPosition(index,vertex).applyMatrix4(source.matrixWorld);
+        positions.setXYZ(index,vertex.x,vertex.y,vertex.z);
+      }
+      mesh.geometry.computeBoundingSphere();
+    }
+  }
+  return {pose,parts:meshes.map(item=>item.mesh)};
+}
+
+for (const role of roles) test('V23: T8 hold, all four landmarks from '+role,async () => {
+  const {actors:{her,him},ctx,lens,pair} = await studio(1,role);
+  lens('hug');
+  const female = skinForRays(her), male = skinForRays(him);
+  const parts = [...female.parts,...male.parts];
+  const [,face,lids] = female.parts;
+  const camera = ctx.camera, ray = new Raycaster();
+  const eyes = her.body.getObjectByName('eye_over');
+  const clear = [0,0,0,0];
+  let chin = Infinity, back = Infinity;
+  let total = 0, together = 0, closed = 1, smileMin = 1, low = 180, high = 0;
+  for (let frame=0;frame<=228;frame++) {
+    pair('hug',frame/300);
+    if (frame<96) continue;
+    female.pose();
+    male.pose();
+    const coat = female.parts[0].geometry;
+    coat.computeBoundingBox();
+    chin = Math.min(chin,point(him,'head',0,-.013,.088).y-coat.boundingBox.max.y);
+    back = Math.min(back,point(her,'rightUpperArm').y-point(him,'leftHand').y);
+    const blink = Math.min(...['blinkLeft','blinkRight'].map(key=>eyes.morphTargetInfluences[eyes.morphTargetDictionary[key]]));
+    const lid = .104-.010*blink;
+    const marks = [[.039,lid,.100],[-.039,lid,.100],[0,.060,.127],[0,.034,.115]];
+    let visible = 0;
+    for (const [index,mark] of marks.entries()) {
+      const target = point(her,'head',...mark);
+      const screen = target.clone().project(camera);
+      if (Math.max(Math.abs(screen.x),Math.abs(screen.y),Math.abs(screen.z))>=1) continue;
+      ray.setFromCamera(screen,camera);
+      const first = ray.intersectObjects(parts,false)[0];
+      if (!first || first.object !== (index<2 ? lids : face) || first.point.distanceTo(target)>.012) continue;
+      visible++;
+      clear[index]++;
+    }
+    if (visible===marks.length) together++;
+    total++;
+    closed = Math.min(closed,blink);
+    smileMin = Math.min(smileMin,smile(her));
+    low = Math.min(low,angle(him,'left'),angle(him,'right'));
+    high = Math.max(high,angle(him,'left'),angle(him,'right'));
+  }
+  console.log('V23',role,'L R nose mouth',...clear,'joint',together+'/'+total,'lids',closed.toFixed(3),'smile',smileMin.toFixed(3),'elbows',low.toFixed(2),high.toFixed(2));
+  console.log('V23',role,'chin above beret mm',(chin*1000).toFixed(2),'wrist below shoulder mm',(back*1000).toFixed(2));
+  assert.ok(together/total >= .9);
+  assert.ok(chin>0 && back>.025);
+  assert.ok(closed>.98 && smileMin>.3);
+  assert.ok(low>=80 && high<=100);
+});
 
 test('cheek: bent arm, loose far hand and shy recovery after contact', async () => {
   const { actors:{her,him},pair,lens,ctx } = await studio();
