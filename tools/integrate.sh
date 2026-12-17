@@ -5,7 +5,9 @@
 set -u
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 WT="$(dirname "$REPO")/ct-lanes/integrate"
-if [ -d "$WT" ]; then git -C "$REPO" worktree remove --force "$WT"; fi
+if [ -d "$WT" ]; then git -C "$REPO" worktree remove --force "$WT" 2>/dev/null || rm -rf "$WT"; fi
+git -C "$REPO" worktree prune
+if [ -d "$WT" ]; then echo "ABORT: $WT is locked (a dev server still running from it?)"; exit 1; fi
 git -C "$REPO" branch -D integrate >/dev/null 2>&1
 git -C "$REPO" worktree add -q -b integrate "$WT" main
 cd "$WT" && cp "$REPO/.env" .env
@@ -14,7 +16,7 @@ for BR in "$@"; do
   else echo "CONFLICT $BR: $(git diff --name-only --diff-filter=U | tr '\n' ' ')"; git merge --abort; fi
 done
 npm ci --no-audit --no-fund >/dev/null 2>&1 || echo "npm ci failed"
-echo "--- typecheck"; npx tsc --noEmit 2>&1 | tail -15; echo "exit ${PIPESTATUS[0]}"
+echo "--- typecheck"; ./node_modules/.bin/tsc --noEmit 2>&1 | tail -15; echo "exit ${PIPESTATUS[0]}"
 echo "--- check-dau"; node scripts/check-dau.mjs 2>&1 | tail -10
-echo "--- build"; npx vite build 2>&1 | grep -E "built in|error|\.js |\.css " | tail -12
+echo "--- build"; ./node_modules/.bin/vite build 2>&1 | grep -E "built in|error|\.js |\.css " | tail -12
 echo "--- weight"; du -sh dist 2>/dev/null; du -sh public/textures/* public/models 2>/dev/null
