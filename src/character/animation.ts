@@ -1,0 +1,124 @@
+import * as THREE from 'three';
+import type { Ctx } from '../types';
+import { sides, type Motion, type ClipSlots, type Rig } from './rig';
+
+const clamp = THREE.MathUtils.clamp;
+const damp = THREE.MathUtils.damp;
+
+function pendulum(length: number, offset: number, bodyRadius: number) {
+  let previous = 0, angle = 0;
+  return (dt: number, drive: number) => {
+    const steps = Math.max(1,Math.ceil(dt * 90));
+    const seconds = dt / steps;
+    for (let step = 0; step < steps; step++) {
+      const next = angle + (angle - previous) * Math.exp(-seconds * 10) + (drive - angle) * 115 * seconds ** 2;
+      previous = angle;
+      const height = length * Math.cos(next);
+      const cap = Math.max(0,height - .31);
+      const clearance = Math.sqrt(Math.max(0,bodyRadius ** 2 - cap ** 2));
+      angle = clamp(next, Math.asin(clamp((clearance-offset)/length,-.4,.7)), 1.09);
+    }
+    return angle;
+  };
+}
+
+export type Gait = { speed: number; vertical: number; turn: number; grounded: boolean; emote: 'wave' | 'hug' | null };
+
+export function animate(ctx: Ctx, body: THREE.Group, rig: Rig, clips: ClipSlots, phaseOffset: number) {
+  const { bones, cloth } = rig;
+  const hips = bones.hips.position.y;
+  const tail = pendulum(.25,.17,.178), edge = pendulum(.27,.206,.17);
+  const hair = pendulum(.21,.15,.154), tips = pendulum(.16,.18,.166), coat = pendulum(.33,.172,.153);
+  const mixer = new THREE.AnimationMixer(rig.root);
+  let state: Motion = 'idle', action: THREE.AnimationAction | null = null;
+  let phase = 0, air = 0, landing = 0, movement = 0, run = 0, salute = 0, hug = 0, previousSpeed = 0;
+  let grounded = true;
+  const foot = new THREE.Vector3();
+  const heights = [0,0];
+
+  function update(dt: number, gait: Gait, target: THREE.Vector3, audible: boolean) {
+    const { speed, turn, vertical, emote } = gait;
+    const time = ctx.uniforms.uTime.value + phaseOffset;
+    const position = body.position;
+    const breathing = Math.sin(time * 2.47);
+    const yaw = body.rotation.y;
+    const look = Math.atan2(target.x - position.x, target.z - position.z) - yaw;
+    const delta = Math.atan2(Math.sin(look), Math.cos(look));
+    if (!grounded && gait.grounded) landing = 1;
+    grounded = gait.grounded;
+    landing = Math.max(0,landing - dt * 5);
+    state = !grounded ? vertical > 3 ? 'start' : 'air' : landing > .1 ? 'land' : emote ??
+      (speed > 2.55 ? 'run' : speed > .06 ? 'walk' : Math.abs(turn) > .22 ? 'turn' : 'idle');
+    const desired = clips[state];
+    if (desired !== action?.getClip()) {
+      action?.fadeOut(.17);
+      action = desired ? mixer.clipAction(desired).reset().fadeIn(.17).play() : null;
+    }
+    movement = damp(movement, Math.min(1, speed * 1.5), 13, dt);
+    run = damp(run, clamp((speed-1.9)/2.35,0,1), 10, dt);
+    air = damp(air, Number(!grounded), 22, dt);
+    salute = damp(salute, Number(state === 'wave'), 12, dt);
+    hug = damp(hug, Number(state === 'hug'), 9, dt);
+    const step = (speed / (1.46 + run * .99) + Math.min(1,Math.abs(turn)) * .26) * dt * Math.PI * 2;
+    const next = phase + step;
+    if (audible && grounded && speed > .23 && Math.floor((phase+1.57)/Math.PI) !== Math.floor((next+1.57)/Math.PI)) {
+      ctx.emit('sound:sfx',{name:'step-snow'});
+    }
+    phase = next % (Math.PI * 2);
+    const stride = movement * (1-air);
+    const turnStep = Math.min(1, Math.abs(turn) * .4) * (1-movement);
+    const swing = Math.sin(phase) * stride;
+    const bounce = (.031 + run*.016) * (Math.cos(phase * 2)-1) * stride;
+    const crouch = Math.sin(Math.PI * landing) * .105;
+    const angle = clamp(turn, -2, 2);
+    const attention = (1 - movement*.8) * (Math.abs(delta) < 2.06 ? 1 : 0);
+    bones.spine.rotation.set(.045*movement+.132*run + crouch + .008*breathing, -.135*swing + .059*angle, -.038*angle);
+    bones.head.rotation.set(damp(bones.head.rotation.x,-.026 - .095*run - attention*.059 + breathing*.022,6,dt),
+      damp(bones.head.rotation.y,attention*clamp(delta,-.36,.36)+angle*.12,6,dt),.035*Math.sin(time*1.65)+salute*.084);
+    bones.hips.rotation.y = swing * .094;
+    const settle = .003*breathing + bounce - .005 - crouch;
+    bones.hips.position.y = hips + settle / rig.root.scale.y;
+    for (const [index,side] of sides.entries()) {
+      const sign = index ? -1 : 1;
+      const wave = index ? salute : 0;
+      const beat = sign * Math.cos(phase);
+      const lift = Math.max(0,beat) * (stride * (.076 + .136*run) + turnStep*.056);
+      const thigh = bones[`${side}UpperLeg`], shin = bones[`${side}LowerLeg`], ankle = bones[`${side}Foot`];
+      foot.set(.088*sign,0,sign * swing * (.294 + run*.084));
+      const lateral = position.x + foot.x * Math.cos(yaw) + foot.z * Math.sin(yaw);
+      const depth = position.z - foot.x * Math.sin(yaw) + foot.z * Math.cos(yaw);
+      const level = grounded ? ctx.world.floorAt(lateral,depth,position.y,.062) : position.y;
+      heights[index] = damp(heights[index], clamp(level - position.y,0,.28),22,dt);
+      const reach = .751 + settle - heights[index] - lift;
+      const flex = Math.acos(clamp(Math.hypot(foot.z,reach)/.751,.48,1));
+      thigh.rotation.x = -.5*air*(index ? .12 : 1.7) - (Math.atan2(foot.z,reach)+flex) * (1-air);
+      shin.rotation.x = 2*flex*(1-air) + air*(index ? .82 : .73);
+      ankle.rotation.x = -thigh.rotation.x - shin.rotation.x + 1.24*lift + .23*air;
+      const upper = bones[`${side}UpperArm`], forearm = bones[`${side}LowerArm`];
+      const rest = cloth ? 0 : -Math.PI / 2;
+      upper.rotation.set(.055+sign*swing*(.38+.35*run) + run*.42 - hug*1.21 - wave*.54,0,
+        sign*(rest+.161+.021*breathing+.21*air+.89*wave+.34*hug),'XYZ');
+      const elbow = -.179-.72*run-.31*air-.11*movement-wave*.18-.48*hug;
+      forearm.rotation.set(cloth ? elbow : 0,cloth ? 0 : sign*elbow,
+        sign*(wave*(1.87+.36*Math.sin(time*10)) - .074 - hug*.59));
+      bones[`${side}Hand`].rotation.z = sign*wave*.26*Math.cos(time*10);
+    }
+    if (cloth) {
+      const gust = ctx.uniforms.uWind.value * (.5 + .5*Math.sin(time*3.7));
+      const pull = .035 + speed*.137 + gust*.19 + (speed-previousSpeed)*.22 + air*.2;
+      cloth.scarf.rotation.set(tail(dt,pull),0,.15*angle + .065*swing);
+      cloth.fringe.rotation.set(edge(dt,.38*pull+.12*Math.sin(time*6)),0,.09*Math.sin(time*4)*gust);
+      cloth.locks.rotation.set(hair(dt,.43*pull),-.085*angle,.053*swing);
+      cloth.tips.rotation.x = tips(dt,pull*.18+.065*Math.sin(time*4));
+      cloth.hem.rotation.set(coat(dt,pull*.115),0,.022*swing);
+      const left = bones.leftUpperLeg.rotation.x, right = bones.rightUpperLeg.rotation.x;
+      cloth.front.rotation.x = Math.min(0,Math.min(left,right)+.11)*.86;
+      cloth.back.rotation.x = Math.max(0,Math.max(left,right)-.1)*.78;
+    }
+    previousSpeed = speed;
+    if (mixer.stats.actions.inUse > 0) mixer.update(dt);
+    rig.update(dt);
+    return state;
+  }
+  return { update, dispose() { mixer.stopAllAction(); mixer.uncacheRoot(rig.root); rig.dispose(); } };
+}
