@@ -1,4 +1,4 @@
-import type { Ctx } from '../types';
+import type { BusEvents, Ctx } from '../types';
 import { DPR_CAP } from '../core/quality';
 import { mobilePacing } from './pacing';
 
@@ -90,11 +90,17 @@ export function playSession(ctx: Ctx, signal: AbortSignal, onChange: () => void)
   }
   const { renderer, canvas } = ctx;
   const pacing = mobilePacing(ctx.quality, () => Math.min(devicePixelRatio, DPR_CAP[ctx.quality.tier]), signal);
+  ctx.bus.addEventListener('story:phase', event => {
+    const { phase } = (event as CustomEvent<BusEvents['story:phase']>).detail;
+    pacing.scene(phase === 'explore');
+  }, { signal });
+  ctx.bus.addEventListener('mode:change', () => pacing.scene(), { signal });
   const original = renderer.setAnimationLoop;
   const register: typeof original = callback => {
     renderer.setAnimationLoop = original;
     original.call(renderer, callback && ((time, frame) => {
-      if (signal.aborted || pacing.render(time, visible())) callback(time, frame);
+      const { programs, memory } = renderer.info;
+      if (signal.aborted || pacing.render(time, visible(), (programs?.length ?? 0) + memory.geometries)) callback(time, frame);
     }));
   };
   renderer.setAnimationLoop = register;
