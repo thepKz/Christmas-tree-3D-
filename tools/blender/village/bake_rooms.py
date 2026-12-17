@@ -41,7 +41,7 @@ def texture(graph, image, uv):
     return node
 
 
-def material(name):
+def material(name, atlas):
     surface = bpy.data.materials.new(name)
     surface.use_nodes = True
     surface.use_backface_culling = True
@@ -50,13 +50,18 @@ def material(name):
     shader.inputs['Roughness'].default_value = {'brass': .34, 'porcelain': .23}.get(name, .77)
     if name=='brass':
         shader.inputs['Metallic'].default_value = .54
-    if name.endswith('_emissive'):
+    if name=='glass_emissive':
+        image = bpy.data.images.load(str(WORK/atlas), check_existing=True)
+        graph.links.new(texture(graph, image, 'UVMap').outputs[0], shader.inputs['Emission Color'])
+        shader.inputs['Base Color'].default_value = (.005, .009, .028, 1.)
+        shader.inputs['Emission Strength'].default_value = 2.2
+    elif name.endswith('_emissive'):
         lamp = name=='lamp_emissive'
         shader.inputs['Emission Color'].default_value = (1., .565 if lamp else .142, .174 if lamp else .015, 1.)
         shader.inputs['Emission Strength'].default_value = 4.7 if lamp else 6.4
         shader.inputs['Base Color'].default_value = (1., .44, .104, 1.)
     else:
-        image = bpy.data.images.load(str(WORK/'textiles.png'), check_existing=True)
+        image = bpy.data.images.load(str(WORK/atlas), check_existing=True)
         pattern = texture(graph, image, 'UVMap')
         colour = graph.nodes.new('ShaderNodeVertexColor')
         colour.layer_name = 'Color'
@@ -168,7 +173,7 @@ def markers(room, root):
 def export(index):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
-    room = Room(index, material)
+    room = Room(index, lambda name: material(name, room.atlas))
     layout(room)
     lighting(scene, room.bulbs)
     root = link_object(room.name, None, (0, 0, 0))
@@ -176,8 +181,11 @@ def export(index):
     for name, batch in room.parts.items():
         part = batch.finish()
         part.parent = root
-        if name.endswith('_emissive'):
+        if name in ('lamp_emissive', 'ember_emissive'):
             part.data.uv_layers.remove(part.data.uv_layers[0])
+        elif room.atlas != 'textiles.png':
+            for corner in part.data.uv_layers[0].data:
+                corner.uv *= 416/1024
         if name=='room_gi':
             shell = part
         elif not name.endswith('_emissive'):
@@ -193,7 +201,7 @@ def export(index):
     bpy.ops.object.join()
     bake(furniture[0].data, room.lights)
     graph = shell.active_material.node_tree
-    atlas = next(node for node in graph.nodes if node.type=='TEX_IMAGE' and node.image.name=='textiles.png')
+    atlas = next(node for node in graph.nodes if node.type=='TEX_IMAGE' and node.image.name==room.atlas)
     graph.links.new(atlas.outputs[0], graph.nodes['Principled BSDF'].inputs['Base Color'])
     markers(room, root)
     result = bpy.ops.export_scene.gltf(filepath=str(WORK/(room.name+'.glb')), export_format='GLB',

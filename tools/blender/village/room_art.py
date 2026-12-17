@@ -1,4 +1,4 @@
-"""Source paintings for the three rooms, then one shared textile and wood atlas."""
+"""Source paintings, a textile and wood atlas and room-specific inlays."""
 from concurrent.futures import ThreadPoolExecutor
 import sys
 
@@ -25,6 +25,39 @@ ILLUSTRATIONS = {
 }
 
 
+MINIATURES = {
+    'nocturne': ('Full bleed luminous storybook painting, leading motif a huge luminous warm ivory full moon '
+                 'surrounded by two very fine halo rings, centered at 49 percent width, 43 percent height. '
+                 'The moon is about one third of image width. Dense gold stars, deep indigo night sky, '
+                 'a delicate turquoise aurora. Snowy peaks and fir tips along bottom edge only. No lettering, '
+                 'no border, no buildings, no characters, no window.'),
+    'rose': ('Orthogonal front view, symmetrical circular stained glass Gothic rose window. Perfect circle '
+             'exactly filling the square touching four edges on a plain black ground. Twelve radiating lobes '
+             'around a large incandescent eight pointed Christmas star in pale amber. Sublime backlit '
+             'jewel colours of ruby, turquoise, cobalt and gold, fine black leadwork, translucent hammered '
+             'glass. No frame, no architecture, no text, no perspective, no people.'),
+    'bindings': ('Flat texture map of eight luxurious Victorian antique book spines, each exactly the same '
+                 'width and height, perfectly vertical, side by side with no gaps, full bleed edge to edge. '
+                 'Spines fill the full height. Exquisite gold tooling filigree raised ribs, tiny stamped '
+                 'snowflakes, crescent moon, stars. Oxblood, emerald green, sapphire blue, honey brown leather, '
+                 'alternating. Orthographic view, even light, no text or letters. No shelves, no background.'),
+}
+
+
+def inset_atlases(canvas):
+    """Reserve dense texels for the room-specific art. Pad the small tiles for mipmaps."""
+    for label, subject, size in [('02', 'bindings', 224), ('03', None, 0), ('05', None, 0),
+                                 ('06', 'nocturne', 288), ('08', 'rose', 304)]:
+        result = Image.new('RGB', (1024, 1024), 'white')
+        result.paste(canvas.resize((416, 416), Image.Resampling.LANCZOS), (0, 608))
+        if subject:
+            image = Image.open(WORK / (subject + '.png')).convert('RGB')
+            if subject == 'nocturne':
+                image = ImageOps.fit(image, (size, size), Image.Resampling.LANCZOS)
+            result.paste(image.resize((size, size), Image.Resampling.LANCZOS), (512, 1024-size))
+        result.save(WORK / ('inlay_' + label + '.png'))
+
+
 def atlas():
     canvas = Image.new('RGB', (1024, 1024))
     for name, left, top, size in [('oak', 0, 0, 512), ('kilim', 512, 0, 512), ('paper', 0, 512, 512),
@@ -36,7 +69,10 @@ def atlas():
     canvas.paste('white', (768, 768, 1024, 1024))
     train = Image.open(WORK / 'train.png').convert('RGB')
     canvas.paste(train.resize((204, 204), Image.Resampling.LANCZOS), (768, 820))
-    canvas.save(WORK / 'textiles.png')
+    if '--miniatures' in sys.argv:
+        inset_atlases(canvas)
+    else:
+        canvas.save(WORK / 'textiles.png')
 
 
 if __name__ == '__main__':
@@ -44,5 +80,7 @@ if __name__ == '__main__':
         atlas()
     else:
         ART.update(ILLUSTRATIONS)
+        ART.update(MINIATURES)
         with ThreadPoolExecutor(max_workers=3) as pool:
-            list(pool.map(generate, [*ILLUSTRATIONS, 'oak', 'ashlar', 'gesso']))
+            names = MINIATURES if '--miniatures' in sys.argv else [*ILLUSTRATIONS, 'oak', 'ashlar', 'gesso']
+            list(pool.map(generate, names))
