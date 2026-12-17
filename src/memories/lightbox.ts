@@ -255,7 +255,12 @@ export function createLightbox(ctx: Ctx, prints: Print[], reducedMotion: MediaQu
   }
   function step(direction: number, speed = 0) {
     if (order.length < 2 || current < 0) return;
-    show(order[(order.indexOf(current) + direction + order.length) % order.length], direction, undefined, speed);
+    const index = order[(order.indexOf(current) + direction + order.length) % order.length];
+    if (items[current].type === 'video' || items[index].type === 'video') {
+      origin = index;
+      ctx.emit('memory:open', { index, object: prints[index].frame });
+    }
+    show(index, direction, undefined, speed);
     ctx.emit('sound:sfx', { name: 'tick' });
   }
   let press: PointerEvent | undefined;
@@ -346,19 +351,20 @@ export function createLightbox(ctx: Ctx, prints: Print[], reducedMotion: MediaQu
   return {
     get active() { return origin; },
     close,
-    open(index: number, indoor?: THREE.Object3D, projector?: Projector) {
+    open(index: number, mount?: THREE.Object3D, projector?: Projector, source: 'tree' | 'attic' | 'market' | 'album' = mount ? 'attic' : 'tree') {
       if (origin >= 0 || !prints[index]?.available) return;
-      const object = indoor ?? prints[index].frame;
+      const object = mount ?? prints[index].frame;
       screen = projector;
-      order = indoor ? (items[index].type === 'video' ? [index] : photos) : available;
+      order = mount ? (items[index].type === 'video' ? [index] : photos) : available;
       nav.hidden = order.length < 2;
       dialog.toggleAttribute('data-projecting', !!screen);
-      dismiss.setAttribute('aria-label', screen ? 'Dừng chiếu' : indoor ? 'Trở về phòng áp mái' : 'Trở về cây thông');
+      const back = { tree: 'Trở về cây thông', attic: 'Trở về phòng áp mái', market: 'Trở về chợ', album: 'Trở về album' };
+      dismiss.setAttribute('aria-label', screen ? 'Dừng chiếu' : back[source]);
       origin = index;
-      const size = indoor instanceof THREE.Mesh && indoor.geometry instanceof THREE.PlaneGeometry ? indoor.geometry.parameters : null;
-      const first = reducedMotion.matches || screen ? undefined : projectedRect(ctx, object,
+      const size = mount instanceof THREE.Mesh && mount.geometry instanceof THREE.PlaneGeometry ? mount.geometry.parameters : null;
+      const first = reducedMotion.matches || screen || source === 'album' ? undefined : projectedRect(ctx, object,
         size ? { outerWidth: size.width, outerHeight: size.height } : prints[index].size);
-      if (!indoor) ctx.emit('tree:touch', { point: object.getWorldPosition(new THREE.Vector3()), strength: 1 });
+      if (source === 'tree') ctx.emit('tree:touch', { point: object.getWorldPosition(new THREE.Vector3()), strength: 1 });
       ctx.emit('memory:open', { index, object });
       if (screen) ctx.emit('sound:sfx', { name: 'tick' });
       else ctx.emit('sound:sfx', { name: 'paper' });

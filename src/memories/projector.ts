@@ -102,6 +102,11 @@ export function projector(ctx: Ctx, print: Print, metal: THREE.MeshStandardMater
   const poster = playCard(print.poster);
   const picture = new THREE.Mesh(new THREE.PlaneGeometry(), new THREE.MeshBasicMaterial({ map: poster, fog: false }));
   picture.material.color.setRGB(1.22, 1.14, 1.04);
+  picture.material.onBeforeCompile = shader => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      vec2 film = vMapUv - .5;
+      diffuseColor.rgb *= 1. - .46 * smoothstep(.08, .49, dot(film, film));`);
+  };
   picture.position.z = .002;
   frame.add(casing, band, picture);
   function display(map: THREE.Texture = poster, aspect = print.aspect) {

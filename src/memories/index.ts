@@ -6,7 +6,9 @@ import { makePrints } from './prints';
 import { printBatches } from './batches';
 import { createSparkle } from './sparkle';
 import { hangMemories } from './attic';
-import { atticInput, withinTap } from './input';
+import { marketWall } from './market';
+import { registerAlbum } from './album';
+import { printInput, withinTap } from './input';
 import './memories.css';
 
 export async function createMemories(ctx: Ctx): Promise<SceneModule> {
@@ -30,7 +32,7 @@ export async function createMemories(ctx: Ctx): Promise<SceneModule> {
     const roll = Math.sin(slot.angle * 1.7) * .06;
     frame.rotation.set(pitch, yaw, roll, 'YXZ');
     frame.scale.setScalar(MEMORY_SCALE);
-    frame.position.copy(slot.position).addScaledVector(slot.normal, .06 * TREE_SCALE);
+    frame.position.copy(slot.position).addScaledVector(slot.normal, .18 * TREE_SCALE);
     const hook = new THREE.Vector3(0, size.outerHeight / 2 + .097, -.115).multiplyScalar(MEMORY_SCALE);
     const anchor = hook.clone().applyQuaternion(frame.quaternion).add(frame.position);
     group.add(frame);
@@ -40,10 +42,16 @@ export async function createMemories(ctx: Ctx): Promise<SceneModule> {
   });
 
   const batches = printBatches(group, available);
+  const market = marketWall(ctx, prints);
+  if (market) {
+    group.add(market.group);
+    ctx.interactive.push(...market.targets);
+  }
   const sparkle = createSparkle(ctx, prints);
   group.add(sparkle.sprite);
   const controller = new AbortController();
   const { signal } = controller;
+  const closeAlbum = registerAlbum(ctx, available, index => viewer.open(index, undefined, undefined, 'album'), signal);
   const enter = document.createElement('button');
   enter.type = 'button';
   enter.className = 'memories-enter';
@@ -55,7 +63,8 @@ export async function createMemories(ctx: Ctx): Promise<SceneModule> {
   let hover = -1;
   let indoors = false;
   let attic: ReturnType<typeof hangMemories> | undefined;
-  let input: ReturnType<typeof atticInput> | undefined;
+  const input = printInput(canvas, () => !!attic || (!indoors && !!ctx.player?.active),
+    event => exploring() && viewer.active < 0 ? pick(event) : -1, open, cancel);
   let towardX = 0;
   let towardY = 0;
   function exploring() {
@@ -68,15 +77,13 @@ export async function createMemories(ctx: Ctx): Promise<SceneModule> {
   }
   ctx.bus.addEventListener('story:phase', event => {
     phase = (event as CustomEvent<BusEvents['story:phase']>).detail.phase;
-    if (input) input.cancel();
-    else cancel();
+    input.cancel();
   }, { signal });
 
   function leaveRoom() {
-    input?.dispose();
-    input = undefined;
-    cancel();
+    input.cancel();
     viewer.close();
+    closeAlbum();
     attic?.dispose();
     attic = undefined;
     indoors = false;
@@ -88,7 +95,6 @@ export async function createMemories(ctx: Ctx): Promise<SceneModule> {
     const room = ctx.scene.getObjectByName('interior_06');
     if (!room?.getObjectByName('photo_ribbon_01')) return;
     attic = hangMemories(ctx, room, prints);
-    input = atticInput(canvas, event => exploring() && viewer.active < 0 ? pick(event) : -1, open, cancel);
   }, { signal });
   ctx.bus.addEventListener('world:exit', leaveRoom, { signal });
 
@@ -98,14 +104,15 @@ export async function createMemories(ctx: Ctx): Promise<SceneModule> {
     const bounds = canvas.getBoundingClientRect();
     pointer.set((event.clientX - bounds.left) * 2 / bounds.width - 1, 1 - (event.clientY - bounds.top) * 2 / bounds.height);
     ray.setFromCamera(pointer, camera);
-    const local = attic?.targets ?? targets;
+    const atMarket = !attic && market?.group.visible;
+    const local = attic?.targets ?? (atMarket ? market.targets : targets);
     const hit = ray.intersectObjects(attic?.targets ?? ctx.interactive, false).find(hit => hit.object.visible);
     if (hit) {
       const index = local.indexOf(hit.object);
       if (index < 0) return -1;
       towardX = (hit.uv!.x - .5) * .25;
       towardY = (hit.uv!.y - .5) * -.2;
-      return index;
+      return atMarket ? targets.length + index : index;
     }
     if (event.pointerType === 'mouse') return -1;
     let closest = -1;
@@ -123,7 +130,7 @@ export async function createMemories(ctx: Ctx): Promise<SceneModule> {
         distance = offset;
       }
     });
-    return closest;
+    return atMarket && closest >= 0 ? targets.length + closest : closest;
   }
   function open(index: number) {
     if (index < 0 || !exploring()) return;
@@ -131,6 +138,9 @@ export async function createMemories(ctx: Ctx): Promise<SceneModule> {
     if (attic) {
       const target = attic.targets[index];
       if (target?.visible) viewer.open(target.userData.memoryIndex, target, target === attic.screen?.frame ? attic.screen : undefined);
+    } else if (index >= targets.length) {
+      const print = market?.targets[index - targets.length];
+      if (market?.group.visible && print?.visible) viewer.open(print.userData.memoryIndex, print, undefined, 'market');
     } else viewer.open(index);
   }
   enter.onclick = () => open(attic ? attic.targets.findIndex(target => target.visible) : available[0].index);
@@ -163,6 +173,14 @@ export async function createMemories(ctx: Ctx): Promise<SceneModule> {
     update(dt) {
       const enabled = exploring();
       if (enter.disabled === enabled) enter.disabled = !enabled;
+      const walker = !indoors && ctx.player?.active ? ctx.player.position : null;
+      if (walker) prints.walker.value.set(walker.x, walker.z);
+      else prints.walker.value.set(128, 128);
+      if (market) {
+        const visible = !!walker && walker.distanceToSquared(market.group.position) < 12 ** 2;
+        market.group.visible = visible;
+        for (const print of market.targets) print.visible = visible;
+      }
       if (indoors) {
         attic?.update(reduced.matches, attic.targets[hover]);
         sparkle.update(dt, false, reduced.matches, -1);
@@ -183,19 +201,21 @@ export async function createMemories(ctx: Ctx): Promise<SceneModule> {
         );
         frame.position.copy(anchor).sub(offset.copy(hook).applyQuaternion(frame.quaternion));
       });
-      batches.update(viewer.active >= 0);
+      batches.update(viewer.active >= 0 && ctx.config.memories[viewer.active].type === 'video' && !market?.group.visible);
       sparkle.update(dt, enabled && viewer.active < 0, reduced.matches, hover);
     },
     dispose() {
       controller.abort();
+      input.dispose();
       leaveRoom();
       viewer.dispose();
       enter.remove();
-      for (const frame of targets) {
+      for (const frame of [...targets, ...(market?.targets ?? [])]) {
         const index = ctx.interactive.indexOf(frame);
         if (index !== -1) ctx.interactive.splice(index, 1);
       }
       group.clear();
+      market?.dispose();
       sparkle.sprite.material.map?.dispose();
       sparkle.sprite.material.dispose();
       batches.dispose();
