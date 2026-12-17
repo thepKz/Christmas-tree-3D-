@@ -45,7 +45,7 @@ const route = `
     vec3 right = normalize(cross(moonDirection,vec3(0.,1.,0.)));
     vec3 up = cross(right,moonDirection);
     float across = age - 3.8;
-    vec2 arc = vec2(across, .038 - .042 * across * across + .036 * sin(age * 4.));
+    vec2 arc = vec2(across, .55 - .082 * across * across + .033 * sin(age * 4.));
     return moonDirection + moonRadius * ((arc.x + local.x) * right + (arc.y + local.y) * up);
   }`;
 
@@ -76,11 +76,11 @@ export function moonFlight(ctx: Ctx, layers: Layers) {
         float age = uTime - departure;
         sheet = sculpted ? vec2(.5 + position.x,.5 + 3.85 * position.y) : uv;
         float gait = age * 7.3 - sheet.x * 11.;
-        vec2 local = position.xy * vec2(2.04, sculpted ? 2.04 : .542);
+        vec2 local = position.xy * vec2(2.52, sculpted ? 2.74 : .707);
         local.x += position.z * .4 * sin(age);
         float deer = smoothstep(.23, .36, sheet.x);
-        local.y += deer * (.037 * sin(gait) + .092 * (sheet.x - .49));
-        local.x += deer * .034 * cos(gait + 14. * sheet.x) * (1. - smoothstep(.22,.48,sheet.y));
+        local.y += deer * (.047 * sin(gait) + .066 * (sheet.x - .49));
+        local.x += deer * .062 * cos(gait + 14. * sheet.x) * (1. - smoothstep(.19,.49,sheet.y));
         local.y += .037 * (1. - smoothstep(.03,.16,sheet.x)) * sin(gait) * smoothstep(.58,.72,sheet.y);
         gl_Position = distant(track(age,local));
         rim = pow(max(0., 1. - abs(normal.z)), 3.) * max(0.,normal.y);
@@ -95,7 +95,11 @@ export function moonFlight(ctx: Ctx, layers: Layers) {
         vec4 pigment = texture2D(atlas,sheet);
         vec3 trim = smoothstep(.17,.53,pigment.r) * vec3(.43,.2,.046);
         vec3 base = vec3(.002,.003,.008) + pigment.rgb * .49 + trim;
-        if (sculpted) base = mix(vec3(.003,.004,.012),base,.39*pigment.a) + vec3(.36,.28,.17)*rim;
+        if (sculpted) {
+          float runner = 1. - smoothstep(.07,.14,sheet.y);
+          base = mix(vec3(.001,.002,.008),base,.2*pigment.a) + vec3(.65,.32,.11)*rim;
+          base += vec3(.62,.26,.045) * runner * (1. - smoothstep(.23,.27,sheet.x));
+        }
         gl_FragColor = vec4(base, visibility * (sculpted ? 1. : min(1.,1.55*pigment.a)));
       }`,
   });
@@ -113,12 +117,13 @@ export function moonFlight(ctx: Ctx, layers: Layers) {
         float life = fract(position.x + age * .49);
         float born = age - 2.04 * life;
         float twist = born * 6. + (position.z > .5 ? 3.14 : 0.);
-        vec2 local = vec2(-.91 + .069 * cos(twist), -.195 - .27 * life * life);
-        local.y += (.029 + .081 * life) * sin(twist) + (position.y-.5) * life * .41;
+        vec2 local = vec2(-1.13 + .083 * cos(twist), -.31 - .47 * life * life);
+        local.y += (.032 + .122 * life) * sin(twist) + (position.y-.5) * life * .53;
         gl_Position = distant(track(born,local));
         float light = smoothstep(.56, 1., sin(17. * age + position.y * 79.));
-        radiance = vec4(3.6,1.65,.43, (.25 + light) * (1.-life) * fade(born,7.6,1.05));
-        gl_PointSize = max(1.5,(.035 + .051 * light) * pixels * moonRadius * projectionMatrix[1][1]);
+        vec3 gold = mix(vec3(4.,1.38,.17),vec3(5.,3.24,1.04),light);
+        radiance = vec4(gold, (.28 + light) * (1.-life) * fade(born,7.6,1.05));
+        gl_PointSize = clamp((.036 + .058 * light) * pixels * moonRadius * projectionMatrix[1][1],1.6,20.);
       }`,
     fragmentShader: ember,
   }, true);
@@ -145,22 +150,26 @@ export function moonFlight(ctx: Ctx, layers: Layers) {
     next = -1;
     departure.value = -100;
   }
-  function update(now: number, enabled: boolean) {
+  function update(now: number, enabled: boolean, wait: boolean) {
     if (!checked) adoptSleigh();
     if (next < 0 && ctx.uniforms.uReveal.value >= .999) next = now + (original ? 20.2 : 2.2);
-    if (enabled && next >= 0 && now >= next && (original || portrait.ready.value)) {
+    let approaching = false;
+    if (enabled && !wait && next >= 0 && (original || portrait.ready.value)) {
       eye.copy(moonDirection.value).transformDirection(ctx.camera.matrixWorldInverse);
       const limit = -eye.z * Math.tan(THREE.MathUtils.degToRad(ctx.camera.fov * .5));
-      if (Math.abs(eye.x) < limit * ctx.camera.aspect && Math.abs(eye.y) < limit) {
+      const inFrame = Math.abs(eye.x) < limit * ctx.camera.aspect && Math.abs(eye.y) + .72 * moonRadius.value < limit;
+      approaching = !!original && inFrame && departure.value < 0 && next - now <= 12 && eye.x > -.5 * moonRadius.value;
+      if (inFrame && (now >= next || (approaching && next - now <= 7.25))) {
         departure.value = now;
         next = now + 90;
       }
     }
     team.visible = enabled && now - departure.value < 7.6;
     ribbon.visible = enabled && now - departure.value < 9.64;
+    return approaching || ribbon.visible;
   }
   function dispose() {
     if (original) original.layers.mask = mask;
   }
-  return { update, reset, dispose };
+  return { update, reset, dispose, passage: uniforms };
 }
