@@ -1,0 +1,827 @@
+{
+  "cmp20": {
+    "name": "walk",
+    "chromium": "158.0.8127.18",
+    "pose": {
+      "player": [
+        0,
+        0,
+        7
+      ],
+      "camera": [
+        0.8914151216621817,
+        1.4729283821526975,
+        10.254312674220046
+      ]
+    },
+    "load": {
+      "readyMs": 7996,
+      "width": 667,
+      "height": 375,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "report": {
+      "fps": 20.4,
+      "p50": 19.5,
+      "p95": 52.4,
+      "worst": 918,
+      "hitches50ms": 35,
+      "calls": 82,
+      "triangles": 434872,
+      "textures": 121,
+      "geometries": 87,
+      "tier": 1,
+      "scale": 1,
+      "dpr": 1.6,
+      "gpuMs": 5.52,
+      "cpu": {
+        "count": 220,
+        "updateMs": {
+          "environment": 0.1,
+          "village": 4.1155,
+          "sky": 2.2609,
+          "tree": 0.0014,
+          "props": 0.0805,
+          "ornaments": 0.3886,
+          "lights": 0.0105,
+          "memories": 0.0491,
+          "particles": 0.0105,
+          "mobile": null,
+          "story": 0.0155,
+          "character": 0.4059,
+          "wardrobe": 0.0109,
+          "santa": 0.2955,
+          "vfx": 0.0109,
+          "net": null,
+          "social": 3.665,
+          "sound": 0.0141,
+          "walk-hud": null
+        },
+        "totalMs": 11.4345,
+        "p95Ms": 7.3,
+        "renderMs": 9.7236
+      }
+    },
+    "perFrame": {
+      "LayoutCount": 0.2042,
+      "RecalcStyleCount": 2.0042,
+      "LayoutDuration": 0.0424,
+      "RecalcStyleDuration": 2.7521,
+      "ScriptDuration": 21.5219,
+      "TaskDuration": 25.5002
+    }
+  },
+  "cmp24": {
+    "name": "walk",
+    "chromium": "158.0.8127.18",
+    "pose": {
+      "player": [
+        0,
+        0,
+        7
+      ],
+      "camera": [
+        -4.331800260818596e-16,
+        1.511386773948577,
+        10.53718334448313
+      ]
+    },
+    "load": {
+      "readyMs": 4848,
+      "width": 667,
+      "height": 375,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "report": {
+      "fps": 60,
+      "p50": 19.9,
+      "p95": 20.1,
+      "worst": 435,
+      "hitches50ms": 12,
+      "calls": 81,
+      "triangles": 449576,
+      "textures": 124,
+      "geometries": 85,
+      "tier": 1,
+      "scale": 1,
+      "dpr": 1.6,
+      "gpuMs": 3,
+      "cpu": {
+        "count": 220,
+        "updateMs": {
+          "environment": 0.0427,
+          "village": 0.0891,
+          "sky": 0.0232,
+          "tree": 0.0041,
+          "props": 0.0459,
+          "ornaments": 0.2491,
+          "lights": 0.0032,
+          "memories": 0.0341,
+          "particles": 0.0041,
+          "mobile": null,
+          "story": 0.0086,
+          "character": 0.2032,
+          "wardrobe": 0.0277,
+          "santa": 0.1645,
+          "vfx": 0.0127,
+          "net": null,
+          "social": 0.2295,
+          "sound": 0.0105,
+          "walk-hud": null
+        },
+        "totalMs": 1.1523,
+        "p95Ms": 1.4,
+        "renderMs": 2.2041
+      }
+    },
+    "perFrame": {
+      "LayoutCount": 0.1958,
+      "RecalcStyleCount": 1.9542,
+      "LayoutDuration": 0.0415,
+      "RecalcStyleDuration": 0.5282,
+      "ScriptDuration": 3.4699,
+      "TaskDuration": 4.67
+    }
+  },
+  "cmpMerge": {
+    "name": "walk",
+    "chromium": "158.0.8127.18",
+    "pose": {
+      "player": [
+        0,
+        0,
+        7
+      ],
+      "camera": [
+        -4.331800260818596e-16,
+        1.511386773948577,
+        10.53718334448313
+      ]
+    },
+    "load": {
+      "readyMs": 4173,
+      "width": 667,
+      "height": 375,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "report": {
+      "fps": 60,
+      "p50": 20,
+      "p95": 20.1,
+      "worst": 871.4,
+      "hitches50ms": 12,
+      "calls": 81,
+      "triangles": 439588,
+      "textures": 123,
+      "geometries": 87,
+      "tier": 1,
+      "scale": 1,
+      "dpr": 1.6,
+      "gpuMs": 1.59,
+      "cpu": {
+        "count": 220,
+        "updateMs": {
+          "environment": 0.0464,
+          "village": 0.0909,
+          "sky": 0.0273,
+          "tree": 0.0041,
+          "props": 0.0473,
+          "ornaments": 0.1382,
+          "lights": 0.005,
+          "memories": 0.0341,
+          "particles": 0.0055,
+          "mobile": null,
+          "story": 0.0091,
+          "character": 0.1764,
+          "wardrobe": 0.0214,
+          "santa": 0.1632,
+          "vfx": 0.0095,
+          "net": null,
+          "social": 0.2123,
+          "sound": 0.01,
+          "walk-hud": null
+        },
+        "totalMs": 1.0005,
+        "p95Ms": 1.3,
+        "renderMs": 1.8841
+      }
+    },
+    "perFrame": {
+      "LayoutCount": 0.2,
+      "RecalcStyleCount": 1.9458,
+      "LayoutDuration": 0.0378,
+      "RecalcStyleDuration": 0.4815,
+      "ScriptDuration": 2.9978,
+      "TaskDuration": 4.0534
+    }
+  },
+  "ab24": {
+    "name": "walk",
+    "chromium": "158.0.8127.18",
+    "pose": {
+      "player": [
+        0,
+        0,
+        7
+      ],
+      "camera": [
+        -4.331800260818596e-16,
+        1.511386773948577,
+        10.53718334448313
+      ]
+    },
+    "load": {
+      "readyMs": 7135,
+      "width": 667,
+      "height": 375,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "report": {
+      "fps": 60,
+      "p50": 19.9,
+      "p95": 20.1,
+      "worst": 883.3,
+      "hitches50ms": 8,
+      "calls": 82,
+      "triangles": 449578,
+      "textures": 124,
+      "geometries": 85,
+      "tier": 1,
+      "scale": 1,
+      "dpr": 1.6,
+      "gpuMs": 1.15,
+      "cpu": {
+        "count": 220,
+        "updateMs": {
+          "environment": 0.0373,
+          "village": 0.1259,
+          "sky": 0.0191,
+          "tree": 0.0045,
+          "props": 0.0455,
+          "ornaments": 0.2145,
+          "lights": 0.0018,
+          "memories": 0.0364,
+          "particles": 0.0045,
+          "mobile": null,
+          "story": 0.0059,
+          "character": 0.205,
+          "wardrobe": 0.0236,
+          "santa": 0.1595,
+          "vfx": 0.0091,
+          "net": null,
+          "social": 0.2264,
+          "sound": 0.0109,
+          "walk-hud": null
+        },
+        "totalMs": 1.13,
+        "p95Ms": 1.5,
+        "renderMs": 1.9968
+      }
+    },
+    "perFrame": {
+      "LayoutCount": 0.1875,
+      "RecalcStyleCount": 1.9125,
+      "LayoutDuration": 0.0397,
+      "RecalcStyleDuration": 0.4858,
+      "ScriptDuration": 3.2013,
+      "TaskDuration": 4.2838
+    }
+  },
+  "ab20": {
+    "name": "walk",
+    "chromium": "158.0.8127.18",
+    "pose": {
+      "player": [
+        0,
+        0,
+        7
+      ],
+      "camera": [
+        -4.331800260818596e-16,
+        1.511386773948577,
+        10.53718334448313
+      ]
+    },
+    "load": {
+      "readyMs": 3934,
+      "width": 667,
+      "height": 375,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "report": {
+      "fps": 60,
+      "p50": 19.9,
+      "p95": 20.1,
+      "worst": 687.4,
+      "hitches50ms": 6,
+      "calls": 82,
+      "triangles": 435278,
+      "textures": 123,
+      "geometries": 85,
+      "tier": 1,
+      "scale": 1,
+      "dpr": 1.6,
+      "gpuMs": 1.21,
+      "cpu": {
+        "count": 220,
+        "updateMs": {
+          "environment": 0.0382,
+          "village": 0.105,
+          "sky": 0.0191,
+          "tree": 0.0005,
+          "props": 0.0491,
+          "ornaments": 0.1782,
+          "lights": 0.005,
+          "memories": 0.0345,
+          "particles": 0.0027,
+          "mobile": null,
+          "story": 0.0105,
+          "character": 0.1786,
+          "wardrobe": 0.0141,
+          "santa": 0.1409,
+          "vfx": 0.0114,
+          "net": null,
+          "social": 0.1868,
+          "sound": 0.0123,
+          "walk-hud": null
+        },
+        "totalMs": 0.9868,
+        "p95Ms": 1.3,
+        "renderMs": 1.8741
+      }
+    },
+    "perFrame": {
+      "LayoutCount": 0.1958,
+      "RecalcStyleCount": 1.925,
+      "LayoutDuration": 0.039,
+      "RecalcStyleDuration": 0.4617,
+      "ScriptDuration": 3.0295,
+      "TaskDuration": 4.0893
+    }
+  },
+  "ba20": {
+    "name": "walk",
+    "chromium": "158.0.8127.18",
+    "pose": {
+      "player": [
+        0,
+        0,
+        7
+      ],
+      "camera": [
+        -4.331800260818596e-16,
+        1.511386773948577,
+        10.53718334448313
+      ]
+    },
+    "load": {
+      "readyMs": 3462,
+      "width": 667,
+      "height": 375,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "report": {
+      "fps": 59.9,
+      "p50": 19.8,
+      "p95": 20.6,
+      "worst": 740.6,
+      "hitches50ms": 10,
+      "calls": 81,
+      "triangles": 435276,
+      "textures": 122,
+      "geometries": 85,
+      "tier": 1,
+      "scale": 1,
+      "dpr": 1.6,
+      "gpuMs": 4.78,
+      "cpu": {
+        "count": 220,
+        "updateMs": {
+          "environment": 0.0559,
+          "village": 0.1514,
+          "sky": 0.0268,
+          "tree": 0.0014,
+          "props": 0.055,
+          "ornaments": 0.2855,
+          "lights": 0.0055,
+          "memories": 0.0445,
+          "particles": 0.0109,
+          "mobile": null,
+          "story": 0.0141,
+          "character": 0.2673,
+          "wardrobe": 0.0123,
+          "santa": 0.2,
+          "vfx": 0.0118,
+          "net": null,
+          "social": 0.2741,
+          "sound": 0.0155,
+          "walk-hud": null
+        },
+        "totalMs": 1.4318,
+        "p95Ms": 2.1,
+        "renderMs": 2.8123
+      }
+    },
+    "perFrame": {
+      "LayoutCount": 0.1917,
+      "RecalcStyleCount": 1.9458,
+      "LayoutDuration": 0.0513,
+      "RecalcStyleDuration": 0.6359,
+      "ScriptDuration": 4.5384,
+      "TaskDuration": 6.0813
+    }
+  },
+  "ba24": {
+    "name": "walk",
+    "chromium": "158.0.8127.18",
+    "pose": {
+      "player": [
+        0,
+        0,
+        7
+      ],
+      "camera": [
+        -4.331800260818596e-16,
+        1.511386773948577,
+        10.53718334448313
+      ]
+    },
+    "load": {
+      "readyMs": 4027,
+      "width": 667,
+      "height": 375,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "report": {
+      "fps": 60,
+      "p50": 19.9,
+      "p95": 20.4,
+      "worst": 513.9,
+      "hitches50ms": 11,
+      "calls": 81,
+      "triangles": 449580,
+      "textures": 123,
+      "geometries": 85,
+      "tier": 1,
+      "scale": 1,
+      "dpr": 1.6,
+      "gpuMs": 4.62,
+      "cpu": {
+        "count": 220,
+        "updateMs": {
+          "environment": 0.0436,
+          "village": 0.1214,
+          "sky": 0.0314,
+          "tree": 0.005,
+          "props": 0.0518,
+          "ornaments": 0.2782,
+          "lights": 0.0064,
+          "memories": 0.0418,
+          "particles": 0.0068,
+          "mobile": null,
+          "story": 0.0132,
+          "character": 0.2459,
+          "wardrobe": 0.0323,
+          "santa": 0.1968,
+          "vfx": 0.0132,
+          "net": null,
+          "social": 0.2836,
+          "sound": 0.0145,
+          "walk-hud": null
+        },
+        "totalMs": 1.3859,
+        "p95Ms": 1.7,
+        "renderMs": 2.7336
+      }
+    },
+    "perFrame": {
+      "LayoutCount": 0.1917,
+      "RecalcStyleCount": 1.9542,
+      "LayoutDuration": 0.0376,
+      "RecalcStyleDuration": 0.6585,
+      "ScriptDuration": 4.3094,
+      "TaskDuration": 5.8493
+    }
+  },
+  "baseline26": {
+    "name": "walk",
+    "chromium": "158.0.8127.18",
+    "pose": {
+      "player": [
+        0,
+        0,
+        7
+      ],
+      "camera": [
+        -4.331800260818596e-16,
+        1.5113867739485767,
+        10.53718334448313
+      ]
+    },
+    "load": {
+      "readyMs": 3894,
+      "width": 667,
+      "height": 375,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "report": {
+      "fps": 60,
+      "p50": 19.8,
+      "p95": 20.8,
+      "worst": 551.8,
+      "hitches50ms": 11,
+      "calls": 77,
+      "triangles": 427810,
+      "textures": 122,
+      "geometries": 82,
+      "tier": 1,
+      "scale": 1,
+      "dpr": 1.6,
+      "gpuMs": 5.96,
+      "cpu": {
+        "count": 220,
+        "updateMs": {
+          "environment": 0.0482,
+          "village": 0.1473,
+          "sky": 0.0314,
+          "tree": 0.0118,
+          "props": 0.0564,
+          "ornaments": 0.1791,
+          "lights": 0.0041,
+          "memories": 0.0373,
+          "particles": 0.0055,
+          "mobile": null,
+          "story": 0.0164,
+          "character": 0.245,
+          "wardrobe": 0.0345,
+          "santa": 0.1882,
+          "vfx": 0.0095,
+          "net": null,
+          "social": 0.2955,
+          "sound": 0.0136,
+          "walk-hud": null
+        },
+        "totalMs": 1.3236,
+        "p95Ms": 1.8,
+        "renderMs": 2.8805
+      }
+    },
+    "perFrame": {
+      "LayoutCount": 0.1917,
+      "RecalcStyleCount": 1.925,
+      "LayoutDuration": 0.0505,
+      "RecalcStyleDuration": 0.6893,
+      "ScriptDuration": 4.9686,
+      "TaskDuration": 6.5263
+    }
+  },
+  "baseline26b": {
+    "name": "walk",
+    "chromium": "158.0.8127.18",
+    "pose": {
+      "player": [
+        0,
+        0,
+        7
+      ],
+      "camera": [
+        -4.331800260818596e-16,
+        1.511386773948577,
+        10.53718334448313
+      ]
+    },
+    "load": {
+      "readyMs": 3767,
+      "width": 667,
+      "height": 375,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "report": {
+      "fps": 60,
+      "p50": 20,
+      "p95": 20.1,
+      "worst": 901.1,
+      "hitches50ms": 10,
+      "calls": 77,
+      "triangles": 427810,
+      "textures": 120,
+      "geometries": 82,
+      "tier": 1,
+      "scale": 1,
+      "dpr": 1.6,
+      "gpuMs": 4.75,
+      "cpu": {
+        "count": 220,
+        "updateMs": {
+          "environment": 0.04,
+          "village": 0.0891,
+          "sky": 0.0218,
+          "tree": 0.0077,
+          "props": 0.0405,
+          "ornaments": 0.1209,
+          "lights": 0.0009,
+          "memories": 0.025,
+          "particles": 0.0045,
+          "mobile": null,
+          "story": 0.0073,
+          "character": 0.1577,
+          "wardrobe": 0.0209,
+          "santa": 0.1305,
+          "vfx": 0.0064,
+          "net": null,
+          "social": 0.1718,
+          "sound": 0.0086,
+          "walk-hud": null
+        },
+        "totalMs": 0.8536,
+        "p95Ms": 1.2,
+        "renderMs": 1.5268
+      }
+    },
+    "perFrame": {
+      "LayoutCount": 0.1917,
+      "RecalcStyleCount": 1.925,
+      "LayoutDuration": 0.0321,
+      "RecalcStyleDuration": 0.4046,
+      "ScriptDuration": 2.5212,
+      "TaskDuration": 3.4499
+    }
+  },
+  "cpu26": {
+    "name": "walk",
+    "chromium": "158.0.8127.18",
+    "pose": {
+      "player": [
+        0,
+        0,
+        7
+      ],
+      "camera": [
+        -4.331800260818596e-16,
+        1.5113867739485767,
+        10.53718334448313
+      ]
+    },
+    "load": {
+      "readyMs": 5606,
+      "width": 667,
+      "height": 375,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "report": {
+      "fps": 56.6,
+      "p50": 19.2,
+      "p95": 23.4,
+      "worst": 552.2,
+      "hitches50ms": 10,
+      "calls": 77,
+      "triangles": 427806,
+      "textures": 122,
+      "geometries": 82,
+      "tier": 1,
+      "scale": 1,
+      "dpr": 1.6,
+      "gpuMs": 8.09,
+      "cpu": {
+        "count": 220,
+        "updateMs": {
+          "environment": 0.0509,
+          "village": 0.1745,
+          "sky": 0.0345,
+          "tree": 0.0082,
+          "props": 0.0595,
+          "ornaments": 0.1855,
+          "lights": 0.0055,
+          "memories": 0.0495,
+          "particles": 0.0041,
+          "mobile": null,
+          "story": 0.0227,
+          "character": 0.2936,
+          "wardrobe": 0.0277,
+          "santa": 0.2241,
+          "vfx": 0.0145,
+          "net": null,
+          "social": 0.1486,
+          "sound": 0.0145,
+          "walk-hud": null
+        },
+        "totalMs": 1.3182,
+        "p95Ms": 2.2,
+        "renderMs": 2.9459
+      }
+    },
+    "perFrame": {
+      "LayoutCount": 0.1833,
+      "RecalcStyleCount": 1.7333,
+      "LayoutDuration": 0.0501,
+      "RecalcStyleDuration": 0.6478,
+      "ScriptDuration": 4.6418,
+      "TaskDuration": 6.2755
+    }
+  },
+  "cpu26b": {
+    "name": "walk",
+    "chromium": "158.0.8127.18",
+    "pose": {
+      "player": [
+        0,
+        0,
+        7
+      ],
+      "camera": [
+        -4.331800260818596e-16,
+        1.5113867739485767,
+        10.53718334448313
+      ]
+    },
+    "load": {
+      "readyMs": 3490,
+      "width": 667,
+      "height": 375,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    "report": {
+      "fps": 60,
+      "p50": 20,
+      "p95": 20.1,
+      "worst": 843.5,
+      "hitches50ms": 12,
+      "calls": 78,
+      "triangles": 427808,
+      "textures": 122,
+      "geometries": 82,
+      "tier": 1,
+      "scale": 1,
+      "dpr": 1.6,
+      "gpuMs": 2.21,
+      "cpu": {
+        "count": 220,
+        "updateMs": {
+          "environment": 0.0473,
+          "village": 0.1059,
+          "sky": 0.02,
+          "tree": 0.0032,
+          "props": 0.0423,
+          "ornaments": 0.1414,
+          "lights": 0.0018,
+          "memories": 0.0295,
+          "particles": 0.0032,
+          "mobile": null,
+          "story": 0.0109,
+          "character": 0.1732,
+          "wardrobe": 0.0205,
+          "santa": 0.1468,
+          "vfx": 0.0123,
+          "net": null,
+          "social": 0.1023,
+          "sound": 0.01,
+          "walk-hud": null
+        },
+        "totalMs": 0.8705,
+        "p95Ms": 1.1,
+        "renderMs": 1.8373
+      }
+    },
+    "perFrame": {
+      "LayoutCount": 0.1875,
+      "RecalcStyleCount": 1.7583,
+      "LayoutDuration": 0.041,
+      "RecalcStyleDuration": 0.405,
+      "ScriptDuration": 3.2628,
+      "TaskDuration": 4.2456
+    }
+  }
+}

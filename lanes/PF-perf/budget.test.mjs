@@ -5,10 +5,10 @@ import { test } from 'node:test';
 import { checkBudget, drawShares, phases } from './budget.mjs';
 
 const matrix = process.env.PF_LIVE === '1' ? { after: {} } :
-  JSON.parse(readFileSync(new URL('./matrix3.json', import.meta.url), 'utf8'));
+  JSON.parse(readFileSync(new URL('./matrix4.json', import.meta.url), 'utf8'));
 
 if (process.env.PF_LIVE === '1') {
-  const run = process.env.PF_RUN || 'live3';
+  const run = process.env.PF_RUN || 'live4';
   execFileSync(process.execPath, ['lanes/PF-perf/round3.mjs'], {
     stdio: 'inherit', env: { ...process.env, PF_RUN: run, PF_BASELINE: '0' },
   });
@@ -20,7 +20,7 @@ if (process.env.PF_LIVE === '1') {
 
 for (const tier of [0, 1, 2]) for (const width of [667, 1366]) {
   const name = `t${tier}-${width}`;
-  test(`PF3 ${name}: per-module draw shares and complete frame budget`, () => {
+  test(`PF4 ${name}: per-module draw shares and complete frame budget`, () => {
     const sample = matrix.after[name];
     assert.equal(sample.name, name);
     assert(sample.completed);

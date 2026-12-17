@@ -1,0 +1,488 @@
+diff --git a/src/environment/horizon.test.mjs b/src/environment/horizon.test.mjs
+index 62491d1..5ee990d 100644
+--- a/src/environment/horizon.test.mjs
++++ b/src/environment/horizon.test.mjs
+@@ -9,2 +9,3 @@ const hooks = registerHooks({
+   resolve(specifier, context, next) {
++    if (specifier === '../render/ranges') return next('../render/ranges.ts', context);
+     return next(specifier === './assets' ? './assets.ts' : specifier, context);
+@@ -31,3 +32,3 @@ for (const tier of [0, 1, 2]) {
+     const { draws, triangles } = cost(root);
+-    assert.equal(draws, tier ? 6 : 1);
++    assert.equal(draws, tier ? 3 : 1);
+     assert(triangles > 0 && triangles <= [600, 20000, 37000][tier]);
+@@ -56,5 +57,14 @@ for (const tier of [0, 1, 2]) {
+       if (material.uniforms.shade) tracked.add(material.uniforms.shade.value);
+-      if (material.name === 'Silver firs') {
+-        const { position } = geometry.attributes;
+-        for (let index = 0; index < position.count; index += 4) {
++      if (material.name === 'Alpine skyline') {
++        const { position, blade } = geometry.attributes;
++        const layers = new Set();
++        let firs = 0;
++        for (let index = 0; index < position.count; index++) {
++          if (!blade.getX(index)) {
++            layers.add(blade.getY(index));
++            continue;
++          }
++          assert(Math.abs(blade.getX(index)) <= 5);
++          if (index % 4) continue;
++          firs++;
+           assert(Math.hypot(position.getX(index), position.getZ(index)) >= 79.99);
+@@ -62,2 +72,4 @@ for (const tier of [0, 1, 2]) {
+         }
++        assert(firs > 3000);
++        assert.deepEqual(layers, new Set([-1, 0, 1]));
+       }
+diff --git a/src/environment/horizon.ts b/src/environment/horizon.ts
+index f8a87cd..9d95c71 100644
+--- a/src/environment/horizon.ts
++++ b/src/environment/horizon.ts
+@@ -1,2 +1,4 @@
+ import * as THREE from 'three';
++import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
++import { clipSurface } from '../render/ranges';
+ import type { Ctx } from '../types';
+@@ -44,12 +46,9 @@ function paintedSkybox(map: THREE.Texture) {
+
+-const projected = `
+-  varying vec3 point;
+-  varying vec2 coords;
+-  void main() {
+-    point = position;
+-    coords = uv;
+-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
+-  }`;
++function panel(geometry: THREE.PlaneGeometry, layer: number) {
++  const blade = new THREE.BufferAttribute(new Float32Array(geometry.attributes.position.count * 3), 3);
++  for (let index = 0; index < blade.count; index++) blade.setY(index, layer);
++  return geometry.deleteAttribute('normal').setAttribute('blade', blade);
++}
+
+-function range(ctx: Ctx, maps: Landscape, moon: THREE.Vector3, far: boolean) {
++function range(moon: THREE.Vector3, far: boolean) {
+   const ridge = new THREE.PlaneGeometry(1, 1, 192, 1);
+@@ -66,30 +65,3 @@ function range(ctx: Ctx, maps: Landscape, moon: THREE.Vector3, far: boolean) {
+   }
+-  const mesh = new THREE.Mesh(ridge, new THREE.ShaderMaterial({
+-    name: far ? 'Glacial divide' : 'Moonlit foothills',
+-    uniforms: { ...ctx.uniforms, peaks: { value: maps.ridge }, wind: { value: maps.wind },
+-      moon: { value: moon }, depth: { value: Number(far) } },
+-    vertexShader: projected,
+-    fragmentShader: `
+-      varying vec3 point;
+-      varying vec2 coords;
+-      uniform sampler2D peaks, wind;
+-      uniform vec3 moon;
+-      uniform float depth, uTime, uWind;
+-      void main() {
+-        vec4 face = texture2D(peaks, coords);
+-        if (face.a < .42) discard;
+-        vec3 ray = normalize(point - cameraPosition);
+-        float silver = pow(max(dot(ray, moon), 0.), 12.);
+-        vec2 cloud = texture2D(wind, point.xz * .006 + vec2(.0015 * uTime * (.7 + uWind), point.y * .021)).rg;
+-        float bank = 1. - smoothstep(6., 26., point.y + 18. * (cloud.r - .5));
+-        vec3 fog = vec3(.052,.108,.22) + silver * vec3(.135,.16,.19);
+-        vec3 snow = face.rgb * (.39 + .14 * silver - .115 * depth);
+-        float veil = .08 + .29 * depth + .12 * smoothstep(170.,340.,distance(point,cameraPosition));
+-        vec3 light = mix(snow, fog, min(.92, veil + bank * (.26 + .42 * cloud.g)));
+-        gl_FragColor = vec4(light,1.);
+-        #include <colorspace_fragment>
+-      }`,
+-  }));
+-  mesh.renderOrder = far ? 98 : 97;
+-  return mesh;
++  return panel(ridge, Number(far));
+ }
+@@ -108,5 +80,6 @@ function stampShadow(shadows: Uint8Array, east: number, south: number, width: nu
+
+-function firs(ctx: Ctx, atlas: THREE.Texture) {
++function firs(ctx: Ctx) {
+   const random = randomSequence(241205);
+-  const positions = [], uvs = [], blades = [], indices = [];
++  const positions = [], uvs = [], blades = [];
++  const sectors = Array.from({ length: 128 }, (): number[] => []);
+   const shadows = new Uint8Array(512 * 512);
+@@ -126,2 +99,3 @@ function firs(ctx: Ctx, atlas: THREE.Texture) {
+     stampShadow(shadows, east, south, width);
++    const indices = sectors[Math.floor(angle * sectors.length / (2 * Math.PI))];
+     const crossed = radius < 110;
+@@ -138,3 +112,3 @@ function firs(ctx: Ctx, atlas: THREE.Texture) {
+   }
+-  const geometry = new THREE.BufferGeometry().setIndex(indices);
++  const geometry = new THREE.BufferGeometry().setIndex(sectors.flat());
+   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+@@ -142,31 +116,2 @@ function firs(ctx: Ctx, atlas: THREE.Texture) {
+   geometry.setAttribute('blade', new THREE.Float32BufferAttribute(blades, 3));
+-  const mesh = new THREE.Mesh(geometry, new THREE.ShaderMaterial({
+-    name: 'Silver firs', uniforms: { atlas: { value: atlas }, ...ctx.uniforms },
+-    vertexShader: `
+-      attribute vec3 blade;
+-      varying vec2 coords;
+-      varying vec3 shade;
+-      void main() {
+-        vec2 eye = cameraPosition.xz - position.xz;
+-        vec2 right = vec2(eye.y, -eye.x) / max(.01,length(eye));
+-        vec3 point = position;
+-        point.xz += blade.x * (blade.y * right + blade.z * vec2(-right.y, right.x));
+-        coords = uv;
+-        shade = vec3(smoothstep(22.,220.,length(eye)), .75 + .25 * sin(dot(position.xz,vec2(8.3,5.1))), position.y);
+-        gl_Position = projectionMatrix * modelViewMatrix * vec4(point,1.);
+-      }`,
+-    fragmentShader: `
+-      varying vec2 coords;
+-      varying vec3 shade;
+-      uniform sampler2D atlas;
+-      void main() {
+-        vec4 pine = texture2D(atlas, coords);
+-        if (pine.a < .4) discard;
+-        float fog = shade.x * (.82 - .35 * smoothstep(2.,18.,shade.z));
+-        vec3 light = pine.rgb * (.11 + .35 * coords.y) * shade.y + vec3(.002,.009,.018);
+-        gl_FragColor = vec4(mix(light, vec3(.041,.088,.165), fog),1.);
+-        #include <colorspace_fragment>
+-      }`,
+-  }));
+-  mesh.renderOrder = 94;
+   const shade = new THREE.DataTexture(shadows, 512, 512, THREE.RedFormat);
+@@ -174,6 +119,6 @@ function firs(ctx: Ctx, atlas: THREE.Texture) {
+   shade.needsUpdate = true;
+-  return { mesh, shade };
++  return { geometry, shade };
+ }
+
+-function town(ctx: Ctx, quay: THREE.Texture) {
++function town() {
+   const strip = new THREE.PlaneGeometry(166, 19, 96, 1);
+@@ -185,10 +130,50 @@ function town(ctx: Ctx, quay: THREE.Texture) {
+   }
+-  const mesh = new THREE.Mesh(strip, new THREE.ShaderMaterial({
+-    name: 'Advent wharf', uniforms: { ...ctx.uniforms, quay: { value: quay } },
+-    vertexShader: projected,
+-    fragmentShader: `
++  return panel(strip, -1);
++}
++
++function skyline(ctx: Ctx, maps: Landscape, moon: THREE.Vector3, forest: THREE.BufferGeometry, quay: THREE.Texture, atlas: THREE.Texture) {
++  const layers = [forest, town(), range(moon, false), range(moon, true)];
++  const geometry = mergeGeometries(layers);
++  const mesh = new THREE.Mesh(geometry, new THREE.ShaderMaterial({
++    name: 'Alpine skyline',
++    uniforms: { ...ctx.uniforms, peaks: { value: maps.ridge }, wind: { value: maps.wind },
++      moon: { value: moon }, quay: { value: quay }, atlas: { value: atlas } },
++    vertexShader: `
++      attribute vec3 blade;
+       varying vec2 coords;
+-      uniform sampler2D quay;
+-      uniform float uTime;
++      varying vec3 point, shade;
++      flat varying float layer;
+       void main() {
++        point = position;
++        coords = uv;
++        layer = blade.y;
++        if (blade.x != 0.) {
++          layer = -2.;
++          vec2 eye = cameraPosition.xz - position.xz;
++          vec2 right = vec2(eye.y, -eye.x) / max(.01,length(eye));
++          point.xz += blade.x * (blade.y * right + blade.z * vec2(-right.y, right.x));
++          shade = vec3(smoothstep(22.,220.,length(eye)), .75 + .25 * sin(dot(position.xz,vec2(8.3,5.1))), position.y);
++        }
++        gl_Position = projectionMatrix * modelViewMatrix * vec4(point,1.);
++      }`,
++    fragmentShader: `
++      varying vec3 point, shade;
++      varying vec2 coords;
++      flat varying float layer;
++      uniform sampler2D peaks, wind, quay, atlas;
++      uniform vec3 moon;
++      uniform float uTime, uWind;
++      vec3 mountain(float depth) {
++        vec4 face = texture2D(peaks, coords);
++        if (face.a < .42) discard;
++        vec3 ray = normalize(point - cameraPosition);
++        float silver = pow(max(dot(ray, moon), 0.), 12.);
++        vec2 cloud = texture2D(wind, point.xz * .006 + vec2(.0015 * uTime * (.7 + uWind), point.y * .021)).rg;
++        float bank = 1. - smoothstep(6., 26., point.y + 18. * (cloud.r - .5));
++        vec3 fog = vec3(.052,.108,.22) + silver * vec3(.135,.16,.19);
++        vec3 snow = face.rgb * (.39 + .14 * silver - .115 * depth);
++        float veil = .08 + .29 * depth + .12 * smoothstep(170.,340.,distance(point,cameraPosition));
++        return mix(snow, fog, min(.92, veil + bank * (.26 + .42 * cloud.g)));
++      }
++      vec3 wharf() {
+         vec4 house = texture2D(quay, coords);
+@@ -196,4 +181,14 @@ function town(ctx: Ctx, quay: THREE.Texture) {
+         float lamp = max(0.,house.r - house.b * .78) * (3.8 + .36 * sin(uTime * .8 + coords.x * 160.));
+-        vec3 light = house.rgb * .46 + vec3(.012,.03,.057) + lamp * vec3(1.,.43,.095);
+-        gl_FragColor = vec4(light,1.);
++        return house.rgb * .46 + vec3(.012,.03,.057) + lamp * vec3(1.,.43,.095);
++      }
++      vec3 fir() {
++        vec4 pine = texture2D(atlas, coords);
++        if (pine.a < .4) discard;
++        float fog = shade.x * (.82 - .35 * smoothstep(2.,18.,shade.z));
++        vec3 light = pine.rgb * (.11 + .35 * coords.y) * shade.y + vec3(.002,.009,.018);
++        return mix(light, vec3(.041,.088,.165), fog);
++      }
++      void main() {
++        vec3 color = layer == -2. ? fir() : layer == -1. ? wharf() : mountain(layer);
++        gl_FragColor = vec4(color, 1.);
+         #include <colorspace_fragment>
+@@ -201,3 +196,4 @@ function town(ctx: Ctx, quay: THREE.Texture) {
+   }));
+-  mesh.renderOrder = 95;
++  mesh.renderOrder = 94;
++  clipSurface(mesh, 5);
+   return mesh;
+@@ -265,2 +261,3 @@ function valley(ctx: Ctx, maps: Landscape, quay: THREE.Texture, moon: THREE.Vect
+   mesh.renderOrder = 96;
++  clipSurface(mesh);
+   mesh.material.addEventListener('dispose', () => shade.dispose());
+@@ -280,3 +277,8 @@ function valleyMist(ctx: Ctx, wind: THREE.Texture, moon: THREE.Vector3) {
+     uniforms: { ...ctx.uniforms, wind: { value: wind }, moon: { value: moon } },
+-    vertexShader: projected,
++    vertexShader: `
++      varying vec3 point;
++      void main() {
++        point = position;
++        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
++      }`,
+     fragmentShader: `
+@@ -302,2 +304,3 @@ function valleyMist(ctx: Ctx, wind: THREE.Texture, moon: THREE.Vector3) {
+   mesh.renderOrder = -1;
++  clipSurface(mesh);
+   return mesh;
+@@ -310,5 +313,5 @@ export function horizon(ctx: Ctx, group: THREE.Group, maps: Landscape, moon: THR
+   }
+-  const forest = firs(ctx, maps.spruce);
+-  group.add(forest.mesh, town(ctx, maps.quay), valley(ctx, maps, maps.quay, moon, forest.shade),
+-    range(ctx, maps, moon, false), range(ctx, maps, moon, true), valleyMist(ctx, maps.wind, moon));
++  const forest = firs(ctx);
++  group.add(skyline(ctx, maps, moon, forest.geometry, maps.quay, maps.spruce),
++    valley(ctx, maps, maps.quay, moon, forest.shade), valleyMist(ctx, maps.wind, moon));
+ }
+diff --git a/src/ornaments/finishes.ts b/src/ornaments/finishes.ts
+index a161124..8567a2f 100644
+--- a/src/ornaments/finishes.ts
++++ b/src/ornaments/finishes.ts
+@@ -1,3 +1,3 @@
+ import {
+-  AdditiveBlending, DataTexture, DoubleSide, MeshPhysicalMaterial, MeshStandardMaterial,
++  AdditiveBlending, Color, DataTexture, DoubleSide, MeshPhysicalMaterial, MeshStandardMaterial,
+   RepeatWrapping, ShaderMaterial, SRGBColorSpace, TextureLoader,
+@@ -185,3 +185,2 @@ export async function finishes(ctx: Ctx, hooks: DataTexture) {
+     glass: new MeshPhysicalMaterial({ ...base, metalness: 1, roughness: 0.2, clearcoat: 0.75, clearcoatRoughness: 0.1 }),
+-    regalia: new MeshStandardMaterial({ ...base, metalness: 1, roughness: 0.186 }),
+     keepsakes: new MeshStandardMaterial({ ...base, side: DoubleSide }),
+@@ -190,3 +189,2 @@ export async function finishes(ctx: Ctx, hooks: DataTexture) {
+     halo: halo(ctx),
+-    amber: new MeshStandardMaterial({ ...base, metalness: 0.44, roughness: 0.18, emissive: 0xffb853, emissiveIntensity: 4.8 }),
+   };
+@@ -248,12 +246,14 @@ export async function finishes(ctx: Ctx, hooks: DataTexture) {
+     else if (!gl_FrontFacing) discard;
++    else if (vCoat.z > 8.5) {
++      totalEmissiveRadiance = vec3(${new Color(0xffb853).toArray().join(',')}) * 4.8;
++      ${shimmer}
++    } else if (vCoat.z > 7.5) {
++      float sweep = dot(vDetail.zw, vec2(0.067, 0.034)) - 1.58 * sin(0.71 * uTime);
++      float curls = smoothstep(0.61, 0.82, diffuseColor.g);
++      float fire = 0.11 + 0.83 * curls + 1.26 * exp(-sweep * sweep * 31.);
++      fire *= 0.63 + 0.37 * dot(normal, normalize(vec3(-0.68, 0.7, 0.21)));
++      totalEmissiveRadiance += diffuseColor.rgb * fire * smoothstep(0.86, 1.0, uReveal);
++    }
+   `);
+   detail(materials.satin, 'satin', selvage);
+-  detail(materials.amber, 'crown', shimmer);
+-  detail(materials.regalia, 'scrolls', `
+-    float sweep = dot(vDetail.zw, vec2(0.067, 0.034)) - 1.58 * sin(0.71 * uTime);
+-    float curls = smoothstep(0.61, 0.82, diffuseColor.g);
+-    float fire = 0.11 + 0.83 * curls + 1.26 * exp(-sweep * sweep * 31.);
+-    fire *= 0.63 + 0.37 * dot(normal, normalize(vec3(-0.68, 0.7, 0.21)));
+-    totalEmissiveRadiance += diffuseColor.rgb * fire * smoothstep(0.86, 1.0, uReveal);
+-  `);
+   return {
+diff --git a/src/ornaments/index.ts b/src/ornaments/index.ts
+index 0123578..3401dcb 100644
+--- a/src/ornaments/index.ts
++++ b/src/ornaments/index.ts
+@@ -28,12 +28,12 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
+   const pieces: THREE.BufferGeometry[] = [], blown: THREE.BufferGeometry[] = [];
+-  const poses = new Float32Array((count + 1) * 16);
+-  const hooks = new THREE.DataTexture(poses, 4, count + 1, THREE.RGBAFormat, THREE.FloatType);
+-  new THREE.Matrix4().toArray(poses, count * 16);
+-  for (const present of parcelsUnderTree(tier)) {
+-    const vertices = present.attributes.position.count;
+-    const mount = new THREE.BufferAttribute(new Float32Array(vertices * 4), 4);
+-    for (let index = 0; index < vertices; index++) mount.setXYZW(index, count, 0.18, 0.38, -4);
+-    present.setAttribute('mount', mount);
+-    pieces.push(present);
++  const starRow = count + 1;
++  const poses = new Float32Array((starRow + 1) * 16);
++  const hooks = new THREE.DataTexture(poses, 4, starRow + 1, THREE.RGBAFormat, THREE.FloatType);
++  function mountPiece(part: THREE.BufferGeometry, row: number, metal: number, roughness: number, finish: number) {
++    const mount = new THREE.BufferAttribute(new Float32Array(part.attributes.position.count * 4), 4);
++    for (let vertex = 0; vertex < mount.count; vertex++) mount.setXYZW(vertex, row, metal, roughness, finish);
++    pieces.push(part.setAttribute('mount', mount));
+   }
++  new THREE.Matrix4().toArray(poses, count * 16);
++  for (const present of parcelsUnderTree(tier)) mountPiece(present, count, .18, .38, -4);
+   const materials = await finishes(ctx, hooks);
+@@ -43,9 +43,8 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
+   const crown = star(tier);
+-  const frame = new THREE.Mesh(crown.frame, materials.regalia);
+-  const jewel = new THREE.Mesh(crown.jewel, materials.amber);
++  const frame = new THREE.Object3D();
+   frame.name = 'star';
+-  jewel.name = 'amber';
+   frame.position.y = STAR_Y;
+   frame.scale.setScalar(0.01 * TREE_SCALE);
+-  frame.add(jewel);
++  mountPiece(crown.frame, starRow, 1, .186, 8);
++  mountPiece(crown.jewel, starRow, .44, .18, 9);
+   group.add(frame);
+@@ -59,8 +58,3 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
+   const cap = hanger(tier);
+-  for (let index = 0; index < count; index++) {
+-    const part = cap.clone();
+-    const mount = new THREE.BufferAttribute(new Float32Array(part.attributes.position.count * 4), 4);
+-    for (let vertex = 0; vertex < mount.count; vertex++) mount.setXYZW(vertex, index, 1, .235, 7);
+-    pieces.push(part.setAttribute('mount', mount));
+-  }
++  for (let index = 0; index < count; index++) mountPiece(cap.clone(), index, 1, .235, 7);
+   function body(name: typeof sequence[number], geometry: THREE.BufferGeometry,
+@@ -116,2 +110,3 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
+   };
++  const showCaps = () => Math.hypot(ctx.camera.position.x, ctx.camera.position.z) < 12;
+   function pendants(parts: THREE.BufferGeometry[], material: THREE.Material) {
+@@ -124,5 +119,7 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
+       if (row === count) return { end, bounds: part.boundingSphere! };
+-      const { pivot, scale } = slots[row];
+       const { center, radius } = part.boundingSphere!;
+-      return { end, bounds: new THREE.Sphere(pivot, (center.length() + radius) * scale * .01) };
++      const pivot = row === starRow ? frame.position : slots[row].pivot;
++      const scale = row === starRow ? frame.scale.x : slots[row].scale * .01;
++      const bounds = new THREE.Sphere(pivot, (center.length() + radius) * scale);
++      return { end, bounds, enabled: part.attributes.mount.getW(0) === 7 ? showCaps : undefined };
+     }));
+@@ -158,2 +155,4 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
+     frame.rotation.y = reduced?.matches ? 0 : 0.52 * Math.sin(now * 0.18);
++    frame.updateMatrix();
++    frame.matrix.toArray(poses, starRow * 16);
+     for (let index = 0; index < chimes.length; index++) {
+diff --git a/src/render/ranges.ts b/src/render/ranges.ts
+index 359bbb7..03f5d2e 100644
+--- a/src/render/ranges.ts
++++ b/src/render/ranges.ts
+@@ -2,3 +2,3 @@ import * as THREE from 'three';
+
+-type Section = { end: number; bounds: THREE.Box3 | THREE.Sphere };
++type Section = { end: number; bounds: THREE.Box3 | THREE.Sphere; enabled?: () => boolean };
+
+@@ -8,4 +8,4 @@ export function clipSections(mesh: THREE.Mesh, sections: Section[]) {
+   const source = index.array.slice();
+-  const ranges = sections.map(({ bounds, end }, slot) => ({
+-    bounds, visible: true, indices: source.subarray(sections[slot - 1]?.end ?? 0, end),
++  const ranges = sections.map(({ bounds, end, enabled }, slot) => ({
++    bounds, enabled, visible: true, indices: source.subarray(sections[slot - 1]?.end ?? 0, end),
+   }));
+@@ -22,3 +22,4 @@ export function clipSections(mesh: THREE.Mesh, sections: Section[]) {
+       const { bounds } = range;
+-      const visible = bounds instanceof THREE.Box3 ? frustum.intersectsBox(bounds) : frustum.intersectsSphere(bounds);
++      const visible = (!range.enabled || range.enabled()) &&
++        (bounds instanceof THREE.Box3 ? frustum.intersectsBox(bounds) : frustum.intersectsSphere(bounds));
+       if (visible !== range.visible) changed = true;
+diff --git a/src/social/hud.test.mjs b/src/social/hud.test.mjs
+index 9886707..e9c3e16 100644
+--- a/src/social/hud.test.mjs
++++ b/src/social/hud.test.mjs
+@@ -43,3 +43,4 @@ test('HUD events: NFC, IME, emoji, safe text, stacked bubbles, expiry, invite an
+   const camera = new PerspectiveCamera(43, innerWidth / innerHeight, .1, 100);
+-  const ctx = { camera, base: './', quality: { tier: 0 }, uniforms: { uTime: { value: 0 } } };
++  const renderer = { getSize: target => target.set(375, 812) };
++  const ctx = { camera, renderer, base: './', quality: { tier: 0 }, uniforms: { uTime: { value: 0 } } };
+   const ui = hud(ctx, { chat: value => sent.push(value), press() {}, unlock() {}, accept: text => sent.push(text) }, controller.signal, false);
+diff --git a/src/social/hud.ts b/src/social/hud.ts
+index b7ee374..b50fd73 100644
+--- a/src/social/hud.ts
++++ b/src/social/hud.ts
+@@ -1,2 +1,2 @@
+-import { Vector3 } from 'three';
++import { Vector2, Vector3 } from 'three';
+ import type { Ctx } from '../types';
+@@ -112,2 +112,3 @@ function speaker(parent: HTMLElement, mine: boolean, ctx: Ctx, still: boolean) {
+   const point = new Vector3();
++  const viewport = new Vector2();
+   const segmenter = typeof Intl.Segmenter === 'function' && new Intl.Segmenter('vi');
+@@ -128,7 +129,9 @@ function speaker(parent: HTMLElement, mine: boolean, ctx: Ctx, still: boolean) {
+       point.copy(head).project(ctx.camera);
+-      stack.hidden = Math.abs(point.z) > 1 || Math.abs(point.x) > 1.1 || Math.abs(point.y) > 1.25;
+-      if (stack.hidden) return;
+-      const headX = Math.round((point.x + 1) * innerWidth / 2);
++      const hidden = Math.abs(point.z) > 1 || Math.abs(point.x) > 1.1 || Math.abs(point.y) > 1.25;
++      if (stack.hidden !== hidden) stack.hidden = hidden;
++      if (hidden) return;
++      const { width, height } = ctx.renderer.getSize(viewport);
++      const headX = Math.round((point.x + 1) * width / 2);
+       stack.style.setProperty('--head-x', `${headX}px`);
+-      stack.style.setProperty('--head-y', `${Math.round((1 - point.y) * innerHeight / 2)}px`);
++      stack.style.setProperty('--head-y', `${Math.round((1 - point.y) * height / 2)}px`);
+       for (const line of lines) {
+diff --git a/src/story/names.ts b/src/story/names.ts
+index 9cbd01f..4c30ff5 100644
+--- a/src/story/names.ts
++++ b/src/story/names.ts
+@@ -1,2 +1,2 @@
+-import { Box3, MathUtils, Vector3, type Object3D } from 'three';
++import { Box3, MathUtils, Vector2, Vector3, type Object3D } from 'three';
+ import { boomLimit } from '../character/physics';
+@@ -112,2 +112,3 @@ export function nameplates(ctx: Ctx, names: Names, hud: HTMLElement, signal: Abo
+   const point = new Vector3();
++  const viewport = new Vector2();
+   if (typeof ResizeObserver !== 'undefined') {
+@@ -123,3 +124,4 @@ export function nameplates(ctx: Ctx, names: Names, hud: HTMLElement, signal: Abo
+   return () => {
+-    const focal = camera.projectionMatrix.elements[5] * innerHeight / 2;
++    const { width: screenWidth, height: screenHeight } = ctx.renderer.getSize(viewport);
++    const focal = camera.projectionMatrix.elements[5] * screenHeight / 2;
+     const obscured = document.querySelector('dialog[open]') ||
+@@ -138,4 +140,4 @@ export function nameplates(ctx: Ctx, names: Names, hud: HTMLElement, signal: Abo
+       point.applyMatrix4(camera.projectionMatrix);
+-      plate.left = Math.round((1 + point.x) * innerWidth / 2);
+-      plate.bottom = Math.round((1 - point.y) * innerHeight / 2 - plate.radius - 5);
++      plate.left = Math.round((1 + point.x) * screenWidth / 2);
++      plate.bottom = Math.round((1 - point.y) * screenHeight / 2 - plate.radius - 5);
+       if (Math.abs(point.x) < 1 && Math.abs(point.y) < 1) plate.alpha = 1 - MathUtils.smoothstep(distance, 5, 13);
+@@ -157,3 +159,3 @@ export function nameplates(ctx: Ctx, names: Names, hud: HTMLElement, signal: Abo
+     for (const { tag, alpha, left, bottom, width } of plates) {
+-      const visible = alpha > .01 && bottom >= 26 && left >= width / 2 && left <= innerWidth - width / 2;
++      const visible = alpha > .01 && bottom >= 26 && left >= width / 2 && left <= screenWidth - width / 2;
+       if (tag.hidden === visible) tag.hidden = !visible;
+diff --git a/src/wardrobe/flight.ts b/src/wardrobe/flight.ts
+index 760786f..ee5f90b 100644
+--- a/src/wardrobe/flight.ts
++++ b/src/wardrobe/flight.ts
+@@ -12,4 +12,6 @@ const fuel = 5.5, gravity = 17.8, radius = 70;
+ export function banking() {
++  const level = { roll: 0, beat: 0 };
+   let last: number | undefined, roll = 0, beat = 0;
+   return (dt: number, flyer: Pick<Partner,'yaw'|'velocity'> | null, reduced: boolean) => {
++    if (!flyer && last === undefined && !roll && !beat) return level;
+     const yaw = flyer?.yaw;
+diff --git a/src/wardrobe/index.ts b/src/wardrobe/index.ts
+index 234c5d5..c4f0322 100644
+--- a/src/wardrobe/index.ts
++++ b/src/wardrobe/index.ts
+@@ -170,3 +170,4 @@ export async function createWardrobe(ctx: Ctx): Promise<SceneModule> {
+         const root = actorRoots[who];
+-        if (root) root.rotation.z = flyer ? roll*.64 : 0;
++        const tilt = flyer ? roll*.64 : 0;
++        if (root && root.rotation.z !== tilt) root.rotation.z = tilt;
+         dressed?.animate(dt,!!flyer || editing===who,reduced.matches,roll,beat);
+diff --git a/src/wardrobe/rooftops.ts b/src/wardrobe/rooftops.ts
+index f142908..5ae0ccb 100644
+--- a/src/wardrobe/rooftops.ts
++++ b/src/wardrobe/rooftops.ts
+@@ -58,3 +58,3 @@ export function rooftops(ctx: Ctx) {
+   function sample(feet: Vector3, flying: boolean) {
+-    if (!ctx.world || feet.y<2 || (!flying && !active)) return reset();
++    if (!ctx.world || feet.y<2 || (!flying && !active)) return active ? reset() : undefined;
+     if (active && Math.hypot(feet.x-previous.x,feet.z-previous.z)<.035) {
