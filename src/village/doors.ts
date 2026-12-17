@@ -7,14 +7,26 @@ import type { Paints } from './materials';
 import type { Room } from './rooms';
 import './doors.css';
 
-const invitations = { house_01: 'Vào nhà', house_04: 'Vào tiệm bánh', house_07: 'Vào nhà mình' };
+const invitations = {
+  house_01: 'Vào nhà', house_02: 'Vào hiệu sách', house_03: 'Vào xưởng đồ chơi', house_04: 'Vào tiệm bánh',
+  house_05: 'Vào bếp bánh', house_06: 'Vào phòng áp mái', house_07: 'Vào nhà mình', house_08: 'Vào nhà thờ',
+};
 export type House = keyof typeof invitations;
 export function thresholds(sites: Site[], models: Map<string, THREE.Object3D>) {
   return (Object.keys(invitations) as House[]).map(house => {
-    const site = sites.find(candidate => candidate.kind === house && candidate.center.lengthSq() < 24**2)!;
-    const depth = site.depth / 2 + (models.has(house) ? .09 : .27);
+    const church = house === 'house_08';
+    const kind = church ? 'church' : house;
+    const place = sites.find(candidate => candidate.kind === kind && (church || candidate.center.lengthSq() < 24**2))!;
+    const arched = models.has(kind);
+    const site = church && arched ? {
+      ...place,
+      matrix: place.matrix.clone().multiply(new THREE.Matrix4().makeTranslation(-1.4444,0,0)),
+      center: new THREE.Vector3(-1.4444,0,0).applyMatrix4(place.matrix),
+      width: 7.34, depth: 11.2,
+    } : place;
+    const depth = site.depth / 2 + (arched ? house === 'house_03' ? .22 : .09 : .27);
     const point = new THREE.Vector3(0,0,depth).applyMatrix4(site.matrix);
-    return { house, site, point, depth, arched: models.has(house) };
+    return { house, site, point, depth, arched };
   });
 }
 export type Door = ReturnType<typeof thresholds>[number];
@@ -23,6 +35,7 @@ function illuminate(doors: Door[], maps: Paints) {
   const batch = new Batch();
   for (const {site, depth, arched} of doors) {
     batch.frame.copy(site.matrix);
+    if (arched && site.kind === 'church') batch.frame.scale(new THREE.Vector3(.97/.62,1.29,1));
     batch.panel(0,1.52,depth,2.64,3.04,0xffffff,arched ? 1 : 0);
   }
   const material = new THREE.ShaderMaterial({

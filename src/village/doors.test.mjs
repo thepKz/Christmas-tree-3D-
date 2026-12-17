@@ -103,9 +103,10 @@ function fixture(run, tier=1, real=false) {
 for (const tier of [0,1,2]) test(`ring doors, touch, E, cache, escape and restore (tier ${tier})`,async run => {
   const {ctx,controls,scene,group,entries,button,veil,position,motion,frame,aim,press,settle,outside,requests,events,prints} = fixture(run,tier);
   assert.equal(requests.length,0);
-  assert.equal(entries.length,3);
+  assert.equal(entries.length,8);
+  assert.equal(entries.find(door=>door.house==='house_08').site.kind,'church');
   for (const [index,door] of entries.entries()) {
-    assert.ok(door.site.center.length()<24);
+    assert.ok(door.site.center.length()<(door.site.kind==='church'?39:24));
     aim(door,1.51);
     assert.ok(button.hidden && !press());
     aim(door,1.35);
@@ -148,7 +149,7 @@ for (const tier of [0,1,2]) test(`ring doors, touch, E, cache, escape and restor
     frame();
     outside(door);
   }
-  assert.equal(requests.length,3);
+  assert.equal(requests.length,8);
   assert.ok(prints.some(path=>path.endsWith('gift/still.jpg')));
   assert.ok(prints.every(path=>!path.includes('undefined')));
   controls.dispose();
