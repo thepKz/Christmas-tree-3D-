@@ -1,0 +1,43 @@
+diff --git a/src/character/animation.ts b/src/character/animation.ts
+--- a/src/character/animation.ts
++++ b/src/character/animation.ts
+@@ -1,3 +1,4 @@
+ import * as THREE from 'three';
+ import type { Ctx } from '../types';
++import { cueVfx } from '../vfx/cue';
+ import { sides, type Motion, type ClipSlots, type Rig } from './rig';
+@@ -82,3 +83,4 @@
+     if (audible && grounded && speed > .23 && Math.floor((phase+1.57)/Math.PI) !== Math.floor((next+1.57)/Math.PI)) {
++      cueVfx(ctx, { kind:'step', left:Math.sin(next) > 0 });
+       ctx.emit('sound:sfx',{name:'step-snow'});
+     }
+diff --git a/src/village/doors.ts b/src/village/doors.ts
+--- a/src/village/doors.ts
++++ b/src/village/doors.ts
+@@ -1,3 +1,4 @@
+ import * as THREE from 'three';
+ import type { Ctx } from '../types';
++import { cueVfx } from '../vfx/cue';
+ import { Batch } from './batch';
+@@ -200,3 +201,4 @@
+     const door = target();
+     if (door) {
++      if (!inside && prompt.hidden) cueVfx(ctx, { kind:'door', point:door.point, yaw:door.site.yaw });
+       const label = inside ? 'Ra quảng trường' : invitations[door.house];
+diff --git a/src/social/index.ts b/src/social/index.ts
+--- a/src/social/index.ts
++++ b/src/social/index.ts
+@@ -1,3 +1,4 @@
+ import { Group, Vector3 } from 'three';
+ import type { Ctx, SceneModule } from '../types';
++import { cueVfx } from '../vfx/cue';
+ import type { Partner } from '../net/sync';
+@@ -55,4 +56,7 @@
+     ui.pair(pair);
+     if (!pair.active) return;
+-    if (pair.kind === 'hug') sound.effect(false);
++    if (pair.kind === 'hug') {
++      sound.effect(false);
++      cueVfx(ctx, { kind:'hug', point:new Vector3(pair.x,ctx.world.groundHeight(pair.x,pair.z)+1.52,pair.z) });
++    }
+     if (pair.kind === 'sit' && solo) say(false, 'Ngồi sát vào nhé.');
