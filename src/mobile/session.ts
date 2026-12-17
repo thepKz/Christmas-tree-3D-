@@ -1,4 +1,5 @@
 import type { Ctx } from '../types';
+import { DPR_CAP } from '../core/quality';
 import { mobilePacing } from './pacing';
 
 type WebKitDocument = Document & {
@@ -20,10 +21,10 @@ export function playSession(ctx: Ctx, signal: AbortSignal, onChange: () => void)
   const element = () => !!(doc.fullscreenElement || doc.webkitFullscreenElement);
   const full = () => fullscreen.matches || element();
   const orientation = screen.orientation as Landscape | undefined;
-  let playing = false, away = false, lost = false;
+  let playing = false, away = false, frozen = false, lost = false;
   let wake: WakeLockSentinel | undefined;
   let requesting = false, attempted = false, entering = false, revoked = false;
-  const visible = () => !document.hidden && !away && !lost && !signal.aborted;
+  const visible = () => !document.hidden && !away && !frozen && !lost && !signal.aborted;
 
   async function keepAwake() {
     if (!visible() || !playing) {
@@ -82,12 +83,13 @@ export function playSession(ctx: Ctx, signal: AbortSignal, onChange: () => void)
   }
 
   function sync() {
+    if (!visible()) pacing.pause();
     void keepAwake();
     void landscape();
     if (!signal.aborted) onChange();
   }
   const { renderer, canvas } = ctx;
-  const pacing = mobilePacing(ctx.quality, renderer.getPixelRatio() / ctx.quality.scale, signal);
+  const pacing = mobilePacing(ctx.quality, () => Math.min(devicePixelRatio, DPR_CAP[ctx.quality.tier]), signal);
   const original = renderer.setAnimationLoop;
   const register: typeof original = callback => {
     renderer.setAnimationLoop = original;
@@ -108,6 +110,8 @@ export function playSession(ctx: Ctx, signal: AbortSignal, onChange: () => void)
   }, { signal });
   window.addEventListener('pagehide', () => { away = true; sync(); }, { signal });
   window.addEventListener('pageshow', () => { away = false; sync(); }, { signal });
+  doc.addEventListener('freeze', () => { frozen = true; sync(); }, { signal });
+  doc.addEventListener('resume', () => { frozen = false; sync(); }, { signal });
   fullscreen.addEventListener('change', sync, { signal });
   doc.addEventListener('pointerdown', () => {
     if (playing && revoked) void keepAwake();

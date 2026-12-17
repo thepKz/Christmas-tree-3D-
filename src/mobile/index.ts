@@ -4,6 +4,8 @@ import { playSession } from './session';
 import { trackContacts, trackViewport } from './viewport';
 import { createGuide } from './view';
 import { fitScenery } from './textures';
+import { haptics } from './haptics';
+import { androidBack } from './back';
 import './mobile.css';
 
 const installKey = 'gift:home-guide';
@@ -74,6 +76,8 @@ export async function createMobile(ctx: Ctx): Promise<SceneModule> {
     session.play(phase !== 'intro');
   }, { signal });
   trackViewport(signal, refresh);
+  if (/Android/i.test(ua)) androidBack(signal);
+  const update = haptics(ctx, signal);
   await fitScenery(ctx);
-  return { ...module, dispose: () => controller.abort() };
+  return { ...module, update, dispose: () => controller.abort() };
 }
