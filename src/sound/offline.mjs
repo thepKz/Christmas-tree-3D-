@@ -28,10 +28,10 @@ function param(value = 0) {
   };
 }
 
-function automate(data, gain, rate) {
+function automate(data, gain, rate, start = 0) {
   let value = gain.value, frame = 0, step = 0, target = value;
   for (const point of [...gain.points, { time: Infinity }]) {
-    const end = Math.min(data.length, Math.round(point.time * rate));
+    const end = Math.min(data.length, Math.round(point.time * rate) - start);
     const slope = (point.target - value) / (end - frame);
     for (; frame < end; frame++) {
       data[frame] *= value;
@@ -109,19 +109,29 @@ export class NodeOfflineContext {
     return this.node('compressor', { threshold: param(), knee: param(), ratio: param(), attack: param(), release: param() });
   }
   async startRendering() {
-    const rate = this.sampleRate, length = this.length;
+    const rate = this.sampleRate;
+    const voice = node => {
+      const branch = node.kind === 'stereo' ? node.inputs[0] : node;
+      const source = branch.kind === 'gain' && branch.inputs.length === 1 ? branch.inputs[0] : branch;
+      if (source.kind === 'source' && !source.loop && Number.isFinite(source.end)) return source;
+    };
     const mix = node => {
       if (node.pcm) return node.pcm;
+      const hit = voice(node);
+      const start = hit ? Math.min(this.length, Math.round(hit.at * rate)) : 0;
+      const length = (hit ? Math.min(this.length, Math.round(hit.end * rate)) : this.length) - start;
+      node.startFrame = start;
       const output = [new Float32Array(length), new Float32Array(length)];
       for (const source of node.inputs) mix(source).forEach((data, side) => {
-        for (let frame = 0; frame < length; frame++) output[side][frame] += data[frame];
+        const offset = source.startFrame - start;
+        for (let frame = 0; frame < data.length; frame++) output[side][frame + offset] += data[frame];
       });
       if (node.kind === 'source') {
         const pcm = node.buffer.getChannelData(0);
         const end = Math.min(length, Math.round((node.end ?? Infinity) * rate));
-        const first = Math.round(node.at * rate);
+        const first = Math.round(node.at * rate) - start;
         const speed = new Float32Array(length).fill(1);
-        automate(speed, node.playbackRate, rate);
+        automate(speed, node.playbackRate, rate, start);
         let time = node.offset;
         for (let frame = first; frame < end; frame++) {
           if (node.loop && time >= node.loopEnd) time = node.loopStart + (time - node.loopStart) % (node.loopEnd - node.loopStart);
@@ -141,7 +151,7 @@ export class NodeOfflineContext {
         pan = east / Math.max(.001, Math.hypot(east, south));
       }
       output.forEach((data, side) => {
-        if (node.gain) automate(data, node.gain, rate);
+        if (node.gain) automate(data, node.gain, rate, start);
         if (pan !== undefined) automate(data, param(level * Math.cos((1 + (side ? -pan : pan)) * Math.PI / 4)), rate);
         if (node.frequency && data.some(Boolean)) {
           assert(node.frequency.points.every(point => point.target === node.frequency.value), 'isolated cue render requires fixed filter');
@@ -159,6 +169,6 @@ export class NodeOfflineContext {
       return node.pcm = output;
     };
     const output = mix(this.destination);
-    return { getChannelData: side => output[side], sampleRate: rate, length };
+    return { getChannelData: side => output[side], sampleRate: rate, length: this.length };
   }
 }

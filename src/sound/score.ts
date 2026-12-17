@@ -33,7 +33,7 @@ export function note(instrument: Instrument, midi: number, at: number, level: nu
   return { sample, at, level, pan, rate: 2 ** ((midi - root) / 12), gate };
 }
 
-const voicings = {
+export const voicings = {
   D6:  [38, 42, 45, 54, 59, 64], DM9: [38, 40, 42, 57, 61, 66],
   DF:  [42, 45, 38, 57, 62, 66], D7:  [38, 42, 45, 54, 60, 69],
   Bm7: [35, 38, 42, 57, 62, 66], B7:  [35, 42, 39, 57, 63, 66],

@@ -1,6 +1,6 @@
 const rate = 22050;
 const tau = Math.PI * 2;
-const durations = { santa: 1.32, door: .78, wood: .3, train: .94, firework: 1.69, choir: 1.52, projector: 1 };
+const durations = { santa: 1.32, door: .78, wood: .3, hoof: .23, train: .94, firework: 1.69, choir: 1.52, projector: 1 };
 export type Foley = keyof typeof durations;
 
 function resonator(hz: number, width: number) {
@@ -104,7 +104,16 @@ function projector() {
   };
 }
 
-const voices = { santa: laugh, door: hinge, wood: board, train: whistle, firework: burst, choir, projector };
+function hoof() {
+  const rim = resonator(1420, 480), shell = resonator(485, 136);
+  return (time: number, noise: number) => {
+    const tap = noise * (Math.exp(-time * 88) + .56 * arch((time - .018) / .019));
+    const heel = Math.sin(tau * (142 + 53 * Math.exp(-time * 31)) * time);
+    return .32 * heel * Math.exp(-time * 23) + 2.6 * shell(tap) + rim(tap);
+  };
+}
+
+const voices = { santa: laugh, door: hinge, wood: board, hoof, train: whistle, firework: burst, choir, projector };
 
 export function renderFoley(audio: BaseAudioContext, name: Foley) {
   const buffer = audio.createBuffer(1, Math.ceil(rate * durations[name]), rate);

@@ -23,7 +23,7 @@ function impulse(audio: BaseAudioContext, tier: Tier) {
   return buffer;
 }
 
-export function mixer(audio: BaseAudioContext, bank: AudioBuffer, tier: Tier, muted: boolean) {
+export function mixer(audio: BaseAudioContext, bank: AudioBuffer, tier: Tier, muted: boolean, volume: number) {
   function gain(destination: AudioNode, level: number) {
     const node = audio.createGain();
     node.gain.value = level;
@@ -43,7 +43,7 @@ export function mixer(audio: BaseAudioContext, bank: AudioBuffer, tier: Tier, mu
     return Math.abs(input) < .72 ? input : Math.sign(input) * (.72 + .15 * Math.tanh((Math.abs(input) - .72) / .15));
   });
   limiter.connect(ceiling).connect(audio.destination);
-  const level = tier === 0 ? .72 : .82;
+  const level = (tier === 0 ? .72 : .82) * volume;
   const master = gain(limiter, muted ? 0 : level);
   const room = gain(master, 1);
   const reverb = audio.createConvolver();
@@ -61,7 +61,8 @@ export function mixer(audio: BaseAudioContext, bank: AudioBuffer, tier: Tier, mu
   walls.frequency.value = open;
   walls.connect(room);
   const duck = gain(walls, 1);
-  const music = gain(duck, 0);
+  const focus = gain(duck, 1);
+  const music = gain(focus, 0);
   const ambience = gain(master, 0);
   const chimes = gain(room, 1);
   chimes.connect(gain(reverb, 1.4));
@@ -179,10 +180,14 @@ export function mixer(audio: BaseAudioContext, bank: AudioBuffer, tier: Tier, mu
     carol(active: boolean) {
       choirLevel.gain.setTargetAtTime(active ? 1 : 0, audio.currentTime, .08);
     },
-    flight(open: boolean) {
+    flight(speedFactor: number) {
       for (const { pitch, speed } of winds) {
-        speed.setTargetAtTime(pitch * (open ? 1.39 : 1), audio.currentTime, open ? .19 : .32);
+        speed.setTargetAtTime(pitch * speedFactor, audio.currentTime, speedFactor > 1 ? .19 : .32);
       }
+    },
+    scoreBus() { return gain(duck, 1.65); },
+    focus(level: number) {
+      focus.gain.setTargetAtTime(level, audio.currentTime, level < .7 ? .24 : .12);
     },
     interior(inside: boolean, hasFire: boolean) {
       walls.frequency.setTargetAtTime(inside ? 1550 : open, audio.currentTime, .086);
@@ -197,11 +202,10 @@ export function mixer(audio: BaseAudioContext, bank: AudioBuffer, tier: Tier, mu
       projector(value && projecting);
       duck.gain.setTargetAtTime(value ? 10 ** (-6 / 20) : 1, audio.currentTime, value ? .06 : .24);
     },
-    fadeMusic(level: number, recoverAfter?: number) {
+    fadeMusic(level: number) {
       const now = audio.currentTime;
       music.gain.cancelScheduledValues(now);
       music.gain.setTargetAtTime(MUSIC_LEVEL * level, now, .07);
-      if (recoverAfter) music.gain.setTargetAtTime(MUSIC_LEVEL, now + recoverAfter, .07);
     },
   };
 }
