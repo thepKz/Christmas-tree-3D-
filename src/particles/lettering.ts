@@ -35,19 +35,27 @@ export function sampleName(input: string, font: string, target: THREE.BufferAttr
   const pixels = brush.getImageData(0, 0, width, height).data;
   const ink = new Uint32Array(width * height);
   let length = 0;
+  let top = height, bottom = 0;
   for (let column = 0; column < width; column++) {
     for (let row = 0; row < height; row++) {
       const offset = row * width + column;
-      if (pixels[4 * offset + 3] > 90) ink[length++] = offset;
+      if (pixels[4 * offset + 3] <= 90) continue;
+      ink[length++] = offset;
+      top = Math.min(top, row);
+      bottom = Math.max(bottom, row);
     }
   }
   if (!length) return;
+  const left = ink[0] % width;
+  const inkWidth = ink[length - 1] % width - left + 1;
+  const centerX = left + inkWidth / 2;
+  const centerY = (top + bottom + 1) / 2;
   for (let index = 0; index < target.count; index++) {
     const offset = ink[Math.floor((index + Math.random()) * length / target.count)];
-    const horizontal = (offset % width + Math.random() - width / 2) / width;
-    const vertical = (height / 2 - Math.floor(offset / width) - Math.random()) / width;
+    const horizontal = (offset % width + Math.random() - centerX) / inkWidth;
+    const vertical = (centerY - Math.floor(offset / width) - Math.random()) / inkWidth;
     target.setXYZ(index, horizontal, vertical, (Math.random() - 0.5) * 0.018);
   }
-  layout.set(height / width, Math.sqrt(length / target.count) / width);
+  layout.set((bottom - top + 1) / inkWidth, Math.sqrt(length / target.count) / inkWidth);
   target.needsUpdate = true;
 }

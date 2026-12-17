@@ -9,7 +9,8 @@ const sparkFragment = `
     float radius2 = dot(offset, offset);
     float core = exp2(-17.0 * radius2) + 0.12 * exp2(-4.0 * radius2);
     float flare = vLight.a * max(0.0, 1.0 - radius2) * exp2(-85.0 * offset.x * offset.y);
-    gl_FragColor = vec4(vLight.rgb, min(1.0, core + flare));
+    float mask = 1.0 - smoothstep(0.35, 1.0, radius2);
+    gl_FragColor = vec4(vLight.rgb, mask * min(1.0, core + flare));
   }
 `;
 
@@ -27,33 +28,57 @@ const dustVertex = `
   varying vec4 vLight;
   void main() {
     float time = uTime * uMotion;
-    float age = fract(aSeed.x + time * (0.095 + 0.12 * aSeed.y));
-    float phase = 6.283185 * aSeed.z + time * (0.95 + 1.25 * aSeed.x);
-    float wake = smoothstep(0.0, 0.22, age) * (1.0 - smoothstep(0.5, 1.0, age));
+    bool firefly = aSeed.z >= 1.0;
+    float tint = fract(aSeed.z);
+    float age = fract(aSeed.x + time * (0.054 + 0.064 * aSeed.y));
+    float phase = 6.283185 * aSeed.x + time * (0.74 + 0.51 * aSeed.y);
+    float wake = smoothstep(0.0, 0.31, age) * (1.0 - smoothstep(0.49, 1.0, age));
     vec3 world = position;
-    world.y += age * (0.42 + aSeed.z);
-    world.xz += age * (0.16 + uWind * 0.26) * vec2(cos(phase), sin(phase * 0.71));
+    if (firefly) {
+      float orbit = time * (0.105 + 0.13 * aSeed.y) + 0.085 * sin(phase);
+      world.xz = mat2(cos(orbit), sin(orbit), -sin(orbit), cos(orbit)) * world.xz;
+      world.xz *= 1.0 + 0.08 * sin(phase * 0.62);
+      world.y += 0.16 * sin(phase) + 0.055 * cos(phase * 1.79);
+      wake = 0.68 + 0.32 * sin(1.62 * phase);
+    } else {
+      world.y += age * (0.66 + 0.93 * aSeed.y);
+      world.xz += age * (0.14 + uWind * 0.23) * vec2(cos(phase), sin(phase * 0.71));
+    }
     vec4 center = viewMatrix * vec4(world, 1.0);
-    float glint = pow(max(cos(phase * 1.7), 0.0), 12.0) * smoothstep(0.7, 1.0, aSeed.y);
+    float glint = pow(max(cos(phase * 1.38), 0.0), 10.0) * (firefly ? 1.0 : smoothstep(0.74, 1.0, aSeed.y));
     float lit = smoothstep(0.0, 0.2, uReveal - position.y * 0.16);
-    vec3 hue = mix(vec3(1.0, 0.36, 0.095), vec3(1.0, 0.81, 0.45), aSeed.z);
-    vLight = vec4(hue * (1.12 + 2.1 * aSeed.y + 3.0 * glint) * wake * lit * uAtmosphere, glint);
-    gl_PointSize = clamp((3.0 + aSeed.y * 3.0 + glint * 8.0) * uViewport.z * 9.0 / max(1.0, -center.z), 1.4, 23.0);
+    vec3 hue = mix(vec3(1.0, 0.39, 0.06), vec3(1.0, 0.81, 0.39), smoothstep(0.0, 0.65, tint));
+    if (tint > 0.65) hue = tint < 0.93 ? vec3(1.0, 0.21, 0.29) : vec3(0.16, 0.91, 0.82);
+    float energy = firefly ? 5.2 : 0.64 + 2.05 * aSeed.y;
+    vLight = vec4(hue * (energy + 3.2 * glint) * wake * lit * uAtmosphere, glint);
+    float diameter = firefly ? 14.0 + 6.0 * wake : 2.8 + 3.1 * aSeed.y;
+    gl_PointSize = uViewport.z * clamp((diameter + glint * 9.0) * 9.0 / max(1.0, -center.z), 1.6, 29.0);
     gl_Position = projectionMatrix * center;
   }
 `;
 
 export function createDust(ctx: Ctx, uniforms: Record<string, THREE.IUniform>) {
   const count = [280, 640, 1280][ctx.quality.tier];
+  const fireflies = [9, 15, 22][ctx.quality.tier];
+  const seeds = Float32Array.from({ length: count * 3 }, Math.random);
   const positions = new Float32Array(count * 3);
   const point = new THREE.Vector3();
   for (let index = 0; index < count; index++) {
-    surfacePoint(Math.random() ** 1.32, Math.random() * 2 * Math.PI, -0.04 - Math.random() * 0.54, point);
+    if (index < fireflies) {
+      const angle = index * 2.39996;
+      surfacePoint((index + 0.5) / fireflies, angle, 0, point);
+      const distance = 0.32 + Math.random() * 0.39;
+      point.x += Math.cos(angle) * distance;
+      point.z += Math.sin(angle) * distance;
+      seeds[3 * index + 2] = 1 + ((index * 7) % fireflies + 0.5) / fireflies;
+    } else {
+      surfacePoint(Math.random() ** 1.32, Math.random() * 2 * Math.PI, -0.04 - Math.random() * 0.54, point);
+    }
     point.toArray(positions, 3 * index);
   }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-  geometry.setAttribute('aSeed', new THREE.BufferAttribute(Float32Array.from({ length: count * 3 }, Math.random), 3));
+  geometry.setAttribute('aSeed', new THREE.BufferAttribute(seeds, 3));
   return lightPoints(geometry, uniforms, dustVertex);
 }
 

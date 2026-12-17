@@ -7,8 +7,8 @@ const snowfall = `
   attribute vec4 aSeed;
   varying vec4 vSnow;
 
-  vec3 drift(vec3 seed, float span, float height, float floorY) {
-    float time = uTime * uMotion;
+  vec3 drift(vec3 seed, float span, float height, float floorY, float speed) {
+    float time = uTime * uMotion * speed;
     float phase = aSeed.x * 6.283185;
     float sway = time * (0.62 + aSeed.y) + phase;
     vec2 offset = vec2(time * (0.055 + 0.09 * aSeed.y), 0.0)
@@ -33,17 +33,17 @@ const grainVertex = snowfall + `
   varying float vLens;
   void main() {
     vLens = step(1.0, aSeed.w);
-    vec3 center = vLens > 0.5 ? drift(position, 6.0, 3.8, cameraPosition.y - 1.9)
-                              : drift(position, 39.0, 13.0, 0.0);
+    vec3 center = vLens > 0.5 ? drift(position, 6.0, 3.8, cameraPosition.y - 1.9, 0.28)
+                              : drift(position, 39.0, 13.0, 0.0, 0.83);
     float depth = max(-center.z, 0.25);
     float pixels = 0.5 * uViewport.y * projectionMatrix[1][1] / depth;
     float size = fract(aSeed.w);
     if (vLens > 0.5) {
       float blur = pixels * (0.034 + 0.048 * size);
-      gl_PointSize = clamp(blur, 8.0, 64.0);
-      vSnow.a *= 0.18 * smoothstep(0.48, 1.35, depth) * (1.0 - 0.6 * smoothstep(22.0, 64.0, blur));
+      gl_PointSize = clamp(blur, 9.0 * uViewport.z, 45.0 * uViewport.z);
+      vSnow.a *= 0.16 * smoothstep(0.48, 1.35, depth) * (1.0 - 0.6 * smoothstep(22.0, 64.0, blur / uViewport.z));
     } else {
-      gl_PointSize = clamp(pixels * (0.014 + 0.033 * size * size), 1.5, 9.0);
+      gl_PointSize = clamp(pixels * (0.014 + 0.033 * size * size), max(1.5, 1.35 * uViewport.z), 7.0 * uViewport.z);
       vSnow.a *= (0.41 + 0.57 * size) * smoothstep(1.6, 4.0, depth);
     }
     gl_Position = projectionMatrix * vec4(center, 1.0);
@@ -68,12 +68,35 @@ const grainFragment = `
 
 const crystalVertex = snowfall + `
   attribute vec3 aOrigin;
-  varying vec2 vUV;
+  varying vec3 vUV;
+  varying vec2 vPlate;
+
+  vec3 foreground(float time) {
+    float depth = 1.4 + 2.1 * aOrigin.z;
+    float breeze = time * (0.42 + 0.37 * aSeed.x) + 6.283185 * aSeed.z;
+    vec2 parallax = vec2(viewMatrix[2][0], viewMatrix[1][2]) / depth;
+    vec2 offset = vec2(0.012 * time + 0.06 * sin(breeze) + 0.09 * uWind * sin(0.51 * breeze),
+      -time * (0.04 + 0.043 * aSeed.z) + 0.015 * cos(breeze) - 0.12 * cameraPosition.y);
+    vec2 frame = 2.0 * fract(aOrigin.xy + offset + parallax) - 1.0;
+    float fade = 1.0 - smoothstep(0.85, 1.0, max(abs(frame.x), abs(frame.y)));
+    float veil = smoothstep(0.24, 0.76, length(frame));
+    vSnow = vec4(0.81, 0.97, 1.24, fade * (0.39 + 0.45 * veil) * uAtmosphere);
+    return vec3(frame * depth / vec2(projectionMatrix[0][0], projectionMatrix[1][1]), -depth);
+  }
+
   void main() {
-    vec3 center = drift(aOrigin, 14.0, 7.0, max(0.0, cameraPosition.y - 3.5));
     float time = uTime * uMotion;
+    bool nearLens = aSeed.w >= 1.0;
+    vec3 center = nearLens ? foreground(time) : drift(aOrigin, 14.0, 7.0, max(0.0, cameraPosition.y - 3.5), 0.52);
+    float scale = 0.049 + 0.071 * aSeed.y;
+    if (nearLens) {
+      float diameter = mix(16.0, 38.0, 1.0 - aOrigin.z) * (0.9 + 0.28 * aSeed.y);
+      scale = diameter * uViewport.z * (-2.0 * center.z) / (uViewport.y * projectionMatrix[1][1]);
+    } else {
+      vSnow.a *= 0.86 * smoothstep(1.7, 3.4, -center.z);
+    }
     float spin = aSeed.x * 6.283185 + time * (aSeed.z - 0.46);
-    float lean = 1.15 * sin(spin * 1.7 + time * 0.48 + aSeed.y);
+    float lean = (nearLens ? 0.78 : 1.15) * sin(spin * 1.7 + time * 0.48 + aSeed.y);
     mat2 turn = mat2(cos(spin), sin(spin), -sin(spin), cos(spin));
     mat2 tilt = mat2(cos(lean), sin(lean), -sin(lean), cos(lean));
     vec3 face = normal;
@@ -83,25 +106,31 @@ const crystalVertex = snowfall + `
     local.yz = tilt * local.yz;
     local.xy = turn * local.xy;
     float glint = pow(max(0.0, dot(face, vec3(-0.36, 0.48, 0.8))), 32.0);
-    vSnow.rgb *= 0.65 + 0.28 * face.z + 0.65 * glint;
-    vSnow.a *= 0.88 * smoothstep(1.35, 2.9, -center.z);
-    float cell = floor(aSeed.w * 6.0);
-    vUV = (vec2(mod(cell, 3.0), floor(cell / 3.0)) + vec2(position.x, -position.y) + 0.5) / vec2(3.0, 2.0);
-    gl_Position = projectionMatrix * vec4(center + local * (0.049 + 0.071 * aSeed.y), 1.0);
+    vSnow.rgb *= 0.69 + 0.32 * face.z + 1.8 * glint;
+    vSnow.rgb += vec3(0.64, 0.40, 0.18) * glint * uReveal;
+    float columns = nearLens ? 2.0 : 3.0;
+    float cell = floor(fract(aSeed.w) * 2.0 * columns);
+    vPlate = vec2(position.x, -position.y);
+    vUV.xy = (vec2(mod(cell, columns), floor(cell / columns)) + vPlate + 0.5) / vec2(columns, 2.0);
+    vUV.z = nearLens ? 1.0 : 0.0;
+    gl_Position = projectionMatrix * vec4(center + local * scale, 1.0);
   }
 `;
 
 const crystalFragment = `
-  uniform sampler2D uCrystals;
+  uniform sampler2D uCrystals, uStellar;
   varying vec4 vSnow;
-  varying vec2 vUV;
+  varying vec3 vUV;
+  varying vec2 vPlate;
   void main() {
-    vec4 frost = texture2D(uCrystals, vUV);
-    gl_FragColor = vec4(min(vec3(1.0), vSnow.rgb * (0.54 + frost.rgb)), vSnow.a * frost.a);
+    vec4 frost = vUV.z > 0.5 ? texture2D(uStellar, vUV.xy) : texture2D(uCrystals, vUV.xy);
+    float halo = 0.12 * (1.0 - smoothstep(0.0, 0.18, dot(vPlate, vPlate)));
+    float opacity = min(1.0, 1.36 * frost.a + halo);
+    gl_FragColor = vec4(vSnow.rgb * (0.78 + 0.78 * frost.rgb), vSnow.a * opacity);
   }
 `;
 
-function crystalPlates(count: number) {
+function crystalPlates(count: number, foreground: number) {
   const geometry = new THREE.InstancedBufferGeometry();
   const positions: number[] = [];
   const tip = (index: number) => {
@@ -112,8 +141,15 @@ function crystalPlates(count: number) {
   for (let facet = 0; facet < 12; facet++) positions.push(0, 0, 0.055, ...tip(facet), ...tip(facet + 1));
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geometry.computeVertexNormals();
-  geometry.setAttribute('aOrigin', new THREE.InstancedBufferAttribute(Float32Array.from({ length: count * 3 }, Math.random), 3));
-  geometry.setAttribute('aSeed', new THREE.InstancedBufferAttribute(Float32Array.from({ length: count * 4 }, Math.random), 4));
+  const origins = Float32Array.from({ length: count * 3 }, Math.random);
+  const seeds = Float32Array.from({ length: count * 4 }, Math.random);
+  for (let index = 0; index < foreground; index++) {
+    origins[3 * index] = (index + Math.random()) / foreground;
+    origins[3 * index + 1] = (index * 0.618 + Math.random() / foreground) % 1;
+    seeds[4 * index + 3] = 1 + (index % 4 + 0.5) / 4;
+  }
+  geometry.setAttribute('aOrigin', new THREE.InstancedBufferAttribute(origins, 3));
+  geometry.setAttribute('aSeed', new THREE.InstancedBufferAttribute(seeds, 4));
   geometry.instanceCount = count;
   return geometry;
 }
@@ -131,12 +167,16 @@ export function createSnow(ctx: Ctx, uniforms: Record<string, THREE.IUniform>) {
   const flurry = new THREE.Points(field, new THREE.ShaderMaterial({
     uniforms, transparent: true, depthWrite: false, vertexShader: grainVertex, fragmentShader: grainFragment,
   }));
-  const atlas = new THREE.TextureLoader().load(`${ctx.base}textures/particles/crystals.webp`);
-  atlas.flipY = false;
-  atlas.colorSpace = THREE.SRGBColorSpace;
-  const ice = new THREE.Mesh(crystalPlates(crystals), new THREE.ShaderMaterial({
-    uniforms: { ...uniforms, uCrystals: { value: atlas } },
+  const loader = new THREE.TextureLoader();
+  const atlas = loader.load(`${ctx.base}textures/particles/crystals.webp`);
+  const stellar = loader.load(`${ctx.base}textures/particles/stellar.webp`);
+  for (const texture of [atlas, stellar]) {
+    texture.flipY = false;
+    texture.colorSpace = THREE.SRGBColorSpace;
+  }
+  const ice = new THREE.Mesh(crystalPlates(crystals, [10, 13, 16][tier]), new THREE.ShaderMaterial({
+    uniforms: { ...uniforms, uCrystals: { value: atlas }, uStellar: { value: stellar } },
     transparent: true, depthWrite: false, vertexShader: crystalVertex, fragmentShader: crystalFragment,
   }));
-  return { flurry, ice, atlas };
+  return { flurry, ice, atlas, stellar };
 }
