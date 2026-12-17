@@ -8,11 +8,11 @@ const link = invitation(new URL(`https://christmas.example/?r=${'R'.repeat(22)}#
 const pose = { position: { x: 0, y: 0, z: 2 }, velocity: { x: 4, y: 0, z: 0 },
   yaw: Math.PI - 0.1, anim: 'run', character: 'him', age: 0, emote: null };
 
-function setup(dial, history) {
+function setup(dial, history, sleigh) {
   let time = 0;
   const attempts = [], states = [], packets = [], events = [];
   const session = connect(link, 'one-persistent-id', {
-    history,
+    history, sleigh,
     now: () => time,
     state: state => states.push(state),
     event: (...args) => events.push(args),
@@ -161,6 +161,31 @@ test('offline stops dialing; latest look and history follow the first new pose, 
   advance(60000);
   assert.equal(attempts.length, 2);
   assert.equal(states.at(-1), 'replaced');
+});
+
+test('sleigh is a peer invitation, not a generic sky event or a replayable local action', () => {
+  const rides = [];
+  const { socket, session, events, packets } = setup(undefined, undefined, ride => rides.push(ride));
+  const start = { phase: 'start', id: 'ride-1' };
+  const message = { action: 'sleigh', ...start, self: false, elapsed: 3.25 };
+  session.sleigh(start);
+  assert.equal(packets.length, 0);
+  socket.receive('joined');
+  session.sleigh({ ...message, action: 'gift', type: 'social' });
+  session.sleigh({ ...start, phase: 'board' });
+  assert.deepEqual(packets, [{ type: 'event', action: 'sleigh', ...start }]);
+  for (const invalid of [{ self: true }, { phase: 'board' }, { id: [] }, { elapsed: -1 }]) {
+    socket.receive('event', { ...message, ...invalid });
+  }
+  socket.receive('event', message);
+  socket.receive('event', { ...message, phase: 'exit', elapsed: undefined });
+  session.visibility(true);
+  session.sleigh(start);
+  socket.receive('event', message);
+  assert.equal(packets.length, 2);
+  assert.equal(packets[1].type, 'away');
+  assert.deepEqual(events, []);
+  assert.deepEqual(rides, [{ ...start, elapsed: 3.25 }, { id: start.id, phase: 'exit', elapsed: 0 }]);
 });
 
 test('bad packet cannot overwrite pose; only known events go through', () => {

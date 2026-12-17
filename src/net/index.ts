@@ -1,7 +1,7 @@
 import { Group, Vector3 } from 'three';
 import type { Ctx, SceneModule } from '../types';
 import { socialDial } from '../social/channel';
-import { connect, identity, invitation, type Action, type Emote, type Pose } from './sync';
+import { connect, identity, invitation, type Action, type Emote, type Pose, type Sleigh } from './sync';
 import { presence } from './presence';
 import './boot';
 
@@ -57,6 +57,9 @@ export async function createNet(ctx: Ctx): Promise<SceneModule> {
     },
     history: ui.history,
     dial: socialDial(ctx),
+    sleigh(ride) {
+      ctx.bus.dispatchEvent(new CustomEvent('net:event', { detail: { action: 'sleigh', ...ride, self: false } }));
+    },
     wardrobe(character, look) {
       ctx.bus.dispatchEvent(new CustomEvent('net:event',{ detail:{action:'wardrobe', character, look, self:false} }));
     },
@@ -80,13 +83,12 @@ export async function createNet(ctx: Ctx): Promise<SceneModule> {
     if (phase === 'finale') session.action('fireworks');
   }, { signal });
   ctx.bus.addEventListener('net:send', event => {
-    const detail = (event as CustomEvent<{action:Action; remote?:boolean} |
-      {action:'wardrobe'; character:Pose['character']; look:unknown; remote?:boolean}>).detail;
-    if (detail?.action==='wardrobe') {
-      if (!detail.remote) session.wardrobe(detail.character,detail.look);
-      return;
-    }
-    if (detail && !detail.remote) session.action(detail.action);
+    const detail = (event as CustomEvent<{ remote?: boolean } & ({ action: Action } |
+      { action: 'wardrobe'; character: Pose['character']; look: unknown } | ({ action: 'sleigh' } & Sleigh))>).detail;
+    if (!detail || detail.remote) return;
+    if (detail.action === 'sleigh') session.sleigh(detail);
+    else if (detail.action === 'wardrobe') session.wardrobe(detail.character, detail.look);
+    else session.action(detail.action);
   }, { signal });
   for (const action of ['lantern', 'fireworks'] as const) {
     ctx.bus.addEventListener(`sky:${action}`, event => {

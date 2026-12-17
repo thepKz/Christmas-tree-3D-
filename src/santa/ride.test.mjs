@@ -8,6 +8,9 @@ registerHooks({resolve(specifier,context,next) {
   return next(specifier,context);
 }});
 const { ride, rideSeconds } = await import('./ride.ts');
+const { passenger: seatPassenger } = await import('./passengers.ts');
+const { couple } = await import('../sky/couple.ts');
+const { joints } = await import('../character/rig.ts');
 const { layout, pond } = await import('../village/layout.ts');
 const { choreography } = await import('../village/villagerMotion.ts');
 
@@ -22,6 +25,57 @@ function passenger(name,height) {
   body.add(hips);
   return body;
 }
+
+test('leaving either seat preserves walk Euler angles across yaw wraps and wardrobe tilt', () => {
+  const scene = new THREE.Scene(), wagon = new THREE.Group(), actors = new THREE.Group();
+  scene.add(actors,wagon);
+  wagon.rotation.set(.2,2.1,-.07);
+  for (const side of [-1,1]) {
+    const body = passenger(side < 0 ? 'her' : 'him',.8);
+    actors.add(body);
+    for (const yaw of [-Math.PI,Math.PI,-3.13,3.13]) {
+      const seat = seatPassenger(body,wagon,side);
+      for (const [order,tilt] of [['XYZ',0],['YXZ',.12]]) {
+        const original = new THREE.Euler(0,yaw,tilt,order);
+        body.rotation.copy(original);
+        seat.show(1);
+        seat.show(2);
+        if (tilt) seat.dispose();
+        else seat.restore();
+        assert.equal(body.parent,actors);
+        assert.equal(body.matrixAutoUpdate,true);
+        const angles = body.rotation.toArray();
+        body.rotation.y = yaw;
+        body.rotation.z = 0;
+        body.updateMatrixWorld(true);
+        assert.ok(body.matrixWorld.elements[5] > .999,body.name+' up: '+body.matrixWorld.elements[5]);
+        assert.deepEqual(angles,original.toArray());
+      }
+    }
+  }
+});
+
+test('finale returns both passengers to walk without changing the Euler branch', () => {
+  const scene = new THREE.Scene(), actors = new THREE.Group();
+  actors.name = 'character';
+  scene.add(actors);
+  for (const role of ['her','him']) {
+    const body = new THREE.Group();
+    body.name = role;
+    body.rotation.y = role === 'her' ? Math.PI : -Math.PI;
+    for (const name of joints) body.add(Object.assign(new THREE.Bone(),{name}));
+    actors.add(body);
+  }
+  const film = couple({scene,camera:new THREE.PerspectiveCamera(),world:{groundHeight:() => 0}});
+  film.pose(16,false);
+  film.restore();
+  for (const actor of actors.children) {
+    actor.rotation.y = Math.PI;
+    actor.rotation.z = 0;
+    actor.updateMatrixWorld(true);
+    assert.equal(actor.matrixWorld.elements[5],1);
+  }
+});
 
 for (const [tier,aspect] of [[0,844/390],[1,667/375],[2,1366/768]]) {
   test('tier '+tier+': ride, sockets, camera, waves and restoration', () => {

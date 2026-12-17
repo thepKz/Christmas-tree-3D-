@@ -1,6 +1,7 @@
 export type Point = { x: number; y: number; z: number };
 export type Emote = 'wave' | 'hug';
 export type Action = Emote | 'gift' | 'lantern' | 'fireworks';
+export type Sleigh = { phase: 'start' | 'exit'; id: string };
 export type Status = 'solo' | 'connected' | 'wrong' | 'full' | 'replaced';
 export type Pose = {
   position: Point;
@@ -17,6 +18,7 @@ type Hooks = {
   state: (status: Status) => void;
   event: (action: Action, self: boolean) => void;
   wardrobe?: (character: Pose['character'], look: unknown) => void;
+  sleigh?: (ride: Sleigh & { elapsed: number }) => void;
   history?: (rows: ChatRow[]) => void;
   dial?: (url: string) => WebSocket;
   now?: () => number;
@@ -61,6 +63,8 @@ const lerp = (start: number, end: number, mix: number) => start + (end - start) 
 const angle = (yaw: number) => Math.atan2(Math.sin(yaw), Math.cos(yaw));
 const point = (value: Point) => value && [value.x, value.y, value.z].every(axis => Number.isFinite(axis) && Math.abs(axis) <= 100);
 const actions: Action[] = ['gift', 'lantern', 'fireworks', 'wave', 'hug'];
+const validSleigh = ({ phase, id }: Sleigh) => (phase === 'start' || phase === 'exit') &&
+  typeof id === 'string' && /^[a-zA-Z0-9-]{1,64}$/.test(id);
 const interval = 1000 / 15;
 
 export class Track {
@@ -174,6 +178,10 @@ export function connect(link: Invitation, id: string, hooks: Hooks) {
       if (message.type==='event' && message.action==='wardrobe' && message.self===false) {
         hooks.wardrobe?.(message.character,message.look);
       }
+      if (message.type === 'event' && message.action === 'sleigh' && message.self === false && validSleigh(message)) {
+        const { phase, id, elapsed = 0 } = message;
+        if (Number.isFinite(elapsed) && elapsed >= 0) hooks.sleigh?.({ phase, id, elapsed });
+      }
       if (message.type === 'event' && actions.includes(message.action) && typeof message.self === 'boolean') {
         hooks.event(message.action, message.self);
       }
@@ -215,6 +223,11 @@ export function connect(link: Invitation, id: string, hooks: Hooks) {
     wardrobe(character: Pose['character'], look: unknown) {
       outfit = { character, look };
       if (joined && walking && !hidden) send({ type: 'event', action: 'wardrobe', ...outfit });
+    },
+    sleigh(ride: Sleigh) {
+      if (joined && !hidden && validSleigh(ride)) {
+        send({ type: 'event', action: 'sleigh', phase: ride.phase, id: ride.id });
+      }
     },
     action(action: Action) {
       if (joined && !hidden && actions.includes(action)) send({ type: 'event', action });
