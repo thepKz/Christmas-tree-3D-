@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import CameraControls from 'camera-controls';
 import { gsap } from 'gsap';
-import { BASE_RADIUS, STAR_Y } from '../tree/profile';
+import { STAR_Y } from '../tree/profile';
 import type { Ctx } from '../types';
 
 CameraControls.install({ THREE });
@@ -26,7 +26,7 @@ export function createCamera({ camera, canvas, uniforms }: Ctx, reduced: MediaQu
   controls.touches.three = CameraControls.ACTION.NONE;
 
   const { uTime, uReveal } = uniforms;
-  const center = new Vector3(0, 2, 0);
+  const center = new Vector3(0, 2.04, 0);
   const gaze = center.clone();
   let returnPose: { position: THREE.Vector3; target: THREE.Vector3 } | undefined;
   let shot: (() => void) | undefined;
@@ -60,11 +60,12 @@ export function createCamera({ camera, canvas, uniforms }: Ctx, reduced: MediaQu
   }
 
   function reveal(complete: () => void) {
-    const width = Math.tan(MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
-    const distance = MathUtils.clamp((BASE_RADIUS + 0.16) / width, 8.6, 13.5);
+    const heightToStarTip = STAR_Y + 0.278;
+    const halfFov = MathUtils.degToRad(camera.getEffectiveFOV() / 2);
+    const distance = heightToStarTip / (2 * Math.tan(halfFov) * 0.76);
     const path = new CatmullRomCurve3([
       new Vector3(-8, 13, 14), new Vector3(-4.8, 8, 12),
-      new Vector3(-0.6, 4.1, distance + 0.45), new Vector3(0.32 * distance, 2.48, 0.9474 * distance),
+      new Vector3(-0.6, 4.1, distance + 0.45), new Vector3(0.32 * distance, 2.1, 0.9474 * distance),
     ]);
     const focus = new CatmullRomCurve3([
       new Vector3(0, STAR_Y + 1.5, -2.5), new Vector3(0, STAR_Y, 0), new Vector3(0, 2.6, 0), center,
