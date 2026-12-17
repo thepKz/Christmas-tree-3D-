@@ -1,0 +1,241 @@
+stage,who,lod,costume,pose,pairs,contacts,details
+before,her,0,base,Arms,73,190,waves/train:190
+before,her,0,base,Squat,73,220,waves/coat:28 waves/scarf:20 waves/train:172
+before,her,0,base,Sit_Idle,73,194,waves/train:194
+before,her,0,base,Hug,73,194,waves/train:194
+before,her,0,base,Kiss,73,421,sleeveR/waves:9 waves/coat:210 waves/scarf:57 waves/train:145
+before,her,0,lantern,Arms,77,0,
+before,her,0,lantern,Squat,77,90,waves/coat:34 pendant/coat:56
+before,her,0,lantern,Sit_Idle,77,284,cuffL/coat:14 sleeveL/coat:22 cuffR/coat:9 sleeveR/coat:18 pendant/coat:169 lamp/legL:25 lamp/legR:27
+before,her,0,lantern,Hug,77,0,
+before,her,0,lantern,Kiss,77,351,handR/coat:50 cuffR/coat:43 sleeveR/coat:45 sleeveR/waves:3 waves/coat:200 waves/scarf:10
+before,her,0,snow,Arms,66,0,
+before,her,0,snow,Squat,66,58,waves/coat:34 coat/legL:12 coat/legR:12
+before,her,0,snow,Sit_Idle,66,151,cuffL/coat:29 sleeveL/coat:7 cuffR/coat:6 coat/legL:55 coat/legR:54
+before,her,0,snow,Hug,66,0,
+before,her,0,snow,Kiss,66,226,handR/coat:13 sleeveR/waves:3 waves/coat:200 waves/scarf:10
+before,her,0,star,Arms,70,0,
+before,her,0,star,Squat,70,279,waves/coat:34 cape/legL:3 cape/bootL:121 cape/bootR:121
+before,her,0,star,Sit_Idle,70,250,cape/legL:35 cape/legR:35 cape/bootL:90 cape/bootR:90
+before,her,0,star,Hug,70,0,
+before,her,0,star,Kiss,70,305,handR/coat:78 sleeveR/waves:3 waves/coat:200 waves/scarf:10 cape/sleeveR:14
+before,her,0,winter,Arms,73,146,waves/train:146
+before,her,0,winter,Squat,73,154,waves/coat:24 waves/scarf:10 waves/train:120
+before,her,0,winter,Sit_Idle,73,158,waves/train:158
+before,her,0,winter,Hug,73,146,waves/train:146
+before,her,0,winter,Kiss,73,343,sleeveR/waves:3 waves/coat:184 waves/scarf:52 waves/train:104
+before,her,0,wool,Arms,67,88,waves/scarf:4 locks/scarf:10 locks/train:74
+before,her,0,wool,Squat,67,79,waves/coat:59 waves/scarf:20
+before,her,0,wool,Sit_Idle,67,66,locks/train:66
+before,her,0,wool,Hug,67,0,
+before,her,0,wool,Kiss,67,255,sleeveR/waves:3 waves/coat:206 waves/scarf:46
+before,her,1,base,Arms,73,90,waves/train:90
+before,her,1,base,Squat,73,91,waves/coat:8 waves/scarf:8 waves/train:75
+before,her,1,base,Sit_Idle,73,80,waves/train:80
+before,her,1,base,Hug,73,86,waves/train:86
+before,her,1,base,Kiss,73,211,sleeveR/waves:3 waves/coat:112 waves/scarf:42 waves/train:54
+before,her,1,lantern,Arms,77,0,
+before,her,1,lantern,Squat,77,68,waves/coat:12 pendant/coat:56
+before,her,1,lantern,Sit_Idle,77,283,cuffL/coat:14 sleeveL/coat:22 cuffR/coat:9 sleeveR/coat:18 pendant/coat:169 lamp/legL:25 lamp/legR:26
+before,her,1,lantern,Hug,77,0,
+before,her,1,lantern,Kiss,77,268,handR/coat:42 cuffR/coat:43 sleeveR/coat:45 waves/coat:126 waves/scarf:12
+before,her,1,snow,Arms,66,0,
+before,her,1,snow,Squat,66,28,waves/coat:12 coat/legL:8 coat/legR:8
+before,her,1,snow,Sit_Idle,66,134,cuffL/coat:29 sleeveL/coat:7 cuffR/coat:6 coat/legL:46 coat/legR:46
+before,her,1,snow,Hug,66,0,
+before,her,1,snow,Kiss,66,152,handR/coat:14 waves/coat:126 waves/scarf:12
+before,her,1,star,Arms,70,0,
+before,her,1,star,Squat,70,231,waves/coat:12 cape/legL:3 cape/bootL:109 cape/bootR:107
+before,her,1,star,Sit_Idle,70,188,cape/legL:27 cape/legR:25 cape/bootL:68 cape/bootR:68
+before,her,1,star,Hug,70,0,
+before,her,1,star,Kiss,70,219,handR/coat:67 waves/coat:126 waves/scarf:12 cape/sleeveR:14
+before,her,1,winter,Arms,73,90,waves/train:90
+before,her,1,winter,Squat,73,91,waves/coat:8 waves/scarf:8 waves/train:75
+before,her,1,winter,Sit_Idle,73,80,waves/train:80
+before,her,1,winter,Hug,73,86,waves/train:86
+before,her,1,winter,Kiss,73,211,sleeveR/waves:3 waves/coat:112 waves/scarf:42 waves/train:54
+before,her,1,wool,Arms,67,58,waves/scarf:8 locks/scarf:4 locks/train:46
+before,her,1,wool,Squat,67,33,waves/coat:21 waves/scarf:12
+before,her,1,wool,Sit_Idle,67,39,locks/train:39
+before,her,1,wool,Hug,67,0,
+before,her,1,wool,Kiss,67,182,sleeveR/waves:3 waves/coat:130 waves/scarf:49
+after,her,0,base,Arms,73,0,
+after,her,0,base,Squat,73,0,
+after,her,0,base,Sit_Idle,73,0,
+after,her,0,base,Hug,73,0,
+after,her,0,base,Kiss,73,0,
+after,her,0,lantern,Arms,77,0,
+after,her,0,lantern,Squat,77,0,
+after,her,0,lantern,Sit_Idle,77,0,
+after,her,0,lantern,Hug,77,0,
+after,her,0,lantern,Kiss,77,0,
+after,her,0,snow,Arms,66,0,
+after,her,0,snow,Squat,66,0,
+after,her,0,snow,Sit_Idle,66,0,
+after,her,0,snow,Hug,66,0,
+after,her,0,snow,Kiss,66,0,
+after,her,0,star,Arms,70,0,
+after,her,0,star,Squat,70,0,
+after,her,0,star,Sit_Idle,70,0,
+after,her,0,star,Hug,70,0,
+after,her,0,star,Kiss,70,0,
+after,her,0,winter,Arms,73,0,
+after,her,0,winter,Squat,73,0,
+after,her,0,winter,Sit_Idle,73,0,
+after,her,0,winter,Hug,73,0,
+after,her,0,winter,Kiss,73,0,
+after,her,0,wool,Arms,67,0,
+after,her,0,wool,Squat,67,0,
+after,her,0,wool,Sit_Idle,67,0,
+after,her,0,wool,Hug,67,0,
+after,her,0,wool,Kiss,67,0,
+after,her,1,base,Arms,73,0,
+after,her,1,base,Squat,73,0,
+after,her,1,base,Sit_Idle,73,0,
+after,her,1,base,Hug,73,0,
+after,her,1,base,Kiss,73,0,
+after,her,1,lantern,Arms,77,0,
+after,her,1,lantern,Squat,77,0,
+after,her,1,lantern,Sit_Idle,77,0,
+after,her,1,lantern,Hug,77,0,
+after,her,1,lantern,Kiss,77,0,
+after,her,1,snow,Arms,66,0,
+after,her,1,snow,Squat,66,0,
+after,her,1,snow,Sit_Idle,66,0,
+after,her,1,snow,Hug,66,0,
+after,her,1,snow,Kiss,66,0,
+after,her,1,star,Arms,70,0,
+after,her,1,star,Squat,70,0,
+after,her,1,star,Sit_Idle,70,0,
+after,her,1,star,Hug,70,0,
+after,her,1,star,Kiss,70,0,
+after,her,1,winter,Arms,73,0,
+after,her,1,winter,Squat,73,0,
+after,her,1,winter,Sit_Idle,73,0,
+after,her,1,winter,Hug,73,0,
+after,her,1,winter,Kiss,73,0,
+after,her,1,wool,Arms,67,0,
+after,her,1,wool,Squat,67,0,
+after,her,1,wool,Sit_Idle,67,0,
+after,her,1,wool,Hug,67,0,
+after,her,1,wool,Kiss,67,0,
+before,him,0,base,Arms,49,0,
+before,him,0,base,Squat,49,0,
+before,him,0,base,Sit_Idle,49,0,
+before,him,0,base,Hug,49,0,
+before,him,0,base,Kiss,49,0,
+before,him,0,lantern,Arms,61,0,
+before,him,0,lantern,Squat,61,60,pendant/coat:60
+before,him,0,lantern,Sit_Idle,61,309,pendant/coat:172 coat/legL:30 coat/legR:37 lamp/legL:35 lamp/legR:35
+before,him,0,lantern,Hug,61,0,
+before,him,0,lantern,Kiss,61,0,
+before,him,0,snow,Arms,50,0,
+before,him,0,snow,Squat,50,0,
+before,him,0,snow,Sit_Idle,50,82,coat/legL:41 coat/legR:41
+before,him,0,snow,Hug,50,0,
+before,him,0,snow,Kiss,50,0,
+before,him,0,star,Arms,54,0,
+before,him,0,star,Squat,54,201,coat/legL:5 cape/bootL:98 cape/bootR:98
+before,him,0,star,Sit_Idle,54,310,coat/legL:44 coat/legR:44 cape/legL:20 cape/legR:20 cape/bootL:90 cape/bootR:92
+before,him,0,star,Hug,54,0,
+before,him,0,star,Kiss,54,10,cape/sleeveL:10
+before,him,0,winter,Arms,49,0,
+before,him,0,winter,Squat,49,0,
+before,him,0,winter,Sit_Idle,49,0,
+before,him,0,winter,Hug,49,0,
+before,him,0,winter,Kiss,49,0,
+before,him,0,wool,Arms,49,0,
+before,him,0,wool,Squat,49,0,
+before,him,0,wool,Sit_Idle,49,0,
+before,him,0,wool,Hug,49,0,
+before,him,0,wool,Kiss,49,0,
+before,him,1,base,Arms,49,0,
+before,him,1,base,Squat,49,0,
+before,him,1,base,Sit_Idle,49,0,
+before,him,1,base,Hug,49,0,
+before,him,1,base,Kiss,49,0,
+before,him,1,lantern,Arms,61,0,
+before,him,1,lantern,Squat,61,60,pendant/coat:60
+before,him,1,lantern,Sit_Idle,61,292,pendant/coat:172 coat/legL:27 coat/legR:29 lamp/legL:34 lamp/legR:30
+before,him,1,lantern,Hug,61,0,
+before,him,1,lantern,Kiss,61,0,
+before,him,1,snow,Arms,50,0,
+before,him,1,snow,Squat,50,0,
+before,him,1,snow,Sit_Idle,50,69,coat/legL:33 coat/legR:36
+before,him,1,snow,Hug,50,0,
+before,him,1,snow,Kiss,50,0,
+before,him,1,star,Arms,54,0,
+before,him,1,star,Squat,54,186,cape/bootL:93 cape/bootR:93
+before,him,1,star,Sit_Idle,54,258,coat/legL:41 coat/legR:39 cape/legL:16 cape/legR:16 cape/bootL:72 cape/bootR:74
+before,him,1,star,Hug,54,0,
+before,him,1,star,Kiss,54,10,cape/sleeveL:10
+before,him,1,winter,Arms,49,0,
+before,him,1,winter,Squat,49,0,
+before,him,1,winter,Sit_Idle,49,0,
+before,him,1,winter,Hug,49,0,
+before,him,1,winter,Kiss,49,0,
+before,him,1,wool,Arms,49,0,
+before,him,1,wool,Squat,49,0,
+before,him,1,wool,Sit_Idle,49,0,
+before,him,1,wool,Hug,49,0,
+before,him,1,wool,Kiss,49,0,
+after,him,0,base,Arms,49,0,
+after,him,0,base,Squat,49,0,
+after,him,0,base,Sit_Idle,49,0,
+after,him,0,base,Hug,49,0,
+after,him,0,base,Kiss,49,0,
+after,him,0,lantern,Arms,61,0,
+after,him,0,lantern,Squat,61,0,
+after,him,0,lantern,Sit_Idle,61,0,
+after,him,0,lantern,Hug,61,0,
+after,him,0,lantern,Kiss,61,0,
+after,him,0,snow,Arms,50,0,
+after,him,0,snow,Squat,50,0,
+after,him,0,snow,Sit_Idle,50,0,
+after,him,0,snow,Hug,50,0,
+after,him,0,snow,Kiss,50,0,
+after,him,0,star,Arms,54,0,
+after,him,0,star,Squat,54,0,
+after,him,0,star,Sit_Idle,54,0,
+after,him,0,star,Hug,54,0,
+after,him,0,star,Kiss,54,0,
+after,him,0,winter,Arms,49,0,
+after,him,0,winter,Squat,49,0,
+after,him,0,winter,Sit_Idle,49,0,
+after,him,0,winter,Hug,49,0,
+after,him,0,winter,Kiss,49,0,
+after,him,0,wool,Arms,49,0,
+after,him,0,wool,Squat,49,0,
+after,him,0,wool,Sit_Idle,49,0,
+after,him,0,wool,Hug,49,0,
+after,him,0,wool,Kiss,49,0,
+after,him,1,base,Arms,49,0,
+after,him,1,base,Squat,49,0,
+after,him,1,base,Sit_Idle,49,0,
+after,him,1,base,Hug,49,0,
+after,him,1,base,Kiss,49,0,
+after,him,1,lantern,Arms,61,0,
+after,him,1,lantern,Squat,61,0,
+after,him,1,lantern,Sit_Idle,61,0,
+after,him,1,lantern,Hug,61,0,
+after,him,1,lantern,Kiss,61,0,
+after,him,1,snow,Arms,50,0,
+after,him,1,snow,Squat,50,0,
+after,him,1,snow,Sit_Idle,50,0,
+after,him,1,snow,Hug,50,0,
+after,him,1,snow,Kiss,50,0,
+after,him,1,star,Arms,54,0,
+after,him,1,star,Squat,54,0,
+after,him,1,star,Sit_Idle,54,0,
+after,him,1,star,Hug,54,0,
+after,him,1,star,Kiss,54,0,
+after,him,1,winter,Arms,49,0,
+after,him,1,winter,Squat,49,0,
+after,him,1,winter,Sit_Idle,49,0,
+after,him,1,winter,Hug,49,0,
+after,him,1,winter,Kiss,49,0,
+after,him,1,wool,Arms,49,0,
+after,him,1,wool,Squat,49,0,
+after,him,1,wool,Sit_Idle,49,0,
+after,him,1,wool,Hug,49,0,
+after,him,1,wool,Kiss,49,0,
