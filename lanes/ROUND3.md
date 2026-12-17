@@ -25,3 +25,7 @@ run and jump with a rigged male or female anime-style character; things happenin
 - Boot is already hardened by the coordinator: each module has a 15 s timeout and is skipped on error, GLB loads time out
   at 12 s, config.json retries 3 times then falls back, WebGL context loss is handled. Your module must not rely on another
   module existing (check ctx fields, listen to events).
+
+## Queue
+- Lane P (typography + Vietnamese) running.
+- Lane Q (interactions + talk: text bubbles, WebRTC voice, hold hands, hug, sit, dance, snowballs, photo, shared wish lantern) starts after K and O merge.
