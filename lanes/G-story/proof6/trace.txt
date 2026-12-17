@@ -1,0 +1,55 @@
+Chrome "159.0.8154.107"
+loading "11,8 MB"
+shot loading
+responses {"sw":false,"served":88}
+first {"marks":{"ready":5588.699999999255},"press":"her","muted":"false","tier":1,"bytes":"17206932","tags":[["Anh",true,"",""],["Công Túa",true,"",""]],"size":[667,375],"controlled":true}
+shot first
+dock {"marks":{"ready":5588.699999999255,"tap":10707.39999999851,"dock":4433.60000000149},"press":"her","muted":"false","dialog":"gs-mobile","tier":1,"bytes":"17206932","tags":[["Anh",true,"",""],["Công Túa",true,"",""]],"size":[667,375],"controlled":true}
+shot dock
+walk-first {"marks":{"ready":5588.699999999255,"tap":15934.5,"dock":4433.60000000149,"walk":13.199999999254942,"frame":769.5999999977648},"character":"her","pos":[0,0,7],"press":"her","muted":"false","tier":1,"bytes":"17206932","tags":[["Anh",false,"translate3d(230px, 128px, 0px) translate(-50%, -100%)","1"],["Công Túa",false,"translate3d(305px, 137px, 0px) translate(-50%, -100%)","1"]],"size":[667,375],"controlled":true}
+shot walk-first
+shot wardrobe
+shot chat
+chat "Công Túa (đồng hành)Đi thêm một vòng nhé?AnhĐi bên nhau nhéCông Túa (đồng hành)Mình nghe đây!"
+before reload {"marks":{"ready":5588.699999999255,"tap":15934.5,"dock":4433.60000000149,"walk":13.199999999254942,"frame":769.5999999977648},"character":"him","pos":[-1.4832554587362254,0,7],"press":"him","muted":"true","tier":1,"bytes":"17206932","tags":[["Anh",false,"translate3d(312px, 123px, 0px) translate(-50%, -100%)","1"],["Công Túa",false,"translate3d(198px, 138px, 0px) translate(-50%, -100%)","1"]],"size":[667,375],"controlled":true}
+responses {"sw":true,"served":110}
+return {"marks":{"ready":1671.6000000014901},"press":"him","muted":"true","tier":1,"bytes":"14549028","tags":[["Anh",true,"",""],["Công Túa",true,"",""]],"size":[667,375],"controlled":true}
+shot return
+walk-return {"marks":{"ready":1671.6000000014901,"tap":3114.7000000029802,"dock":51.5,"walk":51.5,"frame":217.59999999776483},"character":"him","pos":[-1.4832623801231681,0,7],"press":"him","muted":"true","tier":1,"bytes":"14549028","tags":[["Anh",false,"translate3d(312px, 123px, 0px) translate(-50%, -100%)","1"],["Công Túa",false,"translate3d(236px, 140px, 0px) translate(-50%, -100%)","1"]],"size":[667,375],"controlled":true}
+shot walk-return
+cache {"count":152,"config":true,"ui":18,"wardrobe":0,"modules":13}
+failed HEAD pine.glb
+failed HEAD cabin.glb
+failed HEAD gifts.glb
+failed HEAD houses.glb
+failed HEAD church.glb
+failed HEAD market.glb
+failed HEAD plaza.glb
+failed HEAD train.glb
+failed HEAD snowman.glb
+failed HEAD lantern_star.glb
+failed HEAD grotto.glb
+responses {"sw":true,"served":101}
+offline {"marks":{"ready":1352.5999999977648},"press":"him","muted":"true","tier":1,"bytes":"10343536","tags":[["Anh",true,"",""],["Công Túa",true,"",""]],"size":[667,375],"controlled":true}
+shot offline
+failed GET her-snow.glb
+failed GET him-winter.glb
+walk-offline {"marks":{"ready":1352.5999999977648,"tap":2939.5,"dock":37.099999997764826,"walk":37.099999997764826,"frame":157.29999999701977},"character":"him","pos":[-1.4832623801231681,0,7],"press":"him","muted":"true","tier":1,"bytes":"10343536","tags":[["Anh",false,"translate3d(312px, 123px, 0px) translate(-50%, -100%)","1"],["Công Túa",false,"translate3d(236px, 140px, 0px) translate(-50%, -100%)","1"]],"size":[667,375],"controlled":true}
+shot walk-offline
+failed HEAD pine.glb
+failed HEAD cabin.glb
+failed HEAD gifts.glb
+failed HEAD houses.glb
+failed HEAD church.glb
+failed HEAD market.glb
+failed HEAD plaza.glb
+failed HEAD train.glb
+failed HEAD snowman.glb
+failed HEAD lantern_star.glb
+failed HEAD grotto.glb
+responses {"sw":true,"served":101}
+reread {"marks":{"ready":1163.5},"press":"him","muted":"true","tier":1,"bytes":"8718032","tags":[["Anh",true,"",""],["Công Túa",true,"",""]],"size":[667,375],"controlled":true}
+shot reread
+failed GET RWmMoKWR9v4ksMfaWd_JN9XLiaQ6DQ.woff2
+shot letter
+letter {"marks":{"ready":1163.5,"tap":2383.199999999255,"letter":40.100000001490116},"press":"him","muted":"true","tier":1,"bytes":"8718032","tags":[["Anh",true,"",""],["Công Túa",true,"",""]],"size":[667,375],"controlled":true}
