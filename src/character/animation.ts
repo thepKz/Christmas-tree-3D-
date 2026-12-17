@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { Ctx } from '../types';
 import { cueVfx } from '../vfx/cue';
-import { sides, type Motion, type ClipSlots, type Rig } from './rig';
+import { joints, sides, type Motion, type ClipSlots, type Rig } from './rig';
 
 const clamp = THREE.MathUtils.clamp;
 const damp = THREE.MathUtils.damp;
@@ -32,6 +32,7 @@ export function animate(ctx: Ctx, body: THREE.Group, rig: Rig, clips: ClipSlots,
   const hair = pendulum(.21,.15,.154), tips = pendulum(.16,.18,.166), coat = pendulum(.33,.172,.153);
   const curls = sides.map(() => pendulum(.165,.148,.133));
   const mixer = new THREE.AnimationMixer(rig.root);
+  const played = rig.baked ? joints.map(name => bones[name].quaternion.clone()) : [];
   let state: Motion = 'idle', action: THREE.AnimationAction | null = null;
   let phase = 0, air = 0, landing = 0, movement = 0, run = 0, salute = 0, hug = 0, previousSpeed = 0;
   let grounded = true;
@@ -96,12 +97,15 @@ export function animate(ctx: Ctx, body: THREE.Group, rig: Rig, clips: ClipSlots,
       const cycle = time % 17.7;
       const blink = Math.min(Math.abs(cycle-2.2), Math.abs(cycle-6.1), Math.abs(cycle-11.7), Math.abs(cycle-15.2));
       const gaze = attention*clamp(delta-(baked ? 0 : bones.head.rotation.y),-.62,.62)*(1-warmth)+glance;
-      const smile = Math.max(salute, hug*.68, air*.84, warmth*.28);
+      const fond = still * THREE.MathUtils.smoothstep(Math.sin(time*1.38 + .4),-.48,.94);
+      const smile = Math.max(salute, hug*.68, air*.84, warmth*.28, fond*.54);
       rig.expression.set(damp(rig.expression.x,gaze*.37,11,dt), .049*attention+.02*breathing-.2*warmth,
         1-THREE.MathUtils.smoothstep(blink,.044,.14), smile);
     }
     if (baked) {
+      for (const [index,pose] of played.entries()) bones[joints[index]].quaternion.copy(pose);
       mixer.update(dt);
+      for (const [index,pose] of played.entries()) pose.copy(bones[joints[index]].quaternion);
       rig.update(dt);
       return state;
     }

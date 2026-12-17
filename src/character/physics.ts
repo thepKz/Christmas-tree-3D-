@@ -111,10 +111,12 @@ export function locomotion(world: World, position: Vector3) {
   return { velocity, spawn, advance };
 }
 
-export function boomLimit(world: World, pivot: Vector3, ray: Vector3, distance: number) {
+export function boomLimit(world: World, pivot: Vector3, ray: Vector3, distance: number, subject?: Vector3) {
   const pad = .16;
   let nearest = distance;
   for (const collider of world.colliders) {
+    if (subject && collider.kind === 'circle' && collider.tag === 'santa' &&
+        (collider.x-subject.x)**2 + (collider.z-subject.z)**2 < .01) continue;
     const top = collider.top + pad;
     if (pivot.y > top && pivot.y + ray.y*nearest > top) continue;
     let entry: number, exit: number;

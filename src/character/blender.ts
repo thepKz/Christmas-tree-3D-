@@ -59,6 +59,7 @@ function expressions(parts: THREE.SkinnedMesh[], value: THREE.Vector4) {
     for (const name of ['blinkLeft','blinkRight']) if (name in keys) weights[keys[name]] = value.z;
     if ('smile' in keys) weights[keys.smile] = .19+.39*value.w;
     if ('A' in keys) weights[keys.A] = .48*value.w;
+    if ('shy' in keys) weights[keys.shy] = .28*value.w*(1-value.z);
   }
 }
 

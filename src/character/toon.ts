@@ -299,8 +299,8 @@ const fragmentShader = `
                 paint = mix(paint,vec3(.012,.009,.018),walk*max(pupil,lid)*.96);
                 #ifdef GLINT
                   vec2 offset = vec2(-.037+.011*eyeView.x,-.009*eyeView.y);
-                  vec2 wet = (point-vec2(.203,.765)-offset*vec2(sign(rest.x),1.))/span;
-                  float gleam = .94*exp(-3.45*dot(wet,wet))*catchlight*walk;
+                  vec2 wet = (point-vec2(.203,.765)-offset*vec2(sign(rest.x),1.))/max(span,vec2(.009,.014));
+                  float gleam = .94*exp(-mix(1.52,3.45,walk)*dot(wet,wet))*catchlight;
                   paint = mix(paint,vec3(.98,.993,1.),gleam);
                 #endif
               }

@@ -78,6 +78,9 @@ export function controls(canvas: HTMLCanvasElement, camera: ReturnType<typeof fo
   });
   hud.addEventListener('contextmenu', event => event.preventDefault(), {signal});
 
+  const wake = () => { if (!hud.hidden) camera.wake(); };
+  document.addEventListener('pointerdown',wake,{capture:true,signal});
+  document.addEventListener('keydown',wake,{capture:true,signal});
   window.addEventListener('keydown',event => {
     if (hud.hidden || !bound.has(event.code) || event.ctrlKey || event.altKey || event.metaKey) return;
     if (event.target instanceof HTMLElement && event.target.closest('input,textarea,select,[contenteditable=true]')) return;
@@ -105,6 +108,7 @@ export function controls(canvas: HTMLCanvasElement, camera: ReturnType<typeof fo
   zone.addEventListener('pointerdown', event => {
     if (hand !== -1) return;
     event.preventDefault();
+    camera.interrupt();
     hand = event.pointerId;
     try { zone.setPointerCapture(hand); } catch { /* synthetic or already-released pointer: still usable */ }
     const box = zone.getBoundingClientRect();
@@ -125,6 +129,7 @@ export function controls(canvas: HTMLCanvasElement, camera: ReturnType<typeof fo
   canvas.addEventListener('pointerdown',event => {
     if (hud.hidden) return;
     try { canvas.setPointerCapture(event.pointerId); } catch { /* ignore */ }
+    camera.interrupt();
     pointers.set(event.pointerId,{left:event.clientX,top:event.clientY});
   },{signal});
   canvas.addEventListener('pointermove',event => {
@@ -132,12 +137,17 @@ export function controls(canvas: HTMLCanvasElement, camera: ReturnType<typeof fo
     if (!last) return;
     if (pointers.size === 1) camera.orbit(event.clientX-last.left,event.clientY-last.top);
     else for (const [id,other] of pointers) {
-      if (id !== event.pointerId) camera.zoom(3*(Math.hypot(last.left-other.left,last.top-other.top)
-        - Math.hypot(event.clientX-other.left,event.clientY-other.top)));
+      if (id === event.pointerId) continue;
+      const before = Math.max(18,Math.hypot(last.left-other.left,last.top-other.top));
+      const after = Math.max(18,Math.hypot(event.clientX-other.left,event.clientY-other.top));
+      camera.zoom(1450*Math.log(after/before));
     }
     last.left = event.clientX; last.top = event.clientY;
   },{signal});
-  canvas.addEventListener('lostpointercapture',event => pointers.delete(event.pointerId),{signal});
+  const releaseCamera = (event: PointerEvent) => pointers.delete(event.pointerId);
+  canvas.addEventListener('pointerup',releaseCamera,{signal});
+  canvas.addEventListener('pointercancel',releaseCamera,{signal});
+  canvas.addEventListener('lostpointercapture',releaseCamera,{signal});
   canvas.addEventListener('wheel', event => {
     if (hud.hidden || event.ctrlKey) return;
     event.preventDefault();
@@ -153,6 +163,7 @@ export function controls(canvas: HTMLCanvasElement, camera: ReturnType<typeof fo
       clear();
     },
     read() {
+      if (hand !== -1 || pointers.size || keys.size) camera.interrupt();
       const right = horizontal + key('KeyD','ArrowRight') - key('KeyA','ArrowLeft');
       const forward = vertical + key('KeyW','ArrowUp') - key('KeyS','ArrowDown');
       const amount = Math.hypot(right,forward);
