@@ -1,0 +1,61 @@
+@media (hover: hover) and (pointer: fine) {
+  :is(.ui-card, .ui-tab):not(:disabled, [aria-disabled=true]):hover {
+    color: var(--foil);
+    box-shadow: var(--winter-glow);
+  }
+  .gs-ring.gs-over::before {
+    content: '';
+    position: absolute;
+    inset: -20px auto auto 6px;
+    width: 18px;
+    height: 18px;
+    background: var(--winter-tokens) 66.66667% 0 / 400% 200% no-repeat;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.gs-start, .gs-skip, .gs-wish, .gs-replay, .gs-mobile section button, .ui-card, .ui-tab,
+      .qs-sheet button, .memories-view nav button) { position: relative; }
+  :is(.walk-act, .walk-icon, .gs-round, .gs-secondary, .gs-action, .gs-expand, .gs-mobile button,
+      .qs-icon, .ui-card, .ui-tab, .memories-view nav button, .memories-close):enabled::before {
+    content: '';
+    position: absolute;
+    width: 38px;
+    height: 38px;
+    right: -12px;
+    top: -15px;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(6px, -8px) scale(1.2);
+    background: var(--winter-tokens) 100% 0 / 400% 200% no-repeat;
+    transition: opacity .36s ease-in, transform .38s ease-out;
+  }
+  :is(.walk-act, .walk-icon, .gs-round, .gs-secondary, .gs-action, .gs-expand, .gs-mobile button,
+      .qs-icon, .ui-card, .ui-tab, .memories-view nav button, .memories-close):enabled:active::before {
+    opacity: 1;
+    transform: translate(-6px, 5px) scale(.65);
+    transition: none;
+  }
+  :is(.gs-round, .gs-action, .gs-secondary, .gs-expand, .walk-controls button, .gs-mobile button,
+      .qs button:not(.qs-near, .qs-wheel *), .ui-tab, .ui-card, .memories-view button):enabled:active {
+    scale: 1.02 .93;
+  }
+  .walk-switch button[aria-pressed=true]::after,
+  .qs:not([data-tier='0']) .qs-unread::after {
+    animation: winter-signal 2.6s ease-in-out infinite;
+  }
+  .gift-story:not([data-tier='0']) .gs-sound[aria-pressed=true]::after,
+  .qs:not([data-tier='0']) .qs-icon:is([aria-expanded=true],[aria-pressed=true]):not(.qs-unread)::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    box-shadow: inset 0 0 7px #fff4c8, 0 0 10px #ffe29f;
+    pointer-events: none;
+    animation: winter-signal 2.6s ease-in-out infinite;
+  }
+}
+@keyframes winter-signal { 50% { opacity: .5; scale: 1.06; } }
+@media (prefers-reduced-motion: reduce) {
+  .gs-ring::after { transition: none; }
+}
