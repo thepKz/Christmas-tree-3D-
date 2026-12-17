@@ -1,0 +1,33 @@
+.market-guide {
+  position: fixed;
+  z-index: 2;
+  top: var(--hud-top);
+  left: 50%;
+  translate: -50% 0;
+  width: max-content;
+  max-width: 54vw;
+  padding: 6px 16px;
+  border-radius: 18px;
+  background: #0b1930f7;
+  border-image: var(--winter-notice) 32% 20% fill / 14px 17px stretch;
+  color: var(--ivory);
+  font: 500 .875rem/var(--leading-ui) var(--sans);
+  font-variant-numeric: tabular-nums;
+  white-space: pre-wrap;
+  text-align: center;
+  pointer-events: none;
+}
+.market-guide:not(.won)::before {
+  content: '';
+  display: inline-block;
+  width: 14px;
+  height: 16px;
+  margin-right: 8px;
+  vertical-align: -3px;
+  background: var(--foil);
+  clip-path: polygon(50% 0, 100% 95%, 50% 72%, 0 95%);
+  transform: rotate(var(--bearing));
+}
+html:not([data-walking]) .market-guide, html:is([data-winter-open],[data-keyboard]) .market-guide,
+body:has(dialog[open], .qs:is(.qs-lock,.qs-dialog,.qs-photo):not([hidden]), .qs-together[aria-expanded=true],
+  .walk-controls:is([hidden],[inert]), .village-curtain:not([hidden])) .market-guide { display: none; }

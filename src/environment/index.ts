@@ -9,7 +9,10 @@ import { cost, forest } from './forest';
 import { candlelight, logHouse, parcels } from './props';
 import { sky } from './sky';
 import { dressStreets } from './streets';
+import { returningGift, timeOfDay } from './timeOfDay';
 import { weather } from './weather';
+
+export { getTimeOfDay, setTimeOfDay, type TimeOfDay } from './timeOfDay';
 
 function fit(model: THREE.Group, width: number, clearance = Infinity) {
   const bounds = new THREE.Box3().setFromObject(model);
@@ -82,7 +85,9 @@ export async function createEnvironment(ctx: Ctx): Promise<SceneModule> {
     texture(ctx, 'pack', false, true).catch(() => null),
   ]);
   const group = new THREE.Group();
-  candlelight(ctx, cabin);
+  const key = returningGift();
+  const { reflection, morning, direction, light, illuminate, exterior } = sky(ctx, group, maps, !!key);
+  candlelight(exterior, cabin);
   const framing = THREE.MathUtils.smoothstep(ctx.camera.aspect, .52, 1.34);
   const house = fit(cabin, THREE.MathUtils.lerp(4.7, 6.4, framing));
   house.position.set(THREE.MathUtils.lerp(-4.08, 1.8, framing), -.04, -21);
@@ -91,7 +96,6 @@ export async function createEnvironment(ctx: Ctx): Promise<SceneModule> {
   lightParcels(ctx, presents);
   const shadow = parcelShadow(presents);
   const sites = pineSites(ctx.quality.tier, house.position);
-  const { reflection, direction, light } = sky(ctx, group, maps);
   const plume = smoke(ctx, maps, chimneyOutlet(house));
   for (const root of [gifts, cabin]) {
     const parts: THREE.Mesh[] = [];
@@ -106,10 +110,23 @@ export async function createEnvironment(ctx: Ctx): Promise<SceneModule> {
     }
   }
   plume.scale.setScalar(THREE.MathUtils.lerp(.74, 1, framing));
-  group.add(house, presents, plume, mist(ctx, maps, direction),
-    snowfield(ctx, maps, sites, house, shadow));
+  if (key) cabin.traverseVisible(child => {
+    if (!(child instanceof THREE.Mesh && child.material instanceof THREE.MeshStandardMaterial)) return;
+    const paint = child.material;
+    const compile = paint.onBeforeCompile;
+    const cacheKey = paint.customProgramCacheKey();
+    paint.customProgramCacheKey = () => cacheKey + '/dawn';
+    paint.onBeforeCompile = (shader, renderer) => {
+      compile.call(paint, shader, renderer);
+      shader.uniforms.uDawn = light.uDawn;
+      shader.fragmentShader = 'uniform float uDawn;\n' + shader.fragmentShader.replace('#include <lights_fragment_begin>',
+        'totalEmissiveRadiance *= 1. - .68*uDawn;\n#include <lights_fragment_begin>');
+    };
+  });
+  group.add(house, presents, plume, mist(exterior, maps, direction),
+    snowfield(exterior, maps, sites, house, shadow));
   const updateForest = await forest(ctx, group, sites, pine?.scene);
-  const restoreStreets = dressStreets(ctx, atlas);
+  const restoreStreets = dressStreets(ctx, atlas, key ? { amount: light.uDawn, pines: sites } : undefined);
   const cycle = weather(ctx, group, light);
 
   const { scene } = ctx;
@@ -118,6 +135,28 @@ export async function createEnvironment(ctx: Ctx): Promise<SceneModule> {
   scene.fog = fog;
   ctx.envMap = scene.environment = reflection.texture;
   scene.environmentIntensity = .59;
+  function switchReflection(next: THREE.Texture | null) {
+    const current = ctx.envMap;
+    if (current !== reflection.texture && current !== morning?.texture) return;
+    scene.traverse(child => {
+      if (!(child instanceof THREE.Mesh)) return;
+      for (const paint of Array.isArray(child.material) ? child.material : [child.material]) {
+        if (paint.envMap === current) paint.envMap = next;
+      }
+    });
+    ctx.envMap = next;
+  }
+  const hearth = cabin.children.find(child => child instanceof THREE.Mesh && child.material.name === 'Hearth');
+  const disconnect = timeOfDay(ctx, key, dawn => {
+    if (light.uDawn.value === Number(dawn)) return;
+    illuminate(dawn);
+    cycle.setDawn(dawn);
+    fog.color.set(dawn ? '#7586a9' : '#1b3762');
+    if (hearth instanceof THREE.Mesh) hearth.material.color.setRGB(4.6,3.65,2.1).multiplyScalar(dawn ? .32 : 1);
+    const next = dawn && morning ? morning.texture : reflection.texture;
+    if (scene.environment === reflection.texture || scene.environment === morning?.texture) scene.environment = next;
+    switchReflection(next);
+  });
   return {
     name: 'environment', object: group,
     update() {
@@ -125,10 +164,11 @@ export async function createEnvironment(ctx: Ctx): Promise<SceneModule> {
       updateForest();
     },
     dispose() {
+      disconnect();
       cycle.dispose();
       if (scene.fog === fog) scene.fog = previous.fog;
-      if (ctx.envMap === reflection.texture) ctx.envMap = previous.map;
-      if (scene.environment === reflection.texture) {
+      switchReflection(previous.map);
+      if (scene.environment === reflection.texture || scene.environment === morning?.texture) {
         scene.environment = previous.environment;
         scene.environmentIntensity = previous.intensity;
       }
@@ -136,6 +176,7 @@ export async function createEnvironment(ctx: Ctx): Promise<SceneModule> {
       group.removeFromParent();
       disposeWorld(group, new Set([...Object.values(maps), shadow]));
       reflection.dispose();
+      morning?.dispose();
     },
   };
 }

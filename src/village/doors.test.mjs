@@ -27,7 +27,7 @@ globalThis.self = globalThis;
 globalThis.ProgressEvent = class { constructor(type,options) { Object.assign(this,{type},options); } };
 globalThis.createImageBitmap = async blob => ({width:1,height:1,blob});
 class Control extends EventTarget {
-  style = {};
+  style = {setProperty(key,value) {this[key]=value;}};
   dataset = {};
   removeAttribute(name) { delete this[name]; }
   matches() { return false; }
@@ -628,6 +628,160 @@ test('M8: greeting lasts 2.6 seconds, rearms only after passing and cycles disti
   assert.equal(say(15,6),-1);
   assert.equal(say(16),0);
   hello.dispose();
+});
+
+test('M10: five pickups on foot, E and click, one light strand per hang, solo gift and teardown',async run=>{
+  const {ctx,controls,position,button,motion,press,maps} = fixture(run);
+  controls.dispose();
+  const {baubles,plaza} = await import('./baubles.ts');
+  const {marketFir} = await import('./layout.ts');
+  const {marketLights} = await import('./marketLights.ts');
+  const rewards = [], snapshots = [];
+  ctx.bus.addEventListener('inventory:add',event=>rewards.push(event.detail));
+  ctx.bus.addEventListener('net:send',event=>snapshots.push(event.detail));
+  const game = baubles(ctx);
+  const light = marketLights(ctx,maps,game.state);
+  assert.equal(ctx.world.colliders.filter(item=>item.tag==='market-fir').length,1);
+  const move = (east,south)=>{
+    for (let frame=0;frame<430;frame++) {
+      const dx = east-position.x, dz = south-position.z;
+      const length = Math.hypot(dx,dz);
+      if (length<.15) return;
+      motion.advance(.025,dx/length*2.7,dz/length*2.7,false);
+    }
+    assert.fail('blocked at '+position.toArray()+' on way to '+[east,south]);
+  };
+  motion.spawn();
+  game.update(false);
+  assert.ok(button.hidden);
+  for (const [index,spot] of plaza.entries()) {
+    if (index===4) move(-4,3);
+    move(spot.x,spot.z);
+    game.update(true);
+    assert.ok(button.hidden);
+    ctx.player.active = false;
+    game.update(false);
+    assert.ok(button.hidden);
+    ctx.player.active = true;
+    game.update(false);
+    assert.equal(button.ariaLabel,'Nhặt châu');
+    press(true);
+    assert.equal(game.state.picked,(1<<index)-1);
+    if (index%2) button.dispatchEvent(new Event('click'));
+    else assert.ok(press());
+    assert.equal(game.state.picked,(2<<index)-1);
+    assert.ok(button.hidden && !press());
+  }
+  move(-7.35,10.25);
+  move(-9.85,9.85);
+  move(-12.2,12.2);
+  game.update(false);
+  ctx.camera.position.copy(marketFir).add(new THREE.Vector3(3,1.65,-3));
+  ctx.camera.lookAt(marketFir);
+  light.update(ctx.camera);
+  const bare = light.mesh.geometry.drawRange.count;
+  for (let index=0;index<5;index++) {
+    assert.equal(button.ariaLabel,'Treo châu '+index+'/5');
+    assert.ok(press());
+    light.update(ctx.camera);
+    const sockets = light.mesh.material.uniforms.mounts.value;
+    assert.equal(sockets.filter(socket=>socket.w===2).length,index+1);
+    assert.equal(rewards.length,index===4 ? 1 : 0);
+  }
+  assert.deepEqual(rewards,[{id:'market-starlight',name:'Ánh sao chợ Noel'}]);
+  assert.equal(snapshots.length,10);
+  assert.deepEqual(snapshots.at(-1),{action:'baubles',picked:31,hung:31});
+  assert.ok(button.hidden && !press());
+  const single = light.mesh.geometry.drawRange.count;
+  assert.ok(single>bare && single<light.mesh.geometry.index.count);
+  ctx.bus.dispatchEvent(new CustomEvent('net:partner',{detail:{character:'him'}}));
+  light.update(ctx.camera);
+  assert.equal(light.mesh.geometry.drawRange.count,light.mesh.geometry.index.count);
+  game.dispose();
+  light.mesh.geometry.dispose();
+  light.mesh.material.dispose();
+});
+
+test('M10: two buses converge after simultaneous pickup, reorder, late join and repeated completion',async run=>{
+  const {ctx,controls} = fixture(run);
+  controls.dispose();
+  const {baubles,plaza} = await import('./baubles.ts');
+  const {marketFir} = await import('./layout.ts');
+  function client() {
+    const bus = new EventTarget(), position = new THREE.Vector3();
+    const sent = [], rewards = [];
+    let prompt;
+    bus.addEventListener('net:send',event=>sent.push(event.detail));
+    bus.addEventListener('inventory:add',event=>rewards.push(event.detail));
+    bus.addEventListener('prompt:show',event=>{prompt=event.detail;});
+    bus.addEventListener('prompt:hide',()=>{prompt=undefined;});
+    const game = baubles({...ctx,bus,player:{active:true,position}});
+    function act(point) {
+      position.copy(point).x+=1.17;
+      game.update(false);
+      assert.ok(prompt);
+      prompt.action();
+    }
+    function receive(data) {
+      bus.dispatchEvent(new CustomEvent('net:event',{detail:{self:false,...data}}));
+    }
+    function partner(detail) {bus.dispatchEvent(new CustomEvent('net:partner',{detail}));}
+    return {act,receive,sent,rewards,partner,...game};
+  }
+  const first = client(), second = client();
+  first.act(marketFir);
+  assert.equal(first.sent.length,0);
+  for (const [picked,hung] of [[32,1],[4,3],[-1,1],[1.1,0],['31',1],[3,null],[0,1]]) {
+    first.receive({action:'baubles',picked,hung});
+  }
+  first.receive({action:'baubles',picked:31,hung:31,self:true});
+  first.receive({action:'sleigh',picked:31,hung:31});
+  assert.equal(first.state.picked,0);
+  first.act(plaza[0]); second.act(plaza[0]);
+  first.act(plaza[1]); second.act(plaza[2]);
+  first.receive(second.sent.at(-1)); second.receive(first.sent.at(-1));
+  first.receive(second.sent[0]);
+  assert.equal(first.state.picked,7);
+  assert.equal(second.state.picked,7);
+  first.act(marketFir); second.act(marketFir);
+  first.receive(second.sent.at(-1)); second.receive(first.sent.at(-1));
+  assert.equal(first.state.hung,1);
+  second.act(plaza[3]); second.act(plaza[4]);
+  second.partner({}); second.partner({});
+  assert.equal(second.sent.length,6);
+  first.receive(second.sent.at(-1));
+  for (let index=0;index<4;index++) first.act(marketFir);
+  first.partner({}); first.partner(null); first.partner({});
+  for (const packet of first.sent.slice().reverse()) second.receive(packet);
+  second.receive(first.sent.at(-1));
+  first.receive(second.sent.at(-1));
+  assert.equal(second.state.hung,31);
+  assert.deepEqual(first.rewards,second.rewards);
+  assert.equal(first.rewards.length,1);
+  first.dispose(); second.dispose();
+  const size = second.sent.length;
+  second.partner(null); second.partner({});
+  assert.equal(second.sent.length,size);
+});
+
+test('M10: four vendors raise their cups, tier budgets include both boxes',async()=>{
+  const {cast,choreography,place} = await import('./villagerMotion.ts');
+  const {marketArt} = await import('./marketArt.ts');
+  for (const tier of [0,1,2]) {
+    const actors = cast(layout(tier),tier>0);
+    const {palette,pose} = choreography(1);
+    for (const vendor of actors.filter(actor=>actor.part==='vendor')) {
+      place(vendor,1);
+      pose(vendor,0,1,actors[0],1);
+      assert.ok(palette.image.data[13*16+13]>=1.65);
+    }
+    palette.dispose();
+    const {geometry,loose,evergreen,parcels} = marketArt(tier);
+    assert.ok(geometry.index.count/3<[5200,7600,14000][tier]);
+    for (const attribute of Object.values(geometry.attributes)) assert.ok(attribute.array.every(Number.isFinite));
+    console.log('M10 tier='+tier+' calls=1 tris='+[loose,evergreen,...parcels].map(count=>count/3).join('/'));
+    geometry.dispose();
+  }
 });
 
 for (const real of [true,false]) test(`village budgets, ${real ? 'Blender' : 'fallback'}`,{

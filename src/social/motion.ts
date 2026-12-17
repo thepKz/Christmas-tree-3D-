@@ -104,6 +104,9 @@ export function motion(ctx: Ctx, cast: Object3D, still: boolean) {
     const { scene, bus } = ctx;
     const previous = scene.onBeforeRender;
     const start = ctx.uniforms.uTime.value;
+    const ownLens = bus.dispatchEvent(new CustomEvent('social:pair', {
+      cancelable:true, detail:{ kind:'hug', active:true, kiss:{ lead:pair.lead, yaw:pair.yaw } },
+    }));
     const contact: typeof previous = function (...args) {
       previous.apply(scene, args);
       if (args[2] !== camera) return;
@@ -113,7 +116,7 @@ export function motion(ctx: Ctx, cast: Object3D, still: boolean) {
       const staged = performers.get(actors.her)?.external && performers.get(actors.him)?.external;
       const distance = Math.max(staged ? 1.256 : 1.02, 1.22 / camera.aspect) / (2 * Math.tan(camera.fov * Math.PI / 360));
       target.set(Math.sin(bearing), .03, Math.cos(bearing)).normalize();
-      if (boomLimit(world, focus, target, distance) >= distance - .01) {
+      if (ownLens && boomLimit(world, focus, target, distance) >= distance - .01) {
         const blend = still ? 1 : MathUtils.smootherstep(elapsed, 0, .68);
         eye.copy(focus).addScaledVector(target, distance);
         original.copy(camera.quaternion);
@@ -142,7 +145,6 @@ export function motion(ctx: Ctx, cast: Object3D, still: boolean) {
       }
     };
     scene.onBeforeRender = contact;
-    bus.dispatchEvent(new CustomEvent('social:pair', { detail: { kind: 'hug', active: true } }));
     unbind = () => {
       if (scene.onBeforeRender === contact) scene.onBeforeRender = previous;
       bus.dispatchEvent(new CustomEvent('social:pair', { detail: null }));
@@ -313,7 +315,7 @@ export function motion(ctx: Ctx, cast: Object3D, still: boolean) {
       other.copy(remote.position);
       if (!active && other.distanceToSquared(local) < .49) {
         target.subVectors(other, local).setY(0);
-        if (target.lengthSq() < .0001) target.set(Math.cos(player.yaw), 0, -Math.sin(player.yaw));
+        if (target.lengthSq() < .0001) target.set(player.character === 'her' ? 1 : -1, 0, 0);
         other.copy(local).add(target.setLength(.7));
       }
       speed = Math.hypot(remote.velocity.x, remote.velocity.z);
