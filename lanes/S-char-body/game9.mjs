@@ -7,7 +7,8 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const browser = await chromium.launch({ executablePath: process.env.QA_CHROME });
 const root = resolve('dist');
 const origin = 'http://127.0.0.1:5190';
-const output = 'assets-src/S-char-body/r9/game';
+const round10 = process.argv.includes('r10');
+const output = round10 ? 'assets-src/S-char-body/r10/game' : 'assets-src/S-char-body/r9/game';
 mkdirSync(output,{recursive:true});
 try {
   const page = await browser.newPage({viewport:{width:667,height:375}, isMobile:true,
@@ -21,6 +22,7 @@ try {
   });
   const errors = [];
   page.on('pageerror', error=>errors.push(error.message));
+  if (round10) page.on('console',entry=>{ if (entry.text().startsWith('[boot]')) console.log(entry.text()); });
   await page.goto(origin+'/?debug=perf',{waitUntil:'domcontentloaded'});
   await page.locator('html[data-ready="1"]').waitFor({timeout:90000});
   if (await page.locator('[data-j]').isVisible()) await page.keyboard.press('Control+Shift+d');
@@ -37,11 +39,16 @@ try {
     if (!await button.isVisible() && await menu.isVisible()) await menu.tap();
     await button.tap();
   }
-  for (const who of ['her','him']) {
+  for (const who of round10 ? ['him'] : ['her','him']) {
     if (who==='him') await menuTap('[data-role="him"]');
     await page.waitForFunction(name => __ctx.player.character===name &&
       __ctx.scene.getObjectByName(name+'Body')?.skeleton?.bones.some(joint=>joint.name==='hair_side_left_2'),who);
     await page.waitForFunction(name => __ctx.scene.getObjectByName('wardrobe:'+name+'-winter'),who);
+    if (round10 && !process.argv.includes('plates')) {
+      const { sequences } = await import('./sequences10.mjs');
+      await sequences(page,output,menuTap);
+      if (process.argv.includes('motion')) break;
+    }
     await menuTap('.wardrobe-trigger');
     const ready = page.locator('.wardrobe[open] .wardrobe-apply:enabled');
     const choose = async (slot,id) => {
@@ -83,6 +90,7 @@ try {
         writeFileSync(output+'/'+label+'-'+view+'.png',Buffer.from(shot,'base64'));
       };
       for (const angle of [0,45,180]) await capture(angle,angle);
+      if (round10) { console.log(label,'OK'); continue; }
       await page.screenshot({path:output+'/'+label+'-ui.png',scale:'css'});
       const wings = ['gold','ice','gold','silk','ice'][index];
       await choose('wings',wings);

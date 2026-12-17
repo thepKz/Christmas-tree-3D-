@@ -14,6 +14,15 @@ def wool():
     atlas.paste(ImageOps.autocontrast(ribs,cutoff=1).point(lambda shade: 124+shade*.51),(640,0))
     atlas.convert('RGB').save(WEB/'wool.webp',quality=82,method=6)
 
+def duffle():
+    knit = Image.open('assets-src/S-char-body/r10/jacquard.png').convert('L')
+    woven = Image.open(WEB/'winter.webp').convert('L')
+    atlas = Image.new('L',(768,768))
+    atlas.paste(woven.resize((768,448),Image.Resampling.LANCZOS))
+    atlas.paste(knit.resize((768,320),Image.Resampling.LANCZOS).point(lambda shade: 28+.92*shade),(0,448))
+    atlas.resize((704,704),Image.Resampling.LANCZOS).convert('RGB').save(WEB/'duffle.webp',quality=74,method=6)
+
+
 def brocade(name):
     source = Path('assets-src/S-char-body/r9')
     pattern = RAW / f'{name}.png'
@@ -35,7 +44,9 @@ def brocade(name):
     atlas.save(WEB/f'{name}.webp',quality=86,method=6)
 
 
-if 'trim' in sys.argv:
+if 'duffle' in sys.argv:
+    duffle()
+elif 'trim' in sys.argv:
     for style in ('snow','star','lantern'):
         brocade(style)
 elif 'wool' in sys.argv:
