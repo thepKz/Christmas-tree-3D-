@@ -38,21 +38,25 @@ export function mountStory() {
             <input type="password" placeholder="Mật mã" aria-label="Mật mã mở quà" aria-describedby="gs-error" autocomplete="off" enterkeyhint="go">
             <span id="gs-error" role="alert"></span>
           </div>
-          <button class="gs-start gs-action" disabled>${star}<span class="gs-label">Mở quà</span>${star}</button>
+          <div class="gs-options">
+            <button class="gs-start gs-action" disabled>${star}<span class="gs-label">Mở quà</span>${star}</button>
+            <button class="gs-direct gs-secondary" type="submit" hidden>Vào thẳng làng</button>
+          </div>
         </div>
       </form>
     </section>
+    <button class="gs-advance gs-secondary" type="button" aria-keyshortcuts="Escape" hidden>Chạm để bỏ qua</button>
+    <button class="gs-back gs-round" type="button" aria-label="Về ngắm cây" title="Về ngắm cây" aria-keyshortcuts="Escape" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M15 5l-7 7 7 7"/>
+      </svg>
+    </button>
     <div class="gs-explore" role="group" aria-label="Cây thông và ngôi làng" tabindex="-1" inert>
       <button class="gs-walk gs-action" type="button" hidden>
         <span class="gs-lantern" aria-hidden="true"></span>Dạo làng
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M3 12h17m-7-7 7 7-7 7"/>
         </svg>
-      </button>
-      <button class="gs-back gs-secondary" type="button" aria-keyshortcuts="Escape" hidden>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="m8 7-5 5 5 5m-5-5h9M16 3l-4 7h2l-4 7h12l-4-7h2zM16 17v4"/>
-        </svg>Về ngắm cây
       </button>
       <span class="gs-room" role="status" hidden></span>
       <span class="gs-hint">Chọn khung ảnh</span>

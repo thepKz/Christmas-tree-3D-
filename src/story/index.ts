@@ -1,11 +1,13 @@
 import { Group } from 'three';
 import type { BusEvents, Ctx, SceneModule } from '../types';
 import { createCamera } from './camera';
+import { playOpening, warmReveal } from './opening';
 import { mountStory, trackRing, writeLetter } from './view';
 import { nearbyPhoto, roomPresence } from './walk';
 import './story.css';
 
 let loadingView: ReturnType<typeof mountStory> | undefined = mountStory();
+const visitKey = 'gift:opened';
 const display = (text: string) => text.replace(/[\u00b7\u2014]/g, ' ');
 
 export async function createStory(ctx: Ctx): Promise<SceneModule> {
@@ -19,6 +21,8 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
   const intro = get('.gs-intro');
   const envelope = get<HTMLButtonElement>('.gs-envelope');
   const start = get<HTMLButtonElement>('.gs-start');
+  const direct = get<HTMLButtonElement>('.gs-direct');
+  const advance = get<HTMLButtonElement>('.gs-advance');
   const input = get<HTMLInputElement>('.gs-lock input');
   const error = get('#gs-error');
   const explore = get('.gs-explore');
@@ -33,7 +37,9 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
   const skip = get('.gs-skip');
   const wish = get('.gs-wish');
   const finale = get('.gs-finale');
-  let opening: (() => void) | undefined;
+  let opening: ReturnType<typeof playOpening> | undefined;
+  let warmPending = true;
+  let docking = false;
   let type: ReturnType<typeof writeLetter> | undefined;
   let letterStart = 0;
   let inMemory = false;
@@ -78,6 +84,7 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
     stick?.addEventListener('gotpointercapture', event => { stickPointer = (event as PointerEvent).pointerId; }, { signal });
     stick?.addEventListener('lostpointercapture', () => { stickPointer = undefined; }, { signal });
     walk.hidden = !hud;
+    try { direct.hidden = !hud || localStorage.getItem(visitKey) !== '1'; } catch {}
     roomPresence(ctx, get('.gs-room'), signal);
     intro.setAttribute('aria-busy', 'false');
     envelope.disabled = start.disabled = false;
@@ -93,14 +100,35 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
     ctx.emit('sound:mute', { muted: muted() });
     sfx('tick');
   });
-  root.querySelectorAll('.gs-action, .gs-secondary, .gs-close').forEach(button => {
+  root.querySelectorAll('.gs-action, .gs-secondary, .gs-close, .gs-back').forEach(button => {
     button.addEventListener('click', () => sfx('tick'));
   });
   input.addEventListener('input', () => {
     error.textContent = '';
     input.removeAttribute('aria-invalid');
   });
-  get('form').addEventListener('submit', event => {
+  envelope.addEventListener('animationstart', event => {
+    if (!opening || event.pseudoElement) return;
+    if (event.animationName === 'gs-unfold') sfx('paper');
+    if (event.animationName === 'gs-slip') performance.mark('story:rise');
+  });
+  envelope.addEventListener('animationend', event => {
+    if (opening && event.animationName === 'gs-slip') performance.mark('story:card');
+  });
+  function settleDock(instant: boolean) {
+    if (!docking) return;
+    docking = false;
+    root.toggleAttribute('data-cut', instant);
+    performance.mark('story:ready');
+  }
+  read.addEventListener('animationend', event => {
+    if (event.animationName === 'gs-appear') settleDock(false);
+  });
+  window.addEventListener('pointerdown', () => settleDock(true), { capture: true, signal });
+  root.addEventListener('click', event => {
+    if (event.target === root || event.target === advance) opening?.finish();
+  });
+  get<HTMLFormElement>('form').addEventListener('submit', event => {
     event.preventDefault();
     if (start.disabled || intro.inert) return;
     if (config.passcode && input.value !== config.passcode) {
@@ -113,26 +141,36 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
     input.value = '';
     input.blur();
     if (muted()) ctx.emit('sound:mute', { muted: true });
-    root.dataset.opening = 'true';
-    enter('reveal');
-    sfx('seal');
+    const straight = event.submitter === direct && !direct.hidden;
     const release = uniforms.uTime.value;
-    let unfolded = false;
-    opening = () => {
-      const elapsed = reduced.matches ? Infinity : uniforms.uTime.value - release;
-      if (!unfolded && elapsed >= 0.22) {
-        unfolded = true;
-        sfx('paper');
-      }
-      if (elapsed < 1.65) return;
-      opening = undefined;
-      delete root.dataset.opening;
-      camera.reveal(() => {
+    performance.mark(straight ? 'story:direct' : 'story:seal');
+    root.setAttribute('data-opening', '');
+    enter('reveal');
+    opening = playOpening(release, {
+      launch() {
+        performance.mark('story:fly');
+        root.removeAttribute('data-opening');
+      },
+      fly: camera.reveal(),
+      dock(instant) {
+        opening = undefined;
+        advance.hidden = true;
+        root.removeAttribute('data-opening');
+        docking = true;
+        performance.mark('story:dock');
         enter('explore');
-        (walk.hidden ? read : walk).focus({ preventScroll: true });
-      });
-    };
-    opening();
+        if (instant) settleDock(true);
+        try { localStorage.setItem(visitKey, '1'); } catch {}
+        if (straight) setWalk(true);
+        if (!walking) (walk.hidden ? read : walk).focus({ preventScroll: true });
+      },
+    });
+    if (!straight) sfx('seal');
+    if (straight || reduced.matches) opening.finish();
+    else {
+      advance.hidden = false;
+      advance.focus({ preventScroll: true });
+    }
   });
 
   function on<EventName extends keyof BusEvents>(name: EventName, handler: (detail: BusEvents[EventName]) => void) {
@@ -243,6 +281,12 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
     if (event.defaultPrevented || event.isComposing || event.altKey || event.ctrlKey || event.metaKey || inMemory) return;
     const target = event.target instanceof Element ? event.target : null;
     if (target?.closest('input, textarea, select, [contenteditable], dialog, [role="textbox"]')) return;
+    if (opening && !event.repeat && (event.key === 'Escape' || event.code === 'KeyE')) {
+      event.preventDefault();
+      opening.finish();
+      return;
+    }
+    settleDock(true);
     if (walking && !explore.inert) {
       if (/^(Key[WASDQE]|Arrow)/.test(event.code)) held.add(event.code);
       if ((event.key === 'Escape' || event.key === 'Enter' || event.code === 'KeyE') &&
@@ -276,6 +320,8 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
   get('.gs-replay').addEventListener('click', () => {
     camera.pause();
     uniforms.uReveal.value = 0;
+    root.removeAttribute('data-cut');
+    direct.hidden = !hud?.isConnected;
     hint.hidden = !config.memories.length;
     enter('intro');
     start.focus({ preventScroll: true });
@@ -284,7 +330,14 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
   return {
     name: 'story', object: new Group(),
     update(dt) {
-      opening?.();
+      if (warmPending) {
+        warmPending = false;
+        void warmReveal(ctx).catch(() => performance.mark('story:warm-missed'));
+      }
+      if (opening) {
+        if (reduced.matches) opening.finish();
+        else opening.update(uniforms.uTime.value);
+      }
       if (!walking) camera.update(dt);
       else if (!explore.inert && uniforms.uTime.value >= nextCheck) {
         nextCheck = uniforms.uTime.value + .1;
@@ -296,6 +349,7 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
     dispose() {
       if (walking) ctx.emit('mode:change', { mode: 'story' });
       listeners.abort();
+      opening?.cancel();
       leaveLightbox();
       camera.dispose();
       opening = type = undefined;
