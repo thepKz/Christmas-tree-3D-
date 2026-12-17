@@ -195,16 +195,20 @@ export async function prepare(assets: ReturnType<typeof stock>, model: Model, wh
     const hinge = new THREE.Vector3();
     const mountDepth = look.outfit==='star' ? -.16 : -.095;
     let spread = 0;
-    return { dispose, wings:!!wings, animate(dt: number, open: boolean, reduced: boolean) {
+    return { dispose, wings:!!wings, pair, animate(dt: number, open: boolean, reduced: boolean, roll = 0, beat = 0) {
       correct?.();
       if (!pair.length) return;
       spread = reduced ? Number(open) : THREE.MathUtils.damp(spread,Number(open),open ? 13 : 15,dt);
-      const pulse = reduced ? 0 : Math.sin(ctx.uniforms.uTime.value*(open ? 6.3 : 2.4));
+      const time = ctx.uniforms.uTime.value;
+      const pulse = reduced ? 0 : Math.sin(time*(open ? 6.3 : 2.4));
+      const stroke = beat*spread*Math.cos(time*10.8);
+      const sweep = .97-.82*spread + pulse*(.045+.16*spread)*(1-beat) + stroke*.29;
+      const lift = -.98+1.10*spread + pulse*.045 + stroke*.34;
       for (const mesh of pair) {
         const sign = Math.sign(mesh.scale.x);
-        const span = scale*(.56+.44*spread);
+        const span = scale*(.49+.51*spread);
         mesh.scale.set(sign*span,span,span);
-        mesh.rotation.set(0,sign*(.84-.69*spread+pulse*(.045+.16*spread)),sign*(-.84+.96*spread+.045*pulse),'YXZ');
+        mesh.rotation.set(0,sign*sweep,sign*lift+roll*.36,'YXZ');
         hinge.set(-.046,.006,.132).multiply(mesh.scale).applyQuaternion(mesh.quaternion);
         mesh.position.set(.046*sign,model.chest?.name==='spine' ? .19 : .015,mountDepth).multiplyScalar(scale).sub(hinge);
       }
