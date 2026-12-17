@@ -10,6 +10,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 
 registerHooks({
   resolve(specifier,context,next) {
+    if (specifier.endsWith('?inline')) return next('data:text/javascript,export default ""',context);
     if (context.parentURL?.endsWith('.ts') && specifier.startsWith('.') && !specifier.endsWith('.ts')) specifier += '.ts';
     return next(specifier,context);
   },
@@ -63,12 +64,21 @@ for (const tier of [0,1,2]) test(`tier ${tier}: village, handoff, moon and teard
   scene.add(new THREE.Mesh(new THREE.BufferGeometry(),new THREE.ShaderMaterial({
     uniforms:{moonDirection:{value:moon},moonRadius:{value:.067}},
   })));
-  const sounds = [], triangles = {};
-  let bytes = 0;
-  const ctx = { world,scene,camera,bus,base:'public/',quality:{tier},player:null,
+  const sounds = [], triangles = {}, prompts = [], received = [];
+  bus.addEventListener('sound:sfx', event => {
+    sounds.push(event.detail.name);
+    if (tier === 2 && event.detail.name === 'sleigh-bells') event.preventDefault();
+  });
+  bus.addEventListener('prompt:show', event => {
+    prompts.push(event.detail);
+    if (tier === 2) event.preventDefault();
+  });
+  bus.addEventListener('prompt:hide', event => prompts.push({id:event.detail.id}));
+  bus.addEventListener('inventory:add', event => received.push(event.detail));
+  let bytes = 0, headIndex;
+  const ctx = { world,scene,camera,bus,base:'public/',quality:{tier},player:null,config:{herName:'Công Túa'},
     uniforms:{uTime:{value:0},uReveal:{value:1},uWind:{value:.3}},
     emit(type,detail) {
-      if (type==='sound:sfx') sounds.push(detail.name);
       bus.dispatchEvent(new CustomEvent(type,{detail}));
     },
   };
@@ -79,6 +89,7 @@ for (const tier of [0,1,2]) test(`tier ${tier}: village, handoff, moon and teard
     const asset = await this.parseAsync(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.byteLength),'');
     const name = path.split('/').pop().split('.')[0].split('_')[0];
     triangles[name] = checkAsset(asset,name);
+    if (name==='deer') headIndex = asset.scene.getObjectByProperty('isSkinnedMesh',true).skeleton.bones.findIndex(bone=>bone.name==='head');
     return asset;
   });
   context.mock.method(THREE.TextureLoader.prototype,'loadAsync',async path => {
@@ -117,16 +128,33 @@ for (const tier of [0,1,2]) test(`tier ${tier}: village, handoff, moon and teard
       assert.ok(gap >= circle.r, `overlaps ${obstacle.tag} at ${circle.x}, ${circle.z}`);
     }
   }
-  let tick = 0;
+  let tick = 0, maxCalls = 0;
   function advance(frames) {
     for (let step=0;step<frames;step++) {
       ctx.uniforms.uTime.value = ++tick/30;
       update(1/30,tick/30);
       scene.updateMatrixWorld(true);
+      maxCalls = Math.max(maxCalls,count(object).calls);
+      assert.ok(maxCalls <= 6);
     }
+  }
+  const noses = [];
+  function muzzles() {
+    const pose = new THREE.Matrix4();
+    const instance = new THREE.Matrix4();
+    for (let member=0;member<2;member++) {
+      herd.getMatrixAt(member,instance);
+      pose.fromArray(palette,16*headIndex+member*palette.length/4);
+      noses[member] = new THREE.Vector3(0,1.205,.998).applyMatrix4(pose).applyMatrix4(instance);
+    }
+    return noses[0].distanceTo(noses[1]);
   }
   advance(20);
   assert.notDeepEqual(initial,palette);
+  assert.ok(muzzles()>1);
+  advance(55);
+  const near = muzzles();
+  assert.ok(near > .13 && near < .16, 'noses touch without crossing');
   assert.ok(palette.every(Number.isFinite));
   assert.equal(present.visible,false);
   const station = circles[2];
@@ -151,23 +179,82 @@ for (const tier of [0,1,2]) test(`tier ${tier}: village, handoff, moon and teard
   hand.position.set(.2,.92,.2);
   scene.add(character); character.add(actor); actor.add(hand);
   ctx.player = {active:true,character:'her',position:actor.position,yaw:0};
-  advance(121);
-  assert.ok(present.visible && object.getObjectByName('Ánh sao').visible);
+  advance(212);
+  assert.equal(prompts.length,1);
+  assert.equal(prompts[0].label,'Gặp ông già Noel');
+  assert.equal(present.visible,false,'no auto handoff');
+  actor.position.x += 4;
+  advance(1);
+  assert.equal(prompts[1].id,'santa');
+  assert.equal(prompts[0].action(),undefined,'out of range');
+  actor.position.x -= 4;
+  advance(1);
+  const declined = prompts.at(-1).action();
+  declined.cancel();
+  declined.next();
+  advance(1);
+  const invite = prompts.at(-1);
+  const dialogue = invite.action();
+  assert.equal(invite.action(),undefined,'no duplicate prompt');
+  dialogue.next();
+  dialogue.next();
+  advance(80);
+  assert.equal(present.visible,false,'wait for consent on the third line');
+  dialogue.next();
+  dialogue.next();
+  advance(30);
+  assert.ok(present.visible);
   const peak = count(object);
   assert.equal(peak.triangles,triangles.santa+4*triangles.deer+triangles.sleigh+triangles.present+12);
-  assert.deepEqual(sounds,[]);
-  advance(42);
-  assert.deepEqual(sounds,['santa','sparkle']);
+  assert.deepEqual(sounds,['santa','santa']);
+  advance(25);
   hand.position.x += .3;
   advance(1);
   const point = hand.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(.145,.06,.03));
   assert.ok(present.position.distanceTo(point)<.0001);
-  actor.position.x += 4;
+  actor.position.x += .4;
   advance(1);
-  assert.ok(present.visible && Math.abs(present.position.x-point.x-4)<.0001);
-  advance(170);
+  assert.ok(present.visible && Math.abs(present.position.x-point.x-.4)<.0001);
+  advance(38);
+  const dest = present.position.clone().project(camera);
+  assert.ok(Math.abs(dest.x-.36)<.01 && Math.abs(dest.y-.48)<.01,'enters the pouch');
+  advance(20);
   assert.equal(present.visible,false);
-  assert.equal(sounds.length,2);
+  assert.deepEqual(sounds,['santa','santa','sparkle']);
+  assert.equal(received.length,1);
+  assert.deepEqual(object.userData.inventory,received);
+  assert.ok(coach.position.equals(home),'goodbye before departure');
+  advance(43);
+  assert.deepEqual(sounds.slice(3),tier===2 ? ['sleigh-bells'] : ['sleigh-bells','sleigh']);
+  assert.deepEqual(world.colliders,fixtures);
+  advance(96);
+  assert.ok(coach.position.y>4);
+  advance(313);
+  const passing = coach.localToWorld(new THREE.Vector3(0,.94,2.15)).sub(camera.position);
+  assert.ok(moon.angleTo(passing)<.01,'farewell crosses the moon');
+  advance(145);
+  assert.equal(object.children[0].visible,false);
+  actor.position.x += 5;
+  advance(10);
+  actor.position.x -= 5;
+  advance(125);
+  assert.equal(received.length,1);
+  assert.equal(prompts.length,6,'one visit, no re-arm by distance');
+  assert.equal(sounds.filter(name=>name==='sleigh-bells').length,1);
+  ctx.player.active = false;
+  ctx.emit('mode:change',{mode:'story'});
+  assert.ok(coach.position.equals(home));
+  assert.equal(object.userData.inventory.length,0);
+  ctx.player.active = true;
+  ctx.emit('mode:change',{mode:'walk'});
+  advance(1);
+  assert.equal(prompts.length,7);
+  const interrupted = prompts.at(-1).action();
+  ctx.player.active = false;
+  ctx.emit('mode:change',{mode:'story'});
+  interrupted.next();
+  advance(1);
+  assert.equal(received.length,1);
   ctx.emit('story:phase',{phase:'finale'});
   assert.deepEqual(world.colliders,fixtures);
   advance(97);
@@ -199,5 +286,5 @@ for (const tier of [0,1,2]) test(`tier ${tier}: village, handoff, moon and teard
   assert.deepEqual(world.colliders,fixtures);
   direct.dispose();
   assert.equal(bytes,bytesPerVisit*2);
-  console.log(JSON.stringify({tier,bytes:bytesPerVisit,triangles,baseline,peak,flight}));
+  console.log(JSON.stringify({tier,bytes:bytesPerVisit,triangles,baseline,peak,flight,maxCalls}));
 });

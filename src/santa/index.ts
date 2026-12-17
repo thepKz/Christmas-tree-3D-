@@ -24,6 +24,7 @@ export async function createSanta(ctx: Ctx): Promise<SceneModule> {
       if (disposed) return loaded.dispose();
       company = loaded;
       object.add(loaded.object);
+      object.userData.inventory = loaded.inventory;
       if (queued) loaded.launch();
     } catch (error) {
       console.warn('[santa] Không tải được chuyến xe Noel', error);
@@ -41,6 +42,7 @@ export async function createSanta(ctx: Ctx): Promise<SceneModule> {
   }
   function mode(event: Event) {
     if ((event as CustomEvent<BusEvents['mode:change']>).detail.mode === 'walk') void load();
+    else company?.leave();
   }
   function phase(event: Event) {
     const next = (event as CustomEvent<BusEvents['story:phase']>).detail.phase;
