@@ -27,7 +27,6 @@ export function createGuide(tier: Tier, apple: boolean, signal: AbortSignal, act
       </div>
       <h2 id="mobile-rotate">Xoay ngang điện thoại</h2>
       <p>Để ngắm trọn ngôi làng tuyết.</p>
-      <button data-act="portrait">Chơi màn hình dọc</button>
     </section>
     <section data-step="fullscreen">
       ${glint}
@@ -70,7 +69,8 @@ export function createGuide(tier: Tier, apple: boolean, signal: AbortSignal, act
   const dismiss = { rotate: 'portrait', install: 'install', browser: 'browser', fullscreen: 'skip' } as const;
   dialog.addEventListener('cancel', event => {
     event.preventDefault();
-    if (current) act(dismiss[current]);
+    // Landscape is mandatory for the game: the rotate guide cannot be dismissed, only satisfied by turning the phone.
+    if (current && current !== 'rotate') act(dismiss[current]);
   });
   for (const button of dialog.querySelectorAll<HTMLButtonElement>('[data-act]')) {
     button.onclick = () => act(button.dataset.act as Action);

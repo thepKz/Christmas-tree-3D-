@@ -39,3 +39,13 @@ R-mobile, 17/12/2026. Đọc cùng [kết quả và giới hạn phép đo](R-mo
 Mở liên kết thử nghiệm trên iPhone Safari, Android Chrome, rồi qua Zalo. Thử cả hai chiều ngang, thoát và vào lại fullscreen, xoay khi đang xem ảnh, mở bàn phím, quay về từ nền và từ biểu tượng. Chạy tối thiểu 10 phút ở chế độ đi bộ, có cả hai người. Đọc `?debug=perf&tier=0` và `?debug=perf&tier=1`, so p95, GPU, DPR, scale, số khung trên 50 ms. Không dùng GPU máy bàn làm kết luận 60 fps trên điện thoại.
 
 Nguồn đối chiếu khi hai báo cáo nghiên cứu chưa sẵn sàng: [Fullscreen](https://developer.mozilla.org/en-US/docs/Web/API/Element/requestFullscreen), [Orientation](https://developer.mozilla.org/en-US/docs/Web/API/ScreenOrientation/lock), [Wake Lock](https://developer.mozilla.org/en-US/docs/Web/API/Screen_Wake_Lock_API), [Visual Viewport](https://developer.mozilla.org/en-US/docs/Web/API/VisualViewport), [WebKit Home Screen](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/), [Android Intents](https://developer.chrome.com/docs/android/intents), [WebGL restore](https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/webglcontextrestored_event).
+
+## Coordinator rules after user review (2026-12-17, issue image lanes/review/issue-hud-v1.png, fix lanes/review/hud-v2-667x375.jpg)
+- Landscape is mandatory on phones: the rotate guide cannot be dismissed.
+- HUD zones (walk mode), never overlap (checked with a bounding-box overlap script = 0):
+  top-left corner = full-screen button (lane R); top-left next = character switch + home (lane K);
+  top-right corner = mute (sound); top-right next = letter/chat/social icons (lanes G/Q add here, right to left);
+  left 46% x lower 72% = floating joystick zone (no labels, rim = run); bottom-right = action arc, icon-only
+  (jump 70-78 px, secondary 50-54 px; lane Q adds contextual actions on this arc); everything else = camera drag.
+- No text labels on in-game action buttons (aria-label only); text only in dialogs.
+- The story dock is hidden while walking (html[data-walking]).

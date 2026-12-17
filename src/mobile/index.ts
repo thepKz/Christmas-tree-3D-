@@ -25,7 +25,6 @@ export async function createMobile(ctx: Ctx): Promise<SceneModule> {
   let portraitAllowed = false;
 
   const guide = createGuide(ctx.quality.tier, apple, signal, action => {
-    if (action === 'portrait') portraitAllowed = true;
     if (action === 'browser') suggestBrowser = false;
     if (action === 'install') {
       try { localStorage.setItem(installKey, '1'); } catch {}

@@ -1,3 +1,5 @@
+/* Walk-mode HUD. Zones: top-left (switch, home), top-right (letter, left of the mute button), left half (joystick),
+   bottom-right (action arc). Nothing overlaps; the story dock is hidden while walking. */
 .walk-controls {
   position: fixed;
   inset: 0;
@@ -5,53 +7,141 @@
   pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
-  --walk-bottom: max(22px, env(safe-area-inset-bottom));
+  -webkit-touch-callout: none;
+  --pad-l: max(16px, env(safe-area-inset-left));
+  --pad-r: max(16px, env(safe-area-inset-right));
+  --pad-t: max(12px, env(safe-area-inset-top));
+  --pad-b: max(14px, env(safe-area-inset-bottom));
+  --glass: rgba(8, 14, 34, .42);
+  --rim: rgba(255, 242, 215, .38);
 }
-.walk-controls button, .walk-tools, .walk-stick {
+.walk-controls[hidden] { display: none; }
+html[data-walking] .gs-explore { display: none !important; }
+
+.walk-controls button {
   pointer-events: auto;
   touch-action: none;
-  border-radius: 60px;
-  color: var(--ivory);
+  cursor: pointer;
+  color: var(--ivory, #fff2d7);
+  border: 1px solid var(--rim);
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  transition: transform .12s ease, background .2s ease, border-color .2s ease;
 }
-.walk-tools, .walk-stick, .walk-jump {
+.walk-controls button:active { transform: scale(.92); }
+.walk-controls button:focus-visible { outline: 2px solid var(--ivory, #fff2d7); outline-offset: 2px; }
+.walk-controls svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+/* top-left: character switch + home */
+.walk-top-left {
   position: absolute;
-  background: rgba(6, 15, 37, .76);
-  backdrop-filter: blur(12px);
-  border: 1px solid #ebc78369;
-  box-shadow: 0 6px 27px #05081a4d, inset 0 1px #fff2d722;
-}
-.walk-tools {
+  top: var(--pad-t);
+  left: calc(var(--pad-l) + 58px); /* the mobile lane's full-screen button owns the very corner */
   display: flex;
-  bottom: var(--walk-bottom);
+  align-items: center;
+  gap: 10px;
+}
+.walk-switch { display: flex; gap: 6px; padding: 4px; border-radius: 30px; background: var(--glass); border: 1px solid #ebc78340; pointer-events: auto; }
+.walk-switch button { width: 38px; height: 38px; border-color: transparent; background: none; font: 600 15px var(--display, Georgia, serif); }
+.walk-switch button[aria-pressed="true"] {
+  background: radial-gradient(circle at 35% 30%, #fff2d7, #ebc783 70%);
+  color: #482634;
+  box-shadow: 0 0 14px #ebc78399;
+}
+.walk-icon { width: 44px; height: 44px; }
+
+/* top-right, left of the sound module's mute button (which sits at the very corner) */
+.walk-top-right { position: absolute; top: var(--pad-t); right: calc(var(--pad-r) + 56px); display: flex; gap: 10px; }
+
+/* left half: floating joystick */
+.walk-zone {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 46%;
+  height: 72%;
+  pointer-events: auto;
+  touch-action: none;
+  display: none;
+}
+.walk-stick {
+  position: absolute;
+  left: calc(var(--pad-l) + 76px);
+  bottom: calc(var(--pad-b) + 4px);
+  top: auto;
+  width: 0;
+  height: 0;
+  opacity: .55;
+  transition: opacity .2s ease;
+}
+.walk-stick.is-active { opacity: 1; bottom: auto; transition: none; }
+.walk-stick i, .walk-stick span {
+  position: absolute;
+  border-radius: 50%;
+  translate: -50% -50%;
+  left: 0;
+  top: 0;
+}
+.walk-stick:not(.is-active) i, .walk-stick:not(.is-active) span { top: -62px; }
+.walk-stick i {
+  width: 124px;
+  height: 124px;
+  border: 1.5px solid var(--rim);
+  background: radial-gradient(circle, rgba(8, 14, 34, .05) 40%, rgba(8, 14, 34, .32) 100%);
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.walk-stick span {
+  width: 54px;
+  height: 54px;
+  background: radial-gradient(circle at 38% 32%, rgba(255, 242, 215, .95), rgba(235, 199, 131, .75) 70%);
+  box-shadow: 0 0 18px rgba(235, 199, 131, .55);
+  margin: 0;
+}
+.walk-stick.is-run i { border-color: #ebc783; box-shadow: 0 0 22px rgba(235, 199, 131, .55), inset 0 0 18px rgba(235, 199, 131, .25); }
+
+/* bottom-right: action arc (icon only) */
+.walk-actions { position: absolute; right: var(--pad-r); bottom: var(--pad-b); width: 168px; height: 150px; display: none; }
+.walk-act { position: absolute; }
+.walk-jump {
+  right: 6px;
+  bottom: 6px;
+  width: 78px;
+  height: 78px;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 242, 215, .28), rgba(8, 14, 34, .5) 70%) !important;
+  border-color: #ebc783aa !important;
+  box-shadow: 0 0 24px rgba(235, 199, 131, .25);
+}
+.walk-jump svg { width: 30px; height: 30px; }
+.walk-wave { right: 100px; bottom: 18px; width: 54px; height: 54px; }
+
+/* desktop: keyboard legend instead of touch controls */
+.walk-keys {
+  position: absolute;
   left: 50%;
-  transform: translateX(-50%);
-  padding: 3px;
+  bottom: var(--pad-b);
+  translate: -50% 0;
+  font: 500 13px var(--sans, system-ui, sans-serif);
+  color: #fff2d7cc;
+  padding: 8px 14px;
+  border-radius: 20px;
+  background: var(--glass);
+  border: 1px solid #ebc78333;
   white-space: nowrap;
 }
-.walk-controls button {
-  cursor: pointer;
-  font: 500 13px var(--sans);
-  min-width: 46px;
-  min-height: 46px;
-  display: grid;
-  place-content: center;
-}
-.walk-tools button { background: none; border: none; padding: 0 12px; }
-.walk-controls button:hover { color: var(--champagne); }
-.walk-controls button[aria-pressed="true"], .walk-controls button:active {
-  background: linear-gradient(140deg, #fff2d7, #ebc783);
-  color: #482634;
-}
-.walk-controls button:focus-visible { outline: 2px solid var(--ivory); }
-.walk-controls svg { width: 21px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.walk-stick, .walk-controls .walk-jump { display: none; }
+.walk-keys kbd { font: 600 11px var(--sans, system-ui, sans-serif); padding: 2px 6px; margin: 0 2px 0 10px; border-radius: 5px; border: 1px solid #fff2d755; }
+.walk-keys kbd:first-child { margin-left: 0; }
+
 @media (any-pointer: coarse) {
-  .walk-stick, .walk-controls .walk-jump { display: grid; place-items: center; bottom: var(--walk-bottom); }
-  .walk-stick { left: max(18px, env(safe-area-inset-left)); width: 116px; height: 116px; background: #0b19306b; }
-  .walk-stick span { width: 46px; height: 46px; background: #fff2d787; border: 1px solid #fff2d7cd; border-radius: 50%; }
-  .walk-jump { right: max(22px, env(safe-area-inset-right)); width: 68px; height: 68px; margin-bottom: 21px; }
-  .walk-jump svg { width: 28px; }
+  .walk-zone, .walk-actions { display: block; }
+  .walk-keys { display: none; }
 }
-@media (any-pointer: coarse) and (max-width: 570px) {
-  .walk-tools { bottom: calc(var(--walk-bottom) + 132px); }
+@media (any-pointer: coarse) and (max-height: 400px) {
+  .walk-jump { width: 70px; height: 70px; }
+  .walk-wave { right: 90px; width: 50px; height: 50px; }
+  .walk-stick i { width: 112px; height: 112px; }
 }
