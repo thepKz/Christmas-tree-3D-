@@ -1,10 +1,14 @@
 import { MathUtils, Vector3 } from 'three';
 import type { Tier } from '../types';
 import { lampAt, seeded, Sprigs, Surface } from './foliage';
-import { MEMORY_CLEAR_RADIUS, memorySlots, radiusAt, TREE_HEIGHT, TRUNK_HEIGHT } from './profile';
+import * as profile from './profile';
 
 const TAU = 2 * Math.PI;
 const up = new Vector3(0, 1, 0);
+const TREE_HEIGHT = profile.TREE_HEIGHT / profile.TREE_SCALE;
+const TRUNK_HEIGHT = profile.TRUNK_HEIGHT / profile.TREE_SCALE;
+const MEMORY_CLEAR_RADIUS = profile.MEMORY_CLEAR_RADIUS / profile.TREE_SCALE;
+const radiusAt = (height: number) => profile.radiusAt(height * profile.TREE_SCALE) / profile.TREE_SCALE;
 
 function spine(height: number) {
   const lean = 0.043 * Math.sin(height * Math.PI / TREE_HEIGHT);
@@ -67,7 +71,8 @@ function sample(path: Vector3[], along: number) {
 export function grow(tier: Tier, memories: number) {
   const wood = new Surface(), snow = new Surface();
   const sprays = new Sprigs(), shoots = new Sprigs(), tufts = new Sprigs();
-  const slots = memorySlots(memories);
+  const slots = profile.memorySlots(memories);
+  for (const slot of slots) slot.position.divideScalar(profile.TREE_SCALE);
   const offset = new Vector3();
   const random = seeded(241224), tint = seeded(1225), frost = seeded(762), fringe = seeded(305);
   const span = TREE_HEIGHT - TRUNK_HEIGHT;

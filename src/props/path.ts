@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { BASE_RADIUS } from '../tree/profile';
 import type { Ctx, Tier } from '../types';
 import { amber, baked, Batch, berry, brass, cedar, snow, tau, type Paint, type Point } from './craft';
 import type { Gleams } from './gleams';
@@ -113,12 +114,13 @@ function ground(ctx: Ctx) {
   function site(east: number, south: number) {
     ray.ray.origin.set(east,3,south);
     const hit = ray.intersectObjects(surfaces,false)[0];
-    return new THREE.Vector3(east,hit?.point.y ?? 0,south);
+    const snow = hit?.point.y ?? 0;
+    return new THREE.Vector3(east,Math.max(snow,ctx.world.groundHeight(east,south)),south);
   }
   function roadside(south: number) {
     const bend = 2.26+.21*Math.sin(.77*south+2.5)-1.23*THREE.MathUtils.smoothstep(south,-.48,4);
     const east = THREE.MathUtils.lerp(bend,threshold.x,THREE.MathUtils.smoothstep(-south,0,-threshold.y));
-    return site(east+.65,south);
+    return site(Math.max(east+.65, BASE_RADIUS+1.32),south);
   }
   return { site, roadside };
 }
@@ -128,15 +130,17 @@ export function path(ctx: Ctx, material: THREE.Material, figure?: THREE.Group, p
   const group = new THREE.Group();
   const { site, roadside } = ground(ctx);
   const greeting = sign(ctx,material);
-  greeting.position.copy(site(2.526,.721));
+  greeting.position.copy(site(BASE_RADIUS+1.31,1.37));
+  greeting.scale.setScalar(1.28);
   const friend = snowman(ctx,material,figure);
-  friend.position.copy(site(-2.566,.318));
+  friend.position.copy(site(-BASE_RADIUS-1.72,.72));
+  friend.scale.multiplyScalar(1.16);
   const grotto = cave ? baked(cave,ctx) : new THREE.Mesh(creche(tier),material);
   if (cave) {
     grotto.scale.setScalar(2.6/grotto.geometry.boundingBox!.max.y);
   }
   grotto.name = 'Hang đá';
-  grotto.position.copy(site(-8.32,-4.53));
+  grotto.position.copy(site(-9.4,-3.5));
   grotto.position.y -= .091;
   grotto.rotation.y = .692;
   group.add(friend,greeting,grotto);
@@ -150,7 +154,7 @@ export function path(ctx: Ctx, material: THREE.Material, figure?: THREE.Group, p
   }
   const stops = [2.38,-.77,-3.86,-7.26,-11.48,-16.33];
   const route = [[0,2,5],[0,1,3,5],[0,1,2,3,4,5]][tier].map(index =>
-    index === 0 ? site(3.39,stops[index]) : roadside(stops[index]));
+    index === 0 ? site(BASE_RADIUS+2.45,stops[index]) : roadside(stops[index]));
   const procession = new THREE.InstancedMesh(pole,template.material,route.length);
   procession.name = 'Đường đèn ông sao';
   const frame = new THREE.Object3D();
@@ -173,8 +177,8 @@ export function path(ctx: Ctx, material: THREE.Material, figure?: THREE.Group, p
   const starLight = new THREE.Vector3(.29,2.24,.31).add(grotto.position);
   function update(fx: Gleams) {
     const now = ctx.uniforms.uTime.value;
-    fx.shadow(point.copy(friend.position).addScalar(.015),1.29,.88);
-    fx.shadow(point.copy(greeting.position).addScalar(.009),.57,.35);
+    fx.shadow(point.copy(friend.position).addScalar(.015),1.5,1.02);
+    fx.shadow(point.copy(greeting.position).addScalar(.009),.73,.45);
     fx.pool(spill,3.45,.42);
     fx.halo(light,2.7,.66);
     fx.glint(starLight,1.57,1.37);

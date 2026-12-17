@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { Ctx } from '../types';
-import { BASE_RADIUS, TREE_HEIGHT, TRUNK_HEIGHT } from './profile';
+import { BASE_RADIUS, TREE_HEIGHT, TREE_SCALE, TRUNK_HEIGHT } from './profile';
 
 const wind = `
   vec3 treePos = transformed;
@@ -25,12 +25,12 @@ const wind = `
   moved.y -= 0.11 * clamp(bend, -0.55, 0.88);
   vec4 mvPosition = modelViewMatrix * vec4(moved, 1.0);
   gl_Position = projectionMatrix * mvPosition;
-  vFirLight.xyz = mat3(modelViewMatrix) * (firLamp.xyz - moved);
+  vFirLight.xyz = mat3(modelViewMatrix) * (firLamp.xyz - moved) * ${1 / TREE_SCALE};
   vFirLight.w = smoothstep(0.0, 0.06, uReveal - 0.94 * firLamp.w);
   #ifdef FIR_SNOW
     vSnowPosition = treePos;
   #else
-    float radius = max(0.04, (${TREE_HEIGHT} - treePos.y) * ${BASE_RADIUS / (TREE_HEIGHT - TRUNK_HEIGHT)});
+    float radius = max(0.04, (${TREE_HEIGHT / TREE_SCALE} - treePos.y) * ${BASE_RADIUS / (TREE_HEIGHT - TRUNK_HEIGHT)});
     float depth = 1.0 - smoothstep(0.4, 0.89, length(treePos.xz) / radius);
     float facet = sin(dot(treePos, vec3(-27.0, 8.0, 16.0)));
     float breath = 0.88 + 0.12 * sin(1.24 * uTime - 1.7 * treePos.y);

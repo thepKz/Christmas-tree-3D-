@@ -1,12 +1,12 @@
 import { Raycaster, Vector2, Vector3, type Object3D } from 'three';
 import type { BusEvents, Ctx } from '../types';
-import { MEMORY_CLEAR_RADIUS, memorySlots, ornamentSlots } from '../tree/profile';
+import { MEMORY_CLEAR_RADIUS, memorySlots, ornamentSlots, TREE_SCALE } from '../tree/profile';
 import { radial } from './surface';
 
-export function layout(count: number, ribbons: Vector3[]) {
-  const frames = memorySlots(6);
+export function layout(count: number, ribbons: Vector3[], memories: number) {
+  const frames = memorySlots(memories);
   const candidates = ornamentSlots(count * 5).map(({ position, angle, normal, h: height }) => {
-    const scale = 1.08 - 0.27 * height + 0.13 * Math.sin(angle * 4.19);
+    const scale = 1.6 * (1.08 - 0.27 * height + 0.13 * Math.sin(angle * 4.19));
     const yaw = Math.PI / 2 - angle;
     const pivot = position.clone().add(radial(yaw, 0.158 * scale, 0));
     const center = pivot.clone();
@@ -14,8 +14,8 @@ export function layout(count: number, ribbons: Vector3[]) {
     return { position, pivot, normal, center, scale, yaw, distance: Infinity };
   }).filter(({ position, center }) => frames.every(frame =>
     position.distanceTo(frame.position) >= MEMORY_CLEAR_RADIUS &&
-    center.distanceTo(frame.position) >= MEMORY_CLEAR_RADIUS + 0.075) &&
-    ribbons.every(sample => center.distanceToSquared(sample) > 0.145 ** 2));
+    center.distanceTo(frame.position) >= MEMORY_CLEAR_RADIUS + 0.075 * TREE_SCALE) &&
+    ribbons.every(sample => center.distanceToSquared(sample) > (0.145 * TREE_SCALE) ** 2));
 
   const selected = [];
   for (let index = 0; index < count; index++) {
@@ -41,7 +41,7 @@ export function listen(ctx: Ctx, chimes: Chime[]) {
   const { canvas, interactive, camera } = ctx;
   const ray = new Raycaster();
   const center = new Vector3();
-  const reach = 0.6;
+  const reach = 0.6 * TREE_SCALE;
   function ripple(event: Event) {
     const { point, strength } = (event as CustomEvent<BusEvents['tree:touch']>).detail;
     if (!(strength > 0)) return;

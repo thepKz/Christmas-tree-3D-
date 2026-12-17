@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { BusEvents, Ctx, SceneModule } from '../types';
 import { foldedSprig, needles } from './foliage';
 import { grow } from './growth';
+import { BASE_RADIUS, TREE_HEIGHT, TREE_SCALE } from './profile';
 import { firMaterial } from './shading';
 import { treeSkirt } from './skirt';
 
@@ -39,6 +40,22 @@ function spring(ctx: Ctx, tree: THREE.Group) {
   };
 }
 
+function registerSkirt(world: Ctx['world']) {
+  const radius = BASE_RADIUS + 0.14;
+  const trunk = world.colliders.find(item => item.tag === 'tree' && item.kind === 'circle' && !item.x && !item.z);
+  if (trunk?.kind === 'circle') {
+    const previous = trunk.r;
+    trunk.r = radius;
+    return () => { trunk.r = previous; };
+  }
+  world.addCircle(0, 0, radius, TREE_HEIGHT, 'tree');
+  const collider = world.colliders[world.colliders.length - 1];
+  return () => {
+    const index = world.colliders.indexOf(collider);
+    if (index !== -1) world.colliders.splice(index, 1);
+  };
+}
+
 export async function createTree(ctx: Ctx): Promise<SceneModule> {
   const tier = ctx.quality.tier;
   const loader = new THREE.TextureLoader().setPath(`${ctx.base}textures/tree/`);
@@ -50,6 +67,7 @@ export async function createTree(ctx: Ctx): Promise<SceneModule> {
   for (const map of [bark, normal, balsam]) map.wrapS = map.wrapT = THREE.RepeatWrapping;
   atlas.anisotropy = [1, 2, 4][tier];
   const tree = new THREE.Group();
+  tree.scale.setScalar(TREE_SCALE);
   const motion = spring(ctx, tree);
   const timber = firMaterial(ctx, motion.uniforms, {
     map: bark, normalMap: normal, normalScale: new THREE.Vector2(0.73, 0.73),
@@ -64,6 +82,7 @@ export async function createTree(ctx: Ctx): Promise<SceneModule> {
   tips.defines = { ...tips.defines, FIR_NEEDLES: 1 };
   heart.defines = { ...heart.defines, FIR_HEART: 1 };
   const skirt = treeSkirt(ctx, velvet);
+  skirt.scale.set(0.76, 0.62, 0.76);
   const meshes = [
     new THREE.Mesh(wood.geometry(), timber),
     new THREE.Mesh(snow.geometry(), powder),
@@ -74,9 +93,11 @@ export async function createTree(ctx: Ctx): Promise<SceneModule> {
     skirt,
   ];
   tree.add(...meshes);
+  const unregister = registerSkirt(ctx.world);
   return {
     name: 'tree', object: tree, update: motion.update,
     dispose() {
+      unregister();
       motion.dispose();
       for (const mesh of meshes) {
         if (mesh instanceof THREE.InstancedMesh) mesh.dispose();

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Ctx, SceneModule } from '../types';
-import { STAR_Y } from '../tree/profile';
+import { STAR_Y, TREE_SCALE } from '../tree/profile';
 import { bird, gingerbread, lantern, nutcracker, parcel, snowflake } from './charms';
 import { cascades, star } from './crown';
 import { finishes } from './finishes';
@@ -23,7 +23,7 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
   const count = [60, 110, 180][tier];
   const group = new THREE.Group();
   const fabric = cascades(tier);
-  const slots = layout(count, fabric.centers);
+  const slots = layout(count, fabric.centers, ctx.config.memories.length);
   const hooks: THREE.Matrix4[] = [], pieces: THREE.BufferGeometry[] = [];
   const materials = await finishes(ctx, hooks);
   const satin = new THREE.Mesh(fabric.geometry, materials.satin);
@@ -35,11 +35,12 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
   frame.name = 'star';
   jewel.name = 'amber';
   frame.position.y = STAR_Y;
-  frame.scale.setScalar(0.01);
+  frame.scale.setScalar(0.01 * TREE_SCALE);
   frame.add(jewel);
   group.add(frame);
   const halo = new THREE.Mesh(new THREE.PlaneGeometry(1.24, 1.24), materials.halo);
   halo.name = 'halo';
+  halo.scale.setScalar(TREE_SCALE);
   halo.position.y = STAR_Y;
   group.add(halo);
 

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { BASE_RADIUS, TREE_HEIGHT, TRUNK_HEIGHT } from '../tree/profile';
 import type { Ctx } from '../types';
 
 const snowfall = `
@@ -21,8 +22,9 @@ const snowfall = `
     float distanceXZ = length(delta);
     float edge = smoothstep(0.0, 0.08, min(altitude, 1.0 - altitude))
       * (1.0 - smoothstep(0.39, 0.5, distanceXZ / span));
-    float canopy = abs(length(world.xz) - max(0.0, 1.78 - 0.43 * world.y));
-    float warmth = uReveal * (1.0 - smoothstep(0.1, 1.65, canopy)) * (1.0 - smoothstep(3.7, 5.0, world.y));
+    float heightFraction = clamp((world.y - ${TRUNK_HEIGHT}) / ${TREE_HEIGHT - TRUNK_HEIGHT}, 0.0, 1.0);
+    float canopy = abs(length(world.xz) / ${BASE_RADIUS} - (1.0 - heightFraction));
+    float warmth = uReveal * (1.0 - smoothstep(0.06, 1.0, canopy)) * (1.0 - smoothstep(0.88, 1.19, world.y / ${TREE_HEIGHT}));
     vec3 moon = mix(vec3(0.79, 0.89, 1.0), vec3(0.28, 0.44, 0.67), smoothstep(5.0, 17.0, distanceXZ));
     vSnow = vec4(mix(moon, vec3(1.0, 0.68, 0.36), warmth), edge * uAtmosphere);
     return (viewMatrix * vec4(world, 1.0)).xyz;

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { Tier } from '../types';
-import { GARLAND_TURNS, garlandPoint } from './profile';
+import { GARLAND_TURNS, garlandPoint, TREE_SCALE } from './profile';
 
 const TAU = Math.PI * 2;
 const first = garlandPoint(0).y;
@@ -9,9 +9,9 @@ const bulb = new THREE.Vector3();
 
 export function lampAt(point: THREE.Vector3, buffer: number[]) {
   const angle = Math.atan2(point.z, point.x) / TAU;
-  const turn = Math.round((point.y - first) * GARLAND_TURNS / rise - angle);
+  const turn = Math.round((point.y * TREE_SCALE - first) * GARLAND_TURNS / rise - angle);
   const progress = THREE.MathUtils.clamp((turn + angle) / GARLAND_TURNS, 0, 1);
-  garlandPoint(progress, bulb);
+  garlandPoint(progress, bulb).divideScalar(TREE_SCALE);
   const arcFraction = progress * (2 - progress);
   buffer.push(bulb.x, bulb.y, bulb.z, arcFraction);
 }

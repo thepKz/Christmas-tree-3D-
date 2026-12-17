@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { surfacePoint, TREE_HEIGHT } from '../tree/profile';
+import { surfacePoint, TREE_HEIGHT, TREE_SCALE } from '../tree/profile';
 import type { Ctx } from '../types';
 
 const sparkFragment = `
@@ -38,21 +38,21 @@ const dustVertex = `
       float orbit = time * (0.105 + 0.13 * aSeed.y) + 0.085 * sin(phase);
       world.xz = mat2(cos(orbit), sin(orbit), -sin(orbit), cos(orbit)) * world.xz;
       world.xz *= 1.0 + 0.08 * sin(phase * 0.62);
-      world.y += 0.16 * sin(phase) + 0.055 * cos(phase * 1.79);
+      world.y += (0.16 * sin(phase) + 0.055 * cos(phase * 1.79)) * ${TREE_SCALE.toFixed(1)};
       wake = 0.68 + 0.32 * sin(1.62 * phase);
     } else {
-      world.y += age * (0.66 + 0.93 * aSeed.y);
-      world.xz += age * (0.14 + uWind * 0.23) * vec2(cos(phase), sin(phase * 0.71));
+      world.y += age * (0.66 + 0.93 * aSeed.y) * ${TREE_SCALE.toFixed(1)};
+      world.xz += age * (0.14 + uWind * 0.23) * vec2(cos(phase), sin(phase * 0.71)) * ${TREE_SCALE.toFixed(1)};
     }
     vec4 center = viewMatrix * vec4(world, 1.0);
     float glint = pow(max(cos(phase * 1.38), 0.0), 10.0) * (firefly ? 1.0 : smoothstep(0.74, 1.0, aSeed.y));
-    float lit = smoothstep(0.0, 0.2, uReveal - position.y * 0.16);
+    float lit = smoothstep(0.0, 0.2, uReveal - position.y * ${0.16 / TREE_SCALE});
     vec3 hue = mix(vec3(1.0, 0.39, 0.06), vec3(1.0, 0.81, 0.39), smoothstep(0.0, 0.65, tint));
     if (tint > 0.65) hue = tint < 0.93 ? vec3(1.0, 0.21, 0.29) : vec3(0.16, 0.91, 0.82);
     float energy = firefly ? 5.2 : 0.64 + 2.05 * aSeed.y;
     vLight = vec4(hue * (energy + 3.2 * glint) * wake * lit * uAtmosphere, glint);
     float diameter = firefly ? 14.0 + 6.0 * wake : 2.8 + 3.1 * aSeed.y;
-    gl_PointSize = uViewport.z * clamp((diameter + glint * 9.0) * 9.0 / max(1.0, -center.z), 1.6, 29.0);
+    gl_PointSize = uViewport.z * clamp((diameter + glint * 9.0) * ${(9 * TREE_SCALE).toFixed(1)} / max(1.0, -center.z), 1.6, 29.0);
     gl_Position = projectionMatrix * center;
   }
 `;
@@ -67,7 +67,7 @@ export function createDust(ctx: Ctx, uniforms: Record<string, THREE.IUniform>) {
     if (index < fireflies) {
       const angle = index * 2.39996;
       surfacePoint((index + 0.5) / fireflies, angle, 0, point);
-      const distance = 0.32 + Math.random() * 0.39;
+      const distance = (0.32 + Math.random() * 0.39) * TREE_SCALE;
       point.x += Math.cos(angle) * distance;
       point.z += Math.sin(angle) * distance;
       seeds[3 * index + 2] = 1 + ((index * 7) % fireflies + 0.5) / fireflies;

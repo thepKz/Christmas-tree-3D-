@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { BusEvents, Ctx, SceneModule } from '../types';
-import { memorySlots } from '../tree/profile';
+import { MEMORY_SCALE, memorySlots, TREE_SCALE } from '../tree/profile';
 import { createLightbox } from './lightbox';
 import { makePrints } from './prints';
 import { createSparkle } from './sparkle';
@@ -21,8 +21,9 @@ export async function createMemories(ctx: Ctx): Promise<SceneModule> {
     const pitch = -.26 + slot.h * .22;
     const roll = Math.sin(slot.angle * 1.7) * .06;
     frame.rotation.set(pitch, yaw, roll, 'YXZ');
-    frame.position.copy(slot.position).addScaledVector(slot.normal, .06);
-    const hook = new THREE.Vector3(0, size.outerHeight / 2 + .097, -.115);
+    frame.scale.setScalar(MEMORY_SCALE);
+    frame.position.copy(slot.position).addScaledVector(slot.normal, .06 * TREE_SCALE);
+    const hook = new THREE.Vector3(0, size.outerHeight / 2 + .097, -.115).multiplyScalar(MEMORY_SCALE);
     const anchor = hook.clone().applyQuaternion(frame.quaternion).add(frame.position);
     group.add(frame);
     ctx.interactive.push(frame);

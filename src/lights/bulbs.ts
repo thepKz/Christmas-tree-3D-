@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { TREE_SCALE } from '../tree/profile';
 import type { Ctx, Tier } from '../types';
 import type { LightUniforms } from './motion';
 
@@ -56,7 +57,7 @@ export function bulbMaterial(ctx: Ctx, motion: LightUniforms, glass: THREE.Textu
         float size = length(frame[0].xyz);
         mat3 rotation = mat3(frame) / size;
         vec3 across = cross(normalize(-view.xyz), rotation[1]);
-        float height = size < 0.0008 ? position.y * (46.0 / 32.0) : position.y;
+        float height = size < ${0.0008 * TREE_SCALE} ? position.y * (46.0 / 32.0) : position.y;
         vProfile = vec3(dot(rotation * position, across), height, uv.x);
         vNormal = rotation * normal;
         vEye = -view.xyz;
@@ -125,10 +126,11 @@ export function haloMaterial(ctx: Ctx, motion: LightUniforms, glint: THREE.Textu
       void main() {
         mat4 frame = modelViewMatrix * instanceMatrix;
         float size = length(frame[0].xyz);
-        vec4 center = frame * vec4(0.0, size < 0.0008 ? 20.0 : 28.0, 0.0, 1.0);
+        bool seed = size < ${0.0008 * TREE_SCALE};
+        vec4 center = frame * vec4(0.0, seed ? 20.0 : 28.0, 0.0, 1.0);
         center.xyz += vec3(position.xy, 11.0) * size;
         vUv = uv;
-        vPower = radiance() * (size < 0.0008 ? 0.66 : 1.0);
+        vPower = radiance() * (seed ? 0.66 : 1.0);
         gl_Position = projectionMatrix * center;
       }
     `,

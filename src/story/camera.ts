@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import CameraControls from 'camera-controls';
 import { gsap } from 'gsap';
-import { STAR_Y } from '../tree/profile';
+import { MEMORY_SCALE, STAR_TIP, TREE_HEIGHT, TREE_SCALE } from '../tree/profile';
 import type { Ctx } from '../types';
 
 CameraControls.install({ THREE });
@@ -12,8 +12,8 @@ const glide = gsap.parseEase('sine.inOut');
 export function createCamera({ camera, canvas, uniforms }: Ctx, reduced: MediaQueryList) {
   const controls = new CameraControls(camera, canvas);
   controls.enabled = false;
-  controls.minDistance = 3;
-  controls.maxDistance = 14;
+  controls.minDistance = 3 * TREE_SCALE;
+  controls.maxDistance = 18;
   controls.minPolarAngle = 0.95;
   controls.maxPolarAngle = Math.PI / 2 + 0.11;
   controls.azimuthRotateSpeed = 0.55;
@@ -26,8 +26,11 @@ export function createCamera({ camera, canvas, uniforms }: Ctx, reduced: MediaQu
   controls.touches.three = CameraControls.ACTION.NONE;
 
   const { uTime, uReveal } = uniforms;
-  const center = new Vector3(0, 2.04, 0);
+  const center = new Vector3(0, TREE_HEIGHT / 2, 0);
   const gaze = center.clone();
+  const intro = new Vector3(-8.1, 7.68, 14.12);
+  camera.position.copy(intro);
+  camera.lookAt(center);
   let returnPose: { position: THREE.Vector3; target: THREE.Vector3 } | undefined;
   let shot: (() => void) | undefined;
   let idleAfter = 0;
@@ -60,15 +63,14 @@ export function createCamera({ camera, canvas, uniforms }: Ctx, reduced: MediaQu
   }
 
   function reveal(complete: () => void) {
-    const heightToStarTip = STAR_Y + 0.278;
     const halfFov = MathUtils.degToRad(camera.getEffectiveFOV() / 2);
-    const distance = heightToStarTip / (2 * Math.tan(halfFov) * 0.76);
+    const distance = STAR_TIP / (2 * Math.tan(halfFov) * 0.76);
     const path = new CatmullRomCurve3([
-      new Vector3(-8, 13, 14), new Vector3(-4.8, 8, 12),
-      new Vector3(-0.6, 4.1, distance + 0.45), new Vector3(0.32 * distance, 2.1, 0.9474 * distance),
+      intro, new Vector3(-5.3, 6.86, 15.74),
+      new Vector3(-2.6, 5.35, distance - 0.15), new Vector3(-0.062 * distance, 4.35, 0.99808 * distance),
     ]);
     const focus = new CatmullRomCurve3([
-      new Vector3(0, STAR_Y + 1.5, -2.5), new Vector3(0, STAR_Y, 0), new Vector3(0, 2.6, 0), center,
+      center, new Vector3(0, 4.25, 0), new Vector3(0, 4.24, 0), center,
     ]);
     animate(4.6, progress => {
       const travel = fly(progress);
@@ -105,8 +107,8 @@ export function createCamera({ camera, canvas, uniforms }: Ctx, reduced: MediaQu
     const target = object.getWorldPosition(new Vector3());
     const normal = new Vector3(target.x, 0, target.z);
     if (!normal.lengthSq()) normal.z = 1;
-    const position = target.clone().addScaledVector(normal.normalize(), MathUtils.clamp(0.71 / camera.aspect, 0.9, 2));
-    position.y = Math.max(0.45, target.y + 0.12);
+    const position = target.clone().addScaledVector(normal.normalize(), MEMORY_SCALE * MathUtils.clamp(0.71 / camera.aspect, 0.9, 2));
+    position.y = Math.max(0.45, target.y + 0.12 * MEMORY_SCALE);
     dolly(position, target, 0.64);
   }
 
@@ -126,8 +128,8 @@ export function createCamera({ camera, canvas, uniforms }: Ctx, reduced: MediaQu
       controls.enabled = false;
     },
     finale() {
-      const distance = Math.max(12.6, camera.position.distanceTo(center) + 2);
-      dolly(new Vector3(0, 2.85, distance), new Vector3(0, 1.75, 0), 5.6);
+      const distance = Math.max(18, camera.position.distanceTo(center) + 2);
+      dolly(new Vector3(0, 5.7, distance), new Vector3(0, 3.5, 0), 5.6);
     },
     update(dt: number) {
       if (shot) shot();

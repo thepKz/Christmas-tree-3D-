@@ -69,9 +69,9 @@ export function createSparkle(ctx: Ctx, prints: Awaited<ReturnType<typeof makePr
     const up = Math.sin(angle);
     const radius = (across ** 12 + up ** 12) ** (-1 / 12);
     sprite.position.set(across * radius * size.outerWidth / 2, up * radius * size.outerHeight / 2, .027)
-      .applyQuaternion(frame.quaternion).add(frame.position);
+      .multiply(frame.scale).applyQuaternion(frame.quaternion).add(frame.position);
     const pulse = .5 + .5 * Math.sin(3.2 * time);
-    sprite.scale.setScalar(.083 + .035 * pulse);
+    sprite.scale.setScalar((.083 + .035 * pulse) * frame.scale.x);
     sprite.material.rotation = .12 * time;
     sprite.material.opacity = (.58 + .34 * pulse) * uniforms.uReveal.value;
     sprite.visible = true;

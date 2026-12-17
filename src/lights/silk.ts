@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { Ctx } from '../types';
-import { MEMORY_CLEAR_RADIUS, surfacePoint, type Slot } from '../tree/profile';
+import { MEMORY_CLEAR_RADIUS, surfacePoint, TREE_SCALE, type Slot } from '../tree/profile';
 import type { LightUniforms } from './motion';
 
 export function lightPool(ctx: Ctx, motion: LightUniforms, dapple: THREE.Texture | null) {
@@ -32,6 +32,7 @@ export function lightPool(ctx: Ctx, motion: LightUniforms, dapple: THREE.Texture
     `,
   });
   const pool = new THREE.Mesh(geometry, material);
+  pool.scale.set(TREE_SCALE, TREE_SCALE, 1);
   pool.rotation.x = -Math.PI / 2;
   pool.name = 'Dappled snow under the tree';
   return pool;
@@ -53,11 +54,11 @@ export function lightSilk(ctx: Ctx, motion: LightUniforms, frames: Slot[]) {
       let clearance = 1;
       for (const frame of frames) {
         clearance = Math.min(clearance, THREE.MathUtils.smoothstep(
-          point.distanceTo(frame.position), MEMORY_CLEAR_RADIUS + 0.075, MEMORY_CLEAR_RADIUS + 0.26,
+          point.distanceTo(frame.position), MEMORY_CLEAR_RADIUS + 0.075 * TREE_SCALE, MEMORY_CLEAR_RADIUS + 0.26 * TREE_SCALE,
         ));
       }
       const start = positions.length / 3;
-      const width = [0.046, 0.028, 0.034][strand] * (1 - 0.45 * along);
+      const width = [0.046, 0.028, 0.034][strand] * TREE_SCALE * (1 - 0.45 * along);
       for (const side of [-1, 1]) {
         positions.push(point.x, point.y + side * width, point.z);
         bands.push(along, side, strand, clearance);
@@ -79,7 +80,7 @@ export function lightSilk(ctx: Ctx, motion: LightUniforms, frames: Slot[]) {
       void main() {
         float phase = 29.0 * band.x + 1.8 * band.z - 0.69 * uTime;
         vec3 bent = position;
-        bent.y += (0.015 + 0.026 * uWind) * sin(phase);
+        bent.y += (0.015 + 0.026 * uWind) * sin(phase) * ${TREE_SCALE.toFixed(2)};
         bent.xz *= 1.0 + 0.019 * cos(phase * 0.7);
         float start = 0.9 * band.x * (2.0 - band.x);
         vBand = band;
