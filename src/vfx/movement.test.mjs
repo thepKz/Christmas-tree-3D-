@@ -10,9 +10,12 @@ import { cueVfx } from './cue.ts';
 import { shape } from './shaders.ts';
 
 const hooks = registerHooks({ resolve(specifier, context, next) {
+  if (specifier === './doors.css') return { shortCircuit:true, url:'data:text/javascript,export default {}' };
   return next(/^\.\.?\/[\w/-]+$/.test(specifier) ? `${specifier}.ts` : specifier, context);
 } });
 const { createVfx } = await import('./index.ts');
+const { thresholds } = await import('../village/doors.ts');
+const { layout } = await import('../village/layout.ts');
 const { animate } = await import('../character/animation.ts');
 hooks.deregister();
 let seed = 6422;
@@ -24,7 +27,7 @@ mock.method(TextureLoader.prototype, 'load', (url, ready) => {
 });
 after(() => mock.restoreAll());
 
-async function fixture(tier = 1, hz = 60) {
+async function fixture(tier = 1, hz = 60, models = new Map()) {
   const bus = new EventTarget(), world = new World(), body = new Group();
   const camera = new PerspectiveCamera(59.5, 844/390);
   const motion = locomotion(world, body.position);
@@ -34,6 +37,14 @@ async function fixture(tier = 1, hz = 60) {
   const send = (name, detail) => bus.dispatchEvent(new CustomEvent(name, { detail }));
   const uniforms = { uTime:{ value:0 }, uReveal:{ value:1 }, uWind:{ value:.35 } };
   const ctx = { player, world, camera, bus, scene:new Scene(), emit:send, base:'/gift/', quality:{ tier }, uniforms };
+  const village = new Group();
+  village.name = 'village';
+  for (const [kind, model] of models) {
+    const mesh = model.clone();
+    mesh.name = `${kind}/glb`;
+    village.add(mesh);
+  }
+  ctx.scene.add(village);
   const gait = animate(ctx, body, { root:new Group(), bones:skeleton(true), update() {} }, {}, 0);
   const module = await createVfx(ctx);
   const { geometry, material } = module.object;
@@ -95,6 +106,111 @@ for (const tier of [0,1,2]) test(`tier ${tier}: one batch, distance trail, jump 
   for (let index = 0; index < 900; index++) frame();
   assert.equal(module.object.visible, false);
   assert.equal(geometry.instanceCount, 0);
+  module.dispose();
+});
+
+const sites = layout(1);
+const craftDoors = thresholds(sites, new Map());
+const models = new Map(craftDoors.map(({ site }) => [site.kind, new Group()]));
+const allDoors = [...craftDoors, ...thresholds(sites, models)];
+for (const door of allDoors) test(`${door.house} (${door.arched ? 'glb' : 'craft'}): approach, room and return`, async () => {
+  const { house, site, point, arched } = door;
+  const { ctx, player, frame, send, module, active, geometry, camera } = await fixture(1, 60, arched ? models : undefined);
+  const room = new Group(), exit = new Group();
+  room.name = house.replace('house','interior');
+  room.position.copy(site.center).setY(0);
+  room.rotation.y = Math.round(site.yaw / (Math.PI/2)) * Math.PI/2;
+  exit.name = 'exit_door';
+  exit.position.set(0,0,door.depth);
+  room.add(exit);
+  ctx.scene.add(room);
+  const origin = geometry.getAttribute('origin');
+  const front = new Vector3(Math.sin(site.yaw), 0, Math.cos(site.yaw));
+  const porch = point.clone().addScaledVector(front, 1.35).setY(0);
+  const church = arched && site.kind === 'church';
+  const height = church ? 1.29 : 1;
+  const positionOf = index => new Vector3().fromBufferAttribute(origin,index);
+  function checkOutside() {
+    const halos = active(shape.HALO);
+    assert.equal(halos.length,1);
+    const center = point.clone().addScaledVector(front, .08);
+    center.y += .32 * height;
+    assert.ok(positionOf(halos[0]).distanceTo(center) < .0001);
+    const jewels = active(shape.JEWEL).map(positionOf);
+    assert.equal(jewels.length,3);
+    assert.ok(Math.abs(jewels[0].distanceTo(jewels[1]) - (church ? 1.94 : 1.24)) < .0001);
+    assert.ok(Math.abs(jewels[2].y - point.y - (arched ? 2.68 : 2.06) * height) < .0001);
+    return origin.getW(halos[0]);
+  }
+  player.position.copy(porch);
+  frame();
+  assert.ok(Math.abs(checkOutside() - ctx.uniforms.uTime.value) < .0001);
+  const count = geometry.instanceCount;
+  for (let index = 0; index < 12; index++) frame();
+  assert.equal(geometry.instanceCount,count);
+  player.position.copy(room.localToWorld(exit.position.clone().setZ(exit.position.z - 1.62)));
+  camera.rotation.y = room.rotation.y;
+  send('world:enter',{ house });
+  frame();
+  assert.equal(geometry.instanceCount,0);
+  camera.rotation.y += Math.PI;
+  frame();
+  const interior = room.getObjectByName('vfx:threshold');
+  assert.equal(interior.geometry, geometry);
+  assert.ok(interior.visible && !module.object.visible);
+  const halos = active(shape.HALO);
+  assert.equal(halos.length,1);
+  const inner = room.localToWorld(new Vector3(0,.32,exit.position.z - .25));
+  assert.ok(positionOf(halos[0]).distanceTo(inner) < .0001);
+  for (let index = 0; index < 125; index++) frame();
+  assert.equal(interior.parent,null);
+  assert.equal(geometry.instanceCount,0);
+  player.position.copy(porch);
+  const leave = ctx.uniforms.uTime.value;
+  send('world:exit',{ house });
+  frame();
+  assert.equal(interior.parent,null);
+  assert.ok(Math.abs(checkOutside() - leave - .32) < .0001);
+  for (let index = 0; index < 145; index++) frame();
+  assert.equal(geometry.instanceCount,0);
+  module.dispose();
+});
+
+test('a full tier 0 trail yields space to an interaction without growing the batch', async () => {
+  const { ctx, frame, active, geometry, module, player } = await fixture(0);
+  for (let index=0; index<10; index++) cueVfx(ctx, { kind:'door',point:player.position,yaw:0 });
+  frame();
+  assert.equal(geometry.instanceCount,48);
+  cueVfx(ctx,{kind:'hug',point:player.position});
+  assert.equal(active(shape.HEART).length,3);
+  assert.equal(geometry.instanceCount,48);
+  module.dispose();
+});
+
+test('Santa burst uses the moving parcel at handover, never a generic gift or a cancelled visit', async () => {
+  const { ctx, frame, send, module, active, geometry } = await fixture();
+  const parcel = new Group();
+  parcel.name = 'Quà Noel';
+  ctx.scene.add(parcel);
+  send('gift:open',{});
+  send('sound:sfx',{ name:'sparkle' });
+  for (let index = 0; index < 60; index++) frame();
+  assert.equal(geometry.instanceCount,0);
+  send('sound:sfx',{ name:'santa' });
+  for (let index = 0; index < 45; index++) frame();
+  assert.equal(geometry.instanceCount,0);
+  parcel.position.set(4,1,8);
+  frame();
+  const crystals = active(shape.CRYSTAL);
+  assert.equal(crystals.length,4);
+  assert.equal(active(shape.GLINT).length,8);
+  const origin = geometry.getAttribute('origin');
+  assert.ok(crystals.every(index => Math.abs(origin.getX(index) - 4) < .16));
+  for (let index = 0; index < 90; index++) frame();
+  send('sound:sfx',{ name:'santa' });
+  parcel.visible = false;
+  for (let index = 0; index < 60; index++) frame();
+  assert.equal(geometry.instanceCount,0);
   module.dispose();
 });
 

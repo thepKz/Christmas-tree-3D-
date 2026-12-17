@@ -3,9 +3,6 @@ import type { Ctx } from '../types';
 import { shape, vertexShader, fragmentShader } from './shaders';
 
 type Shape = typeof shape[keyof typeof shape];
-type Options = {
-  vector?: THREE.Vector3; angle?: number; delay?: number; tint?: THREE.Color; energy?: number;
-};
 
 export function batch(ctx: Ctx) {
   const capacity = [48, 112, 176][ctx.quality.tier];
@@ -32,13 +29,18 @@ export function batch(ctx: Ctx) {
   mesh.frustumCulled = mesh.visible = false;
   mesh.renderOrder = 6;
   const time = ctx.uniforms.uTime;
-  const still = new THREE.Vector3(), white = new THREE.Color(1,1,1);
   let dirty = false;
 
   function emit(kind: Shape, point: THREE.Vector3, duration: number, size: number,
-    { vector = still, angle = 0, delay = 0, tint = white, energy = 1 }: Options = {}) {
-    if (geometry.instanceCount >= capacity) return;
-    const offset = geometry.instanceCount++ * stride;
+    vector: THREE.Vector3, tint: THREE.Color, energy = 1, angle = 0, delay = 0) {
+    let offset = geometry.instanceCount * stride;
+    if (geometry.instanceCount < capacity) geometry.instanceCount++;
+    else {
+      if (kind === shape.GLINT || kind === shape.POWDER || kind === shape.PRINT) return;
+      offset = 0;
+      while (offset < values.length && values[offset + 8] !== shape.PRINT && values[offset + 8] !== shape.GLINT) offset += stride;
+      if (offset === values.length) return;
+    }
     point.toArray(values, offset);
     values[offset + 3] = time.value + delay;
     vector.toArray(values, offset + 4);
