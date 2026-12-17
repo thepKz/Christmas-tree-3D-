@@ -1,22 +1,54 @@
 {
-  "herName": "Em",
+  "herName": "Công Túa",
   "fromName": "Anh",
   "initials": "A ♥ E",
   "dateTogether": "14.02.2025",
   "passcode": "",
   "letter": [
-    "Gửi Em,",
+    "Gửi Công Túa,",
     "Anh còn nhớ lần đầu mình nắm tay nhau. Tuyết cứ rơi, còn Anh chỉ mong con phố dài thêm một chút.",
     "Năm nay, Anh treo lên cây thông những lần Em làm Anh cười.",
     "Giáng sinh tới, mình lại đi bộ thật lâu nhé."
   ],
-  "finale": "Giáng sinh an\u00a0lành, Em\u00a0yêu!",
+  "finale": "Giáng sinh an lành, Em yêu!",
   "memories": [
-    { "type": "image", "src": "m1.jpg", "caption": "Lần đầu mình nắm tay\u00a0nhau, tuyết rơi trắng phố.", "date": "24.12.2025", "place": "Phố đèn" },
-    { "type": "image", "src": "m2.jpg", "caption": "Hai cốc ca cao. Kẹo dẻo thì Em lấy cả hai phần.", "date": "02.01.2026" },
-    { "type": "image", "src": "m3.jpg", "caption": "Hai đứa trùm chung chăn, ngắm pháo hoa năm mới.", "date": "01.01.2026" },
-    { "type": "video", "src": "v1.mp4", "poster": "v1-poster.jpg", "caption": "Cây thông đầu tiên mình cùng trang trí.", "date": "20.12.2025" },
-    { "type": "image", "src": "m5.jpg", "caption": "Anh chở Em qua những con phố thắp đèn lồng.", "place": "Hội An" },
-    { "type": "image", "src": "m6.jpg", "caption": "Mình kịp chụp trái tim này trước khi sóng xóa đi.", "date": "30.04.2026" }
+    {
+      "type": "image",
+      "src": "m1.jpg",
+      "caption": "Lần đầu mình nắm tay nhau, tuyết rơi trắng phố.",
+      "date": "24.12.2025",
+      "place": "Phố đèn"
+    },
+    {
+      "type": "image",
+      "src": "m2.jpg",
+      "caption": "Hai cốc ca cao. Kẹo dẻo thì Em lấy cả hai phần.",
+      "date": "02.01.2026"
+    },
+    {
+      "type": "image",
+      "src": "m3.jpg",
+      "caption": "Hai đứa trùm chung chăn, ngắm pháo hoa năm mới.",
+      "date": "01.01.2026"
+    },
+    {
+      "type": "video",
+      "src": "v1.mp4",
+      "poster": "v1-poster.jpg",
+      "caption": "Cây thông đầu tiên mình cùng trang trí.",
+      "date": "20.12.2025"
+    },
+    {
+      "type": "image",
+      "src": "m5.jpg",
+      "caption": "Anh chở Em qua những con phố thắp đèn lồng.",
+      "place": "Hội An"
+    },
+    {
+      "type": "image",
+      "src": "m6.jpg",
+      "caption": "Mình kịp chụp trái tim này trước khi sóng xóa đi.",
+      "date": "30.04.2026"
+    }
   ]
 }
