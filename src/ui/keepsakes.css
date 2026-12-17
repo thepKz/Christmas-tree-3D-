@@ -1,3 +1,9 @@
+:root #ui > .gift-story {
+  --top: calc(var(--edge) + var(--safe-top, env(safe-area-inset-top)));
+  --bottom: calc(var(--edge) + var(--safe-bottom, env(safe-area-inset-bottom)));
+  --left: calc(var(--edge) + var(--safe-left, env(safe-area-inset-left)));
+  --right: calc(var(--edge) + var(--safe-right, env(safe-area-inset-right)));
+}
 :root .gs-intro[aria-busy=true] .gs-envelope {
   background: var(--winter-globe) center / contain no-repeat;
   box-shadow: none;
@@ -73,6 +79,13 @@
   pointer-events: none;
 }
 .gs-stock, .memories-mat { outline: 5px solid #0d1630; }
+.gs-stock .gs-sheet {
+  top: 12px;
+  height: calc(100% - 24px);
+  padding-block: clamp(10px, 3.5svh - 12px, 30px);
+  outline: none;
+}
+.gs-stock .gs-sheet:focus-visible { outline: 2px solid var(--ink-red); outline-offset: -5px; }
 .gs-sheet .gs-crest {
   gap: .8em;
   background: var(--winter-tokens) 33.33333% 0% / 8em 4em no-repeat;
@@ -90,6 +103,15 @@
   aspect-ratio: 1;
   vertical-align: middle;
   background: var(--winter-tokens) 0 100% / 400% 200% no-repeat;
+}
+.memories-view[open] .memories-close { top: var(--hud-top); right: var(--hud-right); }
+.memories-view[open] .gs-sound { top: var(--hud-top); left: var(--hud-left); }
+.memories-view[open] { padding: calc(var(--hud-top) + 58px) var(--hud-right) var(--hud-bottom) var(--hud-left); }
+@media (max-height: 525px) and (orientation: landscape) {
+  .memories-view[open] {
+    padding: calc(var(--hud-top) + 6px) calc(var(--hud-right) + 12px) var(--hud-bottom) calc(var(--hud-left) + 12px);
+  }
+  .memories-view .memories-stage { padding-inline-start: 52px; }
 }
 .memories-description { position: relative; }
 .memories-description::before {
@@ -125,11 +147,11 @@
   box-shadow: none;
 }
 
-.ui-panel, .gs-mobile section, .qs .qs-sheet {
+.ui-panel, .gs-mobile section, .qs .qs-sheet, .noel .noel-talk {
   --edge-size: 34px;
   border: 1px solid transparent;
   border-image: var(--winter-enamel) 42% 28% fill / var(--edge-size) / 0 stretch;
-  border-radius: 14px;
+  border-radius: var(--winter-radius);
   background-color: #0b1832;
   color: var(--ivory);
   box-shadow: 0 12px 36px #03051ba6;
@@ -161,17 +183,16 @@
   inset: -10%;
   background: var(--winter-tokens) 33.33333% 100% / 400% 200% no-repeat;
 }
-.gs-mobile .gs-handset > svg:first-child { position: relative; scale: .8; }
-.gs-handset > svg > path { opacity: .42; }
+.gs-mobile .gs-handset > svg:first-child { position: relative; scale: .8; filter: drop-shadow(0 2px 2px #020618); }
+.gs-handset > svg > path { stroke: var(--ivory); stroke-width: 3px; }
+.gs-handset rect { fill: var(--midnight); stroke-width: 3px; }
 .gs-mobile .gs-handset { margin-bottom: 18px; }
-:root .gs-mobile section button:is([data-act=browser], [data-act=skip]) {
-  background: transparent;
-  border-image: none;
-  box-shadow: none;
-  color: var(--foil);
-  text-decoration: underline;
-  text-underline-offset: .3em;
-  text-decoration-color: #f1cc82a6;
+:root .gs-mobile section button:is([data-act=browser], [data-act=skip]),
+:root .gift-story :is(.gs-reread, .gs-letter-actions .gs-secondary) {
+  --frame: var(--winter-rime);
+  --cap: 22px;
+  padding-inline: 28px;
+  border-radius: var(--winter-radius);
 }
 @media (orientation: landscape) and (max-height: 440px) {
   .gs-mobile section[data-step=install]::before, .gs-mobile section[data-step=browser]::before { display: none; }
@@ -221,6 +242,70 @@
 :is(.ui-card, .ui-tab):is(:disabled, [aria-disabled=true]) { filter: grayscale(.75); opacity: .62; }
 :is(.ui-card, .ui-tab):focus-visible { outline: 2px solid var(--ivory); outline-offset: 4px; }
 
+.noel .noel-talk {
+  --edge-size: 24px;
+  inset: auto var(--hud-right) var(--hud-bottom) var(--hud-left);
+  width: min(43rem, 100% - var(--hud-left) - var(--hud-right));
+  padding-right: 70px;
+}
+.noel .noel-talk .noel-close { top: 50%; translate: 0 -50%; right: 14px; }
+.noel .noel-close svg { stroke: none; }
+@media (max-width: 580px) {
+  .noel .noel-talk .noel-close { top: 12px; translate: none; }
+}
+
+.gift-story .gs-guide-toggle, .gift-story .gs-whisper {
+  padding-inline: 22px;
+  border: 0;
+  border-image: var(--winter-notice) 42% 16% fill / 15px 20px;
+  color: var(--ivory);
+}
+.gift-story .gs-guide-toggle span {
+  width: 28px;
+  aspect-ratio: 1;
+  font-size: 0;
+  background: var(--winter-north) center / contain no-repeat;
+}
+.gift-story #gs-map {
+  border-radius: var(--winter-radius);
+  border-image: var(--winter-gilt) 38% / 26px;
+  box-shadow: var(--winter-depth);
+  padding: 13px 16px 12px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--foil) var(--midnight);
+}
+.gift-story #gs-map h2 { margin-block: 3px 8px; }
+.gift-story #gs-map div { border: none; gap: 8px; }
+.gift-story #gs-map button { border-radius: var(--winter-radius); }
+.gift-story #gs-map .gs-route {
+  border-image: var(--winter-rime) 32% 24% fill / 11px 16px;
+  padding-inline: 18px;
+  color: var(--foil);
+}
+.gift-story #gs-map .gs-hide { color: var(--ivory); box-shadow: inset 0 0 0 1px #e6c47870; }
+.gift-story #gs-map .gs-hide::before { content: none; }
+
+.wardrobe.ui-panel[open] {
+  inset: var(--safe-top, 0px) var(--safe-right, 0px) var(--safe-bottom, 0px) var(--safe-left, 0px);
+}
+.wardrobe.ui-panel h2 { margin: 0; text-align: start; }
+.wardrobe.ui-panel .ui-card:focus-visible { outline-offset: 1px; }
+.wardrobe.ui-panel .ui-tab:focus-visible {
+  outline-offset: -5px;
+  box-shadow: inset 0 0 0 7px #05081a;
+}
+@media (orientation: landscape) and (max-height: 430px) {
+  .wardrobe.ui-panel h2 { font-size: clamp(1.5rem, 3.5vw, 2rem); }
+  .wardrobe.ui-panel .ui-tab { border-image-width: 11px 12px; padding-inline: 13px; }
+  .wardrobe.ui-panel [data-category=outfit] img {
+    max-height: max(54px, 100dvh - var(--safe-top, 0px) - var(--safe-bottom, 0px) - 265px);
+  }
+}
+@media (orientation: landscape) and (max-width: 740px) {
+  .wardrobe.ui-panel[open] { grid-template-columns: 36% minmax(0, 1fr); }
+  .wardrobe.ui-panel .ui-tab { border-image-width: 10px 9px; padding-inline: 10px; font-size: .8125rem; }
+}
+
 .qs .qs-sheet { --edge-size: 24px; padding: 13px 18px 18px; }
 .qs .qs-sheet header { margin-bottom: 5px; }
 .qs .qs-sheet h2::before {
@@ -246,6 +331,8 @@
   border-image: var(--winter-ruby) 28% 16% fill / 7px 11px stretch;
   color: var(--ivory);
   font-size: .875rem;
+  font-weight: 500;
+  line-height: var(--leading-ui);
 }
 :root .qs .qs-compose {
   border-image: none;

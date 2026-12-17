@@ -18,6 +18,8 @@
   --winter-gilt: url('/ui/gilt.webp');
   --winter-globe: url('/ui/globe.webp');
   --winter-compass: url('/ui/compass.webp');
+  --winter-north: url('/ui/north.webp');
+  --winter-radius: 14px;
   --winter-plate: url('/ui/plate.webp');
   --winter-garland: url('/ui/garland.webp');
   --winter-tokens: url('/ui/tokens.webp');
@@ -49,7 +51,7 @@
   }
 }
 
-:root :is(.walk-act, .walk-icon, .gs-expand, .gs-round, .qs .qs-icon, .memories-close, .memories-view nav button) {
+:root :is(.walk-act, .walk-icon, .gs-expand, .gs-round, .qs .qs-icon, .memories-close, .memories-view nav button, .noel-talk .noel-close) {
   background: #0b1930d9 var(--winter-crests) var(--bezel, 0% 0%) / 400% 200% no-repeat border-box;
   border-color: transparent;
   border-radius: 50%;
@@ -163,7 +165,7 @@
 .qs-list button:nth-child(4), .qs [data-action=dance] { --sign: 50% 50%; }
 .qs-list button:nth-child(5), .qs [data-action=throw] { --sign: 75% 50%; }
 .qs-list button:nth-child(8), .qs [data-action=photo], .gs-photo { --sign: 100% 50%; }
-.gs-close, .memories-close, .qs-icon { --sign: 0% 75%; }
+.gs-close, .memories-close, .qs-icon, .noel-close { --sign: 0% 75%; }
 .memories-view nav button:first-child { --sign: 25% 75%; }
 .memories-view nav button:last-child { --sign: 50% 75%; }
 .qs-list button:nth-child(7), .gs-wish { --sign: 75% 75%; }
@@ -183,7 +185,7 @@
     color: var(--foil);
   }
   :is(.walk-act, .walk-icon, .gs-expand, .gs-round, .gs-mobile [data-act=enter], .qs-icon,
-    .gs-action, .gs-secondary, .memories-close, .memories-view nav button) > svg,
+    .gs-action, .gs-secondary, .memories-close, .memories-view nav button, .noel-close) > svg,
   .qs .qs-list button::before {
     background: currentColor;
     -webkit-mask: var(--winter-signs) var(--sign) / 500% 500% no-repeat;
@@ -212,7 +214,8 @@
 }
 
 :root :is(.gift-story button:not(.gs-envelope), .gs-expand, .gs-mobile button, .gs-mobile a, .qs button, .qs a,
-  .walk-controls button, .memories-view button, .memories-enter):focus-visible {
+  .walk-controls button, .memories-view button, .memories-enter, .winter-prompt, .noel-talk button,
+  .wardrobe header button, .wardrobe-apply):focus-visible {
   outline: 2px solid var(--ivory);
   outline-offset: 3px;
   box-shadow: 0 0 0 6px #030a21, 0 4px 14px #02051c99;
@@ -249,6 +252,7 @@
   .gift-story button:not(.gs-envelope):enabled:active { transform: none; }
   :root .gift-story :is(.gs-walk, .gs-start):enabled:hover svg { transform: none; }
   .net-loader progress::-webkit-progress-value { transition: none; }
+  .noel button:active { scale: none; }
 }
 
 :root::after {
@@ -266,6 +270,6 @@
     background-image: var(--winter-crests), var(--winter-signs), var(--winter-frost),
       var(--winter-notice), var(--winter-garnet), var(--winter-rime), var(--winter-rail),
       var(--winter-holly), var(--winter-chalet), var(--winter-ruby), var(--winter-tokens),
-      var(--winter-gilt), var(--winter-enamel), var(--winter-garland), var(--winter-plate);
+      var(--winter-gilt), var(--winter-enamel), var(--winter-garland), var(--winter-plate), var(--winter-north);
   }
 }

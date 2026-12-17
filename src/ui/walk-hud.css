@@ -1,8 +1,10 @@
-html[data-walking] {
+:root {
   --hud-left: calc(12px + var(--safe-left, env(safe-area-inset-left, 0px)));
   --hud-right: calc(12px + var(--safe-right, env(safe-area-inset-right, 0px)));
   --hud-top: calc(12px + var(--safe-top, env(safe-area-inset-top, 0px)));
   --hud-bottom: calc(18px + var(--safe-bottom, env(safe-area-inset-bottom, 0px)));
+}
+html[data-walking] {
   --hud-first: var(--hud-left);
   --hud-crew: var(--hud-first);
   --hud-sigils: image-set(url('/ui/sigils.webp') 1x, url('/ui/sigils@2x.webp') 2x);
@@ -50,7 +52,12 @@ html[data-walking] .qs .qs-bar .qs-icon:is(button:nth-child(n+3), .qs-download) 
   background: currentColor;
   mask: var(--hud-calls) var(--call, 100%) 0 / 300% 100% no-repeat;
 }
-html[data-walking] .memories-enter:focus-visible { top: calc(var(--hud-top) + 84px); left: var(--hud-left); }
+html[data-walking] .memories-enter:focus-visible {
+  z-index: 16;
+  top: calc(var(--hud-top) + 90px);
+  left: 50%;
+  translate: -50% 0;
+}
 html[data-walking] .walk-controls .winter-menu { display: none; }
 .winter-name {
   position: absolute;
@@ -83,7 +90,8 @@ html[data-walking] .walk-switch button .gs-ribbon {
 }
 html[data-walking] .walk-switch [data-role=her] .gs-ribbon { left: calc(50% - 13px); }
 html[data-walking] .gs-nameplate { padding: 4px 14px; }
-html[data-winter-open] .gs-nameplate { display: none; }
+html[data-winter-open] .gs-nameplate,
+body:has(.noel-talk[open]) :is(.qs-bar, .gs-nameplate) { display: none; }
 html[data-winter-open] .walk-switch { gap: 44px; }
 html[data-winter-open] .walk-switch button[data-role] .gs-ribbon {
   top: calc(100% + 6px);
@@ -93,11 +101,14 @@ html[data-winter-open] .walk-switch button[data-role] .gs-ribbon {
   max-width: none;
   text-align: center;
 }
-.winter-menu .winter-name { left: 0; translate: none; max-width: 135px; padding-inline: 8px; }
 .winter-menu .winter-name {
+  left: 0;
+  translate: none;
+  max-width: 135px;
+  padding: 3px 13px;
   background: #541529f5;
-  color: #fff2d7;
-  box-shadow: inset 0 0 0 1px #ebc783a8, var(--winter-depth);
+  border-image: var(--winter-ruby) 30% 19% fill / 7px 10px stretch;
+  box-shadow: var(--winter-depth);
 }
 
 html[data-walking] .winter-prompt:not([hidden]) {
@@ -150,9 +161,28 @@ html[data-walking] .winter-prompt:has(img) { padding-block: 6px; gap: 10px; }
   }
   .winter-prompt:hover { filter: brightness(1.12); }
 }
-.winter-prompt:enabled:active { scale: .96; filter: brightness(.84); }
-.winter-prompt:focus-visible { outline: 2px solid var(--ivory); outline-offset: 3px; }
+.winter-prompt:enabled:active { filter: brightness(.84); }
+@media (prefers-reduced-motion: no-preference) {
+  .winter-prompt:enabled:active { scale: .96; }
+}
 body:has(.winter-prompt:not([hidden])) .walk-keys { display: none; }
+body:has(.noel-talk[open], .wardrobe[open], .gs-mobile[open][data-view=rotate])
+  :is(.walk-controls, .qs, .gs-expand, .gs-nameplate, .gs-explore, .gs-back, .gift-story .gs-sound),
+body:has(#gs-map:not([hidden])) .qs-stack { visibility: hidden; }
+html[data-walking] .qs-stack { --ceiling: calc(var(--hud-top) + 88px); }
+@media (max-height: 430px) and (min-width: 560px) {
+  html[data-walking] .qs-stack[data-side=""] {
+    --ceiling: calc(var(--hud-top) + 56px);
+    --lane-end: calc(var(--qs-end) - 60px);
+    line-height: var(--leading-ui);
+  }
+  html[data-walking] .qs-stack[data-side=""] .qs-speech { --start: calc(var(--qs-start) + 144px); }
+}
+@media (max-height: 430px) {
+  html[data-walking] .qs .qs-arc {
+    background: var(--winter-compass) center / contain no-repeat, #06112bef;
+  }
+}
 html[data-walking] body:has(.qs-dialog:not([hidden])) :is(.walk-controls, .gift-story .gs-sound) { display: none; }
 html[data-walking] .qs-dialog:has(.qs-log:not([hidden])) .qs-bar button:first-child { display: none; }
 html[data-walking] .wardrobe header .gs-round { font-size: 0; }
@@ -221,7 +251,7 @@ html[data-walking] .wardrobe header .gs-round::after {
     width: 220px;
     height: 220px;
     border-radius: 50%;
-    background: var(--winter-compass) center / contain no-repeat, #06112bef;
+    background: var(--winter-north) center / 34px no-repeat, var(--winter-compass) center / contain no-repeat, #06112bef;
     box-shadow: var(--winter-depth), 0 0 25px #ffcb7055;
   }
   html[data-winter-open] .walk-controls .walk-actions { display: block; }

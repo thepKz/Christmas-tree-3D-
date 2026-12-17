@@ -40,6 +40,9 @@ export async function createWalkHud(ctx: Ctx): Promise<SceneModule> {
   menu.className = 'winter-menu walk-icon';
   const tag = nameTag(menu, '');
   mountPrompts(ctx, signal);
+  ctx.canvas.addEventListener('touchend', event => {
+    if (event.cancelable && document.querySelector('.memories-view[open][data-projecting]')) event.preventDefault();
+  }, { passive: false, signal });
   const compact = matchMedia('(max-height: 430px), (max-width: 960px) and (any-pointer: coarse)');
 
   function setOpen(open: boolean) {
