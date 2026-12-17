@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../dist/', import.meta.url));
 const source = await readFile(new URL('../public/sw.js', import.meta.url), 'utf8');
 const paths = (await readdir(root, { recursive: true, withFileTypes: true }))
-  .filter(file => file.isFile() && !file.name.endsWith('.md'))
+  .filter(file => file.isFile() && !/\.(md|br|gz)$/i.test(file.name))
   .map(file => join(file.parentPath, file.name).slice(root.length).replaceAll('\\', '/'))
   .filter(path => /^(?:(assets|models|textures|sound|characters|wardrobe|gift|icons|ui)\/|manifest\.webmanifest$)/.test(path)).sort();
 if (!paths.some(path => path.startsWith('assets/'))) throw new Error('Build dist/ first');
