@@ -12,6 +12,15 @@ const motions: Record<keyof Baked,string> = {
   air:'Jump_Air', land:'Jump_Land', turn:'Turn_L', turnRight:'Turn_R', wave:'Wave', hug:'Hug',
 };
 
+function twoWeights(geometry: THREE.BufferGeometry) {
+  const weights = geometry.attributes.skinWeight;
+  if (!weights || weights.itemSize !== 4) return false;
+  for (let index=0; index<weights.count; index++) {
+    if (weights.getZ(index) || weights.getW(index)) return false;
+  }
+  return true;
+}
+
 async function binary(path: string, signal: AbortSignal) {
   const response = await fetch(path,{signal});
   if (!response.ok) return null;
@@ -151,6 +160,7 @@ export async function blender(path: string, contract: Contract, shop: Shop, sign
       const brows = overlay && mesh !== eyes;
       if (mesh !== body) map.anisotropy = toon.fill.uniforms.portrait.value.anisotropy;
       const defines: Record<string,number> = {...toon.fill.defines,GLB:1};
+      if (twoWeights(mesh.geometry)) defines.TWO_WEIGHTS = 1;
       if (mesh !== body) {
         defines.PAINT = 1;
         if (eyes) defines.WINTER_FACE = 1;

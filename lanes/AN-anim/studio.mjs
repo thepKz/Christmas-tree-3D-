@@ -60,7 +60,7 @@ export async function studio(tier = 1) {
       subjects[role] = {body,bones:rig.bones,eyeLine:rig.bones.leftEye.getWorldPosition(new Vector3()).y,relight(){rig.update(0);}};
     }
     shot = moments(ctx,cast,subjects,new AbortController().signal);
-    const kind = take === 'turnSmile' ? 'hug' : take === 'cheek' ? 'kiss' : take;
+    const kind = take === 'cheek' ? 'kiss' : take;
     const detail = {kind,lead:'her',active:true,yaw:0};
     if (kind==='kiss') director.kissShot(detail);
     ctx.bus.dispatchEvent(new CustomEvent('social:pair',{detail}));

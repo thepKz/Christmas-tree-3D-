@@ -1,6 +1,6 @@
 import { MathUtils, Quaternion, Vector3, type Object3D } from 'three';
-import type { Rig } from '../../src/character/rig';
-import type { Ctx } from '../../src/types';
+import type { Rig } from './rig';
+import type { Ctx } from '../types';
 
 const { clamp, smoothstep } = MathUtils;
 const up = new Vector3(0,1,0);
