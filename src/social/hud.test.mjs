@@ -1,0 +1,103 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { registerHooks } from 'node:module';
+import { setImmediate as settle } from 'node:timers/promises';
+import { PerspectiveCamera, Vector3 } from 'three';
+import { audio } from './audio.ts';
+
+const loader = registerHooks({
+  resolve(request, context, next) {
+    if (request.endsWith('.css')) return { shortCircuit: true, url: 'data:text/javascript,' };
+    if (request.endsWith('social-rules')) return next(request + '.ts', context);
+    return next(request, context);
+  },
+});
+const { hud } = await import('./hud.ts');
+loader.deregister();
+
+class NodeStub extends EventTarget {
+  children = [];
+  value = '';
+  style = { setProperty() {} };
+  classList = { add() {}, remove() {}, toggle() {} };
+  dataset = {};
+  constructor(tag) { super(); this.tag = tag; }
+  append(node) { this.children.push(node); node.parent = this; }
+  replaceChildren() { this.children = []; }
+  remove() { this.parent.children.splice(this.parent.children.indexOf(this), 1); }
+  setAttribute(name, value) { this[name] = value; }
+  focus() {}
+  requestSubmit() { this.onsubmit(new Event('submit')); }
+  get childElementCount() { return this.children.length; }
+  get firstChild() { return this.children[0]; }
+  get tree() { return [this, ...this.children.flatMap(child => child.tree)]; }
+}
+
+test('HUD events: NFC, IME, emoji, safe text, stacked bubbles, expiry, invite and dispose', () => {
+  const body = new NodeStub('body');
+  globalThis.window = new EventTarget();
+  globalThis.innerWidth = 375;
+  globalThis.innerHeight = 812;
+  globalThis.document = { body, createElement: tag => new NodeStub(tag), createElementNS: (_, tag) => new NodeStub(tag) };
+  const sent = [], controller = new AbortController();
+  const camera = new PerspectiveCamera(43, innerWidth / innerHeight, .1, 100);
+  const ctx = { camera, base: './', quality: { tier: 0 }, uniforms: { uTime: { value: 0 } } };
+  const ui = hud(ctx, { chat: value => sent.push(value), press() {}, unlock() {}, accept: text => sent.push(text) }, controller.signal, false);
+  ui.show(true);
+  const field = body.tree.find(node => node.tag === 'input');
+  field.dispatchEvent(new Event('compositionstart'));
+  field.value = 'Nhớ em';
+  field.parent.requestSubmit();
+  field.onkeydown({ key: 'Enter', isComposing: true });
+  assert.deepEqual(sent, []);
+  field.dispatchEvent(new Event('compositionend'));
+  field.onkeydown({ key: 'Enter', preventDefault() {} });
+  field.value = '🥰'.repeat(201);
+  field.oninput();
+  field.parent.requestSubmit();
+  assert.deepEqual(sent, ['Nhớ em', '🥰'.repeat(200)]);
+  const message = '<img src=x>';
+  for (let index = 0; index < 4; index++) ui.say(true, message, 'her');
+  ui.say(false, 'Ngắm cây thông nhé!', 'him');
+  const update = time => ui.update(time, true, new Vector3(.1, 1, -4), new Vector3(-.1, 1, -4), 0);
+  const speech = () => body.tree.filter(node => node.className === 'qs-speech');
+  update(.05);
+  assert.equal(speech().length, 4);
+  assert.equal(speech()[0].textContent, '<i');
+  update(1);
+  assert.equal(speech()[0].textContent, message);
+  assert.equal(body.tree.some(node => node.tag === 'img'), false);
+  update(6.5);
+  assert.equal(speech().length, 0);
+  ui.pair({ kind: 'lantern', mine: false, text: 'An lành' });
+  const wish = body.tree.find(node => node.tag === 'input' && node !== field);
+  wish.value = 'Mình đi cùng nhau';
+  wish.parent.requestSubmit();
+  assert.equal(sent.at(-1), 'Mình đi cùng nhau');
+  controller.abort();
+  assert.equal(body.children.length, 0);
+});
+
+test('mic refusal is silent, tracks granted after keyup are stopped', async () => {
+  const packets = [];
+  let stopped = false, allow = false;
+  globalThis.window = new EventTarget();
+  globalThis.AudioContext = window.AudioContext = class { async close() {} };
+  window.RTCPeerConnection = class {};
+  Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: {
+    async getUserMedia() {
+      if (!allow) throw new Error('denied');
+      return { getTracks: () => [{ stop() { stopped = true; } }] };
+    },
+  } });
+  const voice = audio(op => { packets.push(op); return true; }, () => {});
+  voice.toggle();
+  await settle();
+  allow = true;
+  voice.press(true);
+  voice.press(false);
+  await settle();
+  assert.ok(stopped);
+  assert.deepEqual(packets, []);
+  voice.dispose();
+});
