@@ -27,7 +27,7 @@ mock.method(TextureLoader.prototype, 'load', (url, ready) => {
 });
 after(() => mock.restoreAll());
 
-async function fixture(tier = 1, hz = 60) {
+async function fixture(tier = 1, hz = 60, models = new Map()) {
   const bus = new EventTarget(), world = new World(), body = new Group();
   const camera = new PerspectiveCamera(59.5, 844/390);
   const motion = locomotion(world, body.position);
@@ -39,6 +39,11 @@ async function fixture(tier = 1, hz = 60) {
   const ctx = { player, world, camera, bus, scene:new Scene(), emit:send, base:'/gift/', quality:{ tier }, uniforms };
   const village = new Group();
   village.name = 'village';
+  for (const [kind, model] of models) {
+    const mesh = model.clone();
+    mesh.name = `${kind}/glb`;
+    village.add(mesh);
+  }
   ctx.scene.add(village);
   const gait = animate(ctx, body, { root:new Group(), bones:skeleton(true), update() {} }, {}, 0);
   const module = await createVfx(ctx);
@@ -104,45 +109,68 @@ for (const tier of [0,1,2]) test(`tier ${tier}: one batch, distance trail, jump 
   module.dispose();
 });
 
-test('door rim arms once per approach, follows room marker and reappears after the curtain', async () => {
-  const { ctx, player, frame, send, module, active, geometry, camera } = await fixture();
+const sites = layout(1);
+const craftDoors = thresholds(sites, new Map());
+const models = new Map(craftDoors.map(({ site }) => [site.kind, new Group()]));
+const allDoors = [...craftDoors, ...thresholds(sites, models)];
+for (const door of allDoors) test(`${door.house} (${door.arched ? 'glb' : 'craft'}): approach, room and return`, async () => {
+  const { house, site, point, arched } = door;
+  const { ctx, player, frame, send, module, active, geometry, camera } = await fixture(1, 60, arched ? models : undefined);
   const room = new Group(), exit = new Group();
-  room.name = 'interior_04';
+  room.name = house.replace('house','interior');
+  room.position.copy(site.center).setY(0);
+  room.rotation.y = Math.round(site.yaw / (Math.PI/2)) * Math.PI/2;
   exit.name = 'exit_door';
+  exit.position.set(0,0,door.depth);
   room.add(exit);
   ctx.scene.add(room);
-  const door = thresholds(layout(1),new Map())[1];
-  player.position.copy(door.point).addScalar(.5);
-  player.position.y = 0;
+  const origin = geometry.getAttribute('origin');
+  const front = new Vector3(Math.sin(site.yaw), 0, Math.cos(site.yaw));
+  const porch = point.clone().addScaledVector(front, 1.35).setY(0);
+  const church = arched && site.kind === 'church';
+  const height = church ? 1.29 : 1;
+  const positionOf = index => new Vector3().fromBufferAttribute(origin,index);
+  function checkOutside() {
+    const halos = active(shape.HALO);
+    assert.equal(halos.length,1);
+    const center = point.clone().addScaledVector(front, .08);
+    center.y += .32 * height;
+    assert.ok(positionOf(halos[0]).distanceTo(center) < .0001);
+    const jewels = active(shape.JEWEL).map(positionOf);
+    assert.equal(jewels.length,3);
+    assert.ok(Math.abs(jewels[0].distanceTo(jewels[1]) - (church ? 1.94 : 1.24)) < .0001);
+    assert.ok(Math.abs(jewels[2].y - point.y - (arched ? 2.68 : 2.06) * height) < .0001);
+    return origin.getW(halos[0]);
+  }
+  player.position.copy(porch);
   frame();
-  assert.equal(active(shape.HALO).length,1);
+  assert.ok(Math.abs(checkOutside() - ctx.uniforms.uTime.value) < .0001);
   const count = geometry.instanceCount;
   for (let index = 0; index < 12; index++) frame();
   assert.equal(geometry.instanceCount,count);
-  exit.position.set(0,0,-2);
-  player.position.setScalar(0);
-  camera.rotation.y = Math.PI;
-  send('world:enter',{ house:'house_04' });
+  player.position.copy(room.localToWorld(exit.position.clone().setZ(exit.position.z - 1.62)));
+  camera.rotation.y = room.rotation.y;
+  send('world:enter',{ house });
   frame();
   assert.equal(geometry.instanceCount,0);
-  camera.rotation.y = 0;
+  camera.rotation.y += Math.PI;
   frame();
   const interior = room.getObjectByName('vfx:threshold');
   assert.equal(interior.geometry, geometry);
   assert.ok(interior.visible && !module.object.visible);
-  const origin = geometry.getAttribute('origin');
-  assert.equal(active(shape.HALO).length,1);
-  assert.ok(Math.abs(origin.getZ(0)+1.75) < .001);
+  const halos = active(shape.HALO);
+  assert.equal(halos.length,1);
+  const inner = room.localToWorld(new Vector3(0,.32,exit.position.z - .25));
+  assert.ok(positionOf(halos[0]).distanceTo(inner) < .0001);
   for (let index = 0; index < 125; index++) frame();
   assert.equal(interior.parent,null);
   assert.equal(geometry.instanceCount,0);
-  player.position.copy(door.point);
-  send('world:exit',{ house:'house_04' });
+  player.position.copy(porch);
+  const leave = ctx.uniforms.uTime.value;
+  send('world:exit',{ house });
   frame();
   assert.equal(interior.parent,null);
-  assert.ok(origin.getW(0) > ctx.uniforms.uTime.value + .25);
-  assert.equal(active(shape.HALO).length,1);
-  assert.ok(Math.abs(origin.getX(0)-door.point.x) < .1);
+  assert.ok(Math.abs(checkOutside() - leave - .32) < .0001);
   for (let index = 0; index < 145; index++) frame();
   assert.equal(geometry.instanceCount,0);
   module.dispose();

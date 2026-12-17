@@ -2,7 +2,7 @@ import { MathUtils, Vector3, type Object3D } from 'three';
 import type { BusEvents, Ctx, SceneModule } from '../types';
 import type { Motion } from '../character/rig';
 import type { Emote, Partner } from '../net/sync';
-import { thresholds, type House } from '../village/doors';
+import { thresholds, type Door, type House } from '../village/doors';
 import { layout } from '../village/layout';
 import { batch } from './batch';
 import { cameraFeel } from './camera';
@@ -56,6 +56,12 @@ export async function createVfx(ctx: Ctx): Promise<SceneModule> {
     particles.clear();
   }
 
+  function exterior(door: Door, delay = 0) {
+    nearby = door.house;
+    const frame = !door.arched ? 'flat' : door.site.kind === 'church' ? 'church' : 'arch';
+    art.door(door.point, door.site.yaw, delay, frame);
+  }
+
   function emote(kind: Emote, point?: Vector3, remote = false) {
     const actor = (remote ? partner : ctx.player) as Player | Partner | null;
     if (!actor || !ctx.player?.active || inside) return;
@@ -96,9 +102,7 @@ export async function createVfx(ctx: Ctx): Promise<SceneModule> {
     inside = false;
     if (!ctx.player?.active) return;
     const door = doors.find(entry => entry.house === detail?.house);
-    if (!door) return;
-    nearby = door.house;
-    art.door(door.point, door.site.yaw, .32, door.arched);
+    if (door) exterior(door, .32);
   });
   ctx.bus.addEventListener('wings:open', event => {
     if (!ctx.player?.active || inside) return;
@@ -153,10 +157,7 @@ export async function createVfx(ctx: Ctx): Promise<SceneModule> {
         const door = doors[index];
         const distance = feet.distanceToSquared(door.point);
         if (nearby === door.house && distance > 3.5 ** 2) nearby = undefined;
-        if (!nearby && distance < 2.65 ** 2) {
-          nearby = door.house;
-          art.door(door.point, door.site.yaw, 0, door.arched);
-        }
+        if (!nearby && distance < 2.65 ** 2) exterior(door);
       }
       velocity.subVectors(feet, previous).divideScalar(Math.max(dt,.0001));
       const speed = Math.hypot(velocity.x, velocity.z);
@@ -189,7 +190,7 @@ export async function createVfx(ctx: Ctx): Promise<SceneModule> {
     } else if (player?.active && returnLight.parent && !returnLight.visible) {
       normal.subVectors(roomSill, player.position).setY(0);
       if (normal.lengthSq() < 2.65 ** 2 && ctx.camera.getWorldDirection(anchor).dot(normal.normalize()) > .6) {
-        art.door(roomSill, roomYaw, 0, false);
+        art.door(roomSill, roomYaw, 0, 'inside');
         returnLight.visible = true;
       }
     } else if (tracking) reset();

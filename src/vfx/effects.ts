@@ -171,12 +171,16 @@ export function effects(ctx: Ctx, emit: ReturnType<typeof batch>['emit'], reduce
       emit(shape.GLINT, point, random(.45,.76), random(.09,.17), vector, index % 3 ? gold : rose, 1, 0, .1);
     }
   }
-  function door(sill: Vector3, yaw: number, delay = 0, arched = true) {
+  function door(sill: Vector3, yaw: number, delay = 0, frame: 'arch' | 'church' | 'flat' | 'inside' = 'arch') {
+    const arched = frame === 'arch' || frame === 'church';
+    const widthScale = frame === 'church' ? .97 / .62 : 1;
+    const heightScale = frame === 'church' ? 1.29 : 1;
+    const glintSize = frame === 'inside' ? .22 : .38;
     const sine = Math.sin(yaw), cosine = Math.cos(yaw);
     horizontal.set(cosine, 0, -sine);
     vertical.set(sine, 0, cosine);
-    point.copy(sill).addScaledVector(vertical, .08).y += .32;
-    emit(shape.HALO, point, .85, 1.66, vertical, gold, .56, 0, delay);
+    point.copy(sill).addScaledVector(vertical, .08).y += .32 * heightScale;
+    emit(shape.HALO, point, .85, 1.66 * widthScale, vertical, gold, .56, 0, delay);
     const steps = count(4,7,10);
     for (let index = 0; index < steps; index++) {
       const progress = index / (steps - 1);
@@ -184,12 +188,12 @@ export function effects(ctx: Ctx, emit: ReturnType<typeof batch>['emit'], reduce
       const arch = top * Math.PI / 2;
       for (let side = -1; side <= 1; side += 2) {
         if (index === steps - 1 && side === 1) break;
-        const width = .62 * (arched ? Math.cos(arch) : 1 - top);
+        const width = .62 * widthScale * (arched ? Math.cos(arch) : 1 - top);
         point.copy(sill).addScaledVector(vertical, .12).addScaledVector(horizontal, side * width);
-        point.y += .24 + 1.82 * Math.min(1, progress / .66) + (arched ? .62 * Math.sin(arch) : 0);
+        point.y += heightScale * (.24 + 1.82 * Math.min(1, progress / .66) + (arched ? .62 * Math.sin(arch) : 0));
         vector.copy(vertical).multiplyScalar(.12).y = .17;
-        const jewel = index === steps - 1 || index === 0;
-        emit(jewel ? shape.JEWEL : shape.GLINT, point, .93, jewel ? .225 : .38,
+        const jewel = index === steps - 1 || index === 0 || (frame === 'inside' && index === Math.floor(steps / 2));
+        emit(jewel ? shape.JEWEL : shape.GLINT, point, .93, jewel ? .225 : glintSize,
           vector, index % 3 ? gold : teal, 1.25, 0, delay + .57 * progress);
       }
     }
