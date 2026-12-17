@@ -72,7 +72,8 @@ test('PF6: plaza payload contains public mips and anchors, never private media o
   assert.equal(walls.get('wall_0_0').y, 1.13);
   assert.ok(mounts(pack, 'house_01').has('lights_01_L_0'));
   assert.match(pack.icons.sigils, /^url\(data:image\/webp;base64,UklGR/);
-  for (const file of ['env/moon', 'tree/fir', 'character/expressions','village/cobbles']) {
+  assert.match(pack.icons.sprint, /^url\(data:image\/webp;base64,UklGR/);
+  for (const file of ['env/moon', 'tree/fir', 'character/expressions', 'character/gilt', 'village/cobbles', 'village/sprig']) {
     assert.match(pack.images['textures/'+file+'.webp'], /^data:image\/webp;base64,UklGR/);
   }
 });
@@ -89,6 +90,40 @@ test('PF6: a slow link respects desktop and explicit quality; failed previews ke
   await openPlaza(scene);
   assert.equal(plaza(scene), undefined);
   assert.equal(textures(scene).constructor, TextureLoader);
+});
+
+test('PF8: short HUD URLs survive slow upgrades and release only after a successful handoff', async context => {
+  phone(context);
+  const scene = ctx();
+  const values = new Map();
+  const full = [];
+  document.documentElement = { style:{
+    setProperty:(key, value) => values.set(key, value), removeProperty:key => values.delete(key),
+  } };
+  const original = globalThis.Image;
+  globalThis.Image = class { constructor() { full.push(this); } };
+  context.after(() => { if (original === undefined) delete globalThis.Image; else globalThis.Image = original; });
+  const preview = 'url(data:image/webp;base64,UklGRg==)';
+  const pack = { images:{}, mounts:{plaza:[]}, icons:{ sigils:preview, sprint:preview } };
+  context.mock.method(globalThis, 'fetch', async () => Response.json(pack));
+  context.mock.method(URL, 'createObjectURL', blob => {
+    assert.equal(blob.type, 'image/webp');
+    assert.equal(blob.size, 4);
+    return `blob:icon-${values.size}`;
+  });
+  const revoke = context.mock.method(URL, 'revokeObjectURL', () => {});
+  await openPlaza(scene);
+  assert.equal(values.get('--hud-sprint'), 'url(blob:icon-1)');
+  assert.equal(full.length, 0);
+  const opened = new Promise(resolve => afterOpening(scene, resolve));
+  scene.bus.dispatchEvent(phase('explore'));
+  await opened;
+  assert.deepEqual(full.map(image => image.src), ['./ui/sigils.webp', './textures/CT-control/sprint.webp']);
+  assert.equal(revoke.mock.callCount(), 0);
+  full[1].onload();
+  assert.equal(values.has('--hud-sprint'), false);
+  assert.equal(values.get('--hud-sigils'), 'url(blob:icon-0)');
+  assert.deepEqual(revoke.mock.calls.map(call => call.arguments), [['blob:icon-1']]);
 });
 
 test('PF6: small texture first, then one in-place upgrade; disposed textures stay disposed', async context => {

@@ -4,13 +4,13 @@ import sharp from 'sharp';
 
 const groups = {
   env: 'moon dust wind snow-nrg treads ice afterglow horizon pack timber foil',
-  village: 'cobbles snow timber window wreath ice fir-rope lantern-silk knit',
+  village: 'cobbles snow timber window wreath ice fir-rope lantern-silk knit sprig',
   tree: 'bark bark-n fir balsam velvet rime',
   lights: 'glass braid glint dapple',
   ornaments: 'gilt pile felt',
   props: 'atelier',
   particles: 'crystals stellar',
-  character: 'wool expressions',
+  character: 'wool expressions gilt',
   'PF-perf': 'spruce',
   sky: 'nocturne mulberry cirrus',
   social: 'frost gem',
@@ -21,7 +21,7 @@ export async function plaza() {
   const paths = Object.entries(groups).flatMap(([folder, names]) =>
     names.split(' ').map(name => 'textures/' + folder + '/' + name + '.webp'));
   const images = await Promise.all(paths.map(async path => {
-    const size = /expressions|fir\.|spruce/.test(path) ? 192 : /horizon|crystals|atelier|gilt/.test(path) ? 144 : 80;
+    const size = /expressions|fir\.|spruce/.test(path) ? 192 : /horizon|crystals|atelier|gilt|sprig/.test(path) ? 144 : 80;
     const image = await sharp('public/' + path).resize(size, size, { fit:'inside', withoutEnlargement:true })
       .webp({ quality:72, alphaQuality:80 }).toBuffer();
     return [path, 'data:image/webp;base64,' + image.toString('base64')];
@@ -37,8 +37,10 @@ export async function plaza() {
     }
   }
   const icons = {};
-  for (const name of ['crests', 'tokens', 'garnet', 'sigils']) {
-    const atlas = await sharp('public/ui/' + name + '.webp').resize(192).webp({ quality:80 }).toBuffer();
+  for (const name of ['crests', 'tokens', 'garnet', 'sigils', 'sprint']) {
+    const sprint = name === 'sprint';
+    const path = sprint ? 'textures/CT-control/sprint.webp' : 'ui/' + name + '.webp';
+    const atlas = await sharp('public/' + path).resize(sprint ? 128 : 192).webp({ quality:80 }).toBuffer();
     icons[name] = 'url(data:image/webp;base64,' + atlas.toString('base64') + ')';
   }
   return JSON.stringify({ images:Object.fromEntries(images), mounts, icons });

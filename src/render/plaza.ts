@@ -10,6 +10,15 @@ interface Pack {
 
 const packs = new WeakMap<Ctx, Pack>();
 
+function iconUrl(icon: string) {
+  const encoded = /^url\(data:image\/webp;base64,([\w+/=]+)\)$/.exec(icon);
+  if (!encoded || typeof globalThis.URL?.createObjectURL !== 'function') return;
+  try {
+    const bytes = Uint8Array.from(atob(encoded[1]), char => char.charCodeAt(0));
+    return URL.createObjectURL(new Blob([bytes], { type:'image/webp' }));
+  } catch { return; }
+}
+
 export async function openPlaza(ctx: Ctx) {
   const link = plazaLink();
   if (!link || !ctx.quality.isMobile || ctx.quality.tier !== 0) return;
@@ -21,15 +30,20 @@ export async function openPlaza(ctx: Ctx) {
     packs.set(ctx, pack);
     const style = globalThis.document?.documentElement?.style;
     if (!pack.icons || !style?.setProperty || typeof Image !== 'function') return;
-    for (const name of ['crests', 'tokens', 'garnet', 'sigils']) {
+    for (const name of ['crests', 'tokens', 'garnet', 'sigils', 'sprint']) {
       const icon = pack.icons?.[name];
       if (!icon) continue;
-      const key = name === 'sigils' ? '--hud-sigils' : '--winter-' + name;
-      style.setProperty(key, icon);
+      const key = (name === 'sigils' || name === 'sprint' ? '--hud-' : '--winter-') + name;
+      const url = iconUrl(icon);
+      style.setProperty(key, url ? `url(${url})` : icon);
       afterOpening(ctx, () => {
         const image = new Image();
-        image.onload = () => style.removeProperty?.(key);
-        image.src = ctx.base + 'ui/' + name + (globalThis.devicePixelRatio >= 1.5 ? '@2x' : '') + '.webp';
+        image.onload = () => {
+          style.removeProperty?.(key);
+          if (url) URL.revokeObjectURL(url);
+        };
+        image.src = ctx.base + (name === 'sprint' ? 'textures/CT-control/sprint.webp'
+          : 'ui/' + name + (globalThis.devicePixelRatio >= 1.5 ? '@2x' : '') + '.webp');
       });
     }
   } catch { return; }
