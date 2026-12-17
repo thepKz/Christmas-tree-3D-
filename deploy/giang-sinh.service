@@ -1,0 +1,25 @@
+[Unit]
+Description=Giang sinh cua hai ta - room and gift access
+After=network.target
+
+[Service]
+User=giang-sinh
+Group=giang-sinh
+WorkingDirectory=/srv/giang-sinh/current/server
+Environment=ROOM_ORIGIN=https://example.com
+Environment=ROOM_DIR=/var/lib/giang-sinh/rooms
+Environment=PORT=8787
+EnvironmentFile=-/etc/giang-sinh/turn.env
+ExecStart=/usr/bin/node room.mjs
+StateDirectory=giang-sinh
+StateDirectoryMode=0700
+UMask=0077
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

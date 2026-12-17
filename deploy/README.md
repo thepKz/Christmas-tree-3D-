@@ -1,30 +1,84 @@
-# Đưa lên VPS
+# Đưa Giáng sinh của hai ta lên VPS
 
-1. Máy build riêng, Node 24: `npm ci && npm run build && node deploy/stamp-sw.mjs`. Bước cuối băm cả nội dung file không đổi tên, đóng dấu `dist/sw.js` và lập danh sách tải offline. Chạy lại sau mỗi lần đổi quà. Không dùng `npm ci` trên `node_modules` dùng chung của các lane.
-2. Chép **chỉ** `dist/` vào web root, ví dụ `/var/www/giang-sinh/dist/`. Chép `server/room.mjs`, `server/package.json`, `server/package-lock.json` vào thư mục `server/` bên ngoài web root. Không chép `.env`. Chạy `npm ci --prefix server --omit=dev --ignore-scripts` trên VPS.
-3. Dùng cùng tài khoản dịch vụ, cùng `ROOM_DIR` và `ROOM_ORIGIN` trong terminal tạo link và trong systemd/pm2. Thay `example.com` bằng đúng tên miền HTTPS, không có đường dẫn phụ. Server chỉ lắng nghe ở `127.0.0.1:8787`, không mở cổng đó ra Internet. Đặt `ROOM_DIR` ở đĩa bền vững, riêng cho tài khoản dịch vụ, ngoài `dist/` và ngoài Git.
+Mỗi tên miền phục vụ **một bộ quà** ở đường dẫn `/`. Chỉ chạy `publish` khi đã duyệt phát hành. Dùng VPS riêng, tài khoản thường có `sudo`, bản sao mã nguồn riêng và một tiến trình phát hành tại một thời điểm. Không chép `.env`, khóa, bản sao lưu hoặc thư mục phòng vào `public/`.
 
-```sh
-export ROOM_ORIGIN=https://example.com
-export ROOM_DIR="$HOME/.giang-sinh/rooms"
-node server/room.mjs
-```
+## Dựng và kiểm tra không cần VPS
 
-4. nginx cần `http_auth_request_module` và `http_mp4_module`. Dùng `deploy/nginx.conf`, sửa `server_name`, `root`, kiểm `nginx -t`, cài HTTPS với `certbot --nginx -d <tên miền>`, chuyển HTTP sang HTTPS. Giữ nguyên `/ws`, `/_gift_access` và `location ^~ /gift/`. Không log cookie, header xác thực hay toàn bộ URL ở frontend. Không dùng CDN lưu chung `/gift/`. Nếu có proxy trước nginx, cấu hình real IP chỉ từ proxy tin cậy.
-5. Tại terminal riêng, cùng thiết lập ở bước 3: `node server/room.mjs --new`. Gửi nguyên liên kết cho một người, bao gồm `#k=...`. Không đưa đầu ra lệnh này vào log. Không cần khởi động lại dịch vụ. Mỗi lần chạy tạo thêm một phòng, **không** hủy phòng cũ. Muốn thu hồi, chủ VPS chuyển tệp mang tên ID khỏi thư mục phòng và khởi động lại dịch vụ để ngắt các phiên cũ.
-
-## Quyền riêng tư và offline
-
-- Một VPS/host phục vụ **một bộ quà**. Mọi link hợp lệ trên host đọc cùng bộ quà. Hạn mức hai người áp dụng cho phòng realtime, không phải hai danh tính cố định hay số người từng xem. Tab cùng hồ sơ trình duyệt dùng cùng ID, tab mới thay tab cũ. Thử hai người bằng hai hồ sơ tách biệt.
-- Khóa gốc nằm ở fragment. WebSocket xác thực bằng HMAC theo nonce, phòng và ID. HTTPS dùng một HMAC khác trong cookie phiên `ct_gift` chỉ trên `/gift/`. Cookie là quyền đọc quà, giữ kín như liên kết. nginx gọi nội bộ `/verify-gift`; không hợp lệ trả 403. Thiếu dịch vụ kiểm quyền, lần đầu chỉ có thể dùng quà dự phòng, không tự mở dữ liệu riêng. Vite dev/preview hoặc host tĩnh không qua cấu hình nginx này **không bảo vệ `/gift/`**.
-- Cache HTTP: `/assets/` có hash, model/texture/nhạc cache 7 ngày, thư/ảnh cần kiểm lại. Worker chỉ đăng ký ở build production chạy HTTPS hoặc localhost. Worker ưu tiên mạng cho trang và quà, ưu tiên cache cho tài nguyên 3D. Sau deploy đóng các thẻ cũ và mở lại khi có mạng. Chờ cài đặt, kiểm cache đủ tệp trước khi ngắt mạng. Dung lượng thiết bị, chế độ riêng tư hoặc trình duyệt xóa cache có thể buộc tải lại. Không có phòng khi offline.
-- Thiết bị đã mở quà có thể giữ bản sao offline kể cả sau khi thu hồi link. Chỉ dùng trên thiết bị riêng. Xóa dữ liệu trang để bỏ bản sao. Không coi mật mã trên giao diện là bảo vệ phía server.
-
-## Kiểm tra trước khi gửi
+Từ thư mục gốc, dùng Node 24 và Bash. Chỉ cài lại phụ thuộc trên bản sao riêng, không chạy `npm ci` trên `node_modules` dùng chung.
 
 ```sh
-npm run typecheck && npx vite build && node deploy/stamp-sw.mjs
-VERIFY_DIST=1 node --test server/room.test.mjs server/sw.test.mjs src/net/net.test.mjs
+npm ci --ignore-scripts
+npm ci --prefix server --omit=dev --ignore-scripts
+bash deploy/release.sh build
 ```
 
-Không có cookie: kiểm `/gift/config.json` và một video trả 403. Với link hợp lệ: kiểm cấu hình trả 200, video tua được, WS trả 101, không có khóa trong URL request. Dùng hai hồ sơ cùng link để dạo làng, rồi một thẻ nữa trong hồ sơ đầu để kiểm tra thay thế. Kiểm tải lại offline và thử lại sau khi bật mạng.
+`build` chạy `npm run build` (TypeScript và Vite tạo `dist/assets/` có hash), `node deploy/prepare.mjs` rồi `node deploy/local.mjs`. Bước giữa kiểm tra quà, đóng dấu `dist/sw.js`, tạo `.gz` và `.br` cạnh tệp văn bản/wasm công khai và in MB từng thư mục. Bản nén không nằm trong danh sách offline. Sau mỗi lần chạy Vite riêng phải chạy lại `prepare.mjs`. Không xuất bản `dist/` chưa đóng dấu.
+
+Bước cuối mở hai cổng ngẫu nhiên trên loopback, dùng máy chủ phòng thật, thư mời tạm và HTTP mô phỏng các quy tắc tĩnh của Nginx. Nó kiểm tra cả 403 lẫn 200 của quà rồi tự đóng. Không thay thế kiểm thử TLS, WebSocket và systemd trên VPS. Vite dev/preview hoặc host tĩnh thông thường **không bảo vệ `/gift/`**.
+
+## Chuẩn bị Ubuntu 24.04 LTS một lần
+
+Trỏ DNS A về VPS, chỉ khai báo AAAA khi IPv6 hoạt động. Cho phép TCP 80/443 và giữ đường quản trị SSH. Không mở 8787. Thay tên miền sau bằng tên thật, không có giao thức hay đường dẫn. Giữ cùng biến `DOMAIN` cho các bước tiếp theo.
+
+```sh
+export DOMAIN=qua.example.com
+sudo apt update
+sudo apt install -y ca-certificates curl gnupg git software-properties-common
+sudo add-apt-repository -y universe
+sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key | sudo gpg --dearmor -o /etc/apt/keyrings/nodesource.gpg
+sudo chmod 644 /etc/apt/keyrings/nodesource.gpg
+echo 'deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_24.x nodistro main' | sudo tee /etc/apt/sources.list.d/nodesource.list
+sudo apt update
+sudo apt install -y nodejs nginx libnginx-mod-http-brotli-static certbot
+/usr/bin/node -v
+sudo useradd --system --user-group --home-dir /var/lib/giang-sinh --shell /usr/sbin/nologin giang-sinh
+sudo nginx -t
+sudo systemctl enable --now nginx
+sudo certbot certonly --webroot -w /var/www/html -d "$DOMAIN" --deploy-hook 'systemctl reload nginx'
+sudo certbot renew --dry-run
+```
+
+Dùng Nginx từ Ubuntu có `http_auth_request`, `http_gzip_static` và module `brotli_static` đã nạp. Lần xin chứng chỉ đầu dùng site mặc định của Ubuntu phục vụ `/var/www/html`. Site mới giữ `/.well-known/acme-challenge/` ở đó để gia hạn, chuyển phần còn lại sang HTTPS. Nếu không có module hoặc DNS chưa đúng, xử lý trước khi tiếp tục. Không bỏ kiểm quyền để khắc phục lỗi 403/500.
+
+## Phát hành và cập nhật quà
+
+Chép bản mã nguồn được duyệt vào thư mục riêng ngoài web root, giữ hai lockfile. Không chép `node_modules` từ máy khác. Trong thư mục gốc của bản này:
+
+1. Sửa `public/gift/config.json` bằng UTF-8. Giữ cấu trúc mẫu: `herName`, `fromName`, `initials`, `letter` là danh sách đoạn văn không rỗng, `finale`, `memories`. `passcode` là chuỗi, ví dụ cần giữ số 0 đầu; bỏ trường hoặc để `""` để bỏ lời nhắc.
+2. Đặt ảnh, video và ảnh bìa trong `public/gift/`. Mỗi kỷ niệm có `type` là `image` hoặc `video`, `src` tương đối như `m1.jpg` hoặc `v1.mp4`, `caption`, tùy chọn `poster`, `date`, `place`. `music` nếu có cũng tương đối với thư mục này. Dùng tên tệp trung tính, đúng chữ hoa/thường. **Tên tệp có thể xuất hiện trong JS và worker công khai.** Chỉ giữ tệp muốn chia sẻ. Đừng commit nội dung riêng tư.
+3. Kiểm tra đúng mã nguồn và đúng quà, sau đó chạy một lệnh cho cả lần đầu lẫn cập nhật:
+
+```sh
+bash deploy/release.sh publish "$DOMAIN"
+```
+
+Script cài phụ thuộc theo lockfile, dựng, chạy smoke cục bộ rồi tạo bản riêng trong `/srv/giang-sinh/releases/<ID>`. Nó đổi liên kết `current`, cài site `/etc/nginx/sites-enabled/giang-sinh` và unit `/etc/systemd/system/giang-sinh.service`, kiểm `nginx -t`, khởi động lại phòng và nạp lại Nginx. Chỉ `current/dist/` được phục vụ. Máy chủ phòng cần cả `room.mjs`, `social.mjs`, `social-rules.ts` và `ws`. Mỗi lần khởi động lại ngắt kết nối đang mở trong chốc lát. Không sửa trực tiếp tệp trong `current`.
+
+## Tạo liên kết riêng
+
+Chạy trong terminal riêng, không ghi lại đầu ra. Unit và lệnh dưới dùng cùng tài khoản, đúng `ROOM_DIR` bền vững do systemd tạo và cùng `ROOM_ORIGIN`.
+
+```sh
+sudo -u giang-sinh env ROOM_ORIGIN="https://$DOMAIN" ROOM_DIR=/var/lib/giang-sinh/rooms \
+  /usr/bin/node /srv/giang-sinh/current/server/room.mjs --new
+```
+
+Gửi kín nguyên liên kết `/?r=<id>#k=<khóa>` cho người nhận. Phần sau `#` không đi trong URL HTTP. Client dùng khóa để chứng minh quyền vào phòng qua HMAC với nonce trên `wss://<tên miền>/ws`, đồng thời tạo HMAC riêng trong cookie phiên `ct_gift` giới hạn `/gift/`. Nginx hỏi nội bộ `/verify-gift` trước khi phục vụ cả cấu hình lẫn ảnh/video. Thiếu quyền trả 403, mất dịch vụ thì đóng quyền truy cập. Không ghi log cookie, khóa hay toàn bộ URL. Mật mã trong cấu hình chỉ là bước mở quà trên giao diện, **không thay thế liên kết riêng**.
+
+Mỗi lần `--new` tạo thêm phòng, không thu hồi phòng cũ. Mọi phòng hợp lệ đọc cùng bộ quà. Tối đa hai người đồng thời trong một phòng, không giới hạn số người từng xem. Tab cùng hồ sơ có thể thay nhau. Để thu hồi, quản trị viên chuyển tệp đúng ID ra khỏi `rooms/` vào nơi riêng và chạy `sudo systemctl restart giang-sinh`. Không cần khởi động lại khi chỉ tạo link. Nếu cần TURN cho thoại, đặt `ROOM_TURN_URL` và `ROOM_TURN_SECRET` trong `/etc/giang-sinh/turn.env` do root giữ, quyền 0600, rồi khởi động lại dịch vụ.
+
+## Kiểm tra và khôi phục
+
+```sh
+node deploy/smoke.mjs "https://$DOMAIN"
+sudo systemctl status giang-sinh --no-pager
+sudo journalctl -u giang-sinh -n 30 --no-pager
+readlink /srv/giang-sinh/current
+ls /srv/giang-sinh/releases
+```
+
+- Smoke chỉ nhận origin, không truyền link mời. Nó kiểm tra HTML, worker đã đóng dấu, JS immutable với cả Brotli/gzip, cấu hình 403 khi chưa mời, GLB thật, WebP, lỗi 404 và phân biệt điều hướng HTML với JSON. Mở link trên hai hồ sơ riêng để kiểm thêm cấu hình 200, tua video 206, `/ws` 101 và kết nối lại. Nginx giới hạn bắt tay theo IP, không giới hạn khung hình WebSocket. Nếu có proxy phía trước, chỉ tin IP do proxy đã xác thực cung cấp và không cache chung `/gift/`.
+- Chỉ `/assets/` có hash được lưu bất biến một năm. Model, texture, nhân vật và nhạc công khai giữ bảy ngày. Quà luôn phải kiểm tra lại; HTML và worker không được dùng bản HTTP cũ. Chỉ đường dẫn HTML một đoạn, không đuôi như `/noel` mới nhận trang thay thế vì Vite dùng URL tương đối. Tài nguyên thiếu trả 404.
+- Sau cập nhật, đóng các thẻ cũ rồi mở khi có mạng. Đợi tải xong trước khi thử offline. Thiết bị có thể giữ bản sao quà cả sau thu hồi; xóa dữ liệu trang trên máy đó nếu cần. Trình duyệt có thể tự dọn cache và phòng không hoạt động khi ngoại tuyến.
+- Script thử khôi phục bản trước nếu kích hoạt hoặc smoke thất bại. Kiểm tra `current` và trạng thái hai dịch vụ. Để quay lại thủ công, lấy đúng ID thư mục cũ từ `ls`, chạy `bash deploy/release.sh rollback 20261217T120000Z` với ID thật. Thao tác này khôi phục cả nội dung quà, mã máy chủ và cấu hình tương ứng, **không** thay kho phòng, chứng chỉ hoặc bí mật TURN. Giữ các bản cũ và bản sao phòng ở nơi có kiểm soát truy cập.
