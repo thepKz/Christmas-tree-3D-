@@ -84,7 +84,7 @@ test('walk HUD: distance, icons, tap vs hold, T selects; Q/E and IME stay untouc
   globalThis.document = { body, createElement: tag => new NodeStub(tag), createElementNS: (_, tag) => new NodeStub(tag) };
   const sent = [], controller = new AbortController();
   const ctx = { camera: new PerspectiveCamera(), base: './', quality: { tier: 1 } };
-  const ui = hud(ctx, { chat: text => sent.push(text), invite: kind => sent.push(kind) }, controller.signal, false);
+  const ui = hud(ctx, { chat: text => sent.push(text), invite: kind => sent.push(kind), unlock() {} }, controller.signal, false);
   const find = name => body.tree.find(node => node.className === name);
   const bar = find('qs-bar'), arc = find('qs-arc'), wheel = find('qs-wheel'), chat = bar.firstChild;
   const key = (code, type = 'keydown', isComposing = false) => !window.dispatchEvent(Object.assign(
@@ -125,6 +125,54 @@ test('walk HUD: distance, icons, tap vs hold, T selects; Q/E and IME stay untouc
   ui.pair();
   step(false);
   assert.ok(arc.hidden);
+  controller.abort();
+});
+
+test('compact wheel follows proximity and bench, yields to dialogs and resets on resize', () => {
+  const body = new NodeStub('body'), compact = Object.assign(new EventTarget(), { matches: true });
+  globalThis.window = Object.assign(new EventTarget(), { matchMedia: () => compact });
+  globalThis.document = { body, createElement: tag => new NodeStub(tag), createElementNS: (_, tag) => new NodeStub(tag) };
+  const sent = [], controller = new AbortController();
+  const ctx = { camera: new PerspectiveCamera(), base: './', quality: { tier: 1 } };
+  const ui = hud(ctx, { invite: kind => sent.push(kind), press() {}, unlock() {} }, controller.signal, true);
+  const step = (close, bench) => ui.update(0, close, new Vector3(), new Vector3(), 0, bench);
+  const heart = body.tree.find(node => node['aria-controls'] === 'qs-actions');
+  const arc = body.tree.find(node => node.id === 'qs-actions');
+  ui.show(true);
+  assert.ok(heart.hidden && arc.hidden);
+  step(true, false);
+  assert.ok(!heart.hidden && arc.hidden);
+  assert.match(heart['aria-label'], /Ôm nhau/);
+  heart.onclick();
+  assert.deepEqual(sent, []);
+  assert.equal(heart['aria-expanded'], 'true');
+  step(true, true);
+  assert.match(heart['aria-label'], /Ngồi bên nhau/);
+  assert.ok(!arc.hidden);
+  arc.children.find(node => node.dataset.action === 'sit').onclick();
+  assert.deepEqual(sent, ['sit']);
+  assert.ok(arc.hidden);
+  heart.onclick();
+  window.dispatchEvent(new Event('pointerdown'));
+  assert.ok(arc.hidden && !heart.hidden);
+  heart.onclick();
+  window.dispatchEvent(Object.assign(new Event('keydown'), { code: 'Escape' }));
+  assert.ok(arc.hidden && !heart.hidden);
+  heart.onclick();
+  ui.pair({ mine: false, kind: 'hug' });
+  assert.ok(arc.hidden && heart.hidden);
+  ui.pair();
+  assert.ok(arc.hidden && !heart.hidden);
+  heart.onclick();
+  step(false, false);
+  assert.ok(arc.hidden && heart.hidden);
+  step(true, false);
+  compact.matches = false;
+  compact.dispatchEvent(new Event('change'));
+  assert.ok(!arc.hidden && heart.hidden);
+  compact.matches = true;
+  compact.dispatchEvent(new Event('change'));
+  assert.ok(arc.hidden && !heart.hidden);
   controller.abort();
 });
 

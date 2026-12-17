@@ -16,7 +16,7 @@ const link = await invite(directory, origin);
 const record = join(directory, new URL(link).searchParams.get('r'));
 const pages = [], errors = [];
 const click = (page, selector) => page.locator(selector).first().click();
-const arc = page => page.locator('.qs-arc [data-action=hug]').waitFor();
+const arc = page => page.locator('.qs-together:visible, .qs-arc [data-action=hug]:visible').waitFor();
 const shot = (page, name) => page.screenshot({ type: 'jpeg', quality: 90,
   path: 'lanes/Q-social/shots/' + name + '-' + page.viewportSize().width + '.jpg' });
 const pair = name => Promise.all(pages.map(page => shot(page, name)));
@@ -69,6 +69,7 @@ async function chat(page, text) {
 async function activity(kind, delay) {
   const [mobile, desktop] = pages;
   const extra = ['build', 'lantern', 'write'].indexOf(kind);
+  await click(mobile, '.qs-together');
   await click(mobile, '.qs-arc [data-action=' + (extra < 0 ? kind : 'more') + ']');
   if (extra >= 0) await mobile.locator('.qs-menu > button').nth(extra).click();
   if (extra > 0) {
@@ -163,7 +164,7 @@ async function prove() {
   for (const [kind, delay] of Object.entries({ hug: 1640, hands: 920, sit: 1300, dance: 1700, throw: 1030,
     lantern: 3140, write: 3080, build: 3900, photo: 1470 })) await activity(kind, delay);
   await desktop.keyboard.down('d');
-  await mobile.locator('.qs-arc').waitFor({ state: 'hidden' });
+  await mobile.locator('.qs-together').waitFor({ state: 'hidden' });
   await desktop.keyboard.up('d');
   await wait(350);
   await pair('far');

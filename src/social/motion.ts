@@ -63,11 +63,16 @@ export function motion(ctx: Ctx, cast: Object3D, still: boolean) {
   const { world, camera } = ctx;
   const actors = { her: cast.getObjectByName('her')!, him: cast.getObjectByName('him')! };
   const benches = layout(ctx.quality.tier).filter(site => site.kind === 'bench');
+  function benchAt(x: number, z: number) {
+    for (const site of benches) {
+      if ((x - site.center.x) ** 2 + (z - site.center.z) ** 2 < 2.35 ** 2) return site;
+    }
+  }
   const buddy = new Vector3(), companion = locomotion(world, buddy);
   const local = new Vector3(), other = new Vector3(), center = new Vector3();
   const head = new Vector3(), partnerHead = new Vector3(), target = new Vector3(), goal = new Vector3();
   const focus = new Vector3(), eye = new Vector3(), original = new Quaternion();
-  const stage = { local, other, center, head, partnerHead, near: false, blocked: false, wave: false, yaw: 0 };
+  const stage = { local, other, center, head, partnerHead, near: false, byBench: false, blocked: false, wave: false, yaw: 0 };
   let following = false, buddyYaw = 0, waving = false, waveUntil = 0, phase = 0, stuck = 0, lastId = '';
   let seat: typeof benches[number] | undefined;
   function floor(point: Vector3) {
@@ -138,6 +143,9 @@ export function motion(ctx: Ctx, cast: Object3D, still: boolean) {
     me.rotation.y = player.yaw;
     them.visible = camera.position.distanceToSquared(other) > .29;
     stage.near = local.distanceToSquared(other) <= 2.25;
+    stage.byBench = stage.near && !active && Boolean(remote
+      ? benchAt((local.x + remote.position.x) / 2, (local.z + remote.position.z) / 2)
+      : benchAt(local.x, local.z));
     if (!active) {
       lastId = '';
       phase += dt * speed * 3.6;
@@ -152,7 +160,7 @@ export function motion(ctx: Ctx, cast: Object3D, still: boolean) {
       if (lastId !== active.id) {
         lastId = active.id;
         phase = 0;
-        seat = benches.find(site => Math.hypot(active.x - site.center.x, active.z - site.center.z) < 2.35);
+        seat = benchAt(active.x, active.z);
       }
       lead.visible = follower.visible = true;
       center.set(active.x, 0, active.z);

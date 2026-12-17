@@ -1,0 +1,433 @@
+{
+  "name": "social",
+  "chromium": "158.0.8127.18",
+  "console": [
+    {
+      "tab": 1,
+      "type": "warning",
+      "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+      "count": 1
+    },
+    {
+      "tab": 2,
+      "type": "warning",
+      "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+      "count": 1
+    },
+    {
+      "tab": 2,
+      "type": "warning",
+      "text": "[.WebGL-0x551400397200] GL_INVALID_VALUE: glGetProgramiv: Program object expected.",
+      "count": 12
+    },
+    {
+      "tab": 2,
+      "type": "warning",
+      "text": "[gltf] timeout ./models/village/houses.glb",
+      "count": 1
+    },
+    {
+      "tab": 2,
+      "type": "warning",
+      "text": "[gltf] timeout ./models/village/church.glb",
+      "count": 1
+    },
+    {
+      "tab": 2,
+      "type": "warning",
+      "text": "[gltf] timeout ./models/village/market.glb",
+      "count": 1
+    },
+    {
+      "tab": 2,
+      "type": "warning",
+      "text": "[gltf] timeout ./models/village/plaza.glb",
+      "count": 1
+    },
+    {
+      "tab": 2,
+      "type": "warning",
+      "text": "[gltf] timeout ./models/cabin.glb",
+      "count": 2
+    },
+    {
+      "tab": 1,
+      "type": "warning",
+      "text": "[gltf] timeout ./models/village/houses.glb",
+      "count": 1
+    },
+    {
+      "tab": 1,
+      "type": "warning",
+      "text": "[gltf] timeout ./models/village/church.glb",
+      "count": 1
+    },
+    {
+      "tab": 1,
+      "type": "warning",
+      "text": "[gltf] timeout ./models/village/market.glb",
+      "count": 1
+    },
+    {
+      "tab": 1,
+      "type": "warning",
+      "text": "[gltf] timeout ./models/village/plaza.glb",
+      "count": 1
+    },
+    {
+      "tab": 1,
+      "type": "warning",
+      "text": "[gltf] timeout ./models/cabin.glb",
+      "count": 2
+    },
+    {
+      "tab": 1,
+      "type": "warning",
+      "text": "[gltf] timeout ./models/pine.glb",
+      "count": 1
+    },
+    {
+      "tab": 1,
+      "type": "warning",
+      "text": "[gltf] timeout ./models/gifts.glb",
+      "count": 1
+    },
+    {
+      "tab": 2,
+      "type": "warning",
+      "text": "[gltf] timeout ./models/pine.glb",
+      "count": 1
+    },
+    {
+      "tab": 2,
+      "type": "warning",
+      "text": "[gltf] timeout ./models/gifts.glb",
+      "count": 1
+    },
+    {
+      "tab": 2,
+      "type": "warning",
+      "text": "[gltf] timeout ./models/train.glb",
+      "count": 1
+    },
+    {
+      "tab": 1,
+      "type": "warning",
+      "text": "[gltf] timeout ./models/train.glb",
+      "count": 1
+    },
+    {
+      "tab": 1,
+      "type": "warning",
+      "text": "[gltf] timeout ./models/snowman.glb",
+      "count": 1
+    },
+    {
+      "tab": 2,
+      "type": "warning",
+      "text": "[gltf] timeout ./models/snowman.glb",
+      "count": 1
+    },
+    {
+      "tab": 2,
+      "type": "warning",
+      "text": "[gltf] timeout ./models/lantern_star.glb",
+      "count": 1
+    },
+    {
+      "tab": 2,
+      "type": "warning",
+      "text": "[gltf] timeout ./models/grotto.glb",
+      "count": 1
+    },
+    {
+      "tab": 1,
+      "type": "warning",
+      "text": "[gltf] timeout ./models/lantern_star.glb",
+      "count": 1
+    },
+    {
+      "tab": 1,
+      "type": "warning",
+      "text": "[gltf] timeout ./models/grotto.glb",
+      "count": 1
+    }
+  ],
+  "checks": [
+    "chat and mic on both pages",
+    "compact arc 844x390",
+    "compact arc 667x375",
+    "two players, wave",
+    "hug accepted and controls restored",
+    "chat in both directions",
+    "touch hold and quick phrase delivered",
+    "latest message visible and Enter delivered above simulated keyboard",
+    "bench suggestion, sit invite declined, controls restored",
+    "430 compact, 431 direct, 375 collapsed"
+  ],
+  "loads": [
+    {
+      "readyMs": 4692,
+      "width": 844,
+      "height": 390,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    },
+    {
+      "readyMs": 4946,
+      "width": 915,
+      "height": 412,
+      "dpr": 2,
+      "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "mobile": true,
+      "memories": 6
+    }
+  ],
+  "chatButtons": [
+    1,
+    1
+  ],
+  "voiceButtons": [
+    1,
+    1
+  ],
+  "arc": [
+    {
+      "width": 844,
+      "height": 390,
+      "state": "near",
+      "boxes": [
+        {
+          "name": "Vẫy tay",
+          "x": 688,
+          "y": 304,
+          "width": 50,
+          "height": 50,
+          "medallion": true,
+          "reachable": true
+        },
+        {
+          "name": "Nhảy",
+          "x": 752,
+          "y": 296,
+          "width": 70,
+          "height": 70,
+          "medallion": true,
+          "reachable": true
+        },
+        {
+          "name": "Cùng nhau, gợi ý: Ôm nhau",
+          "x": 758,
+          "y": 224,
+          "width": 54,
+          "height": 54,
+          "medallion": true,
+          "reachable": true
+        }
+      ]
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "state": "wheel",
+      "boxes": [
+        {
+          "name": "Cùng nhau, gợi ý: Ôm nhau",
+          "x": 758,
+          "y": 224,
+          "width": 54,
+          "height": 54,
+          "medallion": true,
+          "reachable": true
+        },
+        {
+          "name": "hug",
+          "x": 615.5,
+          "y": 172.5,
+          "width": 54,
+          "height": 54,
+          "medallion": false,
+          "reachable": true
+        },
+        {
+          "name": "hands",
+          "x": 673.515625,
+          "y": 206,
+          "width": 54,
+          "height": 54,
+          "medallion": false,
+          "reachable": true
+        },
+        {
+          "name": "dance",
+          "x": 673.515625,
+          "y": 273,
+          "width": 54,
+          "height": 54,
+          "medallion": false,
+          "reachable": true
+        },
+        {
+          "name": "sit",
+          "x": 615.5,
+          "y": 306.5,
+          "width": 54,
+          "height": 54,
+          "medallion": false,
+          "reachable": true
+        },
+        {
+          "name": "throw",
+          "x": 557.46875,
+          "y": 273,
+          "width": 54,
+          "height": 54,
+          "medallion": false,
+          "reachable": true
+        },
+        {
+          "name": "photo",
+          "x": 557.46875,
+          "y": 206,
+          "width": 54,
+          "height": 54,
+          "medallion": false,
+          "reachable": true
+        },
+        {
+          "name": "more",
+          "x": 615.5,
+          "y": 239.5,
+          "width": 54,
+          "height": 54,
+          "medallion": true,
+          "reachable": true
+        }
+      ]
+    },
+    {
+      "width": 667,
+      "height": 375,
+      "state": "near",
+      "boxes": [
+        {
+          "name": "Vẫy tay",
+          "x": 511,
+          "y": 289,
+          "width": 50,
+          "height": 50,
+          "medallion": true,
+          "reachable": true
+        },
+        {
+          "name": "Nhảy",
+          "x": 575,
+          "y": 281,
+          "width": 70,
+          "height": 70,
+          "medallion": true,
+          "reachable": true
+        },
+        {
+          "name": "Cùng nhau, gợi ý: Ôm nhau",
+          "x": 581,
+          "y": 209,
+          "width": 54,
+          "height": 54,
+          "medallion": true,
+          "reachable": true
+        }
+      ]
+    },
+    {
+      "width": 667,
+      "height": 375,
+      "state": "wheel",
+      "boxes": [
+        {
+          "name": "Cùng nhau, gợi ý: Ôm nhau",
+          "x": 581,
+          "y": 209,
+          "width": 54,
+          "height": 54,
+          "medallion": true,
+          "reachable": true
+        },
+        {
+          "name": "hug",
+          "x": 438.5,
+          "y": 157.5,
+          "width": 54,
+          "height": 54,
+          "medallion": false,
+          "reachable": true
+        },
+        {
+          "name": "hands",
+          "x": 496.515625,
+          "y": 191,
+          "width": 54,
+          "height": 54,
+          "medallion": false,
+          "reachable": true
+        },
+        {
+          "name": "dance",
+          "x": 496.515625,
+          "y": 258,
+          "width": 54,
+          "height": 54,
+          "medallion": false,
+          "reachable": true
+        },
+        {
+          "name": "sit",
+          "x": 438.5,
+          "y": 291.5,
+          "width": 54,
+          "height": 54,
+          "medallion": false,
+          "reachable": true
+        },
+        {
+          "name": "throw",
+          "x": 380.46875,
+          "y": 258,
+          "width": 54,
+          "height": 54,
+          "medallion": false,
+          "reachable": true
+        },
+        {
+          "name": "photo",
+          "x": 380.46875,
+          "y": 191,
+          "width": 54,
+          "height": 54,
+          "medallion": false,
+          "reachable": true
+        },
+        {
+          "name": "more",
+          "x": 438.5,
+          "y": 224.5,
+          "width": 54,
+          "height": 54,
+          "medallion": true,
+          "reachable": true
+        }
+      ]
+    }
+  ],
+  "keyboardSim": {
+    "focused": true,
+    "viewportBottom": 168,
+    "formBottom": 153,
+    "historyBottom": 95,
+    "lastBottom": 87,
+    "latestVisible": true
+  },
+  "completed": true
+}
