@@ -11,16 +11,33 @@ export async function texture(ctx: Ctx, name: string, color = true, repeat = fal
   return map;
 }
 
+async function skyline(ctx: Ctx, variant: string) {
+  if (ctx.quality.tier > 0) {
+    const [ridge, spruce, quay] = await Promise.all([`ridge${variant}`, 'spruce', `quay${variant}`]
+      .map(name => texture(ctx, name).catch(() => null)));
+    if (ridge && spruce && quay) {
+      ridge.wrapS = THREE.RepeatWrapping;
+      return { ridge, spruce, quay };
+    }
+    ridge?.dispose();
+    spruce?.dispose();
+    quay?.dispose();
+  }
+  return { ridge: await texture(ctx, 'horizon') };
+}
+
 export async function landscape(ctx: Ctx) {
-  const variant = ctx.quality.tier === 2 ? '-hd' : '';
-  const [moon, dust, ridge, wind, snow, treads, spruce, ice, afterglow] = await Promise.all([
-    texture(ctx, 'moon', false), texture(ctx, `dust${variant}`), texture(ctx, `ridge${variant}`),
+  const { tier } = ctx.quality;
+  const variant = tier === 2 ? '-hd' : '';
+  const [moon, dust, wind, snow, treads, ice, afterglow, backdrop] = await Promise.all([
+    texture(ctx, 'moon', false), texture(ctx, `dust${variant}`),
     texture(ctx, 'wind', false, true), texture(ctx, 'snow-nrg', false, true), texture(ctx, 'treads', false),
-    texture(ctx, 'spruce'), texture(ctx, 'ice', false), texture(ctx, 'afterglow'),
+    texture(ctx, 'ice', false), texture(ctx, 'afterglow'),
+    skyline(ctx, variant),
   ]);
-  ridge.wrapS = spruce.wrapS = treads.wrapT = THREE.RepeatWrapping;
-  snow.anisotropy = ice.anisotropy = treads.anisotropy = [1, 2, 4][ctx.quality.tier];
-  return { moon, dust, ridge, wind, snow, treads, spruce, ice, afterglow };
+  treads.wrapT = THREE.RepeatWrapping;
+  snow.anisotropy = ice.anisotropy = treads.anisotropy = [1, 2, 4][tier];
+  return { moon, dust, wind, snow, treads, ice, afterglow, ...backdrop };
 }
 
 export type Landscape = Awaited<ReturnType<typeof landscape>>;
