@@ -72,13 +72,36 @@ test('MToon keeps authored face textures, eye paint and non-VRM materials untouc
   const base = {name:'Skin'};
   const root = new THREE.Mesh(new THREE.BufferGeometry(),[skin,shaded,hair,eye,base,cloth]);
   tuneMToon(root);
-  assert.deepEqual(skin.shadeColorFactor.toArray(),[.815,.521,.646]);
+  assert.deepEqual(skin.shadeColorFactor.toArray(),[.779,.626,.633]);
+  tuneMToon(root,'him');
+  assert.deepEqual(skin.shadeColorFactor.toArray(),[.665,.676,.803]);
   assert.equal(shaded.shadeColorFactor.getHex(),0xffffff);
   assert.equal(skin.shadingShiftFactor,.28);
   assert.equal(hair.shadingToonyFactor,.92);
   assert.equal(cloth.giEqualizationFactor,.70);
   assert.equal(eye.shadingToonyFactor,undefined);
   assert.equal(base.shadingToonyFactor,undefined);
+  root.geometry.dispose();
+});
+
+test('MToon isolates Winter hair UVs, keeps eye paint and lets W drive the outline fade', () => {
+  const shader = name => ({name,isMToonMaterial:true,fragmentShader:'col += totalEmissiveRadiance;'});
+  const body = shader('Winter'), eyes = shader('eye_over'), coat = shader('Winter'), iris = shader('Iris');
+  const ink = {...shader('Winter (Outline)'),isOutline:true,outlineColorFactor:new THREE.Color(),
+    vertexShader:'outlineWidthFactor * worldNormalLength',outlineWidthFactor:.0026};
+  const root = new THREE.Mesh(new THREE.BufferGeometry(),[body,body,ink]);
+  root.name = 'herBody';
+  root.add(new THREE.Mesh(root.geometry,[coat,iris,eyes]));
+  tuneMToon(root,'her');
+  tuneMToon(root,'her');
+  assert.match(body.fragmentShader,/uv.x < .5 && uv.y > .5/);
+  assert.equal(body.fragmentShader.match(/float winterLight/g).length,1);
+  assert.match(eyes.fragmentShader,/dot\(wet,wet\)/);
+  assert.match(iris.fragmentShader,/diffuseColor.rgb/);
+  assert.equal(coat.fragmentShader,'col += totalEmissiveRadiance;');
+  assert.equal(ink.outlineWidthFactor,.0026);
+  assert.match(ink.vertexShader,/outlineWidthFactor \* .68/);
+  assert.deepEqual(ink.outlineColorFactor.toArray(),[.046,.018,.037]);
   root.geometry.dispose();
 });
 
