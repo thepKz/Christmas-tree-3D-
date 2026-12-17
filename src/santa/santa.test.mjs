@@ -1,0 +1,164 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { registerHooks } from 'node:module';
+import { readFileSync, statSync } from 'node:fs';
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { World } from '../core/world.ts';
+import { layout, register } from '../village/layout.ts';
+
+registerHooks({
+  resolve(specifier,context,next) {
+    if (context.parentURL?.endsWith('.ts') && specifier.startsWith('.') && !specifier.endsWith('.ts')) specifier += '.ts';
+    return next(specifier,context);
+  },
+});
+const { createSanta, santaFly } = await import('./index.ts');
+
+function count(object) {
+  let calls = 0, triangles = 0;
+  object.traverseVisible(mesh => {
+    if (!mesh.geometry) return;
+    calls++;
+    if (mesh.isMesh) triangles += (mesh.geometry.index?.count ?? mesh.geometry.attributes.position.count)*(mesh.count ?? 1)/3;
+  });
+  return { calls, triangles };
+}
+
+function checkAsset(model, name) {
+  const mesh = model.scene.getObjectByProperty('isMesh',true);
+  const attributes = mesh.geometry.attributes;
+  const limit = {santa:20000,deer:8000,sleigh:10000,present:320}[name];
+  const triangles = mesh.geometry.index.count/3;
+  assert.ok(triangles <= limit);
+  for (const key of ['color','normal','uv','position']) assert.ok(attributes[key].array.every(Number.isFinite));
+  if (name === 'deer' || name === 'santa') {
+    assert.ok(mesh.isSkinnedMesh && mesh.bindMatrix.equals(new THREE.Matrix4()));
+    const weights = attributes.skinWeight;
+    for (let index=0;index<weights.count;index++) {
+      assert.ok(Math.abs(weights.getX(index)+weights.getY(index)-1)<.0001);
+      if (name === 'deer') {
+        const bone = mesh.skeleton.bones[attributes.skinIndex.getX(index)];
+        if (bone.name.endsWith('Hoof')) assert.ok(attributes.position.getY(index)<=.13001, 'hoof and 13 cm fur cuff only');
+      }
+    }
+    const expected = name === 'deer' ? ['Idle','Graze','Head_Shake','Trot','Fly'] : ['Idle','Wave','Laugh','Give_Gift','Walk','Ride'];
+    for (const clip of expected) {
+      const action = THREE.AnimationClip.findByName(model.animations,clip);
+      assert.ok(action?.duration > 0 && action.tracks.some(track=>new Set(track.values).size>4),clip);
+    }
+  }
+  return triangles;
+}
+
+for (const tier of [0,1,2]) test(`tier ${tier}: village, handoff, moon and teardown`,async context => {
+  const world = new World(), scene = new THREE.Scene(), bus = new EventTarget();
+  register(world,layout(tier),[],new Map());
+  const fixtures = world.colliders.slice();
+  const camera = new THREE.PerspectiveCamera(40,tier===0 ? .56 : 1.78,.05,400);
+  camera.position.set(0,5.7,18);
+  camera.lookAt(0,3.5,0);
+  const moon = new THREE.Vector3(-.17,.2,-1).normalize();
+  scene.add(new THREE.Mesh(new THREE.BufferGeometry(),new THREE.ShaderMaterial({
+    uniforms:{moonDirection:{value:moon},moonRadius:{value:.067}},
+  })));
+  const sounds = [], triangles = {};
+  let bytes = 0;
+  const ctx = { world,scene,camera,bus,base:'public/',quality:{tier},player:null,
+    uniforms:{uTime:{value:0},uReveal:{value:1},uWind:{value:.3}},
+    emit(type,detail) {
+      if (type==='sound:sfx') sounds.push(detail.name);
+      bus.dispatchEvent(new CustomEvent(type,{detail}));
+    },
+  };
+  context.mock.method(GLTFLoader.prototype,'loadAsync',async function(path) {
+    const raw = readFileSync(path);
+    bytes += raw.length;
+    const asset = await this.parseAsync(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.byteLength),'');
+    const name = path.split('/').pop().split('.')[0].split('_')[0];
+    triangles[name] = checkAsset(asset,name);
+    return asset;
+  });
+  context.mock.method(THREE.TextureLoader.prototype,'loadAsync',async path => {
+    bytes += statSync(path).size;
+    assert.equal(readFileSync(path).toString('ascii',8,12),'WEBP');
+    return new THREE.Texture();
+  });
+  const {object,update,dispose} = await createSanta(ctx);
+  scene.add(object);
+  const coach = object.getObjectByName('Xe trượt tuyết');
+  const herd = object.getObjectByName('Bốn tuần lộc');
+  const present = object.getObjectByName('Quà Noel');
+  const home = coach.position.clone();
+  assert.ok(herd.isInstancedMesh && herd.count===4);
+  const palette = herd.material.uniforms.poses.value.image.data;
+  const initial = palette.slice();
+  const baseline = count(object);
+  const circles = world.colliders.filter(item=>item.tag==='santa');
+  assert.equal(circles.length,7);
+  for (const circle of circles) {
+    for (const obstacle of fixtures) {
+      const gap = obstacle.kind==='circle' ? Math.hypot(circle.x-obstacle.x,circle.z-obstacle.z)-obstacle.r :
+        Math.hypot(circle.x-THREE.MathUtils.clamp(circle.x,obstacle.minX,obstacle.maxX),
+          circle.z-THREE.MathUtils.clamp(circle.z,obstacle.minZ,obstacle.maxZ));
+      assert.ok(gap >= circle.r, `overlaps ${obstacle.tag} at ${circle.x}, ${circle.z}`);
+    }
+  }
+  let tick = 0;
+  function advance(frames) {
+    for (let step=0;step<frames;step++) {
+      ctx.uniforms.uTime.value = ++tick/30;
+      update(1/30,tick/30);
+      scene.updateMatrixWorld(true);
+    }
+  }
+  advance(20);
+  assert.notDeepEqual(initial,palette);
+  assert.ok(palette.every(Number.isFinite));
+  assert.equal(present.visible,false);
+  const station = circles[2];
+  const character = new THREE.Group(), actor = new THREE.Group(), hand = new THREE.Bone();
+  character.name = 'character'; actor.name = 'her'; hand.name = 'leftHand';
+  actor.position.set(station.x+1.45,0,station.z);
+  hand.position.set(.2,.92,.2);
+  scene.add(character); character.add(actor); actor.add(hand);
+  ctx.player = {active:true,character:'her',position:actor.position,yaw:0};
+  advance(121);
+  assert.ok(present.visible && object.getObjectByName('Ánh sao').visible);
+  const peak = count(object);
+  assert.equal(peak.triangles,triangles.santa+4*triangles.deer+triangles.sleigh+triangles.present+12);
+  assert.deepEqual(sounds,[]);
+  advance(42);
+  assert.deepEqual(sounds,['santa','sparkle']);
+  hand.position.x += .3;
+  advance(1);
+  const point = hand.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,.08,.14));
+  assert.ok(present.position.distanceTo(point)<.0001);
+  actor.position.x += 4;
+  advance(1);
+  assert.ok(present.visible && Math.abs(present.position.x-point.x-4)<.0001);
+  advance(170);
+  assert.equal(present.visible,false);
+  assert.equal(sounds.length,2);
+  ctx.emit('story:phase',{phase:'finale'});
+  assert.deepEqual(world.colliders,fixtures);
+  advance(97);
+  assert.ok(coach.position.y>4);
+  const flight = count(object);
+  santaFly();
+  advance(314);
+  const alignment = coach.localToWorld(new THREE.Vector3(0,.94,2.15)).sub(camera.position).normalize();
+  assert.ok(moon.angleTo(alignment)<.001, 'team centre must cross the moon');
+  advance(135);
+  assert.ok(coach.position.equals(home));
+  assert.equal(world.colliders.length,fixtures.length+7);
+  ctx.emit('story:phase',{phase:'explore'});
+  santaFly();
+  advance(74);
+  assert.ok(coach.position.distanceTo(home)>1);
+  dispose();
+  ctx.emit('story:phase',{phase:'finale'});
+  assert.deepEqual(world.colliders,fixtures);
+  assert.equal(object.parent,null);
+  console.log(JSON.stringify({tier,bytes,triangles,baseline,peak,flight}));
+});
