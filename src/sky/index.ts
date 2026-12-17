@@ -1,4 +1,106 @@
-// STUB (lane N replaces): sky events (lanterns, fireworks, sleigh, shooting stars).
 import * as THREE from 'three';
-import type { Ctx, SceneModule } from '../types';
-export async function createSky(_ctx: Ctx): Promise<SceneModule> { return { name: 'sky', object: new THREE.Group() }; }
+import type { BusEvents, Ctx, SceneModule } from '../types';
+import { radiusAt, STAR_Y } from '../tree/profile';
+import { skyLayers } from './layers';
+import { lanterns } from './lanterns';
+import { fireworks } from './fireworks';
+import { moonFlight } from './flight';
+import { starSigns } from './stars';
+
+function skyPoint(ctx: Ctx, event: PointerEvent) {
+  const bounds = ctx.canvas.getBoundingClientRect();
+  const pointer = new THREE.Vector2(2 * (event.clientX - bounds.left) / bounds.width - 1,
+    1 - 2 * (event.clientY - bounds.top) / bounds.height);
+  if (Math.max(Math.abs(pointer.x), Math.abs(pointer.y)) > 1) return;
+  const picker = new THREE.Raycaster();
+  picker.setFromCamera(pointer, ctx.camera);
+  const { ray } = picker;
+  if (ray.direction.y < .075 || picker.intersectObjects(ctx.interactive, true).length) return;
+  const point = new THREE.Vector3();
+  const box = new THREE.Box3();
+  for (const building of ctx.world.colliders) {
+    if (building.top <= ray.origin.y) continue;
+    if (building.kind === 'box') {
+      box.min.set(building.minX, -10, building.minZ);
+      box.max.set(building.maxX, building.top, building.maxZ);
+    } else {
+      box.min.set(building.x - building.r, -10, building.z - building.r);
+      box.max.set(building.x + building.r, building.top, building.z + building.r);
+    }
+    if (ray.intersectsBox(box)) return;
+  }
+  for (let distance = 0; distance < 80; distance += .25) {
+    ray.at(distance, point);
+    if (point.y > STAR_Y + .55) break;
+    if (Math.hypot(point.x, point.z) < radiusAt(point.y) + .52) return;
+  }
+  return ray.at(10, point);
+}
+
+export async function createSky(ctx: Ctx): Promise<SceneModule> {
+  const layers = skyLayers(ctx);
+  const lantern = lanterns(layers);
+  const display = fireworks(ctx, layers);
+  const flight = moonFlight(ctx, layers);
+  const signs = starSigns(ctx, layers);
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const listeners = new AbortController();
+  const options = { signal: listeners.signal, passive: true };
+  const { uTime } = ctx.uniforms;
+  let phase: BusEvents['story:phase']['phase'] = 'intro';
+  let focused = false;
+  let pressed: PointerEvent | undefined;
+  let lastTap = -10;
+
+  function on<Key extends keyof BusEvents>(key: Key, handle: (detail: BusEvents[Key]) => void) {
+    ctx.bus.addEventListener(key, event => handle((event as CustomEvent<BusEvents[Key]>).detail), options);
+  }
+  on('memory:open', () => { focused = true; });
+  on('memory:close', () => { focused = false; });
+  on('story:phase', detail => {
+    phase = detail.phase;
+    pressed = undefined;
+    focused = false;
+    if (phase === 'intro') {
+      lantern.clear();
+      flight.reset();
+    }
+    display.start(phase, uTime.value);
+    signs.start(phase, uTime.value);
+  });
+  ctx.canvas.addEventListener('pointerdown', event => {
+    pressed = event.isPrimary && event.button === 0 && phase === 'explore' && !focused ? event : undefined;
+  }, options);
+  ctx.canvas.addEventListener('pointercancel', () => { pressed = undefined; }, options);
+  const moved = (event: PointerEvent) => !pressed || event.pointerId !== pressed.pointerId ||
+    Math.hypot(event.clientX - pressed.clientX, event.clientY - pressed.clientY) > 7;
+  ctx.canvas.addEventListener('pointermove', event => { if (pressed && moved(event)) pressed = undefined; }, options);
+  ctx.canvas.addEventListener('pointerup', event => {
+    const tap = pressed && !moved(event) && event.timeStamp - pressed.timeStamp < 450;
+    pressed = undefined;
+    if (!tap || focused || uTime.value - lastTap < .32) return;
+    const point = skyPoint(ctx, event);
+    if (point) {
+      lastTap = uTime.value;
+      lantern.release(point, lastTap);
+    }
+  }, options);
+
+  return {
+    name: 'sky', object: layers.group,
+    update() {
+      const now = uTime.value;
+      layers.pixels.value = ctx.canvas.height;
+      layers.still.value = motion.matches;
+      const exploring = phase === 'explore' && !focused;
+      display.update(now, !motion.matches && (exploring || phase === 'finale'));
+      flight.update(now, !motion.matches && exploring);
+      signs.update(now, exploring);
+    },
+    dispose() {
+      listeners.abort();
+      flight.dispose();
+      layers.dispose();
+    },
+  };
+}
