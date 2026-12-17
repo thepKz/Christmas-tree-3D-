@@ -1,13 +1,165 @@
-// STUB (lane C replaces): instanced emissive bulbs along garlandPoint, revealed by uReveal.
 import * as THREE from 'three';
-import type { Ctx, SceneModule } from '../types';
-import { garlandPoint } from '../tree/profile';
+import type { Ctx, SceneModule, Tier } from '../types';
+import {
+  garlandPoint, MEMORY_CLEAR_RADIUS, memorySlots, surfacePoint, TREE_HEIGHT, TRUNK_HEIGHT,
+} from '../tree/profile';
+import { bulbGeometry, bulbMaterial, haloMaterial } from './bulbs';
+
+const turn = 2 * Math.PI;
+
+class Garland extends THREE.Curve<THREE.Vector3> {
+  readonly frames: ReturnType<typeof memorySlots>;
+
+  constructor(memories: number) {
+    super();
+    this.frames = memorySlots(memories);
+    this.arcLengthDivisions = 2048;
+  }
+
+  getPoint(progress: number, out = new THREE.Vector3()) {
+    garlandPoint(progress, out);
+    let tuck = 0;
+    for (const frame of this.frames) {
+      const distance = frame.position.distanceTo(out);
+      tuck = Math.max(tuck, 1 - THREE.MathUtils.smoothstep(distance, MEMORY_CLEAR_RADIUS, MEMORY_CLEAR_RADIUS + 0.18));
+    }
+    const scale = 1 - 0.21 * tuck / Math.hypot(out.x, out.z);
+    return out.set(out.x * scale, out.y, out.z * scale);
+  }
+
+  seedPoint(distance: number, random: () => number) {
+    const point = this.getPointAt(distance);
+    const height = (point.y - TRUNK_HEIGHT) / (TREE_HEIGHT - TRUNK_HEIGHT);
+    const offset = THREE.MathUtils.clamp(height + (random() - 0.5) * 0.122, 0.012, 0.976);
+    let angle = Math.atan2(point.z, point.x) + Math.PI + (random() - 0.5) * 1.9;
+    for (let attempt = 0; attempt < 8; attempt++) {
+      surfacePoint(offset, angle, random() * 0.115 - 0.017, point);
+      if (this.frames.every(frame => frame.position.distanceTo(point) > MEMORY_CLEAR_RADIUS + 0.03)) break;
+      angle += 2.4;
+    }
+    return point;
+  }
+}
+
+function spillLights(parent: THREE.Group, tier: Tier) {
+  const lower = [2, 3, 5][tier];
+  const upper = [1, 1, 3][tier];
+  type Sample = { position: THREE.Vector3; start: number; power: number };
+  const zones = Array.from({ length: lower + upper }, () => {
+    const light = new THREE.PointLight('#ffb765', 0, tier === 2 ? 1.65 : 2.1, 1);
+    parent.add(light);
+    return { light, samples: [] as Sample[], total: 0 };
+  });
+  let previous = -1;
+  return {
+    add(position: THREE.Vector3, distance: number, power: number) {
+      const angle = Math.atan2(position.z, position.x) / turn;
+      const high = position.y > 2.05;
+      const sectors = high ? upper : lower;
+      const sector = (Math.round(angle * sectors) + sectors) % sectors;
+      const zone = zones[(high ? lower : 0) + sector];
+      zone.samples.push({ position, start: distance * 0.94, power });
+      zone.total += power;
+    },
+    update(reveal: number) {
+      if (previous === reveal) return;
+      previous = reveal;
+      for (const { light, samples, total } of zones) {
+        let lit = 0;
+        light.position.set(0, 0, 0);
+        for (const { position, power, start } of samples) {
+          const weight = power * THREE.MathUtils.smoothstep(reveal, start, start + 0.06);
+          light.position.addScaledVector(position, weight);
+          lit += weight;
+        }
+        if (lit > 0) light.position.divideScalar(lit);
+        light.intensity = total ? [1.05, 0.86, 0.54][tier] * lit / total : 0;
+      }
+    },
+  };
+}
 
 export async function createLights(ctx: Ctx): Promise<SceneModule> {
-  const N = 300;
-  const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffd28a').multiplyScalar(4) });
-  const mesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.018, 8, 6), mat, N);
-  const m = new THREE.Matrix4(), p = new THREE.Vector3();
-  for (let i = 0; i < N; i++) { garlandPoint(i / N, p); mesh.setMatrixAt(i, m.makeTranslation(p.x, p.y, p.z)); }
-  return { name: 'lights', object: mesh, update: () => { mesh.visible = ctx.uniforms.uReveal.value > 0.01; } };
+  const { tier, isMobile } = ctx.quality;
+  const loader = new THREE.TextureLoader().setPath(`${ctx.base}textures/lights/`);
+  const load = (name: string) => loader.loadAsync(`${name}.webp`).catch(() => null);
+  const [glass, braid, glint] = await Promise.all([load('glass'), load('braid'), tier === 2 ? load('glint') : null]);
+  const path = new Garland(ctx.config.memories.length);
+  if (glass) glass.colorSpace = THREE.SRGBColorSpace;
+  if (braid) {
+    braid.colorSpace = THREE.SRGBColorSpace;
+    braid.wrapS = braid.wrapT = THREE.RepeatWrapping;
+    braid.repeat.set(path.getLength() / 0.026, 1);
+  }
+
+  const group = new THREE.Group();
+  const total = [600, 1400, 3000][tier];
+  const main = [288, 448, 576][tier];
+  const wire = new THREE.Mesh(
+    new THREE.TubeGeometry(path, 2 * (main - 1), 0.0026, [4, 5, 7][tier], false),
+    new THREE.MeshStandardMaterial({ map: braid, color: braid ? '#aec8c2' : '#123d32', roughness: 0.58 }),
+  );
+  wire.name = 'Braided cord';
+  group.add(wire);
+  const spill = spillLights(group, isMobile && tier === 2 ? 1 : tier);
+  const material = bulbMaterial(ctx, glass, braid);
+  const halo = glint && haloMaterial(ctx, glint);
+  const up = new THREE.Vector3(0, 1, 0);
+  const transform = new THREE.Object3D();
+  const color = new THREE.Color();
+  const axis = new THREE.Vector3();
+  let state = 20261224;
+  const random = () => ((state = (Math.imul(1664525, state) + 1013904223) >>> 0) / 4294967296);
+
+  for (const seed of [false, true]) {
+    const count = seed ? total - main : main;
+    const geometry = bulbGeometry(tier, seed);
+    const signal = new THREE.InstancedBufferAttribute(new Float32Array(count * 3), 3);
+    geometry.setAttribute('aSignal', signal);
+    const lamps = new THREE.InstancedMesh(geometry, material, count);
+    lamps.name = seed ? 'Branch seeds' : 'Garland';
+    for (let index = 0; index < count; index++) {
+      const distance = index / (count - 1);
+      const point = seed ? path.seedPoint(distance, random) : path.getPointAt(distance);
+      const bearing = Math.atan2(point.z, point.x) + (random() - 0.5) * 1.7;
+      axis.set(Math.cos(bearing), random() * 2.6 - 0.95, Math.sin(bearing)).normalize();
+      transform.position.copy(point);
+      transform.quaternion.setFromUnitVectors(up, axis);
+      transform.scale.setScalar(seed ? 0.00041 + random() * 0.00026 : 0.00092 + random() * 0.00016);
+      transform.updateMatrix();
+      lamps.setMatrixAt(index, transform.matrix);
+      const hue = random();
+      const power = seed ? 4.6 + random() * 2.2 : 7.3 + random() * 3.4;
+      color.set(hue < 0.028 ? '#ff4968' : hue < 0.16 ? '#ff922d' : '#ffb86d');
+      lamps.setColorAt(index, color.multiplyScalar(power));
+      signal.setXYZ(index, distance, random() * turn, 0.65 + random() * 1.15);
+      if (!seed) spill.add(point, distance, power);
+    }
+    group.add(lamps);
+    if (halo) {
+      const plane = new THREE.PlaneGeometry(158, 158);
+      plane.setAttribute('aSignal', signal);
+      const flares = new THREE.InstancedMesh(plane, halo, count);
+      flares.name = `${lamps.name} halation`;
+      flares.instanceMatrix = lamps.instanceMatrix;
+      flares.instanceColor = lamps.instanceColor;
+      group.add(flares);
+    }
+  }
+
+  const update = () => spill.update(ctx.uniforms.uReveal.value);
+  update();
+  return {
+    name: 'lights', object: group, update,
+    dispose() {
+      for (const child of group.children) {
+        if (child instanceof THREE.Mesh) child.geometry.dispose();
+        if (child instanceof THREE.InstancedMesh || child instanceof THREE.PointLight) child.dispose();
+      }
+      wire.material.dispose();
+      material.dispose();
+      halo?.dispose();
+      for (const texture of [glass, braid, glint]) texture?.dispose();
+    },
+  };
 }
