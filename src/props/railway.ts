@@ -1,9 +1,11 @@
 import * as THREE from 'three';
+import { BASE_RADIUS } from '../tree/profile';
 import type { Ctx, Tier } from '../types';
 import { amber, baked, Batch, berry, brass, cedar, coal, disposeMeshes, tau, type Paint } from './craft';
 import type { Gleams } from './gleams';
 
 const radius = 1.8;
+const railwayScale = BASE_RADIUS * .75 / radius;
 const railTop = .037;
 const wheelRadius = .046;
 const enamel: Paint = { color: '#164e45', rough: .27, metal: .24 };
@@ -139,11 +141,24 @@ function onTap(ctx: Ctx, targets: THREE.Mesh[], whistle: () => void) {
 export function railway(ctx: Ctx, material: THREE.Material, asset?: THREE.Group) {
   const { tier } = ctx.quality;
   const group = new THREE.Group();
+  group.scale.setScalar(railwayScale);
   const pieces = ['track','engine','wagon_1','wagon_2'].map(name => asset?.getObjectByName(name));
   const imported = pieces.every(piece => piece && !new THREE.Box3().setFromObject(piece).isEmpty());
-  const scale = imported ? radius / 1.15 : 1;
+  const gauge = imported ? .83 : 1;
+  const scale = imported ? radius * gauge / 1.15 : 1;
   const rails = imported ? baked(pieces[0]!,ctx) : new THREE.Mesh(track(tier),material);
   rails.geometry.scale(scale,scale,scale);
+  if (imported) {
+    const positions = rails.geometry.attributes.position;
+    const outward = radius * (1-gauge);
+    for (let index = 0; index < positions.count; index++) {
+      const east = positions.getX(index), south = positions.getZ(index);
+      const factor = 1 + outward / Math.hypot(east,south);
+      positions.setXYZ(index,east*factor,positions.getY(index),south*factor);
+    }
+    rails.geometry.computeBoundingBox();
+    rails.geometry.computeBoundingSphere();
+  }
   rails.name = 'Đường ray';
   group.add(rails);
   const cars = ['Đầu tàu','Toa quà 1','Toa quà 2'].map((name,index) => {
@@ -162,7 +177,7 @@ export function railway(ctx: Ctx, material: THREE.Material, asset?: THREE.Group)
   for (let index = 1; index < cars.length; index++) {
     const initial = pieces[index+1]?.position;
     const spacing = index === 1 ? .444 : .369;
-    offset.push(imported && initial ? -Math.atan2(initial.x,initial.z) : offset[index-1]+spacing/radius);
+    offset.push(imported && initial ? -Math.atan2(initial.x,initial.z)*gauge : offset[index-1]+spacing/radius);
   }
   const wheelSet = imported ? null : new THREE.InstancedMesh(wheels(tier), material, 14);
   let rods: THREE.Mesh | undefined;
@@ -225,19 +240,20 @@ export function railway(ctx: Ctx, material: THREE.Material, asset?: THREE.Group)
           wheelSet.setMatrixAt(wheel++,frame.matrix.premultiply(car.matrix));
         }
       }
-      fx.shadow(point.copy(car.position).setY(.007),lengths[index].x*1.4,.33,heading);
+      point.copy(car.position).multiplyScalar(railwayScale).setY(.007);
+      fx.shadow(point,lengths[index].x*1.4*railwayScale,.33*railwayScale*gauge,heading);
     }
     if (wheelSet) wheelSet.instanceMatrix.needsUpdate = true;
     rods?.position.set(.019*Math.cos(roll),wheelRadius+.019*Math.sin(roll),0);
-    fx.halo(point.copy(lamp).applyMatrix4(cars[0].matrix),.32,1.04);
-    fx.pool(point.set(lamp.x+.17,-level+.009,0).applyMatrix4(cars[0].matrix),.6,.26);
-    strokes += travel*radius/(Math.PI*wheelRadius);
+    fx.halo(point.copy(lamp).applyMatrix4(cars[0].matrix).multiplyScalar(railwayScale),.32*railwayScale,1.04);
+    fx.pool(point.set(lamp.x+.17,-level+.009,0).applyMatrix4(cars[0].matrix).multiplyScalar(railwayScale),.6*railwayScale,.26);
+    strokes += travel*radius/(Math.PI*wheelRadius*gauge);
     if (strokes >= 1 || (elapsed < .5 && strokes > .26)) {
       strokes %= 1;
       if (elapsed < .5) strokes = 0;
       const next = steam[puff++ % steam.length];
       next.start = now;
-      next.origin.copy(chimney).applyMatrix4(cars[0].matrix);
+      next.origin.copy(chimney).applyMatrix4(cars[0].matrix).multiplyScalar(railwayScale);
     }
     for (const cloud of steam) {
       const age = (now-cloud.start)/1.44;
@@ -246,7 +262,7 @@ export function railway(ctx: Ctx, material: THREE.Material, asset?: THREE.Group)
       point.y += age*.47;
       point.x += age*(.17*ctx.uniforms.uWind.value + .067*Math.sin(now*4+age));
       point.z += age*.051*Math.cos(cloud.start*8);
-      fx.cloud(point,.077+age*.31,(1-age)**2);
+      fx.cloud(point,(.077+age*.31)*railwayScale,(1-age)**2);
       point.x += .054*Math.cos(cloud.start*77);
       point.y += .034;
       fx.glint(point,.05+.035*Math.sin(now*10+cloud.start),1.42*(1-age));

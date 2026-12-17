@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { Ctx, SceneModule, Tier } from '../types';
 import {
-  garlandPoint, MEMORY_CLEAR_RADIUS, memorySlots, surfacePoint, TREE_HEIGHT, TRUNK_HEIGHT,
+  garlandPoint, MEMORY_CLEAR_RADIUS, memorySlots, surfacePoint, TREE_HEIGHT, TREE_SCALE, TRUNK_HEIGHT,
 } from '../tree/profile';
 import { bulbGeometry, bulbMaterial, haloMaterial } from './bulbs';
 import { lightMotion } from './motion';
@@ -23,9 +23,9 @@ class Garland extends THREE.Curve<THREE.Vector3> {
     let tuck = 0;
     for (const frame of this.frames) {
       const distance = frame.position.distanceTo(out);
-      tuck = Math.max(tuck, 1 - THREE.MathUtils.smoothstep(distance, MEMORY_CLEAR_RADIUS, MEMORY_CLEAR_RADIUS + 0.18));
+      tuck = Math.max(tuck, 1 - THREE.MathUtils.smoothstep(distance, MEMORY_CLEAR_RADIUS, MEMORY_CLEAR_RADIUS + 0.18 * TREE_SCALE));
     }
-    const scale = 1 - 0.21 * tuck / Math.hypot(out.x, out.z);
+    const scale = 1 - 0.21 * TREE_SCALE * tuck / Math.hypot(out.x, out.z);
     return out.set(out.x * scale, out.y, out.z * scale);
   }
 
@@ -36,7 +36,7 @@ class Garland extends THREE.Curve<THREE.Vector3> {
     let angle = Math.atan2(point.z, point.x) + Math.PI + (random() - 0.5) * 1.9;
     for (let attempt = 0; attempt < 8; attempt++) {
       surfacePoint(offset, angle, random() * 0.115 - 0.017, point);
-      if (this.frames.every(frame => frame.position.distanceTo(point) > MEMORY_CLEAR_RADIUS + 0.03)) break;
+      if (this.frames.every(frame => frame.position.distanceTo(point) > MEMORY_CLEAR_RADIUS + 0.03 * TREE_SCALE)) break;
       angle += 2.4;
     }
     return point;
@@ -48,7 +48,7 @@ function spillLights(parent: THREE.Group, tier: Tier) {
   const upper = [1, 1, 3][tier];
   type Sample = { position: THREE.Vector3; start: number; power: number };
   const zones = Array.from({ length: lower + upper }, () => {
-    const light = new THREE.PointLight('#ffb765', 0, tier === 2 ? 1.65 : 2.1, 1);
+    const light = new THREE.PointLight('#ffb765', 0, (tier === 2 ? 1.65 : 2.1) * TREE_SCALE, 1);
     parent.add(light);
     return { light, samples: [] as Sample[], total: 0 };
   });
@@ -56,7 +56,7 @@ function spillLights(parent: THREE.Group, tier: Tier) {
   return {
     add(position: THREE.Vector3, distance: number, power: number) {
       const angle = Math.atan2(position.z, position.x) / turn;
-      const high = position.y > 2.05;
+      const high = position.y > 2.05 * TREE_SCALE;
       const sectors = high ? upper : lower;
       const sector = (Math.round(angle * sectors) + sectors) % sectors;
       const zone = zones[(high ? lower : 0) + sector];
@@ -75,7 +75,7 @@ function spillLights(parent: THREE.Group, tier: Tier) {
           lit += weight;
         }
         if (lit > 0) light.position.divideScalar(lit);
-        light.intensity = total ? [1.05, 0.86, 0.54][tier] * lit / total : 0;
+        light.intensity = total ? [1.05, 0.86, 0.54][tier] * TREE_SCALE * lit / total : 0;
       }
     },
   };
@@ -91,14 +91,14 @@ export async function createLights(ctx: Ctx): Promise<SceneModule> {
   if (braid) {
     braid.colorSpace = THREE.SRGBColorSpace;
     braid.wrapS = braid.wrapT = THREE.RepeatWrapping;
-    braid.repeat.set(path.getLength() / 0.026, 1);
+    braid.repeat.set(path.getLength() / (0.026 * TREE_SCALE), 1);
   }
 
   const group = new THREE.Group();
   const total = [800, 1800, 4000][tier];
   const main = [288, 448, 576][tier];
   const wire = new THREE.Mesh(
-    new THREE.TubeGeometry(path, 2 * (main - 1), 0.0026, [4, 5, 7][tier], false),
+    new THREE.TubeGeometry(path, 2 * (main - 1), 0.0026 * TREE_SCALE, [4, 5, 7][tier], false),
     new THREE.MeshStandardMaterial({ map: braid, color: braid ? '#aec8c2' : '#123d32', roughness: 0.58 }),
   );
   wire.name = 'Braided cord';
@@ -138,7 +138,7 @@ export async function createLights(ctx: Ctx): Promise<SceneModule> {
       axis.set(Math.cos(bearing), random() * 2.6 - 0.95, Math.sin(bearing)).normalize();
       transform.position.copy(point);
       transform.quaternion.setFromUnitVectors(up, axis);
-      transform.scale.setScalar(seed ? 0.00041 + random() * 0.00026 : 0.00092 + random() * 0.00016);
+      transform.scale.setScalar(TREE_SCALE * (seed ? 0.00041 + random() * 0.00026 : 0.00092 + random() * 0.00016));
       transform.updateMatrix();
       lamps.setMatrixAt(index, transform.matrix);
       const hue = random();

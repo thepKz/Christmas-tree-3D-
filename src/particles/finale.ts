@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { Ctx } from '../types';
-import { garlandPoint } from '../tree/profile';
+import { garlandPoint, TREE_HEIGHT, TREE_SCALE, TRUNK_HEIGHT } from '../tree/profile';
 import { lightPoints } from './sparks';
 import { sampleName } from './lettering';
 
@@ -36,7 +36,7 @@ const finaleVertex = `
       }
     }
 
-    float depth = max(1.0, length(cameraPosition - vec3(0.0, 2.1, 0.0)) * 0.52);
+    float depth = max(1.0, length(cameraPosition - vec3(0.0, ${TREE_HEIGHT / 2}, 0.0)) * 0.52);
     float unit = 2.0 * depth / (projectionMatrix[1][1] * uViewport.y);
     float portrait = 1.0 - smoothstep(0.67, 1.0, uViewport.x / uViewport.y);
     vec3 anchor = vec3(0.0, 0.053 * (1.0 - portrait) * uViewport.y * unit, -depth);
@@ -55,12 +55,12 @@ const finaleVertex = `
     vec3 center = anchor + target * unit;
     if (lift < 1.0) {
       float winding = smoothstep(0.0, 0.78, elapsed - 0.52 * delay);
-      float height = (aSource.y - 0.55) / 3.7;
+      float height = (aSource.y - ${TRUNK_HEIGHT}) / ${TREE_HEIGHT - TRUNK_HEIGHT};
       float angle = 14.0 * height - elapsed * 3.62 + (aSeed.z - 0.5) * 0.31;
       angle += step(0.73, aSeed.x) * 2.78;
       float radius = 1.5 - 0.53 * height + 0.28 * (aSeed.y - 0.5);
       vec3 ribbon = vec3(cos(angle) * radius, 1.17 + height * 3.27 + elapsed * 0.31, sin(angle) * radius);
-      vec3 branch = mix(aSource, ribbon, winding);
+      vec3 branch = mix(aSource, ribbon * ${TREE_SCALE.toFixed(1)}, winding);
       center = mix((viewMatrix * vec4(branch, 1.0)).xyz, center, lift);
       center.y += unit * heartWidth * 0.12 * sin(lift * 3.14159);
     }
@@ -109,7 +109,7 @@ export function createFinale(ctx: Ctx, uniforms: Record<string, THREE.IUniform>)
     garlandPoint(Math.random(), source);
     source.x *= 1.08 + 0.22 * Math.random();
     source.z *= 1.08 + 0.22 * Math.random();
-    source.y += 0.13 * Math.random();
+    source.y += 0.13 * TREE_SCALE * Math.random();
     source.toArray(branches, 3 * index);
   });
   const nameTarget = new THREE.BufferAttribute(new Float32Array(count * 3), 3);

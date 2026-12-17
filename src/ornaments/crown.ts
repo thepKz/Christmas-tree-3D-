@@ -1,5 +1,5 @@
 import { Color, Vector3 } from 'three';
-import { surfacePoint } from '../tree/profile';
+import { surfacePoint, TREE_SCALE } from '../tree/profile';
 import type { Tier } from '../types';
 import { bronze, gold, pale, point, radial, Surface, turn } from './surface';
 
@@ -77,15 +77,15 @@ export function cascades(tier: Tier) {
       const angle = start + 0.215 * Math.sin(turn * 1.92 * height + track * 0.71);
       const phase = down * turn * (4.4 + 0.45 * track) + track * 2.1;
       const roll = phase * 0.59 + 0.87 * Math.sin(phase + track) + 0.36 * Math.cos(1.73 * phase);
-      const center = surfacePoint(height, angle).add(radial(Math.PI / 2 - angle, 0.052 - 0.082 * Math.cos(phase), 0));
+      const center = surfacePoint(height, angle).add(radial(Math.PI / 2 - angle, TREE_SCALE * (0.052 - 0.082 * Math.cos(phase)), 0));
       if (!across) centers.push(center.clone());
       const width = (across - 0.5) * (0.042 + 0.024 * down);
       const hem = 0.041 * Math.abs(2 * across - 1) * Math.pow(down, 50);
       const flute = Math.cos(across * turn * 1.54 + 0.64 * Math.sin(phase));
       const pleat = 0.004 * flute + 0.006 * Math.sin(across * Math.PI);
       const shade = 0.76 + 0.12 * flute - 0.22 * Math.cos(phase);
-      center.add(radial(-angle, Math.cos(roll) * width - Math.sin(roll) * pleat, -hem));
-      center.add(radial(Math.PI / 2 - angle, Math.sin(roll) * width + Math.cos(roll) * pleat, 0));
+      center.addScaledVector(radial(-angle, Math.cos(roll) * width - Math.sin(roll) * pleat, -hem), TREE_SCALE);
+      center.addScaledVector(radial(Math.PI / 2 - angle, Math.sin(roll) * width + Math.cos(roll) * pleat, 0), TREE_SCALE);
       return [center, colors[track].clone().multiplyScalar(shade), across, down * 43];
     });
   });

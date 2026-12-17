@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { BusEvents, Ctx } from '../types';
-import { GARLAND_TURNS, TREE_HEIGHT, TRUNK_HEIGHT } from '../tree/profile';
+import { BASE_RADIUS, GARLAND_TURNS, TREE_HEIGHT, TRUNK_HEIGHT } from '../tree/profile';
 
 const powderVertex = `
   uniform float uTime, uReveal, uWind;
@@ -26,9 +26,9 @@ const powderVertex = `
     float height = clamp((world.y - ${TRUNK_HEIGHT}) / ${TREE_HEIGHT - TRUNK_HEIGHT}, 0.0, 1.0);
     float turn = (height - 0.03) / 0.94 * ${GARLAND_TURNS.toFixed(1)} - atan(world.z, world.x) / 6.283185;
     float wire = abs(fract(turn + 0.5) - 0.5);
-    float canopy = abs(length(world.xz) - 1.78 + 0.43 * world.y);
+    float canopy = abs(length(world.xz) / ${BASE_RADIUS} - (1.0 - height));
     float warmth = smoothstep(0.0, 0.15, uReveal - 0.85 * height)
-      * (1.0 - smoothstep(0.1, 0.73, canopy)) * (1.0 - smoothstep(0.03, 0.61, wire));
+      * (1.0 - smoothstep(0.06, 0.44, canopy)) * (1.0 - smoothstep(0.03, 0.61, wire));
     float age = elapsed / life;
     float sparkle = pow(max(0.0, cos(aSeed.y * 12.56 + elapsed * 10.0)), 16.0);
     vec3 ice = mix(vec3(0.64, 0.82, 1.12), vec3(2.35, 1.27, 0.48), warmth);

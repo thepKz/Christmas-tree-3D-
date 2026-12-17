@@ -118,7 +118,7 @@ function halo(ctx: Ctx) {
       void main() {
         vHalo = uv * 2. - 1.;
         vec4 center = modelViewMatrix * vec4(0., 0., 0., 1.);
-        center.xyz += vec3(position.xy, 0.108);
+        center.xyz += vec3(position.xy, 0.108) * length(modelViewMatrix[0].xyz);
         gl_Position = projectionMatrix * center;
       }
     `,

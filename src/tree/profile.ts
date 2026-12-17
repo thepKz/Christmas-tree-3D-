@@ -3,10 +3,13 @@
 // depending on each other's meshes. Units: metres, tree stands on y = 0.
 import * as THREE from 'three';
 
-export const TREE_HEIGHT = 4.2;     // trunk base to tip (star sits above)
-export const TRUNK_HEIGHT = 0.45;   // bare trunk below the lowest branches
-export const BASE_RADIUS = 1.65;    // canopy radius at the lowest whorl
-export const STAR_Y = TREE_HEIGHT + 0.18;
+export const TREE_HEIGHT = 8.4;     // trunk base to tip (star sits above)
+export const TRUNK_HEIGHT = 0.8;    // bare trunk below the lowest branches
+export const BASE_RADIUS = 3.2;     // canopy radius at the lowest whorl
+export const TREE_SCALE = TREE_HEIGHT / 4.2;
+export const STAR_Y = TREE_HEIGHT + 0.18 * TREE_SCALE;
+export const STAR_TIP = STAR_Y + 0.278 * TREE_SCALE;
+export const MEMORY_SCALE = 1.6;
 
 /** Canopy outer radius at height y (0 below trunk / above tip). Slightly concave fir silhouette. */
 export function radiusAt(y: number): number {
@@ -53,7 +56,7 @@ function makeSlots(n: number, hMin: number, hMax: number, phase: number, inset: 
  * Memory frames (photos/videos). The tree lane must leave a small opening (fewer needles)
  * within MEMORY_CLEAR_RADIUS of each slot so frames sit inside the canopy, not on top of it.
  */
-export const MEMORY_CLEAR_RADIUS = 0.32;
+export const MEMORY_CLEAR_RADIUS = 0.32 * TREE_SCALE;
 export function memorySlots(n: number): Slot[] {
   return makeSlots(n, 0.12, 0.72, 0.6, 0.06);
 }
