@@ -1,0 +1,469 @@
+{
+  "build": "54b6f8f4ef447d730707",
+  "chromium": "158.0.8127.18",
+  "device": {
+    "width": 667,
+    "height": 375,
+    "dpr": 2,
+    "touch": 1,
+    "tier": 1,
+    "secure": true,
+    "readyMs": 4336
+  },
+  "journey": {
+    "pids": [
+      42652,
+      21952
+    ],
+    "connected": 38,
+    "rideSeconds": 76.46729999999889,
+    "sleigh": [
+      [
+        [
+          "net:send",
+          "start"
+        ],
+        [
+          "net:send",
+          "exit"
+        ]
+      ],
+      [
+        [
+          "net:event",
+          "start"
+        ],
+        [
+          "net:event",
+          "exit"
+        ]
+      ]
+    ],
+    "wire": [
+      {
+        "sent": 2247,
+        "received": 3173,
+        "sentRide": 2,
+        "receivedRide": 0,
+        "closed": 0
+      },
+      {
+        "sent": 3159,
+        "received": 2259,
+        "sentRide": 0,
+        "receivedRide": 2,
+        "closed": 0
+      }
+    ],
+    "posture": {
+      "05-village": [
+        [
+          {"role":"her","up":1,"headY":1.481,"footY":0.084,"rotation":[0,3.142,0]},
+          {"role":"him","up":1,"headY":1.569,"footY":0.081,"rotation":[0,3.142,0]}
+        ],
+        [
+          {"role":"her","up":1,"headY":1.481,"footY":0.084,"rotation":[0,3.142,0]},
+          {"role":"him","up":1,"headY":1.569,"footY":0.09,"rotation":[0,3.142,0]}
+        ]
+      ],
+      "08-gift": [
+        [
+          {"role":"her","up":1,"headY":1.485,"footY":0.085,"rotation":[0,3.162,0]},
+          {"role":"him","up":1,"headY":1.568,"footY":0.081,"rotation":[0,3.142,0]}
+        ],
+        [
+          {"role":"her","up":1,"headY":1.485,"footY":0.085,"rotation":[0,-3.121,0]},
+          {"role":"him","up":1,"headY":1.568,"footY":0.09,"rotation":[0,3.142,0]}
+        ]
+      ],
+      "10-landed": [
+        [
+          {"role":"her","up":1,"headY":1.482,"footY":0.084,"rotation":[0,3.162,0]},
+          {"role":"him","up":1,"headY":1.568,"footY":0.081,"rotation":[0,3.142,0]}
+        ],
+        [
+          {"role":"her","up":1,"headY":1.481,"footY":0.084,"rotation":[0,-3.121,0]},
+          {"role":"him","up":1,"headY":1.568,"footY":0.09,"rotation":[0,3.142,0]}
+        ]
+      ],
+      "11-wardrobe": [
+        [
+          {"role":"her","up":1,"headY":1.481,"footY":0.084,"rotation":[0,3.142,0]},
+          {"role":"him","up":1,"headY":1.572,"footY":0.085,"rotation":[0,3.142,0]}
+        ],
+        [
+          {"role":"her","up":1,"headY":1.481,"footY":0.084,"rotation":[0,3.142,0]},
+          {"role":"him","up":1,"headY":1.568,"footY":0.086,"rotation":[0,3.142,0]}
+        ]
+      ],
+      "12-flight": [
+        [
+          {"role":"her","up":1,"headY":5.951,"footY":4.551,"rotation":[0,3.142,0]},
+          {"role":"him","up":1,"headY":1.572,"footY":0.085,"rotation":[0,3.142,0]}
+        ],
+        [
+          {"role":"her","up":1,"headY":5.57,"footY":4.172,"rotation":[0,3.142,0]},
+          {"role":"him","up":1,"headY":1.572,"footY":0.085,"rotation":[0,3.142,0]}
+        ]
+      ],
+      "13-landing": [
+        [
+          {"role":"her","up":1,"headY":1.444,"footY":0.065,"rotation":[0,3.142,0]},
+          {"role":"him","up":1,"headY":1.568,"footY":0.081,"rotation":[0,3.142,0]}
+        ],
+        [
+          {"role":"her","up":1,"headY":1.482,"footY":0.084,"rotation":[0,3.142,0]},
+          {"role":"him","up":1,"headY":1.568,"footY":0.09,"rotation":[0,3.142,0]}
+        ]
+      ],
+      "14-door": [
+        [
+          {"role":"her","up":1,"headY":1.484,"footY":0.086,"rotation":[0,3.142,0]},
+          {"role":"him","up":1,"headY":1.568,"footY":0.081,"rotation":[0,3.142,0]}
+        ],
+        [
+          {"role":"her","up":1,"headY":1.483,"footY":0.086,"rotation":[0,3.142,0]},
+          {"role":"him","up":1,"headY":1.569,"footY":0.089,"rotation":[0,3.142,0]}
+        ]
+      ],
+      "22-hands": [
+        [
+          {"role":"her","up":1,"headY":1.482,"footY":0.084,"rotation":[0,3.142,0]},
+          {"role":"him","up":1,"headY":1.572,"footY":0.085,"rotation":[0,3.142,0]}
+        ],
+        [
+          {"role":"her","up":1,"headY":1.482,"footY":0.084,"rotation":[0,3.142,0]},
+          {"role":"him","up":1,"headY":1.572,"footY":0.085,"rotation":[0,3.142,0]}
+        ]
+      ],
+      "22-hug": [
+        [
+          {"role":"her","up":1,"headY":1.482,"footY":0.084,"rotation":[0,1.571,0]},
+          {"role":"him","up":1,"headY":1.569,"footY":0.081,"rotation":[0,4.712,0]}
+        ],
+        [
+          {"role":"her","up":1,"headY":1.481,"footY":0.084,"rotation":[0,1.571,0]},
+          {"role":"him","up":1,"headY":1.568,"footY":0.081,"rotation":[0,4.712,0]}
+        ]
+      ],
+      "22-dance": [
+        [
+          {"role":"her","up":1,"headY":1.513,"footY":0.169,"rotation":[0,-0.625,0]},
+          {"role":"him","up":1,"headY":1.6,"footY":0.173,"rotation":[0,2.516,0]}
+        ],
+        [
+          {"role":"her","up":1,"headY":1.512,"footY":0.166,"rotation":[0,-0.631,0]},
+          {"role":"him","up":1,"headY":1.598,"footY":0.169,"rotation":[0,2.511,0]}
+        ]
+      ],
+      "26-back": [
+        [
+          {"role":"her","up":1,"headY":1.482,"footY":0.084,"rotation":[0,3.142,0]},
+          {"role":"him","up":1,"headY":1.568,"footY":0.081,"rotation":[0,3.142,0]}
+        ],
+        [
+          {"role":"her","up":1,"headY":1.481,"footY":0.084,"rotation":[0,3.142,0]},
+          {"role":"him","up":1,"headY":1.569,"footY":0.09,"rotation":[0,3.142,0]}
+        ]
+      ],
+      "27-home": [
+        [
+          {"role":"her","up":1,"headY":1.485,"footY":0.085,"rotation":[0,3.142,0]},
+          {"role":"him","up":1,"headY":1.568,"footY":0.081,"rotation":[0,3.142,0]}
+        ],
+        [
+          {"role":"her","up":1,"headY":1.485,"footY":0.085,"rotation":[0,3.142,0]},
+          {"role":"him","up":1,"headY":1.568,"footY":0.09,"rotation":[0,3.142,0]}
+        ]
+      ]
+    }
+  },
+  "extra": {
+    "late": [
+      {
+        "role": "her",
+        "riding": true,
+        "age": 3.76,
+        "wagon": [-7.132,5.256,0.02],
+        "items": 1,
+        "blocks": 0,
+        "poses": [
+          {"role":"her","up":1,"head":1.485,"foot":0.085},
+          {"role":"him","up":1,"head":1.568,"foot":0.081}
+        ]
+      },
+      {
+        "role": "him",
+        "riding": true,
+        "age": 3.689,
+        "wagon": [-7.158,5.112,0.176],
+        "items": 0,
+        "blocks": 0,
+        "poses": [
+          {"role":"her","up":1,"head":1.485,"foot":0.085},
+          {"role":"him","up":1,"head":1.568,"foot":0.09}
+        ]
+      }
+    ],
+    "at22": [
+      {
+        "role": "her",
+        "riding": true,
+        "age": 22.351,
+        "wagon": [-7.333,13.124,-35.939],
+        "items": 1,
+        "blocks": 0,
+        "poses": [
+          {"role":"her","up":1,"head":1.482,"foot":0.084},
+          {"role":"him","up":1,"head":1.568,"foot":0.081}
+        ]
+      },
+      {
+        "role": "him",
+        "riding": true,
+        "age": 22.289,
+        "wagon": [-7.461,13.097,-35.579],
+        "items": 0,
+        "blocks": 0,
+        "poses": [
+          {"role":"her","up":1,"head":1.482,"foot":0.084},
+          {"role":"him","up":1,"head":1.567,"foot":0.09}
+        ]
+      }
+    ],
+    "at32": [
+      {
+        "role": "her",
+        "riding": true,
+        "age": 32.36,
+        "wagon": [30.064,3.889,-9.885],
+        "items": 1,
+        "blocks": 0,
+        "poses": [
+          {"role":"her","up":1,"head":1.485,"foot":0.085},
+          {"role":"him","up":1,"head":1.568,"foot":0.081}
+        ]
+      },
+      {
+        "role": "him",
+        "riding": true,
+        "age": 32.289,
+        "wagon": [30.055,3.899,-10.116],
+        "items": 0,
+        "blocks": 0,
+        "poses": [
+          {"role":"her","up":1,"head":1.485,"foot":0.085},
+          {"role":"him","up":1,"head":1.567,"foot":0.09}
+        ]
+      }
+    ],
+    "at37": [
+      {
+        "role": "her",
+        "riding": true,
+        "age": 37.36,
+        "wagon": [40.201,15.773,-9.848],
+        "items": 1,
+        "blocks": 0,
+        "poses": [
+          {"role":"her","up":1,"head":1.482,"foot":0.084},
+          {"role":"him","up":1,"head":1.568,"foot":0.081}
+        ]
+      },
+      {
+        "role": "him",
+        "riding": true,
+        "age": 37.289,
+        "wagon": [40.164,15.522,-9.464],
+        "items": 0,
+        "blocks": 0,
+        "poses": [
+          {"role":"her","up":1,"head":1.482,"foot":0.084},
+          {"role":"him","up":1,"head":1.568,"foot":0.09}
+        ]
+      }
+    ],
+    "offline": [
+      {
+        "role": "her",
+        "riding": true,
+        "age": 37.791,
+        "wagon": [40.176,17.279,-12.062],
+        "items": 1,
+        "blocks": 0,
+        "poses": [
+          {"role":"her","up":1,"head":1.482,"foot":0.084},
+          {"role":"him","up":1,"head":1.568,"foot":0.081}
+        ]
+      },
+      {
+        "role": "him",
+        "riding": true,
+        "age": 37.709,
+        "wagon": [40.214,16.997,-11.667],
+        "items": 0,
+        "blocks": 0,
+        "poses": [
+          {"role":"her","up":1,"head":1.482,"foot":0.084},
+          {"role":"him","up":1,"head":1.568,"foot":0.09}
+        ]
+      }
+    ],
+    "early": [
+      {
+        "role": "her",
+        "riding": true,
+        "age": 38.373,
+        "wagon": [39.307,19.368,-14.623],
+        "items": 1,
+        "blocks": 0,
+        "poses": [
+          {"role":"her","up":1,"head":1.481,"foot":0.084},
+          {"role":"him","up":1,"head":1.569,"foot":0.081}
+        ]
+      },
+      {
+        "role": "him",
+        "riding": false,
+        "age": null,
+        "wagon": [-7.05,0,4.54],
+        "items": 0,
+        "blocks": 12,
+        "poses": [
+          {"role":"her","up":1,"head":1.482,"foot":0.084},
+          {"role":"him","up":1,"head":1.568,"foot":0.09}
+        ]
+      }
+    ],
+    "home": [
+      {
+        "role": "her",
+        "riding": false,
+        "age": null,
+        "wagon": [-7.05,0,4.54],
+        "items": 1,
+        "blocks": 12,
+        "poses": [
+          {"role":"her","up":1,"head":1.481,"foot":0.084},
+          {"role":"him","up":1,"head":1.569,"foot":0.081}
+        ]
+      },
+      {
+        "role": "him",
+        "riding": false,
+        "age": null,
+        "wagon": [-7.05,0,4.54],
+        "items": 0,
+        "blocks": 12,
+        "poses": [
+          {"role":"her","up":1,"head":1.482,"foot":0.084},
+          {"role":"him","up":1,"head":1.568,"foot":0.09}
+        ]
+      }
+    ],
+    "reverse": [
+      {
+        "role": "her",
+        "riding": false,
+        "age": null,
+        "wagon": [-7.05,0,4.54],
+        "items": 1,
+        "blocks": 12,
+        "poses": [
+          {"role":"her","up":1,"head":1.485,"foot":0.085},
+          {"role":"him","up":1,"head":1.568,"foot":0.081}
+        ]
+      },
+      {
+        "role": "him",
+        "riding": true,
+        "age": 0.37,
+        "wagon": [-7.05,0.012,4.531],
+        "items": 1,
+        "blocks": 0,
+        "poses": [
+          {"role":"her","up":1,"head":1.485,"foot":0.085},
+          {"role":"him","up":1,"head":1.568,"foot":0.09}
+        ]
+      }
+    ],
+    "withdraw": [
+      {
+        "role": "her",
+        "riding": false,
+        "age": null,
+        "wagon": [-7.05,0,4.54],
+        "items": 1,
+        "blocks": 12,
+        "poses": [
+          {"role":"her","up":1,"head":1.485,"foot":0.085},
+          {"role":"him","up":1,"head":1.568,"foot":0.081}
+        ]
+      },
+      {
+        "role": "him",
+        "riding": false,
+        "age": null,
+        "wagon": [-7.05,0,4.54],
+        "items": 1,
+        "blocks": 12,
+        "poses": [
+          {"role":"her","up":1,"head":1.485,"foot":0.085},
+          {"role":"him","up":1,"head":1.568,"foot":0.09}
+        ]
+      }
+    ],
+    "carry": [
+      {
+        "role": "her",
+        "riding": false,
+        "age": null,
+        "wagon": [-7.05,0,4.54],
+        "items": 1,
+        "blocks": 12,
+        "poses": [
+          {"role":"her","up":1,"head":1.886,"foot":0.918},
+          {"role":"him","up":1,"head":1.555,"foot":0.081}
+        ]
+      },
+      {
+        "role": "him",
+        "riding": false,
+        "age": null,
+        "wagon": [-7.05,0,4.54],
+        "items": 1,
+        "blocks": 12,
+        "poses": [
+          {"role":"her","up":1,"head":1.885,"foot":0.918},
+          {"role":"him","up":1,"head":1.554,"foot":0.081}
+        ]
+      }
+    ],
+    "released": [
+      {
+        "role": "her",
+        "riding": false,
+        "age": null,
+        "wagon": [-7.05,0,4.54],
+        "items": 1,
+        "blocks": 12,
+        "poses": [
+          {"role":"her","up":1,"head":1.482,"foot":0.084},
+          {"role":"him","up":1,"head":1.568,"foot":0.081}
+        ]
+      },
+      {
+        "role": "him",
+        "riding": false,
+        "age": null,
+        "wagon": [-7.05,0,4.54],
+        "items": 1,
+        "blocks": 12,
+        "poses": [
+          {"role":"her","up":1,"head":1.481,"foot":0.084},
+          {"role":"him","up":1,"head":1.568,"foot":0.09}
+        ]
+      }
+    ]
+  }
+}
