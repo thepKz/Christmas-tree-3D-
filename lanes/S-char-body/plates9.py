@@ -9,7 +9,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0,str(root/'tools/blender/wardrobe'))
 from atelier import bake, photograph, catalogue
 
-output = root/'assets-src/S-char-body'/('r10' if 'r10' in sys.argv else 'r9')
+output = root/'assets-src/S-char-body'/next((key for key in ('r11','r10') if key in sys.argv),'r9')
 output.mkdir(parents=True,exist_ok=True)
 selected = set(sys.argv).intersection(catalogue)
 for name in catalogue:
