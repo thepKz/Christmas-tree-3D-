@@ -4,7 +4,7 @@ import { bronze, gold, pale, point, radial, Surface, turn, white } from './surfa
 
 export function hanger(tier: Tier) {
   const metal = new Surface();
-  const crimps = tier === 0 ? 7 : 8;
+  const crimps = tier === 2 ? 8 : 7;
   metal.lathe(crimps * 2, [
     [0, -4.8], [1.35, -4.8, pale], [1.58, -5.1], [1.49, -5.4, bronze], [1.82, -6.55, pale],
   ], gold, (position, angle, row) => {
@@ -17,7 +17,7 @@ export function hanger(tier: Tier) {
   const sides = tier === 2 ? 4 : 3;
   metal.wire([point(0, 0, -18), point(0, 0, -1.5)], 0.126, 1, sides, gold);
   metal.wire([point(0, 0, -1.5), point(0, 0.8, -0.6), point(0, 0.65, 0.65),
-    point(0, -0.45, 0.68), point(0, -0.63, -0.29), point(0, -0.1, -0.56)], 0.126, 10, sides, gold);
+    point(0, -0.45, 0.68), point(0, -0.63, -0.29), point(0, -0.1, -0.56)], 0.126, tier === 2 ? 9 : 8, sides, gold);
   metal.wire([point(0, -0.55, 0), point(0, -3.83, 0)], 0.068, 1, 3, pale);
   metal.wire([point(-0.8, -4.9, 0), point(-0.67, -4, 0), point(0, -3.68, 0),
     point(0.67, -4, 0), point(0.8, -4.9, 0)], 0.12, 6, sides, pale);
@@ -124,25 +124,34 @@ export function pinecone(tier: Tier) {
   return cone.finish();
 }
 
-function cushion(angle: number, size: number, depth: number) {
-  const height = 13 * Math.cos(angle) - 5 * Math.cos(2 * angle) - 2 * Math.cos(3 * angle) - Math.cos(4 * angle);
-  const round = Math.abs(depth) / 3.8;
-  const width = Math.sin(angle) * (Math.sin(angle) ** 2 * (1 - 0.44 * round) + 0.44 * round);
-  return point(7.65 * size * width, 0.5 * size * height - 3.08, depth);
-}
-
 export function heart(tier: Tier) {
   const felt = new Surface();
-  const red = new Color(0xac213c);
-  const sections = 24 + 4 * tier;
-  felt.grid(sections, 8, (across, down) => {
-    const angle = Math.PI * down;
-    return [cushion(-turn * across, Math.sin(angle), 3.8 * Math.cos(angle)), down === 0.5 ? new Color(0x6b1021) : red];
+  const red = new Color(0xd7153a), seam = new Color(0x48081e);
+  const outline = new CatmullRomCurve3([
+    point(0, -0.1, 0), point(-3.95, 2.45, 0), point(-7.5, 0.2, 0), point(-7.75, -3.8, 0),
+    point(-5.4, -7.8, 0), point(0, -12.7, 0), point(5.4, -7.8, 0), point(7.75, -3.8, 0),
+    point(7.5, 0.2, 0), point(3.95, 2.45, 0),
+  ], true);
+  const cushion = (along: number, size: number, depth: number) => {
+    const edge = outline.getPointAt(along);
+    const fullness = Math.abs(edge.x) / 8;
+    return point(edge.x * size, (edge.y + 4.6) * size - 4.6,
+      depth * (1 + 0.22 * size * fullness - 0.045 * size * Math.max(0, edge.y + 1)));
+  };
+  const half = [[0, 4.54], [0.49, 3.99], [0.8, 2.63], [0.93, 1.35], [1, 0.45], [0.984, 0]];
+  const stitches = [14, 16, 20][tier];
+  felt.grid(2 * stitches, 10, (across, down, row) => {
+    const [size, depth] = half[Math.min(row, 10 - row)];
+    const pos = cushion(across, size, down < 0.5 ? depth : -depth);
+    const shade = red.clone().lerp(seam, row === 5 ? 1 : size ** 2.5 * 0.85);
+    return [pos, shade, 0.5 + pos.x / 33, 0.5 + (pos.y + 5) / 33];
   }, true);
-  const stitches = sections - 2;
   for (let index = 0; index < stitches; index++) {
-    const angle = turn * index / stitches;
-    felt.wire([cushion(angle, 0.915, 1.53), cushion(angle + 0.58 * turn / stitches, 0.9, 1.63)], 0.135, 1, 3, pale);
+    const along = index / stitches;
+    const wrap = (offset: number, size: number, depth: number) => cushion(along + offset / stitches, size, depth);
+    felt.wire([wrap(0, 0.74, 2.59), wrap(0.01, 0.81, 2.74), wrap(0.07, 0.936, 1.53),
+      wrap(0.14, 1.015, 0.38), wrap(0.19, 1.01, -0.57), wrap(0.21, 0.92, -1.67), wrap(0.24, 0.85, -1.91)],
+      0.192, 5 + tier, 3, pale);
   }
   return felt.finish();
 }
