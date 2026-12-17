@@ -1,0 +1,182 @@
+import * as THREE from 'three';
+import type { Tier } from '../types';
+import type { Anchors } from './architecture';
+import { Batch, finish } from './batch';
+import { cottageShape } from './craft';
+import type { Site } from './layout';
+import { facade, type Paints } from './materials';
+
+interface Flare { point: THREE.Vector3; size: number; tint: number }
+
+function billboards(points: Flare[], maps: Paints, vapour: boolean) {
+  const material = new THREE.ShaderMaterial({
+    uniforms: maps, defines: vapour ? { VAPOUR: 1 } : {},
+    transparent: true, depthWrite: false, blending: vapour ? THREE.NormalBlending : THREE.AdditiveBlending,
+    vertexShader: `
+      varying vec2 local;
+      varying vec3 tint;
+      varying float fade, phase;
+      void main() {
+        vec3 point = instanceMatrix[3].xyz;
+        float size = instanceMatrix[0].x;
+        float range = length(cameraPosition - point);
+        phase = dot(point,vec3(1.4,2.3,3.1));
+        local = uv;
+        tint = instanceColor;
+        vec4 center = viewMatrix * vec4(point,1.);
+        #ifdef VAPOUR
+          fade = 1.-smoothstep(27.,46.,range);
+          center.xy += vec2(position.x*.81,uv.y)*size;
+        #else
+          fade = 1.-smoothstep(29.,55.,range);
+          center.xy += position.xy*size;
+        #endif
+        gl_Position = projectionMatrix * center;
+      }`,
+    fragmentShader: `
+      uniform sampler2D snow;
+      uniform float uTime, uReveal, uWind;
+      varying vec2 local;
+      varying vec3 tint;
+      varying float fade, phase;
+      void main() {
+        #ifdef VAPOUR
+          float height = local.y;
+          vec2 flow = vec2(local.x*.55+phase,height-uTime*.246);
+          float roll = texture2D(snow,flow).r-.73;
+          float cloud = texture2D(snow,flow*1.67+roll*.16).r;
+          float curve = height*(.12+uWind*.27)*height+.054*sin(flow.y*9.+phase);
+          float core = local.x-.375-curve-height*roll*.47;
+          float width = .038+.293*height;
+          float alpha = (1.-smoothstep(0.,width,abs(core))) * smoothstep(.0,.065,height)
+            * (1.-smoothstep(.06,1.,height))*smoothstep(.35,.9,cloud)*.177*fade;
+          gl_FragColor = vec4(tint,alpha);
+        #else
+          vec2 offset = local-.5;
+          float radius = length(offset);
+          float pulse = .95+.062*sin(uTime*(.89+.15*sin(phase))+phase);
+          float core = 1.-smoothstep(.038,.078+fwidth(radius)*.35,radius);
+          float halo = .45*exp(-12.*radius)*(1.-smoothstep(.35,.5,radius));
+          vec3 radiance = tint*(core*4.35+halo)*pulse*fade*(.08+.92*uReveal);
+          gl_FragColor = vec4(radiance,1.);
+        #endif
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+  });
+  const mesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(),material,points.length);
+  mesh.name = vapour ? 'chimneys/steam' : 'lanterns/glints';
+  points.forEach(({point,size,tint},index) => {
+    mesh.setMatrixAt(index,new THREE.Matrix4().makeScale(size,size,size).setPosition(point));
+    mesh.setColorAt(index,new THREE.Color(tint));
+  });
+  return mesh;
+}
+
+function lantern(batch: Batch, center: THREE.Vector3, yaw: number) {
+  batch.frame.makeRotationY(yaw).setPosition(center);
+  for (let index = 0; index < 10; index++) {
+    const angle = index * Math.PI / 5, size = index % 2 ? .18 : .41;
+    const rim = new THREE.Vector3(size*Math.sin(angle),size*Math.cos(angle),0);
+    const next = new THREE.Vector3(Math.sin(angle+Math.PI/5),Math.cos(angle+Math.PI/5),0).multiplyScalar(.59-size);
+    const facet = new THREE.BufferGeometry();
+    facet.setAttribute('position',new THREE.Float32BufferAttribute([0,0,.139,...next.toArray(),...rim.toArray(),
+      0,0,-.139,...rim.toArray(),...next.toArray()],3));
+    facet.computeVertexNormals();
+    batch.append(facet,batch.frame,index % 2 ? 0xffbf6d : 0xe55536,finish.glow);
+    batch.beam(rim,next,.023,0x985622);
+  }
+  batch.box(0,.462,0,.026,.14,.026,0x683619);
+  batch.box(0,-.436,0,.048,.23,.048,0x872438);
+  batch.frame.identity();
+}
+
+export function festival(tier: Tier, sites: Site[], anchors: Map<string, Anchors>, maps: Paints) {
+  const sparks: Flare[] = [], plumes: Flare[] = [];
+  const rig = new Batch();
+  function strand(start: THREE.Vector3, end: THREE.Vector3, dip: number, street = false) {
+    const length = start.distanceTo(end);
+    const count = Math.ceil(length / (street ? [.61,.44,.315][tier] : [.85,.56,.39][tier]));
+    const segments = street ? 12 : 3;
+    function sample(fraction: number) {
+      const point = start.clone().lerp(end,fraction);
+      point.y -= dip * 4 * fraction * (1-fraction);
+      return point;
+    }
+    for (let index = 0; index < segments; index++) {
+      rig.beam(sample(index/segments),sample((index+1)/segments),street ? .063 : .024,0x123d32);
+    }
+    for (let index = 0; index <= count; index++) {
+      const point = sample(index/count);
+      point.y -= street ? .093 : .043;
+      const tint = index % 7 === 3 ? 0xff6c56 : index % 7 === 6 ? 0x6beddf : index % 2 ? 0xffcc78 : 0xffedc6;
+      sparks.push({point,size:street ? .84 : .55,tint});
+    }
+    if (street) {
+      const star = sample(.5);
+      star.y -= .53;
+      lantern(rig,star,Math.atan2(start.z-end.z,end.x-start.x));
+      sparks.push({point:star,size:1.93,tint:0xffaf60});
+    }
+  }
+  for (let street = 0; street < 4; street++) {
+    const posts = sites.filter(site => site.kind === 'lamp_post' && site.yaw === street*Math.PI/2 &&
+      Math.abs(Math.min(Math.abs(site.center.x),Math.abs(site.center.z))-3.25) < .01);
+    const top = new THREE.Vector3(0,3.35,0);
+    for (let index = 1; index < posts.length; index++) {
+      strand(posts[index-1].center.clone().add(top),posts[index].center.clone().add(top),.39,true);
+    }
+  }
+  const stalls = sites.filter(site => site.kind.startsWith('stall'));
+  for (let row = 0; row < stalls.length; row+=2) {
+    const mount = new THREE.Vector3(0,3.15,.92);
+    for (const stall of [stalls[row],stalls[row+1]]) {
+      rig.beam(new THREE.Vector3(0,2.1,.92).applyMatrix4(stall.matrix),mount.clone().applyMatrix4(stall.matrix),.056,0xb48e53);
+    }
+    strand(mount.clone().applyMatrix4(stalls[row].matrix),mount.clone().applyMatrix4(stalls[row+1].matrix),.28,true);
+  }
+  for (const site of sites) {
+    const { kind, matrix, width, depth } = site;
+    const transform = (point: THREE.Vector3) => point.clone().applyMatrix4(matrix);
+    if (kind === 'lamp_post') {
+      const bulb = transform(new THREE.Vector3(0,anchors.has(kind) ? 2.94 : 3.3,0));
+      sparks.push({point:bulb,size:2.73,tint:0xffb559});
+      continue;
+    }
+    if (!kind.startsWith('house') && !kind.startsWith('stall') && kind !== 'church' && kind !== 'cabin') continue;
+    const { eaves, chimney } = cottageShape(site);
+    const runs = new Map<string, THREE.Vector3[]>();
+    const smoke: THREE.Vector3[] = [];
+    for (const [name,point] of anchors.get(kind) ?? []) {
+      if (name.startsWith('lights_')) {
+        const key = name.slice(0,name.lastIndexOf('_'));
+        if (!runs.has(key)) runs.set(key,[]);
+        runs.get(key)!.push(point);
+      }
+      if (name.startsWith('smoke_') || name.startsWith('steam_')) smoke.push(point);
+    }
+    if (runs.size) {
+      for (const run of runs.values()) {
+        if (run.length < 2) continue;
+        const lengthwise = Math.abs(run[0].z-run[1].z) > Math.abs(run[0].x-run[1].x);
+        run.sort((left,right) => lengthwise ? left.z-right.z : left.x-right.x);
+        strand(transform(run[0]),transform(run[run.length-1]),.24);
+      }
+    } else if (kind.startsWith('stall')) {
+      strand(transform(new THREE.Vector3(-1.76,2.48,1.38)),transform(new THREE.Vector3(1.76,2.48,1.38)),.235);
+    } else if (kind !== 'cabin' || !anchors.has(kind)) {
+      for (const side of [-1,1]) {
+        const start = new THREE.Vector3(side*(width/2+.32),eaves-.34,depth/2+.42);
+        strand(transform(start),transform(new THREE.Vector3(start.x,start.y,-start.z)),.34);
+      }
+    }
+    const stall = kind === 'stall_03';
+    if (!smoke.length && kind.startsWith('house')) smoke.push(chimney);
+    if (!smoke.length && stall) smoke.push(new THREE.Vector3(0,1.54,.73));
+    if (kind === 'cabin') smoke.push(anchors.has(kind) ? new THREE.Vector3(1.573,6.179,-1.463) : chimney);
+    for (const point of smoke) plumes.push({point:transform(point),size:stall ? 1.08 : 3.74,tint:stall ? 0xffdbb1 : 0xbad0eb});
+  }
+  const wires = new THREE.Mesh(rig.build(),facade(maps));
+  wires.name = 'garlands/stars';
+  return [wires,billboards(sparks,maps,false),billboards(plumes,maps,true)];
+}
