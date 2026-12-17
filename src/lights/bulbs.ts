@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Ctx, Tier } from '../types';
+import type { LightUniforms } from './motion';
 
 const lantern = [
   [0, -3], [5, -2], [7, 2], [7.6, 10], [8.3, 11], [8.1, 13],
@@ -9,39 +10,54 @@ const miniature = [
   [0, -3], [6, 1], [7.5, 12], [6, 14], [10.5, 22], [11, 32], [7, 42], [0, 45],
 ];
 
-// Micro-lights are a few pixels on screen and drowned in bloom: 3 segments x 4 facets = 24 triangles.
 const speck = [[0, -3], [7, 6], [9, 20], [0, 32]];
 
 export function bulbGeometry(tier: Tier, seed: boolean) {
   const profile = seed ? speck : tier === 0 ? miniature : lantern;
-  const facets = seed ? [4, 4, 4] : [6, 8, 8];
-  return new THREE.LatheGeometry(profile.map(([radius, height]) => new THREE.Vector2(radius, height)), facets[tier]);
+  const facets = seed ? 4 : tier === 0 ? 6 : 8;
+  const geometry = new THREE.LatheGeometry(profile.map(([radius, height]) => new THREE.Vector2(radius, height)), facets);
+  const stride = (profile.length - 1) * 6;
+  const indices = Array.from(geometry.index!.array);
+  geometry.setIndex(indices.filter((_, index) => index % stride >= 3 && index % stride < stride - 3));
+  return geometry;
 }
 
 const ignition = `
   uniform float uTime, uReveal;
+  uniform vec4 uTouch, uWave;
+  uniform vec2 uRhythm;
   attribute vec3 aSignal;
   varying vec3 vPower;
 
   vec3 radiance() {
     float start = aSignal.x * 0.94;
     float phase = aSignal.y + uTime * aSignal.z;
-    float breath = 1.0 + 0.08 * sin(phase) + 0.03 * sin(phase * 1.67);
-    return instanceColor * breath * smoothstep(start, start + 0.06, uReveal);
+    float breath = 1.0 + 0.065 * sin(phase) + 0.022 * sin(phase * 1.67);
+    float chase = 0.17 * (1.0 - smoothstep(0.0, 0.16, abs(aSignal.x - uRhythm.y)));
+    float ripple = 0.0;
+    if (uWave.y > 0.0) {
+      float travel = abs(aSignal.x - uTouch.w) + uWave.z * distance(instanceMatrix[3].xyz, uTouch.xyz);
+      ripple = uWave.y * (1.0 - smoothstep(0.0, uWave.w, abs(travel - uWave.x)));
+    }
+    vec3 gold = dot(instanceColor, vec3(0.331, 1.112, 0.112)) * vec3(1.0, 0.59, 0.12);
+    vec3 light = instanceColor * (1.0 + uRhythm.x) + gold * (chase + ripple);
+    return light * breath * smoothstep(start, start + 0.06, uReveal);
   }
 `;
 
-export function bulbMaterial(ctx: Ctx, glass: THREE.Texture | null, braid: THREE.Texture | null) {
+export function bulbMaterial(ctx: Ctx, motion: LightUniforms, glass: THREE.Texture | null, braid: THREE.Texture | null) {
   return new THREE.ShaderMaterial({
-    uniforms: { ...ctx.uniforms, glassMap: { value: glass }, braidMap: { value: braid } },
+    uniforms: { ...ctx.uniforms, ...motion, glassMap: { value: glass }, braidMap: { value: braid } },
     vertexShader: ignition + `
       varying vec3 vNormal, vEye, vProfile;
       void main() {
         mat4 frame = modelViewMatrix * instanceMatrix;
         vec4 view = frame * vec4(position, 1.0);
-        mat3 rotation = mat3(frame) / length(frame[0].xyz);
+        float size = length(frame[0].xyz);
+        mat3 rotation = mat3(frame) / size;
         vec3 across = cross(normalize(-view.xyz), rotation[1]);
-        vProfile = vec3(dot(rotation * position, across), position.y, uv.x);
+        float height = size < 0.0008 ? position.y * (46.0 / 32.0) : position.y;
+        vProfile = vec3(dot(rotation * position, across), height, uv.x);
         vNormal = rotation * normal;
         vEye = -view.xyz;
         vPower = radiance();
@@ -67,10 +83,12 @@ export function bulbMaterial(ctx: Ctx, glass: THREE.Texture | null, braid: THREE
         vec3 fabric = texture2D(braidMap, vec2(vProfile.z, height / 42.0)).rgb;
         float flute = 0.82 + detail * 0.18 * cos(87.9646 * vProfile.z);
         vec3 boot = (vec3(0.003, 0.014, 0.011) + 0.46 * fabric) * flute;
-        float rolled = 0.65 + 0.35 * cos((height - 10.5) * 3.14);
-        vec3 brass = vec3(0.64, 0.35, 0.112) * (0.14 * rolled + reflection * 0.78);
+        float rolled = 0.65 + detail * 0.35 * cos((height - 10.5) * 3.14);
+        float knurl = 0.5 + 0.5 * cos(175.9292 * vProfile.z + 2.6 * height);
+        vec3 brass = vec3(0.64, 0.35, 0.112) * (0.24 * rolled + reflection * 0.78);
+        brass += vec3(0.45, 0.24, 0.068) * detail * pow(rolled, 6.0) * (0.32 + 0.68 * knurl);
         float cuff = smoothstep(9.2, 9.7, height);
-        vec3 socket = mix(boot, brass + vPower * 0.016, cuff);
+        vec3 socket = mix(boot, brass + vPower * 0.008, cuff);
 
         float crown = smoothstep(13.0, 24.0, height) * (1.0 - smoothstep(32.0, 46.0, height));
         float twist = (height - 20.5) * 2.4;
@@ -83,7 +101,10 @@ export function bulbMaterial(ctx: Ctx, glass: THREE.Texture | null, braid: THREE
           * (1.0 - smoothstep(20.0, 21.0, height)) * detail;
         float edge = (1.0 - facing) * (1.0 - facing);
         vec3 crystal = vec3(0.009, 0.018, 0.032) + reflection * (0.64 + 0.30 * edge);
-        crystal += vec3(0.15, 0.24, 0.36) * edge + pins * vec3(0.12, 0.06, 0.02);
+        vec3 opal = mix(vec3(0.09, 0.37, 0.46), vec3(0.46, 0.17, 0.39), smoothstep(0.25, 0.86, edge));
+        crystal += opal * edge + (pins + 0.56 * coil) * vec3(0.18, 0.092, 0.031);
+        float gleam = smoothstep(0.965, 1.0, dot(facet, vec3(-0.45, 0.62, 0.642)));
+        crystal += vec3(0.46, 0.61, 0.73) * gleam * gleam * detail;
         float glow = exp2(-0.074 * lateral * lateral);
         float body = mix(0.46 + 0.48 * crown, 0.009 + (0.026 + 0.12 * glow) * crown, detail);
         float emitter = body * (1.0 - 0.92 * edge) * smoothstep(13.0, 20.0, height);
@@ -95,18 +116,19 @@ export function bulbMaterial(ctx: Ctx, glass: THREE.Texture | null, braid: THREE
   });
 }
 
-export function haloMaterial(ctx: Ctx, glint: THREE.Texture) {
+export function haloMaterial(ctx: Ctx, motion: LightUniforms, glint: THREE.Texture | null) {
   return new THREE.ShaderMaterial({
-    uniforms: { ...ctx.uniforms, glint: { value: glint } },
+    uniforms: { ...ctx.uniforms, ...motion, glint: { value: glint } },
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: ignition + `
       varying vec2 vUv;
       void main() {
         mat4 frame = modelViewMatrix * instanceMatrix;
-        vec4 center = frame * vec4(0.0, 28.0, 0.0, 1.0);
-        center.xyz += vec3(position.xy, 11.0) * length(frame[0].xyz);
+        float size = length(frame[0].xyz);
+        vec4 center = frame * vec4(0.0, size < 0.0008 ? 20.0 : 28.0, 0.0, 1.0);
+        center.xyz += vec3(position.xy, 11.0) * size;
         vUv = uv;
-        vPower = radiance();
+        vPower = radiance() * (size < 0.0008 ? 0.66 : 1.0);
         gl_Position = projectionMatrix * center;
       }
     `,
@@ -115,9 +137,11 @@ export function haloMaterial(ctx: Ctx, glint: THREE.Texture) {
       varying vec2 vUv;
       varying vec3 vPower;
       void main() {
-        float halo = texture2D(glint, vUv).r;
-        float gain = mix(0.016, 0.115, smoothstep(0.002, 0.012, fwidth(vUv.x)));
-        gl_FragColor = vec4(vPower * halo * gain, 1.0);
+        vec2 lens = 2.0 * vUv - 1.0;
+        float radiusSq = dot(lens, lens);
+        float halo = 0.061 * exp2(-6.5 * radiusSq) + 0.14 * exp2(-55.0 * radiusSq) + 0.8 * texture2D(glint, vUv).r;
+        float gain = mix(0.008, 0.125, smoothstep(0.002, 0.017, fwidth(vUv.x)));
+        gl_FragColor = vec4(vPower * halo * gain * (1.0 - smoothstep(0.64, 1.0, radiusSq)), 1.0);
       }
     `,
   });
