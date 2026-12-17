@@ -51,6 +51,34 @@ def sleeve(model, style, trim, silk, metal):
             model.sweep(label,weight,tint,kind,[(*model.arm(sign,length),width,width*1.04) for length,width in profiles],
                         sides,along=(sign*.5,-.8660254,0),uv=(.06,0,.49,.9))
 
+        if not model.her:
+            top = 1.247+model.lift
+            def shoulder(point,angle,progress,index):
+                if index<4:
+                    point.y = top+[.034,.026,.006,-.032][index] + (.5*index-1)*.009*sin(angle)*sign
+                return point
+            model.sweep('Sleeves',weight,'ffffff',CLOTH,
+                        [(*model.arm(sign,length),wide,wide*1.04) for length,wide in
+                         [(-.026,.047),(-.008,.065),(.012,.074),(.042,.073),(.101,.067),
+                          (elbow-.055,.059),(elbow-.021,.056),(elbow,.058),(elbow+.028,.054),
+                          (elbow+.055,.059),(wrist-.105,.054),(wrist-.078,.054),(wrist-.052,.048)]],
+                        16,along=(sign*.5,-.8660254,0),uv=(.06,0,.49,.9),shape=shoulder)
+            band('Gauntlet',trim,LEATHER,[(wrist-.104,.054),(wrist-.097,.061),
+                 (wrist-.081,.061),(wrist-.022,.054),(wrist-.008,.046)])
+            for length, size in [(.126,.068),(wrist-.093,.063),(wrist-.077,.062),(wrist-.025,.057)]:
+                band('Welt',metal,GOLD,[(length-.003,size+.001),(length+.003,size)],12)
+            for lift, tint, kind in [(0,metal,GOLD),(.006,trim,LEATHER)]:
+                model.sweep('Shoulder boards',weight,tint,kind,
+                            [(sign*reach,top+rise+lift,0,.007,depth) for reach,rise,depth in
+                             [(.116,.044,.026),(.138,.048,.047),(.233,.036,.052),
+                              (.25,.028,.049),(.262,.018,.032)]],8,axis=(0,1,0))
+            model.cord('Shoulder braid',weight,metal,[(sign*reach,top+rise,depth) for reach,rise,depth in
+                       [(.144,.042,.045),(.19,.008,.077),(.232,-.007,.078),(.263,.012,.044)]],.004,5)
+            for length,depth,radius in [(.033,.082,.024),(wrist-.053,.063,.018)]:
+                model.star('Sleeve clasp',weight,model.arm(sign,length,depth),radius,metal)
+                model.stud('Opal',weight,silk,model.arm(sign,length,depth+.006),radius*.37,GEM)
+            continue
+
         bell = .094 if style == 'lantern' else .057
         band('Sleeves','ffffff',CLOTH,[(-.058,.024),(-.035,.058),(.004,.074),(.048,.073),(.11,.059),
                          (elbow-.052,.061),(elbow-.021,.056),(elbow,.058),(elbow+.029,.055),
@@ -81,9 +109,11 @@ def train(model, waist, top, metal, jewel):
         point.z += .022*progress*cos(6*angle)
         return point
 
+    shoulder = [(-.026,.096,.094),(.018,.201,.135),(.106,.227,.171)] if model.her else [
+        (-.048,.113,.086),(-.007,.252,.13),(.106,.26,.171)]
     model.sweep('Starfall',cloak_weight,'ffffff',CLOTH,
-                [(0,top-level,-depth,width,.016) for level,width,depth in [(-.026,.096,.094),(.018,.201,.135),
-                 (.106,.227,.171),(.262,.237,.2),(.408,.243,.228),(.543,.27,.285),(.744,.321,.329),
+                [(0,top-level,-depth,width,.016) for level,width,depth in shoulder+[
+                 (.262,.237 if model.her else .25,.2),(.408,.243,.228),(.543,.27,.285),(.744,.321,.329),
                  (.931,.372,.39),(.994,.398,.412)]],44,along=DOWN,shape=crescent)
     cape = model.parts['Starfall']
     caps = cape.faces[-2:]
@@ -232,11 +262,6 @@ def fasteners(model, style, metal, jewel, top, width):
             front = (.122-.004*row)*width
             model.stud('Buttons',model.torso,metal,(0,height,front),.013,sides=9)
             model.stud('Button centres',model.torso,jewel,(0,height,front+.007),.008,LEATHER,sides=8)
-    elif style!='winter':
-        for sign in (-1,1):
-            for row in range(3):
-                model.stud('Button centres',model.torso,jewel,(sign*.084,top-.106-.047*row,.148-.005*row),
-                           .007,LEATHER,sides=7)
     if style=='lantern':
         for sign in (-1,1):
             east = sign*.158*width
@@ -403,6 +428,172 @@ def overcoat(model):
     return model
 
 
+def frock(model, style, top, waist, trim, metal):
+    hip = model.hip
+    tails = style=='star'
+    sides = 40
+    mid = (hip+model.bones['leftLowerLeg']['head'][1])*.5
+    hem = mid+{'snow':-.009,'lantern':.002,'star':-.082}[style]
+    wide = {'snow':.204,'lantern':.21,'star':.198}[style]
+    depth = .146 if tails else .149
+
+    def vents(point,angle,progress,index):
+        if point.y<hip:
+            drop = clamp((hip+.012-point.y)/(hip+.012-hem))
+            center = clamp(1-abs(sin(angle))*sides/tau*1.05)
+            if cos(angle)<0:
+                rise = (.174 if tails else .119)*center
+            elif tails:
+                rise = (hip-.125-hem)*clamp((cos(angle)+.13)/1.03)+.021*center
+            else:
+                rise = (hip-.115-hem)*center
+            point.y += drop*rise
+            if not tails or cos(angle)<0:
+                point.x *= 1-.43*drop*clamp(2-abs(sin(angle))*sides/tau)
+            point.z += .003*drop*cos(8*angle)
+        return point
+
+    rows = [(top+.057,.093,.082,.8),(top+.039,.17,.095,.98),(top+.017,.207,.101,1),
+            (top-.039,.212,.119,1),(top-.101,.207,.14,1),(top-.159,.197,.14,1),
+            (top-.219,.187,.131,.98),(waist+.04,.179,.12,.94),(waist,.17 if tails else .176,.116,.76),
+            (waist-.042,.18,.121,.9),(hip+.012,.193,.136,1),(hip-.064,wide-.005,depth-.006,1),
+            (hem+.058,wide-.001,depth-.001,1),(hem+.012,wide,depth,.98),(hem,wide,.001+depth,.78)]
+    model.sweep('Coat',model.skirt,'ffffff',CLOTH,[(0,height,0,width,deep,shade)
+                for height,width,deep,shade in rows],sides,along=DOWN,shape=vents)
+    shell = model.parts['Coat'].points
+    def edge(level,column,extra):
+        point = shell[level*sides+column%sides].copy()
+        point.x *= 1+extra
+        point.z *= 1+extra
+        return point
+
+    for sign in (-1,1):
+        for column in (sign*5,20+sign*5):
+            path = [edge(level,column,.017) for level in range(3,len(rows)-1)]
+            model.cord('Panel seams',model.skirt,trim,path,.0023,4,LEATHER)
+    for level,offset,radius,tint,kind in [(-1,.012,.007,trim,LEATHER),(-2,.042,.0032,metal,GOLD)]:
+        path = [edge(level,column,offset) for column in range(sides)]
+        path.append(path[0].lerp(path[1],.018))
+        model.sweep('Bound vents',model.skirt,tint,kind,[(*point,radius,radius) for point in path],
+                    6,axis=(0,1,0))
+    path = [edge(level,20,.025) for level in range(9,len(rows))]
+    model.sweep('Placket',model.skirt,trim,LEATHER,[(*point,.018,.005) for point in path],8,along=DOWN)
+    model.cord('Fly braid',model.skirt,metal,[point+Vector((0,0,.006)) for point in path],.0026,5)
+    for sign in (-1,1):
+        for column in (2,3,4):
+            point = edge(-2,20+sign*column,.025)
+            point.y += (.023 if column==3 else .017) if tails else (.038 if column==3 else .026)
+            model.star('Stellaria',model.skirt,point,.016 if column==3 else .011,metal)
+    if style!='lantern':
+        for sign in (-1,1):
+            pocket = [(sign*east,hip+rise+(.023 if tails else 0),front) for east,rise,front in
+                      [(.111,-.011,.121),(.133,.01,.103),(.155,.031,.08)]]
+            model.sweep('Pocket welts',model.skirt,trim,LEATHER,[(*point,.011,.005) for point in pocket],
+                        8,axis=(0,1,0))
+            model.cord('Pocket piping',model.skirt,metal,[(east,height,front+.006)
+                       for east,height,front in pocket],.002,4)
+            model.stud('Pocket stud',model.skirt,metal,pocket[-1],.008)
+
+    def breeches(point,progress):
+        side = 'left' if point.x>=0 else 'right'
+        return mix('hips',side+'UpperLeg',clamp((hip-point.y)/.117)*clamp(abs(point.x)/.067))
+
+    model.sweep('Trouser yoke',breeches,'202438',LEATHER,
+                [(0,hip+rise,0,width,deep) for rise,width,deep in
+                 [(.03,.147,.094),(-.062,.162,.098),(-.111,.168,.091),(-.154,.15,.068)]],
+                24,along=DOWN,shape=lambda point,angle,progress,index:
+                (point.x,point.y+.022*progress**3*cos(angle)**8,point.z))
+    line_hems(model)
+    for label in ('Coat','Bound vents','Placket','Fly braid'):
+        panel = model.parts[label]
+        for index,point in enumerate(panel.points):
+            if hip-.1 < point.y < hip and point.z>.1 and abs(point.x)<.07:
+                panel.weights[index] = mix('rightUpperLeg','leftUpperLeg',.5+point.x/.14)
+
+
+def dress_uniform(model, style, top, waist):
+    trim,silk,jewel,metal = PALETTE[style]
+    frock(model,style,top,waist,trim,metal)
+    model.sweep('Sash',model.torso,trim,LEATHER,[(0,waist+rise,0,wide,deep,shade) for rise,wide,deep,shade in
+                [(.036,.188,.128,.89),(0,.187,.13,1),(-.036,.19,.129,.93)]],32,along=DOWN)
+    for rise in (.032,-.032):
+        model.sweep('Goldwork',model.torso,metal,GOLD,[(0,waist+rise+offset,0,.192,.132)
+                    for offset in (.003,-.003)],32,along=DOWN)
+    for sign in (-1,1):
+        strap = [(sign*east,waist+rise,depth) for east,rise,depth in
+                 [(.014,-.006,.143),(.062,-.049,.132),(.096,-.058,.122),(.13,-.038,.101),(.149,0,.082)]]
+        model.cord('Chains',model.skirt,metal,strap,.0028,5)
+        model.stud('Pearls',model.skirt,jewel,strap[2],.007,GEM)
+        model.stud('Belt eyelets',model.skirt,metal,strap[-1],.01)
+        if style=='lantern':
+            lamp(model,sign,1.165,metal,jewel,strap[-1])
+    if style!='star':
+        martingale(model,style,metal)
+
+    model.sweep('Collar','upperChest',trim,LEATHER,[(0,top+rise,0,wide,deep,shade) for rise,wide,deep,shade in
+                [(.082,.085,.081,.96),(.069,.088,.084,1),(.05,.097,.098,.79),(.034,.129,.115,.96),
+                 (.014,.148,.136,.95),(-.006,.149,.14,1),(-.013,.136,.115,.73)]],32,along=DOWN,
+                shape=lambda point,angle,progress,index: (point.x,point.y-.031*progress*cos(angle)**2,point.z))
+    model.sweep('Collar braid','upperChest',metal,GOLD,[(0,top+rise,0,.09,.086) for rise in (.081,.075)],28,along=DOWN)
+    if style!='star':
+        def shearling(point,angle,progress,index):
+            point.y -= .026*cos(angle)**2+.002*sin(21*angle+index)
+            return point
+        model.sweep('Ruff','upperChest',silk,CLOTH,[(0,top+rise,0,wide,deep) for rise,wide,deep in
+                    [(.064,.096,.098),(.059,.119,.113),(.04,.133,.126),(.028,.135,.132)]],
+                    40,along=DOWN,shape=shearling)
+    if style=='lantern':
+        facing = [(0,top-.022,.134,.014),(0,top-.039,.143,.015),(.076,top-.08,.14,.016),
+                  (.094,top-.106,.134,.013),(.096,top-.196,.125,.013),(.086,waist+.034,.115,.013)]
+        model.sweep('Lapels',model.torso,trim,LEATHER,[(east,height,depth,wide,.006)
+                    for east,height,depth,wide in facing],8,along=DOWN)
+        model.cord('Facing',model.torso,metal,[(east,height,depth+.006) for east,height,depth,_ in facing],.0028,5)
+    else:
+        for sign in (-1,1):
+            lapel = [(.077,.017,.114,.024),(.136,-.029,.117,.041),(.108,-.049,.13,.026),
+                     (.136,-.055,.118,.043),(.119,-.093,.133,.041),(.08,-.158,.145,.029),(.03,-.297,.124,.012)]
+            if style=='snow':
+                lapel = lapel[:2]+lapel[4:]
+            model.sweep('Lapels',model.torso,trim,LEATHER,[(sign*east,top+rise,front,wide,.009)
+                        for east,rise,front,wide in lapel],10,along=DOWN)
+            model.cord('Facing',model.torso,metal,[(sign*(east-wide*.78),top+rise,front+.008)
+                       for east,rise,front,wide in lapel],.0035,5)
+    for row,depth in enumerate([.145,.14,.132,.124]):
+        height = top-.108-.052*row
+        model.stud('Frog knots',model.torso,metal,(0,height,depth+.009),.007,sides=6)
+        for sign in (-1,1):
+            reach = .09-.014*row if style!='lantern' else .091
+            front = depth+.009 if style!='lantern' else depth-.002
+            end = (sign*reach,height,front)
+            model.cord('Frogging',model.torso,metal,[(sign*.002,height,depth+.009),
+                       (sign*reach*.55,height-.006,depth+.008),end],.0038,5)
+            model.stud('Brass fastener',model.torso,metal,end,.012,sides=8)
+            model.stud('Button centres',model.torso,trim,(end[0],height,front+.007),.006,LEATHER)
+    for height,depth,radius in [(waist,.14,.045),(top-.032,.151,.036)]:
+        model.star('Medallion',model.torso,(0,height,depth),radius,metal)
+        model.stud('Heartstone',model.torso,jewel,(0,height,depth+.011),radius*.41,GEM)
+
+
+def lamp(model,sign,width,metal,jewel,socket):
+    hip = model.hip
+    east = sign*.158*width
+    model.cord('Lantern hanger',model.skirt,metal,[socket,(sign*.138*width,hip+.108,.093*width),
+               (east,hip+.049,.131)],.004,6)
+    model.sweep('Lamp',model.skirt,jewel,GEM,[(east,hip+level,.133,size,size) for level,size in [
+                (.05,.022),(.022,.041),(-.016,.041),(-.044,.022)]],10)
+    for level in [.046,-.044]:
+        model.sweep('Finial',model.skirt,metal,GOLD,[(east,hip+level+shift,.133,.026,.026) for shift in [.008,-.008]],10)
+    if model.her:
+        model.cord('Silk tassel',model.skirt,ROSE,[(east,hip-.04,.133),(east,hip-.136,.151)],.009,6,LEATHER)
+    else:
+        model.sweep('Silk tassel',model.skirt,ROSE,LEATHER,[(east,hip-drop,depth,radius,radius,shade)
+                    for drop,depth,radius,shade in [(.048,.133,.005,.64),(.072,.137,.008,.82),
+                    (.093,.142,.012,1),(.137,.152,.016,.88),(.14,.153,.014,.68)]],12)
+        for fringe in (-1,0,1):
+            model.cord('Silk thread',model.skirt,'fbc784',[(east+fringe*wide,hip-drop,depth)
+                       for wide,drop,depth in [(.003,.073,.143),(.007,.093,.153),(.011,.137,.166)]],.0015,4)
+
+
 def outfit(who, style):
     model = Tailor(who,True)
     if style == 'wool':
@@ -427,10 +618,28 @@ def outfit(who, style):
 
     trim,silk,jewel,metal = PALETTE[style]
     top, hip, waist = 1.247+model.lift, model.hip, model.hip+.13
-    width = 1 if model.her else 1.165
-    spread = (.314 if style=='snow' else .282) if model.her else .21
-    hem = hip - ({'snow':.377, 'star':.264, 'lantern':.286}[style] if model.her else .248)
-    size = .178 if model.her else .154
+    if model.her:
+        gown(model,style,top,waist)
+    else:
+        dress_uniform(model,style,top,waist)
+    wing_seats(model,style,metal,trim)
+    if model.her:
+        seams(model,trim,metal,40,14)
+        line_hems(model)
+    fasteners(model,style,metal,trim,top,1 if model.her else 1.165)
+    sleeve(model,style,trim,silk,metal)
+    if style=='star':
+        train(model,waist,top,metal,jewel)
+    return model
+
+
+def gown(model,style,top,waist):
+    trim,silk,jewel,metal = PALETTE[style]
+    hip = model.hip
+    width = 1
+    spread = .314 if style=='snow' else .282
+    hem = hip - {'snow':.377, 'star':.264, 'lantern':.286}[style]
+    size = .178
 
     def folds(point, angle, progress, index):
         flare = clamp((hip+.055-point.y)/(hip+.055-hem))
@@ -455,7 +664,7 @@ def outfit(who, style):
     shell('Sash',LEATHER,trim,[(waist+.045,.147,.111,.9),(waist,.141,.11,1),(waist-.042,.152,.115,.92)],24)
     for height in [waist+.038,waist-.033]:
         shell('Goldwork',GOLD,metal,[(height+offset,.152,.117,1) for offset in [.004,-.004]],24)
-    mantle = 1 if model.her else 1.145
+    mantle = 1
     model.sweep('Collar','upperChest',trim if style == 'star' else silk,LEATHER,
                 [(0,top+level,.01,wide*mantle,deep*mantle,shade) for level,wide,deep,shade in [
                 (.079,.086,.085,.86),(.042,.092,.092,.59),(.018,.149,.112,.98),(-.016,.18,.119,.85),(-.044,.127,.131,.64)]],
@@ -493,40 +702,9 @@ def outfit(who, style):
             point = folds(Vector((spread*width*sin(angle),hem+.066,size*width*cos(angle))),angle,1,0)
             model.star('Stellaria',model.skirt,point,.024,metal)
         if style == 'lantern':
-            east = sign*.158*width
             socket = (sign*.105*width,waist,.072*width)
             model.stud('Belt eyelets',model.skirt,metal,socket,.014,sides=9)
-            model.cord('Lantern hanger',model.skirt,metal,[socket,(sign*.138*width,waist-.022,.093*width),
-                       (east,hip+.049,.131)],.004,6)
-            model.sweep('Lamp',model.skirt,jewel,GEM,[(east,hip+level,.133,size,size) for level,size in [
-                        (.05,.022),(.022,.041),(-.016,.041),(-.044,.022)]],10)
-            for level in [.046,-.044]:
-                model.sweep('Finial',model.skirt,metal,GOLD,[(east,hip+level+shift,.133,.026,.026) for shift in [.008,-.008]],10)
-            model.cord('Silk tassel',model.skirt,ROSE,[(east,hip-.04,.133),(east,hip-.136,.151)],.009,6,LEATHER)
+            lamp(model,sign,width,metal,jewel,socket)
     for height, depth, radius in [(waist,.133*width,.052),(top-.06,.153*mantle,.046)]:
         model.star('Medallion',model.torso,(0,height,depth),radius,metal)
         model.stud('Heartstone',model.torso,jewel,(0,height,depth+.014),radius*.43,GEM)
-    if not model.her:
-        for sign in (-1,1):
-            for row in range(3):
-                height = top-.113-.047*row
-                front = .149-.005*row
-                model.cord('Frogging',model.torso,metal,[(sign*reach,height+rise,front-depth) for reach,rise,depth in
-                           [(.002,0,0),(.037,-.009,.002),(.08,.006,.011),(.114,.024,.033)]],.004,5)
-                model.stud('Brass fastener',model.torso,metal,(sign*.084,height+.007,front-.009),.012)
-            for index in range(5):
-                east = sign*(.184+.014*index)
-                model.cord('Epaulettes',('left' if sign>0 else 'right')+'UpperArm',metal,
-                           [(east,top+.024,.062),(east+.007*sign,top-.038-.01*index,.084)],.005,5)
-        model.sweep('Placket',model.skirt,trim,LEATHER,[(0,height,depth,.029,.011) for height,depth in
-                    [(waist-.042,.136),(hip+.016,.154),(hip-.052,.164),(hem+.128,.191),(hem+.095,.192)]],10)
-    wing_seats(model,style,metal,trim)
-    seams(model,trim,metal,40,14)
-    fasteners(model,style,metal,trim,top,width)
-    if not model.her and style!='star':
-        martingale(model,style,metal)
-    line_hems(model)
-    sleeve(model,style,trim,silk,metal)
-    if style=='star':
-        train(model,waist,top,metal,jewel)
-    return model
