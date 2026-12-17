@@ -4,6 +4,8 @@ import {
   garlandPoint, MEMORY_CLEAR_RADIUS, memorySlots, surfacePoint, TREE_HEIGHT, TRUNK_HEIGHT,
 } from '../tree/profile';
 import { bulbGeometry, bulbMaterial, haloMaterial } from './bulbs';
+import { lightMotion } from './motion';
+import { lightPool, lightSilk } from './silk';
 
 const turn = 2 * Math.PI;
 
@@ -83,7 +85,7 @@ export async function createLights(ctx: Ctx): Promise<SceneModule> {
   const { tier, isMobile } = ctx.quality;
   const loader = new THREE.TextureLoader().setPath(`${ctx.base}textures/lights/`);
   const load = (name: string) => loader.loadAsync(`${name}.webp`).catch(() => null);
-  const [glass, braid, glint] = await Promise.all([load('glass'), load('braid'), tier === 2 ? load('glint') : null]);
+  const [glass, braid, glint, dapple] = await Promise.all([load('glass'), load('braid'), load('glint'), load('dapple')]);
   const path = new Garland(ctx.config.memories.length);
   if (glass) glass.colorSpace = THREE.SRGBColorSpace;
   if (braid) {
@@ -93,7 +95,7 @@ export async function createLights(ctx: Ctx): Promise<SceneModule> {
   }
 
   const group = new THREE.Group();
-  const total = [600, 1400, 3000][tier];
+  const total = [800, 1800, 4000][tier];
   const main = [288, 448, 576][tier];
   const wire = new THREE.Mesh(
     new THREE.TubeGeometry(path, 2 * (main - 1), 0.0026, [4, 5, 7][tier], false),
@@ -102,8 +104,19 @@ export async function createLights(ctx: Ctx): Promise<SceneModule> {
   wire.name = 'Braided cord';
   group.add(wire);
   const spill = spillLights(group, isMobile && tier === 2 ? 1 : tier);
-  const material = bulbMaterial(ctx, glass, braid);
-  const halo = glint && haloMaterial(ctx, glint);
+  const anchors: THREE.Vector3[] = [];
+  const motion = lightMotion(ctx, group, anchors);
+  const material = bulbMaterial(ctx, motion.uniforms, glass, braid);
+  const halo = haloMaterial(ctx, motion.uniforms, glint);
+  const size = [196, 226, 248][tier];
+  const plane = new THREE.PlaneGeometry(size, size);
+  const flareSignal = new THREE.InstancedBufferAttribute(new Float32Array(total * 3), 3);
+  plane.setAttribute('aSignal', flareSignal);
+  const flares = new THREE.InstancedMesh(plane, halo, total);
+  flares.name = 'Fairy light halation';
+  const silk = lightSilk(ctx, motion.uniforms, path.frames);
+  const pool = lightPool(ctx, motion.uniforms, dapple);
+  group.add(flares, silk, pool);
   const up = new THREE.Vector3(0, 1, 0);
   const transform = new THREE.Object3D();
   const color = new THREE.Color();
@@ -132,22 +145,23 @@ export async function createLights(ctx: Ctx): Promise<SceneModule> {
       const power = seed ? 4.6 + random() * 2.2 : 7.3 + random() * 3.4;
       color.set(hue < 0.028 ? '#ff4968' : hue < 0.16 ? '#ff922d' : '#ffb86d');
       lamps.setColorAt(index, color.multiplyScalar(power));
-      signal.setXYZ(index, distance, random() * turn, 0.65 + random() * 1.15);
-      if (!seed) spill.add(point, distance, power);
+      signal.setXYZ(index, distance, random() * turn, 0.7 + random() * 0.54);
+      const flareIndex = seed ? main + index : index;
+      flares.setMatrixAt(flareIndex, transform.matrix);
+      flares.setColorAt(flareIndex, color);
+      flareSignal.copyAt(flareIndex, signal, index);
+      if (!seed) {
+        anchors.push(point);
+        spill.add(point, distance, power);
+      }
     }
     group.add(lamps);
-    if (halo) {
-      const plane = new THREE.PlaneGeometry(158, 158);
-      plane.setAttribute('aSignal', signal);
-      const flares = new THREE.InstancedMesh(plane, halo, count);
-      flares.name = `${lamps.name} halation`;
-      flares.instanceMatrix = lamps.instanceMatrix;
-      flares.instanceColor = lamps.instanceColor;
-      group.add(flares);
-    }
   }
 
-  const update = () => spill.update(ctx.uniforms.uReveal.value);
+  const update = () => {
+    spill.update(ctx.uniforms.uReveal.value);
+    motion.update();
+  };
   update();
   return {
     name: 'lights', object: group, update,
@@ -158,8 +172,11 @@ export async function createLights(ctx: Ctx): Promise<SceneModule> {
       }
       wire.material.dispose();
       material.dispose();
-      halo?.dispose();
-      for (const texture of [glass, braid, glint]) texture?.dispose();
+      halo.dispose();
+      silk.material.dispose();
+      pool.material.dispose();
+      motion.dispose();
+      for (const texture of [glass, braid, glint, dapple]) texture?.dispose();
     },
   };
 }
