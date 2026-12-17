@@ -40,6 +40,10 @@ export interface BusEvents {
   'memory:close': { index: number };
   'finale:heart': { name: string };
   'ornament:tap': { object: THREE.Object3D; pitch: number };
+  /** UI asks the sound module to mute/unmute (story lane owns the button). */
+  'sound:mute': { muted: boolean };
+  /** Generic one-shot SFX request from any lane, e.g. 'seal', 'paper', 'page', 'sparkle', 'tick', 'lights-on'. */
+  'sound:sfx': { name: string };
 }
 
 export interface Ctx {
