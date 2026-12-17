@@ -33,7 +33,7 @@ export function facade(maps: Paints, simple = false, surface?: THREE.MeshStandar
   return new THREE.ShaderMaterial({
     uniforms: { ...maps, atlas: { value: surface?.map ?? null }, relief: { value: surface?.normalMap ?? null },
       glass: { value: glass ?? null } },
-    defines: { ...(simple && { DISTANT: 1 }), ...(surface?.normalMap && { RELIEF: 1 }) },
+    defines: { ...(simple && { DISTANT: 1 }), ...(!simple && surface?.normalMap && { RELIEF: 1 }) },
     vertexShader: `
       attribute vec4 paint;
       varying vec4 finish;
@@ -83,6 +83,7 @@ export function facade(maps: Paints, simple = false, surface?: THREE.MeshStandar
         float moon = max(0.,dot(facing,vec3(.39,.82,-.41)));
         vec3 light = vec3(.126,.187,.333) + moon*vec3(.31,.44,.66);
         float dimmer = .29 + .71*uReveal;
+        if (kind == 7) base *= texture2D(atlas,coords).rgb;
         #ifndef DISTANT
           if (kind == 1) base *= texture2D(timber,coords).rgb*1.65;
           if (kind == 2) base *= texture2D(snow,coords).rgb;
@@ -92,7 +93,6 @@ export function facade(maps: Paints, simple = false, surface?: THREE.MeshStandar
             if (foliage.a < .46) discard;
             base = foliage.rgb*1.45;
           }
-          if (kind == 7) base *= texture2D(atlas,coords).rgb;
           float rim = pow(1.-abs(dot(facing,normalize(eye))),3.);
           light += vec3(.17,.34,.44)*rim;
           light += dimmer * vec3(.53,.21,.064) * max(0.,dot(facing,normalize(vec3(.01,2.,.01)-place)));
@@ -116,7 +116,7 @@ export function facade(maps: Paints, simple = false, surface?: THREE.MeshStandar
               colour *= 1.-.81*near*couple;
             }
           #else
-            colour *= vec3(1.6,.73,.24);
+            colour *= kind == 8 ? texture2D(glass,coords).rgb*2.6 : vec3(1.6,.73,.24);
           #endif
         }
         gl_FragColor = vec4(atmosphere(colour,length(eye)),1.);

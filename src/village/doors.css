@@ -1,34 +1,41 @@
 .village-door {
   position: fixed;
   z-index: 10;
-  top: max(15%, calc(env(safe-area-inset-top) + 14px));
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: .65rem;
-  padding: .55rem 1.15rem;
-  min-height: 48px;
-  max-width: 85vw;
-  border-radius: 30px;
-  border: 1px solid #ebc783a6;
-  background: linear-gradient(120deg, #391827f5, #0b1930f5);
-  color: var(--ivory);
-  box-shadow: 0 5px 24px #05081a75, inset 0 1px 0 #fff2d72a;
-  font: 500 1rem/var(--leading-ui) var(--sans);
+  right: calc(max(16px, env(safe-area-inset-right)) + 18px);
+  bottom: calc(max(14px, env(safe-area-inset-bottom)) + 96px);
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: var(--ivory, #fff2d7);
+  border: 1px solid #ebc783df;
+  background: radial-gradient(circle at 34% 20%, #784132ed, #190f22ed 88%);
+  box-shadow: 0 0 18px #eb994661, inset 0 1px 2px #fff2d74d;
   touch-action: manipulation;
   cursor: pointer;
 }
+.village-door svg {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.village-door .door-arrow { stroke: var(--champagne, #ebc783); stroke-width: 2; }
+.village-door[data-exit="true"] .door-arrow { transform: translateX(18px) scaleX(-1); }
 .village-door[hidden], .village-curtain[hidden] { display: none; }
-.village-door:focus-visible, .village-door:hover { outline: 2px solid var(--champagne); }
-@media (any-pointer: fine) {
-  .village-door::before {
-    content: 'E';
-    color: var(--champagne);
-    border: 1px solid #ebc78385;
-    border-radius: .42rem;
-    padding: 0 .44rem;
-    font-size: .875rem;
+.village-door:focus-visible, .village-door:hover { outline: 2px solid var(--champagne); outline-offset: 2px; }
+.village-door:active { transform: scale(.93); }
+@media (any-pointer: coarse) and (max-height: 400px) {
+  .village-door {
+    right: calc(max(16px, env(safe-area-inset-right)) + 16px);
+    bottom: calc(max(14px, env(safe-area-inset-bottom)) + 88px);
+    width: 50px;
+    height: 50px;
   }
 }
 .village-curtain {

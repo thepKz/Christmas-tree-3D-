@@ -57,7 +57,8 @@ export function layout(tier: Tier) {
       if (offset === 45) {
         place('bench', east * 11.6, south * 11.6, bearing + Math.PI, 2, .71, .54);
       } else {
-        place('lamp_post', east * 12.4, south * 12.4, bearing, .44, .44, 3.7);
+        const lantern = offset === 19 && quadrant < 3 ? bearing + THREE.MathUtils.degToRad(12) : bearing;
+        place('lamp_post', Math.sin(lantern)*12.4, Math.cos(lantern)*12.4, lantern, .44, .44, 3.7);
       }
     }
     const along = Math.sin(angle), across = Math.cos(angle);

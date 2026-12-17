@@ -65,6 +65,7 @@ function costume(maps: Paints, mirrored: boolean) {
           point = mix(cameraPosition,point,fraction);
         #endif
         gl_Position = projectionMatrix * viewMatrix * vec4(point,1.);
+        if (!skate && distance(cameraPosition.xz,instanceMatrix[3].xz)<1.85) gl_Position = vec4(2.,2.,2.,1.);
       }`,
     fragmentShader: `
       varying vec3 point, tint;

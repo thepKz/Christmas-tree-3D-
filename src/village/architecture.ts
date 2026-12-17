@@ -47,7 +47,7 @@ function unpack(root: THREE.Object3D, maps: Paints, plaza = false) {
   const geometry = batch.build();
   if (!geometry.index?.count) return null;
   if (plaza) geometry.translate(0, -.032, 0);
-  return { geometry, material: facade(maps, false, surface, glass), anchors };
+  return { geometry, material: facade(maps, false, surface, glass), anchors, surface, glass };
 }
 
 export function square(group: THREE.Group, maps: Paints, root?: THREE.Object3D) {
@@ -71,13 +71,29 @@ export function triangles(mesh: THREE.Mesh) {
   return (mesh.geometry.index?.count ?? mesh.geometry.attributes.position.count) / 3;
 }
 
+function distantHouse(source: THREE.BufferGeometry) {
+  const proxy = new THREE.BufferGeometry();
+  for (const [name,attribute] of Object.entries(source.attributes)) proxy.setAttribute(name,attribute);
+  const {position,paint} = source.attributes;
+  const origin = new THREE.Vector3(), side = new THREE.Vector3(), edge = new THREE.Vector3();
+  const indices = source.index!.array, kept: number[] = [];
+  for (let index=0; index<indices.length; index+=3) {
+    const first = indices[index], second = indices[index+1], third = indices[index+2];
+    origin.fromBufferAttribute(position,first);
+    side.fromBufferAttribute(position,second).sub(origin);
+    edge.fromBufferAttribute(position,third).sub(origin);
+    if (paint.getW(first) === finish.glass || side.cross(edge).lengthSq() >= .16**2) kept.push(first,second,third);
+  }
+  return proxy.setIndex(kept);
+}
+
 export function buildings(ctx: Ctx, group: THREE.Group, sites: Site[], maps: Paints, assets: Awaited<ReturnType<typeof library>>) {
   const { tier } = ctx.quality;
   const anchors = new Map<string, Anchors>();
   const batches: THREE.InstancedMesh[] = [];
   const close = facade(maps), distant = facade(maps,true);
   const kinds = new Set(sites.map(site => site.kind));
-  const entries: {site: Site; full: THREE.InstancedMesh; proxy: THREE.InstancedMesh; reach: number; distance: number}[] = [];
+  const entries: {site: Site; full: THREE.InstancedMesh; proxy: THREE.InstancedMesh; reach: number; distance: number; bounds: THREE.Sphere}[] = [];
   for (const kind of kinds) {
     if (kind === 'cabin' && assets.west) continue;
     const copies = sites.filter(site => site.kind === kind);
@@ -95,24 +111,43 @@ export function buildings(ctx: Ctx, group: THREE.Group, sites: Site[], maps: Pai
     };
     const full = detailed ? batch(detailed.geometry,detailed.material,'glb') : batch(craft(copies[0],false),close,'craft');
     const home = kind.startsWith('house') || kind === 'cabin';
-    const proxy = home || (detailed && ['lamp_post','bench','church','fence'].includes(kind))
+    const proxy = detailed && kind.startsWith('house')
+      ? batch(distantHouse(detailed.geometry),facade(maps,true,detailed.surface,detailed.glass),'glb-lod')
+      : home || (detailed && ['lamp_post','bench','church','fence'].includes(kind))
       ? batch(craft(copies[0],true),home ? distant : close,'lod') : full;
-    const reach = home ? [25,34,44.6][tier] : kind === 'church' ? 46 : [15,24,36][tier];
-    for (const site of copies) entries.push({site, full, proxy, reach, distance: 0});
+    const reach = home ? 44.6 : kind === 'church' ? 46 : [15,24,36][tier];
+    for (const site of copies) {
+      const center = site.center.clone();
+      center.y += site.height/2;
+      const bounds = new THREE.Sphere(center,Math.hypot(site.width,site.depth,site.height)/2+1.5);
+      entries.push({site,full,proxy,reach,bounds,distance:0});
+    }
   }
   const last = new THREE.Vector3(Infinity,0,0);
-  function refresh(available: number) {
-    const eye = ctx.camera.position;
-    if (last.distanceToSquared(eye) < .16) return;
+  const projection = new THREE.Matrix4(), previous = new THREE.Matrix4();
+  const frustum = new THREE.Frustum(), orientation = new THREE.Quaternion();
+  function refresh(available: number, camera = ctx.camera) {
+    const eye = camera.position;
+    if (last.distanceToSquared(eye) < .16 && Math.abs(camera.quaternion.dot(orientation))>.99995 && previous.equals(camera.projectionMatrix)) return;
     last.copy(eye);
+    orientation.copy(camera.quaternion);
+    previous.copy(camera.projectionMatrix);
+    camera.updateMatrixWorld();
+    frustum.setFromProjectionMatrix(projection.multiplyMatrices(previous,camera.matrixWorldInverse));
     for (const mesh of batches) mesh.count = 0;
     for (const entry of entries) {
-      entry.distance = eye.distanceTo(entry.site.center);
-      if (entry.distance < 68) available -= triangles(entry.proxy);
+      entry.distance = frustum.intersectsSphere(entry.bounds) ? eye.distanceTo(entry.site.center) : Infinity;
     }
     entries.sort((first,second) => first.distance - second.distance);
+    const cutoff = [45,58,68][tier];
+    for (const entry of entries) {
+      if (entry.distance >= cutoff) break;
+      const cost = triangles(entry.proxy);
+      if (cost > available) entry.distance = Infinity;
+      else available -= cost;
+    }
     for (const { site, distance, full, proxy, reach } of entries) {
-      if (distance >= 68) continue;
+      if (distance >= cutoff) continue;
       const cost = triangles(full) - triangles(proxy);
       const mesh = distance < reach && cost <= available ? full : proxy;
       if (mesh === full) available -= cost;
