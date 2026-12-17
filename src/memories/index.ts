@@ -6,6 +6,7 @@ import { makePrints } from './prints';
 import { printBatches } from './batches';
 import { createSparkle } from './sparkle';
 import { hangMemories } from './attic';
+import { atticInput, withinTap } from './input';
 import './memories.css';
 
 export async function createMemories(ctx: Ctx): Promise<SceneModule> {
@@ -54,6 +55,7 @@ export async function createMemories(ctx: Ctx): Promise<SceneModule> {
   let hover = -1;
   let indoors = false;
   let attic: ReturnType<typeof hangMemories> | undefined;
+  let input: ReturnType<typeof atticInput> | undefined;
   let towardX = 0;
   let towardY = 0;
   function exploring() {
@@ -66,11 +68,13 @@ export async function createMemories(ctx: Ctx): Promise<SceneModule> {
   }
   ctx.bus.addEventListener('story:phase', event => {
     phase = (event as CustomEvent<BusEvents['story:phase']>).detail.phase;
-    press = null;
-    clearHover();
+    if (input) input.cancel();
+    else cancel();
   }, { signal });
 
   function leaveRoom() {
+    input?.dispose();
+    input = undefined;
     cancel();
     viewer.close();
     attic?.dispose();
@@ -82,7 +86,9 @@ export async function createMemories(ctx: Ctx): Promise<SceneModule> {
     indoors = true;
     if ((event as CustomEvent).detail?.house !== 'house_06') return;
     const room = ctx.scene.getObjectByName('interior_06');
-    if (room?.getObjectByName('photo_ribbon_01')) attic = hangMemories(ctx, room, prints);
+    if (!room?.getObjectByName('photo_ribbon_01')) return;
+    attic = hangMemories(ctx, room, prints);
+    input = atticInput(canvas, event => exploring() && viewer.active < 0 ? pick(event) : -1, open, cancel);
   }, { signal });
   ctx.bus.addEventListener('world:exit', leaveRoom, { signal });
 
@@ -128,20 +134,18 @@ export async function createMemories(ctx: Ctx): Promise<SceneModule> {
     } else viewer.open(index);
   }
   enter.onclick = () => open(attic ? attic.targets.findIndex(target => target.visible) : available[0].index);
-  const dragged = (event: PointerEvent) => !press || event.pointerId !== press.pointerId ||
-    Math.hypot(event.clientX - press.clientX, event.clientY - press.clientY) >= 8;
   canvas.addEventListener('pointerdown', event => {
     press = event.isPrimary && event.button === 0 && exploring() && viewer.active < 0 ? event : null;
     clearHover();
   }, { signal });
   canvas.addEventListener('pointermove', event => {
-    if (dragged(event)) press = null;
+    if (press && !withinTap(press, event)) press = null;
     if (event.pointerType !== 'mouse' || event.buttons || !exploring() || viewer.active >= 0) return;
     hover = pick(event);
     canvas.classList.toggle('memories-hover', hover >= 0);
   }, { signal });
   canvas.addEventListener('pointerup', event => {
-    const tap = !dragged(event);
+    const tap = press && withinTap(press, event);
     press = null;
     if (tap) open(pick(event));
   }, { signal });
