@@ -4,12 +4,12 @@ import { atelier, cloth, face, gem, gold, hair, knit, leather, skin, type Ring }
 
 const champagne = '#f5c67c', rose = '#962340', cocoa = '#482634', fleece = '#ffedd4';
 
-function portrait({ lathe, piping, jewel }: ReturnType<typeof atelier>, female: boolean, tier: Tier) {
+function portrait({ lathe, piping, jewel, strand }: ReturnType<typeof atelier>, female: boolean, tier: Tier) {
   const complexion = female ? '#ffd5bc' : '#efb598';
   const mane = female ? ['#68293b', '#823447', '#592535'] : ['#261f35', '#413248', '#30293e'];
   lathe('head', [complexion, face, .72], [
-    [1.332,.025,.029,0,.079],[1.341,.05,.06,0,.055],[1.366,.084,.087,0,.031],
-    [1.395,.109,.104,0,.018],[1.423,.128,.119,0,.009],[1.456,.134,.127,0,.001],
+    [1.332,.013,.022,0,.079],[1.341,.041,.052,0,.059],[1.366,.081,.086,0,.032],
+    [1.395,.107,.104,0,.018],[1.423,.123,.119,0,.009],[1.456,.134,.127,0,.001],
     [1.49,.136,.13],[1.522,.135,.128],[1.57,.12,.111],[1.607,.083,.082],[1.624,.023,.03],
   ], 36, (point, angle) => {
     const ridge = Math.exp(-Math.pow(angle * 6, 2) - Math.pow((point.y - 1.422) * 51, 2));
@@ -17,7 +17,7 @@ function portrait({ lathe, piping, jewel }: ReturnType<typeof atelier>, female: 
   });
   lathe('spine', [complexion, skin], [[1.218,.059,.053],[1.372,.051,.048]], 12);
   lathe('head', [mane[0], hair], [
-    [1.352,.086,.055,0,-.069],[1.395,.135,.093,0,-.058],[1.466,.151,.128,0,-.034],
+    [1.367,.069,.053,0,-.061],[1.395,.119,.093,0,-.058],[1.466,.151,.128,0,-.034],
     [1.526,.155,.151,0,-.01],[1.576,.141,.14],[1.62,.099,.107],[1.643,.038,.047],[1.646,.008,.008],
   ], 26);
   for (const sign of [-1, 1]) {
@@ -33,44 +33,76 @@ function portrait({ lathe, piping, jewel }: ReturnType<typeof atelier>, female: 
   for (let index = 0; index < locks; index++) {
     const angle = 1.06 + 4.16 * index / (locks - 1);
     const sine = Math.sin(angle), cosine = Math.cos(angle);
-    const length = (female ? .397 : .169) + .042 * Math.sin(index * 6.9) - .035 * cosine;
-    const wave = Math.sin(angle * 5) * .028;
+    const length = (female ? .421 : .241) + .044*Math.sin(index*8.7) - .047*cosine;
+    const wave = .018*Math.sin(angle*5)-.019;
+    const root = female ? 1.596-.036*sine : 1.639;
+    const bone = female ? 'locks' : 'head';
     const rows: Ring[] = [];
-    for (const ratio of [1, .87, .66, .48, .24, 0]) {
-      const radius = .137 + .024 * Math.sin(ratio * 4) + ratio * .018 + Math.max(0,ratio-.83)*.107;
-      const width = .043 * Math.min(1, (1 - ratio) * 4) + .001;
-      rows.push([1.567 - length * ratio, width, width * .52,
-        sine * radius + wave * ratio ** 2, cosine * radius - .044 * ratio + .018 * Math.sin(ratio * 7 + angle)]);
+    for (const ratio of [1,.89,.67,.44,.22,0]) {
+      const radius = (female ? .127 : .059)+Math.min(1,ratio*3.3)*(female ? .022 : .085)
+        +.013*Math.sin(ratio*4)+.018*ratio**4;
+      const width = .043*Math.min(1,(1-ratio)*3.05)+.0005;
+      const drift = wave*ratio+.021*Math.sin(8*ratio+angle*3)*ratio;
+      rows.push([root-length*ratio,width,width*.55,sine*radius+cosine*drift,
+        cosine*radius-sine*drift-(female ? .057 : .033)*ratio]);
     }
-    lathe(female ? 'locks' : 'head', [mane[index % 3], hair, .72], rows, 7, (point, _angle, row) => {
+    lathe(bone,[mane[index%3],hair,.58],rows,6,(point, _angle, row) => {
       const centre = rows[row][3]!, offset = rows[row][4]!;
       const delta = point.x - centre, depth = point.z - offset;
       point.x = centre + cosine * delta + sine * depth;
       point.z = offset - sine * delta + cosine * depth;
     });
+    if (tier || index%2) {
+      const over: Ring[] = rows.map(([height,width,,centre,offset],row) => {
+        const sweep = .015*Math.sin(row*.93+angle)+.018;
+        const lift = row===5 ? -.021 : .003+width*.43;
+        return [height-.016+row*.003,width*.46,.004,centre!+sine*lift+cosine*sweep,offset!+cosine*lift-sine*sweep];
+      });
+      strand(bone,mane[(index+1)%3],over,angle);
+    }
+    if (!female && tier) strand('head',mane[index%3],[
+      [1.43+.036*Math.sin(index*4),.0005,.001,sine*.197-.019,cosine*.196-.021],
+      [1.513,.026,.008,sine*.174,cosine*.181-.016],
+      [1.576,.033,.008,sine*.151+.012*cosine,cosine*.153-.012*sine],
+      [1.623,.034,.008,sine*.101+.02*cosine,cosine*.113-.02*sine],
+      [1.639,.011,.003,sine*.017,cosine*.02]],angle);
   }
   const fringe = female ? [-.132,-.101,-.072,-.037,-.016,.022,.058,.097,.126] : [-.137,-.106,-.083,-.043,-.018,.026,.048,.094,.138];
   for (const [index, tip] of fringe.entries()) {
     const edge = Math.abs(tip) / .14;
-    const end = (female ? 1.525 : 1.507) - .012 * Math.cos(index * 3) - edge ** 8 * (female ? .137 : .071);
+    const end = (female ? 1.515 : 1.503)-.019*Math.cos(index*2.54)-edge**8*(female ? .137 : .071);
     const start = (female ? -.032 : .041) * (1-edge);
     const rows: Ring[] = [];
     for (const ratio of [1,.8,.55,.32,.12,0]) {
       const sweep = tip * (1 - (1-ratio) ** (1 + edge*1.65)) + start * (1 - ratio) + .013 * Math.sin(ratio * Math.PI) * (female ? 1 : -1);
       const depth = (.027 + .132 * Math.sin(Math.sqrt(ratio) * 1.88)) * Math.sqrt(1 - Math.min(.91,(sweep / .157) ** 2));
-      const width = .001 + Math.sin(ratio * Math.PI) ** 1.26 * (.035 - edge * .006);
+      const width = .0006+Math.sin(ratio*Math.PI)**1.26*(.037-edge*.006);
       rows.push([end + (1.652 - end) * (1 - ratio) ** 1.36,width,width * .36,sweep,depth]);
     }
-    lathe('head', [mane[(index + 1) % 3], hair, .6], rows, 8, point => { point.z -= point.x ** 2 * .19; });
-    if (tier && index % 2 === 1) {
+    lathe('head', [mane[(index + 1) % 3], hair, .6], rows, 7, point => { point.z -= point.x ** 2 * .19; });
+    if (tier || index%2) {
       const sign = tip < 0 ? -1 : 1;
       const wisps: Ring[] = rows.map(([height,width,depth,centre,offset],row) =>
-        [height-.016*(1-row/6),width*.37,depth*.45,centre!+sign*.016,offset!+.009]);
-      lathe('head', [mane[2],hair,.34],wisps,6);
+        [height-.018*(1-row/6),width*.31,.0024,centre!+sign*.012,offset!+depth*.86+.004-centre!**2*.19]);
+      strand('head',mane[index%3],wisps,0);
     }
   }
+  for (const side of sides) {
+    const sign = side==='left' ? 1 : -1;
+    const curl = `${side}Curl` as const;
+    const end = female ? 1.305 : 1.397;
+    lathe(curl,[mane[1],hair,.51],[[end,.0004,.001,.109*sign,.107],[end+.043,.011,.014,.129*sign,.109],
+      [1.461,.023,.026,.128*sign,.089],[1.514,.021,.022,.119*sign,.08],[1.567,.017,.016,.103*sign,.061]],6);
+    strand(curl,mane[0],[[end+.026,.0005,.001,.149*sign,.115],[1.431,.009,.003,.135*sign,.122],
+      [1.466,.013,.005,.122*sign,.113],[1.542,.006,.003,.106*sign,.082]],sign*.36);
+  }
+  const sprout: Point[] = female ? [[-.122,1.53,.093],[-.147,1.553,.101],[-.168,1.559,.102],
+    [-.186,1.558,.095],[-.201,1.549,.083],[-.207,1.533,.069],[-.204,1.512,.062]] :
+    [[.032,1.629,.005],[.022,1.659,.015],[.003,1.677,.025],[-.022,1.685,.028],
+     [-.048,1.683,.024],[-.073,1.67,.016],[-.081,1.654,.01]];
+  piping('head',[mane[1],hair,.34],sprout,.008,5,true);
   if (female) {
-    const tilt = (point: {x:number; y:number}) => { point.y -= point.x * .25; };
+    const tilt = (point: {x:number; y:number}) => { point.y -= point.x * .195; };
     lathe('head', [rose, knit], [[1.552,.144,.145],[1.579,.175,.165,-.005,-.01],[1.612,.189,.175,-.017,-.017],
       [1.645,.167,.15,-.029,-.026],[1.673,.107,.092,-.034,-.027],[1.68,.028,.032,-.034,-.027]], 26, tilt);
     lathe('head', [cocoa, leather], [[1.545,.148,.148],[1.56,.157,.155]], 26, tilt);
@@ -93,12 +125,18 @@ function portrait({ lathe, piping, jewel }: ReturnType<typeof atelier>, female: 
 }
 
 export function design(tier: Tier, bones: ReturnType<typeof skeleton>, female: boolean) {
-  const shop = atelier(tier, bones, female);
+  const shop = atelier(tier, bones);
   const { lathe, piping, jewel, finish } = shop;
-  const coat = female ? '#ffe6c6' : '#243656';
-  const panel = female ? '#e3ad8a' : '#3b5274';
+  const coat = female ? '#ffe6c6' : '#324c78';
+  const panel = female ? '#d89479' : '#53759c';
   const scarf = female ? rose : '#318089';
-  const trim = female ? cocoa : '#192033';
+  const trim = female ? cocoa : '#25314e';
+  const fur = (point: {x:number;y:number;z:number},angle: number) => {
+    const nap = .0038*Math.sin(angle*6+point.y*128)+.002*Math.sin(angle*11);
+    point.x += nap*Math.sin(angle);
+    point.z += nap*Math.cos(angle);
+    point.y += .003*Math.cos(angle*8);
+  };
   const base = female ? .59 : .682;
   const flare = female ? .236 : .211;
   const chest = female ? .163 : .195;
@@ -117,23 +155,34 @@ export function design(tier: Tier, bones: ReturnType<typeof skeleton>, female: b
     [1.125,chest,.131,0,.006],[1.188,chest+.023,.111],[1.216,chest-.011,.092],[1.249,.074,.067]], 24);
   lathe('spine', [trim, leather], [[.914,.16,.126],[.926,.16,.125],[.963,.15,.122]], 22);
   for (const sign of [-1,1]) {
-    const seam: Point[] = [[.032*sign,1.21,.105],[.034*sign,1.131,.139],[.038*sign,1.065,.123],[.043*sign,.974,.108]];
-    piping('spine', [panel, cloth], seam, female ? .005 : .009);
-    piping('spine', [panel, leather], [[sign*.1,1.212,.061],[sign*.105,1.16,.099],[sign*.057,1.101,.127],
-      [sign*.027,1.162,.132]], .018, 7);
+    const seam: Point[] = [[.012*sign,1.21,.104],[.013*sign,1.131,.138],[.013*sign,1.055,.125],[.013*sign,.984,.115],[.013*sign,.954,.116]];
+    piping('spine',[panel,cloth],seam,.0035);
+    lathe('spine',[panel,cloth,.5],[[1.084,.001,.001,.06*sign,.121],[1.141,.047,.011,.077*sign,.129],
+      [1.175,.053,.014,.091*sign,.108],[1.224,.038,.011,.097*sign,.066]],8,
+      point => {point.z -= .44*(point.x*sign-.077);});
+    piping('spine',[champagne,gold],[[sign*.131,1.181,.105],[sign*.117,1.141,.119],[sign*.06,1.084,.125],
+      [sign*.027,1.141,.152],[sign*.04,1.181,.131]],.003);
+    piping('spine',[panel,cloth],[[sign*.059,1.21,-.079],[sign*.092,1.128,-.107],[sign*.076,1.059,-.111],
+      [sign*.058,.978,-.108],[sign*.058,.96,-.113]],.004);
     piping('hem', [panel, cloth], [[sign*.093,.765,.143],[sign*.134,.807,.107],[sign*.165,.84,.06]], .015);
     piping('hem', [champagne, gold], [[sign*.092,.772,.149],[sign*.135,.814,.113],[sign*.166,.847,.065]], .0038);
     piping('hem', [panel, cloth], [[sign*.026,base,.181],[sign*.033,.773,.151],[sign*.041,.917,.118]], .006);
     piping('spine', [champagne, gold], [[sign*.026,.957,.126],[sign*.026,.926,.126],[0,.926,.127],[0,.957,.127],[sign*.026,.957,.126]], .0035);
   }
   for (let index = 0; index < 3; index++) {
-    const height = 1.142 - index * .066;
-    const offset = [.133,.124,.115][index];
+    const height = 1.112 - index * .061;
+    const offset = [.136,.125,.116][index];
     if (!female) {
-      piping('spine', [trim,leather], [[-.086,height,offset-.009],[0,height,offset+.015],[.086,height,offset-.009]], .008);
-      piping('spine', [champagne,gold], [[-.028,height-.006,offset+.02],[.028,height+.006,offset+.02]], .011, 7);
+      piping('spine', [trim,leather], [[-.086,height,offset-.013],[0,height,offset+.015],[.086,height,offset-.013]], .008);
+      piping('spine', [champagne,gold], [[-.031,height-.006,offset+.012],[-.022,height-.004,offset+.02],[.022,height+.004,offset+.02],[.031,height+.006,offset+.012]], .009, 6);
     }
-    for (const sign of [-1,1]) jewel('spine', [champagne,gold], [sign * (female ? .045 : .078),height,offset-(female ? 0 : .008)], .012);
+    for (const sign of [-1,1]) {
+      const button = sign*(female ? .043 : .082);
+      const depth = offset-(female ? -.002 : .01);
+      lathe('spine',[champagne,gold,.54],[[height-.015,.006,.005,button,depth],[height-.009,.014,.011,button,depth],
+        [height+.009,.014,.011,button,depth],[height+.015,.006,.005,button,depth]],7);
+      jewel('spine',[female ? rose : trim,leather],[button,height,depth+.01],.008);
+    }
   }
   for (const side of sides) {
     const sign = side === 'left' ? 1 : -1;
@@ -149,28 +198,40 @@ export function design(tier: Tier, bones: ReturnType<typeof skeleton>, female: b
     lathe(arm, [champagne,gold], [[1.128,.074,.085,sleeve],[1.134,.075,.086,sleeve]], 14,
       (point,angle) => { point.y -= .016*sign*Math.sin(angle); });
     jewel(arm, [champagne,gold], [sleeve+sign*.062,1.15,.047],.011,1.55);
-    lathe(arm, [female ? fleece : trim,knit], [[.683,.058,.061,sleeve],[.699,.068,.067,sleeve],[.745,.068,.067,sleeve],[.754,.065,.065,sleeve]], 14);
+    lathe(arm, [female ? fleece : '#a9bbcb',knit], [[.683,.054,.056,sleeve],[.693,.069,.069,sleeve],[.719,.073,.072,sleeve],[.745,.068,.067,sleeve],[.754,.063,.063,sleeve]], 18,fur);
     lathe(arm, [champagne,gold], [[.759,.066,.065,sleeve],[.768,.067,.066,sleeve]], 12);
-    lathe(glove, [trim,leather], [[.565,.012,.019,sleeve,.012],[.58,.028,.035,sleeve,.01],
-      [.63,.037,.048,sleeve],[.684,.033,.042,sleeve],[.727,.036,.039,sleeve]], 11);
-    lathe(glove, [trim,leather], [[.607,.008,.009,sleeve-sign*.013,.055],[.63,.018,.019,sleeve-sign*.018,.051],
-      [.665,.016,.019,sleeve-sign*.014,.026]], 7);
+    const mitten = female ? '#7c2543' : '#33416a';
+    lathe(glove,[mitten,knit],[[.557,.008,.013,sleeve-sign*.019,.018],[.563,.024,.033,sleeve-sign*.017,.013],
+      [.582,.037,.049,sleeve-sign*.008,.008],[.613,.044,.055,sleeve,.003],[.648,.043,.052,sleeve],
+      [.682,.034,.042,sleeve],[.717,.038,.043,sleeve]],11);
+    lathe(glove,[mitten,knit],[[.599,.007,.009,sleeve-sign*.049,.064],[.605,.016,.016,sleeve-sign*.047,.064],
+      [.624,.021,.022,sleeve-sign*.041,.06],[.651,.023,.025,sleeve-sign*.029,.041],
+      [.668,.015,.015,sleeve-sign*.019,.023]],8);
+    lathe(glove,[champagne,gold,.25],[[.659,.044,.05,sleeve],[.665,.043,.049,sleeve]],10);
+    piping(glove,[fleece,cloth],[[sleeve+sign*.038,.651,.003],[sleeve+sign*.044,.616,.011],
+      [sleeve+sign*.028,.58,.017],[sleeve+sign*.009,.565,.018]],.0027,4);
     lathe(leg, [female ? '#4b3241' : '#21223a',cloth], [[.119,.047,.05,centre],[.316,.06,.064,centre,-.006],
       [.405,.052,.057,centre,.005],[.448,.056,.062,centre,.013],[.494,.064,.068,centre,.009],
       [.655,.073,.079,centre],[.792,.072,.074,centre],[.843,.058,.062,centre]], 14);
     const top = female ? .357 : .234;
     lathe(boot, [trim,leather], [[.068,.061,.073,centre],[.143,.057,.064,centre],
       [.17,.06,.066,centre],[top-.056,.07,.071,centre,-.007],[top,.075,.079,centre,-.007]], 14);
-    lathe(boot, [female ? fleece : panel,knit], [[top-.032,.079,.081,centre,-.007],[top,.082,.083,centre,-.007],
-      [top+.009,.077,.077,centre,-.007]], 14);
+    lathe(boot, [female ? fleece : '#a9bbcb',knit], [[top-.037,.077,.078,centre,-.007],[top-.018,.085,.087,centre,-.007],
+      [top,.082,.083,centre,-.007],[top+.009,.075,.074,centre,-.007]], 18,fur);
     lathe(boot, [panel,leather], [[.148,.059,.066,centre],[.169,.064,.07,centre]], 14);
     jewel(boot, [champagne,gold], [centre+sign*.059,.157,.028], .011);
     lathe(foot, [trim,leather], [[.019,.068,.126,centre,.046],[.053,.07,.123,centre,.047],
       [.076,.065,.112,centre,.04],[.097,.056,.073,centre,.014],[.14,.053,.059,centre]], 16);
     lathe(foot, ['#201624',leather], [[0,.066,.122,centre,.047],[.013,.072,.129,centre,.045],[.03,.071,.128,centre,.045]], 16);
-    if (tier > 0) for (let row = 0; row < 3; row++) {
-      piping(foot, [champagne,gold], [[centre-.037,.087+row*.012,.089-row*.016],[centre,.093+row*.012,.098-row*.016],
-        [centre+.037,.087+row*.012,.089-row*.016]], .0028);
+    for (let row=0;row<(tier ? 3 : 2);row++) {
+      for (const cross of [-1,1]) {
+        const bottom = [.078,.089,.104,.125][row];
+        const upper = [.089,.104,.125][row];
+        const start = [.139,.104,.076][row], end = [.104,.076,.06][row];
+        piping(foot,[fleece,cloth],[[centre+cross*.027,bottom,start],[centre,.49*(bottom+upper)+.005,(start+end)*.5+.011+.003*cross],
+          [centre-cross*.027,upper,end]],.0034,4);
+        if (tier) jewel(foot,[champagne,gold],[centre+cross*.027,bottom,start],.006);
+      }
     }
   }
   for (const sign of [-1,1]) {
@@ -202,11 +263,11 @@ export function design(tier: Tier, bones: ReturnType<typeof skeleton>, female: b
       if (tier) jewel('scarf',[champagne,gold],branch,.005,1.2);
     }
     jewel('scarf', ['#ffce87',gem], [centre,end+.094,depth-.014], .009, 1.62);
-    const count = tier ? 8 : 5;
+    const count = tier ? 12 : 6;
     for (let tassel = 0; tassel < count; tassel++) {
       const lateral = centre + .11 * (tassel / (count - 1) - .5);
-      piping('scarf', [tassel%3 ? scarf : champagne,cloth], [[lateral,end+.002,depth],
-        [lateral+sign*.009,end-.035-.007*Math.sin(tassel),depth-.008]], .0055);
+      piping('scarf', [tassel%4 ? scarf : champagne,cloth], [[lateral,end+.004,depth],
+        [lateral+sign*.004,end-.018,depth-.007],[lateral+sign*.01+.004*Math.sin(tassel),end-.048-.008*Math.sin(tassel),depth-.011]],.005,4,true);
     }
   }
   return finish();

@@ -29,10 +29,12 @@ export function animate(ctx: Ctx, body: THREE.Group, rig: Rig, clips: ClipSlots,
   const hips = bones.hips.position.y;
   const tail = pendulum(.25,.17,.178), edge = pendulum(.27,.206,.17);
   const hair = pendulum(.21,.15,.154), tips = pendulum(.16,.18,.166), coat = pendulum(.33,.172,.153);
+  const curls = sides.map(() => pendulum(.165,.148,.133));
   const mixer = new THREE.AnimationMixer(rig.root);
   let state: Motion = 'idle', action: THREE.AnimationAction | null = null;
   let phase = 0, air = 0, landing = 0, movement = 0, run = 0, salute = 0, hug = 0, previousSpeed = 0;
   let grounded = true;
+  let warmth = 0, glance = 0, resting = 0;
   const foot = new THREE.Vector3();
   const heights = [0,0];
 
@@ -50,6 +52,14 @@ export function animate(ctx: Ctx, body: THREE.Group, rig: Rig, clips: ClipSlots,
     state = !grounded ? vertical > 3 ? 'start' : 'air' : landing > .1 ? 'land' : emote ??
       (speed > 2.55 ? 'run' : speed > .06 ? 'walk' : Math.abs(turn) > .22 ? 'turn' : 'idle');
     const desired = clips[state];
+    resting = state==='idle' && !desired ? resting+dt : 0;
+    const still = THREE.MathUtils.smoothstep(resting,.6,1.3);
+    const warmTime = (time+phaseOffset*3)%15;
+    const warm = 1-THREE.MathUtils.smoothstep(Math.abs(warmTime-9),1.04,1.96);
+    warmth = damp(warmth,cloth ? still*warm : 0,resting ? 10 : 21,dt);
+    const rub = warmth*Math.sin(time*14.3);
+    const watch = Math.sin(time*.89)+.43*Math.sin(time*2.3);
+    glance = damp(glance,watch*.22*still*(1-warmth),4,dt);
     if (desired !== action?.getClip()) {
       action?.fadeOut(.17);
       action = desired ? mixer.clipAction(desired).reset().fadeIn(.17).play() : null;
@@ -72,10 +82,19 @@ export function animate(ctx: Ctx, body: THREE.Group, rig: Rig, clips: ClipSlots,
     const crouch = Math.sin(Math.PI * landing) * .105;
     const angle = clamp(turn, -2, 2);
     const attention = (1 - movement*.8) * (Math.abs(delta) < 2.06 ? 1 : 0);
+    const previousYaw = bones.head.rotation.y;
     bones.spine.rotation.set(.045*movement+.132*run + crouch + .008*breathing, -.135*swing + .059*angle, -.038*angle);
-    bones.head.rotation.set(damp(bones.head.rotation.x,-.026 - .095*run - attention*.059 + breathing*.022,6,dt),
-      damp(bones.head.rotation.y,attention*clamp(delta,-.36,.36)+angle*.12,6,dt),.035*Math.sin(time*1.65)+salute*.084);
+    bones.head.rotation.set(damp(bones.head.rotation.x,-.026-.095*run-attention*.059+breathing*.022+.275*warmth-.15*glance,6,dt),
+      damp(bones.head.rotation.y,(1-warmth)*attention*clamp(delta,-.36,.36)+angle*.12+glance,6,dt),.035*Math.sin(time*1.65)+salute*.084);
     bones.hips.rotation.y = swing * .094;
+    if (rig.expression) {
+      const cycle = time % 17.7;
+      const blink = Math.min(Math.abs(cycle-2.2), Math.abs(cycle-6.1), Math.abs(cycle-11.7), Math.abs(cycle-15.2));
+      const gaze = attention*clamp(delta-bones.head.rotation.y,-.62,.62)*(1-warmth)+glance;
+      const smile = Math.max(salute, hug*.68, air*.84, warmth*.28);
+      rig.expression.set(damp(rig.expression.x,gaze*.37,11,dt), .049*attention+.02*breathing-.2*warmth,
+        1-THREE.MathUtils.smoothstep(blink,.017,.115), smile);
+    }
     const settle = .003*breathing + bounce - .005 - crouch;
     bones.hips.position.y = hips + settle / rig.root.scale.y;
     for (const [index,side] of sides.entries()) {
@@ -101,7 +120,19 @@ export function animate(ctx: Ctx, body: THREE.Group, rig: Rig, clips: ClipSlots,
       const elbow = -.179-.72*run-.31*air-.11*movement-wave*.18-.48*hug;
       forearm.rotation.set(cloth ? elbow : 0,cloth ? 0 : sign*elbow,
         sign*(wave*(1.87+.36*Math.sin(time*10)) - .074 - hug*.59));
-      bones[`${side}Hand`].rotation.z = sign*wave*.26*Math.cos(time*10);
+      const hand = bones[`${side}Hand`];
+      hand.rotation.z = sign*wave*.26*Math.cos(time*10);
+      if (cloth && warmth>.0001) {
+        upper.rotation.x = THREE.MathUtils.lerp(upper.rotation.x,-.52,warmth)+sign*.067*rub;
+        upper.rotation.z = THREE.MathUtils.lerp(upper.rotation.z,sign*.25,warmth);
+        forearm.rotation.x = THREE.MathUtils.lerp(forearm.rotation.x,-2.09,warmth)+sign*.049*rub;
+        const inward = Math.abs(upper.position.x) > .19 ? .966 : .82;
+        forearm.rotation.z = THREE.MathUtils.lerp(forearm.rotation.z,-sign*inward,warmth);
+      }
+      if (cloth) {
+        hand.rotation.z += sign*.69*warmth;
+        hand.rotation.y = sign*.68*warmth;
+      }
     }
     if (cloth) {
       const gust = ctx.uniforms.uWind.value * (.5 + .5*Math.sin(time*3.7));
@@ -110,6 +141,12 @@ export function animate(ctx: Ctx, body: THREE.Group, rig: Rig, clips: ClipSlots,
       cloth.fringe.rotation.set(edge(dt,.38*pull+.12*Math.sin(time*6)),0,.09*Math.sin(time*4)*gust);
       cloth.locks.rotation.set(hair(dt,.43*pull),-.085*angle,.053*swing);
       cloth.tips.rotation.x = tips(dt,pull*.18+.065*Math.sin(time*4));
+      const sway = clamp((bones.head.rotation.y-previousYaw)/Math.max(dt,.001)+angle,-3,3);
+      for (const [index,side] of sides.entries()) {
+        const sign = index ? -1 : 1;
+        const curl = curls[index](dt,pull*.27+sign*(sway*.14+.11*swing)+.055*Math.sin(time*3.2+index));
+        cloth[`${side}Curl`].rotation.set(.37*curl,-.09*sway,sign*(.57*curl+.031));
+      }
       cloth.hem.rotation.set(coat(dt,pull*.115),0,.022*swing);
       const left = bones.leftUpperLeg.rotation.x, right = bones.rightUpperLeg.rotation.x;
       cloth.front.rotation.x = Math.min(0,Math.min(left,right)+.11)*.86;

@@ -10,13 +10,14 @@ export const joints = ['hips', 'spine', 'head', 'leftUpperArm', 'leftLowerArm', 
   'rightUpperLeg', 'rightLowerLeg', 'rightFoot'] as const;
 type Joint = typeof joints[number];
 export type Bones = Record<Joint, THREE.Object3D>;
-type FabricBone = 'scarf' | 'fringe' | 'locks' | 'tips' | 'hem' | 'front' | 'back';
+type FabricBone = 'scarf' | 'fringe' | 'locks' | 'tips' | 'hem' | 'front' | 'back' | 'leftCurl' | 'rightCurl';
 export type Bone = Joint | FabricBone;
 
 export interface Rig {
   root: THREE.Object3D;
   bones: Bones;
   cloth?: Record<FabricBone, THREE.Bone>;
+  expression?: THREE.Vector4;
   update(dt: number): void;
   dispose(): void;
 }
@@ -45,6 +46,7 @@ export function skeleton(female: boolean) {
   for (const side of sides) {
     const sign = side === 'left' ? 1 : -1;
     const shoulder = sign * (female ? .177 : .205);
+    place(`${side}Curl`, 'head', sign*.126, 1.519, .078);
     place(`${side}UpperArm`, 'spine', shoulder, 1.195, 0);
     place(`${side}LowerArm`, `${side}UpperArm`, shoulder, .933, 0);
     place(`${side}Hand`, `${side}LowerArm`, shoulder, .712, 0);
