@@ -69,11 +69,11 @@ him_lod1.glb 776384 B 8324 tri 1 draw 66 bones 17 moving clips Y=0.000..1.808 wa
 | 0 và 1, LOD1 | 8474 / 10490 | 8324 / 10340 | 1 / 3 |
 | 2, chính | 24122 / 28986 | 20200 / 24928 | 1 / 3 |
 
-Đếm primitive hiển thị, chưa tính pass outline hay shadow. Dưới trần 12000 / 30000 cả khi ghép mặt tại thời điểm kiểm. Tổng 4 GLB 3938744 byte. WebP nhúng lặp trên hai LOD và mask/ramp rời cộng 1127788 byte. Đối chiếu byte 12 tệp public mới với dist: +3984693 byte gồm README và skeleton. Entry JS 617261 byte thay vì 616807 byte khi loại characters khỏi glob ở src/net/boot.ts:15 trong Vite write:false, chênh +454 byte, gzip Node +78 byte. Không thêm dependency.
+Đếm primitive hiển thị, chưa tính pass outline hay shadow. Dưới trần 12000 / 30000 cả khi ghép mặt tại thời điểm kiểm. Tổng 4 GLB 3938744 byte. WebP nhúng lặp trên hai LOD và mask/ramp rời cộng 1127788 byte. Đối chiếu byte 12 tệp public mới với dist: +3984514 byte gồm README và skeleton. Entry JS 617261 byte thay vì 616807 byte khi loại characters khỏi glob ở src/net/boot.ts:15 trong Vite write:false, chênh +454 byte, gzip Node +78 byte. Không thêm dependency.
 
 ### Lệnh bắt buộc
 
-Chạy qua CMD trong worktree, cả hai exit 0. Lần thử PowerShell npm.ps1 báo LASTEXITCODE chưa khởi tạo nên không dùng làm bằng chứng. Sau khi chuyển sang CMD đã chạy lại. Lỗi thiếu import pi của lượt dựng đầu đã sửa; phiên kiểm tra bị timeout đã chạy lại hoàn chỉnh.
+Chạy qua CMD trong worktree, cả hai exit 0. Lần thử PowerShell npm.ps1 báo LASTEXITCODE chưa khởi tạo nên không dùng làm bằng chứng. Sau khi chuyển sang CMD đã chạy lại. Lỗi thiếu import pi của lượt dựng đầu đã sửa; phiên kiểm tra bị timeout đã chạy lại hoàn chỉnh. Chuẩn hóa LF khi xuất skeleton để git diff --check sạch, giữ nguyên JSON.
 
 ```text
 npm run typecheck
@@ -86,7 +86,7 @@ dist/assets/three.module-t0MyPJHQ.js          364.56 kB │ gzip:  88.55 kB
 dist/assets/three.core-DbXhRA8X.js            382.79 kB │ gzip: 101.39 kB
 dist/assets/index-Dd2SY_wW.js                 617.26 kB │ gzip: 238.22 kB
 
-✓ built in 338ms
+✓ built in 442ms
 ```
 
 ## Not verified / risks

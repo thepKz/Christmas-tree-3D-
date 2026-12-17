@@ -95,5 +95,5 @@ if __name__ == '__main__':
         path.parent.mkdir(parents=True, exist_ok=True)
         contract = skeleton(character)
         entries = ',\n'.join(f'    "{name}": {json.dumps(data)}' for name, data in contract.pop('bones').items())
-        path.write_text(json.dumps(contract, indent=2)[:-2]+',\n  "bones": {\n'+entries+'\n  }\n}\n', encoding='utf8')
+        path.write_text(json.dumps(contract, indent=2)[:-2]+',\n  "bones": {\n'+entries+'\n  }\n}\n', encoding='utf8', newline='\n')
         print(path.name, character, len(json.loads(path.read_text())['bones']), 'joints')
