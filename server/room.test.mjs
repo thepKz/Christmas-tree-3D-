@@ -58,6 +58,61 @@ async function setup(context) {
 
 const check = (description, run) => test(description, { timeout: 4000 }, async context => run(await setup(context)));
 
+const baubles = (picked, hung) => ({ ...event('baubles'), picked, hung });
+const basket = (picked, hung) => ({ ...baubles(picked, hung), self: false });
+
+check('baubles: validate before merging, strip extra fields, no echo or duplicate relay', async ({ enter }) => {
+  const first = await enter(), second = await enter();
+  for (const invalid of [-1, 32, 2 ** 32, 2.5, '2', true, null, undefined]) {
+    first.send(baubles(invalid, 0));
+    first.send(baubles(31, invalid));
+  }
+  first.send(baubles(2, 1));
+  first.send({ ...baubles(0, 0), self: true, name: 'extra', position: walking.position });
+  assert.deepEqual(await second.read(), basket(0, 0));
+  first.send(baubles(5, 1));
+  assert.deepEqual(await second.read(), basket(5, 1));
+  second.send(baubles(2, 1));
+  second.send(baubles(18, 2));
+  assert.deepEqual(await first.read(), basket(23, 3));
+  first.send(baubles(5, 1));
+  first.send(baubles(1, 0));
+  first.send(baubles(23, 3));
+  first.send(baubles(12, 12));
+  assert.deepEqual(await second.read(), basket(31, 15));
+  second.send(baubles(16, 16));
+  assert.deepEqual(await first.read(), basket(31, 31));
+});
+
+check('baubles: rejoin and sync without a pose, isolate rooms, forget after the last exit', async ({ enter, another }) => {
+  const first = await enter();
+  first.send(baubles(3, 1));
+  first.send({ type: 'ping' });
+  assert.equal((await first.read()).type, 'pong');
+  const second = await enter();
+  assert.deepEqual(await second.read(), basket(3, 1));
+  second.send(baubles(4, 4));
+  assert.deepEqual(await first.read(), basket(7, 5));
+  first.socket.close();
+  assert.equal((await second.read()).type, 'away');
+  second.send(baubles(10, 2));
+  second.send({ type: 'sync' });
+  assert.equal((await second.read()).type, 'away');
+  assert.deepEqual(await second.read(), basket(15, 7));
+  const returned = await enter({ id: first.id });
+  assert.deepEqual(await returned.read(), basket(15, 7));
+  const outside = await enter({ invitation: new URL(await another()) });
+  outside.send({ type: 'ping' });
+  assert.equal((await outside.read()).type, 'pong');
+  returned.socket.close();
+  assert.equal((await second.read()).type, 'away');
+  second.socket.close();
+  await once(second.socket, 'close');
+  const fresh = await enter({ id: first.id });
+  fresh.send({ type: 'ping' });
+  assert.equal((await fresh.read()).type, 'pong');
+});
+
 check('sleigh relays only the host ride, server time and matching withdrawal in this room', async ({ enter, another, advance }) => {
   const host = await enter(), guest = await enter(), outside = await enter({ invitation: new URL(await another()) });
   const start = { ...event('sleigh'), phase: 'start', id: randomUUID() };

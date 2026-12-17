@@ -1,0 +1,293 @@
+{
+  "chromium": "158.0.8127.18",
+  "viewport": {
+    "width": 667,
+    "height": 375
+  },
+  "players": [
+    {
+      "rewards": [
+        {
+          "id": "market-starlight",
+          "name": "Ánh sao chợ Noel"
+        }
+      ],
+      "santa": false
+    },
+    {
+      "rewards": [
+        {
+          "id": "market-starlight",
+          "name": "Ánh sao chợ Noel"
+        }
+      ],
+      "santa": false
+    }
+  ],
+  "views": [
+    {
+      "eye": [
+        -13.253640178586993,
+        1.3724650968923935,
+        16.267028570432426
+      ],
+      "clear": true
+    },
+    {
+      "eye": [
+        -13.249818999834401,
+        1.3724650968923935,
+        16.511584010598366
+      ],
+      "clear": true
+    }
+  ],
+  "errors": [],
+  "wire": [
+    {
+      "role": "her",
+      "direction": "framesent",
+      "type": "event",
+      "action": "baubles",
+      "picked": 0,
+      "hung": 0
+    },
+    {
+      "role": "him",
+      "direction": "framesent",
+      "type": "event",
+      "action": "baubles",
+      "picked": 0,
+      "hung": 0
+    },
+    {
+      "role": "him",
+      "direction": "framereceived",
+      "type": "event",
+      "action": "baubles",
+      "picked": 0,
+      "hung": 0,
+      "self": false
+    },
+    {
+      "role": "him",
+      "direction": "framesent",
+      "type": "event",
+      "action": "baubles",
+      "picked": 2,
+      "hung": 0
+    },
+    {
+      "role": "her",
+      "direction": "framesent",
+      "type": "event",
+      "action": "baubles",
+      "picked": 1,
+      "hung": 0
+    },
+    {
+      "role": "him",
+      "direction": "framereceived",
+      "type": "event",
+      "action": "baubles",
+      "picked": 3,
+      "hung": 0,
+      "self": false
+    },
+    {
+      "role": "her",
+      "direction": "framereceived",
+      "type": "event",
+      "action": "baubles",
+      "picked": 2,
+      "hung": 0,
+      "self": false
+    },
+    {
+      "role": "him",
+      "direction": "framereceived",
+      "type": "event",
+      "action": "baubles",
+      "picked": 3,
+      "hung": 1,
+      "self": false
+    },
+    {
+      "role": "her",
+      "direction": "framesent",
+      "type": "event",
+      "action": "baubles",
+      "picked": 3,
+      "hung": 1
+    },
+    {
+      "role": "him",
+      "direction": "framereceived",
+      "type": "event",
+      "action": "baubles",
+      "picked": 3,
+      "hung": 1,
+      "self": false
+    },
+    {
+      "role": "her",
+      "direction": "framesent",
+      "type": "event",
+      "action": "baubles",
+      "picked": 3,
+      "hung": 1
+    },
+    {
+      "role": "him",
+      "direction": "framesent",
+      "type": "event",
+      "action": "baubles",
+      "picked": 3,
+      "hung": 1
+    },
+    {
+      "role": "her",
+      "direction": "framereceived",
+      "type": "event",
+      "action": "baubles",
+      "picked": 3,
+      "hung": 3,
+      "self": false
+    },
+    {
+      "role": "him",
+      "direction": "framesent",
+      "type": "event",
+      "action": "baubles",
+      "picked": 3,
+      "hung": 3
+    },
+    {
+      "role": "him",
+      "direction": "framereceived",
+      "type": "event",
+      "action": "baubles",
+      "picked": 7,
+      "hung": 3,
+      "self": false
+    },
+    {
+      "role": "her",
+      "direction": "framesent",
+      "type": "event",
+      "action": "baubles",
+      "picked": 7,
+      "hung": 3
+    },
+    {
+      "role": "her",
+      "direction": "framereceived",
+      "type": "event",
+      "action": "baubles",
+      "picked": 15,
+      "hung": 3,
+      "self": false
+    },
+    {
+      "role": "him",
+      "direction": "framesent",
+      "type": "event",
+      "action": "baubles",
+      "picked": 15,
+      "hung": 3
+    },
+    {
+      "role": "him",
+      "direction": "framereceived",
+      "type": "event",
+      "action": "baubles",
+      "picked": 31,
+      "hung": 3,
+      "self": false
+    },
+    {
+      "role": "her",
+      "direction": "framesent",
+      "type": "event",
+      "action": "baubles",
+      "picked": 31,
+      "hung": 3
+    },
+    {
+      "role": "him",
+      "direction": "framesent",
+      "type": "event",
+      "action": "baubles",
+      "picked": 31,
+      "hung": 7
+    },
+    {
+      "role": "her",
+      "direction": "framereceived",
+      "type": "event",
+      "action": "baubles",
+      "picked": 31,
+      "hung": 7,
+      "self": false
+    },
+    {
+      "role": "him",
+      "direction": "framereceived",
+      "type": "event",
+      "action": "baubles",
+      "picked": 31,
+      "hung": 15,
+      "self": false
+    },
+    {
+      "role": "her",
+      "direction": "framesent",
+      "type": "event",
+      "action": "baubles",
+      "picked": 31,
+      "hung": 15
+    },
+    {
+      "role": "her",
+      "direction": "framereceived",
+      "type": "event",
+      "action": "baubles",
+      "picked": 31,
+      "hung": 31,
+      "self": false
+    },
+    {
+      "role": "him",
+      "direction": "framesent",
+      "type": "event",
+      "action": "baubles",
+      "picked": 31,
+      "hung": 31
+    },
+    {
+      "role": "her",
+      "direction": "framereceived",
+      "type": "event",
+      "action": "baubles",
+      "picked": 31,
+      "hung": 31,
+      "self": false
+    },
+    {
+      "role": "him",
+      "direction": "framesent",
+      "type": "event",
+      "action": "baubles",
+      "picked": 31,
+      "hung": 31
+    },
+    {
+      "role": "her",
+      "direction": "framesent",
+      "type": "event",
+      "action": "baubles",
+      "picked": 31,
+      "hung": 31
+    }
+  ]
+}
