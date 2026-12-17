@@ -2,9 +2,11 @@ import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
-const output = 'lanes/V-qa/r7';
-const shots = 'lanes/V-qa/shots/r7';
-const raw = 'assets-src/V-qa/r7';
+const round8 = process.argv.includes('--r8');
+const round = round8 ? 'r8' : 'r7';
+const output = 'lanes/V-qa/' + round;
+const shots = 'lanes/V-qa/shots/' + round;
+const raw = 'assets-src/V-qa/' + round;
 async function montage(name, frames, overlay) {
   const sharp = createRequire(import.meta.url)('sharp');
   mkdirSync(shots, { recursive: true });
@@ -30,6 +32,7 @@ function verifyExit({ load, visit, series, console: messages }) {
 }
 
 const exitProof = process.argv.includes('--pack-exit');
+assert(!exitProof || !round8, 'Use --pack-exit only for V7');
 if (exitProof) {
   const run = load(raw + '/r7-exit.json');
   assert(run.completed);
@@ -49,8 +52,8 @@ if (exitProof) {
 }
 
 const pack = process.argv.includes('--pack');
-if (!pack) verifyExit(load(output + '/exit.json'));
-const data = load(pack ? raw + '/r7-journey.json' : output + '/journey.json');
+if (!pack && !round8) verifyExit(load(output + '/exit.json'));
+const data = load(pack ? raw + '/' + round + '-journey.json' : output + '/journey.json');
 const pair = name => [name, name + '-him'];
 const groups = {
   welcome: ['01-link', '02-envelope', '03-tree', '04-letter', ...pair('05-village')],
@@ -65,6 +68,7 @@ const groups = {
   offline: ['27-stars', '28-offline', '29-offline-walk', '30-offline-stars'],
   movement: [...pair('27-moved'), '27-home', '27-stars'],
 };
+if (round8) groups.landing = [...pair('05-apart'), ...pair('10-landed')];
 assert(data.completed && data.device.secure && data.device.touch > 0);
 assert.deepEqual([data.device.width, data.device.height], [667, 375]);
 assert.equal(new Set(data.pids).size, 2);
@@ -97,7 +101,7 @@ assert(!data.console.some(message => message.type === 'pageerror'));
 assert(data.returned.length === 3 && data.returned.every(sample => sample.active && sample.group));
 assert(data.returned[1].position[0] > 2 && Math.abs(data.returned[2].position[0]) < .1);
 const inverted = [];
-for (const name of ['05-village', '08-gift', '10-landed', '11-wardrobe', '12-flight', '13-landing',
+for (const name of ['05-village', ...(round8 ? ['05-apart'] : []), '08-gift', '10-landed', '11-wardrobe', '12-flight', '13-landing',
   '14-door', '22-hands', '22-hug', '22-dance', '26-back', '27-home']) {
   const poses = data.posture[name];
   assert.equal(poses.length, 2);
@@ -109,7 +113,7 @@ for (const name of ['05-village', '08-gift', '10-landed', '11-wardrobe', '12-fli
 if (pack) {
   mkdirSync(output, { recursive: true });
   for (const [name, frames] of Object.entries(groups)) await montage(name, frames);
-  await montage('p1', [...pair('09-invite'), '11-wardrobe', '22-hug'],
+  if (!round8) await montage('p1', [...pair('09-invite'), '11-wardrobe', '22-hug'],
     '<svg width="1336" height="752" fill="none" stroke="#ff6f60" stroke-width="3">' +
     '<ellipse cx="581" cy="36" rx="77" ry="29"/><ellipse cx="1002" cy="299" rx="288" ry="64"/>' +
     '<ellipse cx="134" cy="685" rx="74" ry="58"/><ellipse cx="998" cy="562" rx="155" ry="104"/></svg>');
@@ -125,4 +129,16 @@ else {
 if (inverted.length) {
   console.error('V20: inverted actors:', inverted.join(', '));
   process.exitCode = 1;
+}
+if (round8) {
+  assert.deepEqual(data.sleigh[1], [['net:event', 'start'], ['net:event', 'exit']]);
+  assert(data.wire[0].sentRide >= 2 && data.wire[1].receivedRide >= 2);
+  for (const seconds of [8, 31, 58]) {
+    const [first, second] = at('09-ride-' + seconds);
+    assert(first.eye[1] > 4 && second.eye[1] > 4, 'Both cameras must be airborne');
+  }
+  assert(data.returned.every(sample => sample.actors.every(actor => actor.visible)));
+  if (!inverted.length) console.log('V20: upright on both screens at', Object.keys(data.posture).length, 'checkpoints');
+  const { checkFocus } = await import('./check-r8.mjs');
+  await checkFocus({ pack, load, raw, output, montage });
 }

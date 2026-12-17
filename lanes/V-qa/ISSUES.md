@@ -332,3 +332,36 @@ Không có p1 mới trong đợt này. [Đi bộ](shots/r6/walk.webp) có 854 kh
 3. Mẫu thế giới trên máy Công Túa: tại 08-gift, đầu 1,482 m, bàn chân trái 0,084 m; tại 10-landed, đầu −1,482 m, chân −0,084 m. Hướng lên của cả hai thân (matrixWorld[5]) từ +1 thành −1, Euler X xấp xỉ −π, Z bằng 0. Trên máy Anh hướng lên vẫn +1. Lấy mẫu chỉ đọc ở tests/e2e/round7.mjs:99, mỗi mốc gồm hai máy, mỗi máy gồm her rồi him.
 4. Điểm nghi ngờ: src/santa/ride.ts:126 phục hồi sau render qua src/santa/passengers.ts:55. Với Three.js trong repo, thử riêng Group quay XYZ (0, π, 0), lưu và chép lại quaternion: Euler trở thành (−π, ≈0, −π), vẫn thẳng. Ghi lại Y như src/character/index.ts:168 rồi gán Z = 0 như src/wardrobe/index.ts:172 làm matrixWorld[5] từ +1 thành −1. Đây là phép cô lập, không phải bản vá đã kiểm. Đề nghị Y giữ nguyên cả ba góc và thứ tự Euler khi rời ghế, kiểm cả hai vai với yaw quanh ±π. Không sửa riêng góc máy hoặc ép tư thế ở màn thử đồ.
 5. Chạy lại cùng tuyến. Đầu phải cao hơn chân, trục đứng dương ở cả hai máy ngay khi hạ, khi về gốc, bay, vào cửa và trong ba động tác đôi. Kiểm ảnh đầy đủ, không chỉ nút dừng hay số sao. Kiểm thêm xuống sớm sau khi sửa.
+
+## Vòng 8
+
+Round 38 `034a16d`, nhánh kiểm `bb58ca1`, release `99c438bda6348123d307`. [Hành trình](r8/journey.json) trên `https://localhost:51201/?r=<đã-ẩn>&debug=qa`, [đo riêng](r8/focus.json) trên `https://localhost:64498/?r=<đã-ẩn>&debug=qa`. Cổng và lời mời được tạo lại cho từng lượt. Mỗi lượt có hai Chromium cảm ứng 667×375, DPR 2, chung phòng. Các bảng đôi đặt Công Túa bên trái, Anh bên phải. [Lệnh chạy và giới hạn kiểm](result8.md).
+
+### V21 p1 | Giữ cần trái nhưng chỉ xoay tại gốc cây khi cả hai cùng về gốc
+
+**CT-control, phối hợp K-character và Q-social.** [Khoanh cần và chân](shots/r8/stuck.webp), [hai máy](shots/r8/shared.webp), [đối chứng chạy](shots/r8/sprint.webp). Lỗi chặn đường đi gặp ông già Noel nếu Anh đứng yên tại điểm xuất phát.
+
+1. Vào Dạo làng ở cả hai máy. Cả hai chọn Về gốc cây. Giữ Anh đứng yên, không xoay camera. Kéo cần của Công Túa sang trái 62 px, giữ trên ba giây. Cảnh quay vòng quanh người, chân vẫn ở gốc. Lượt đầu hết hạn 12 giây khi chờ x tới −3,6 m.
+2. `scenes.shared.stats[0]`: từ 34,041 đến 37,475 giây, cần hoạt động 62/63 mẫu. Vị trí đầu và cuối đều (0, 0, 7), tốc độ đỉnh 0 m/s, yaw 3,142 → 23,468 rad. Có `turn90`, không có `start`. Kéo lùi từ cùng gốc vẫn đi được tới z = 15,371. Nếu Anh đi về phía trước trước khi Công Túa kéo trái, cô đi được tới Noel. Khi bật chạy và kéo trái sau khi tách, x tới −3,86 m, tốc độ đỉnh 5,6 m/s.
+3. **Giả thuyết:** `src/social/motion.ts:310` đặt người kia cách 0,7 m theo yaw khi trùng tọa độ. `src/character/camera.ts:108` và `:138` né người kia, trong khi `:88` lấy hướng nhìn để tính góc rẽ và `:91` giữ trạng thái xoay. Đối chiếu cập nhật hướng ở `src/character/index.ts:147`. Cần kiểm xem né người có liên tục đổi đích xoay hay không. Chưa cô lập bằng bản vá sản phẩm.
+4. Điều kiện đóng: từ cùng gốc, giữ một hướng ngang phải chuyển từ xoay sang bước, không cần máy kia đi trước. Kiểm cả hai vai, trái/phải, đi/chạy và sau khi rời đoạn kết. Không bỏ bài `shared` khi chạy lại hành trình có đường vòng.
+
+### V22 p2 | Camera ôm liên tục đổi phía trên cả hai máy
+
+**K-character, phối hợp AN-anim.** [Sáu cặp khung ôm](shots/r8/hug.webp), [khoanh góc che mặt](shots/r8/detail.webp). Cùng hai máy và URL đo riêng như V21.
+
+1. Từ gốc cây, Công Túa chọn Ôm, Anh chấp nhận. Không chạm màn hình cho đến khi nút dừng biến mất. So các hàng 2 đến 5: nền cây đổi sang đường tuyết, ngược lại rồi lại về đường tuyết ngay khi đôi đang ôm.
+2. `scenes.hug.stats`: 7 bước nhảy camera trên 2 m ở mỗi máy trong 4,199 và 4,216 giây. Lớn nhất ở Công Túa là 4,433 m trong 40 ms, từ (0,129; 2,216; 4,854) tới (−0,249; 1,404; 9,196). Ở Anh là 4,410 m trong 22 ms. Cảnh hôn cùng điểm có 0/0 bước như vậy. Đây là khoảng cách giữa các mẫu liên tiếp, không phải phép đo số lần dựng phim chủ ý.
+3. `src/social/motion.ts:373` gọi `frame` khi ôm. Kiểm việc chấm điểm và đổi phía theo từng mẫu ở `src/character/framing.ts:146` và `:158`, chuyển góc ở `src/character/moments.ts:123`. Đề nghị giữ phía đã chọn nếu còn thấy người, kiểm lại lúc tiếp xúc và khi nhả. Không suy ra lỗi mạng từ chuyển động camera.
+
+### V23 p2 | Tay thẳng ngang khi hôn, hai gương mặt bị che lúc ôm
+
+**AN-anim, phối hợp K-character.** [Khoanh vùng trên hai máy](shots/r8/detail.webp), [toàn cảnh hôn](shots/r8/kiss.webp). Cùng thiết bị và URL như V22.
+
+1. Xem giữa cảnh ôm rồi chọn Thêm, Hôn má và chấp nhận ở máy Anh. Hàng giữa của ảnh khoanh cho thấy tóc và mũ che hai mặt. Ở hàng cuối tay áo xanh chắn ngang vai như một thanh thẳng, hai máy cùng thấy. Đối chiếu [ảnh ôm gốc](../review/r33-an-cam-hug.jpg) và [ảnh hôn gốc](../review/r33-an-cam-cheek.jpg).
+2. `scenes.hug.samples[2..3]` và `scenes.kiss.samples[2..3]` có đủ mặt, mắt, xương và biểu cảm hai bên. Không kết luận mất texture hoặc hai lưới xuyên nhau chỉ từ vùng che. Kiểm `src/social/motion.ts:376` và `lanes/AN-anim/duet.ts:69` trên đúng bản đang tích hợp. Đối chiếu lại độ gập khuỷu, vị trí mũ/cằm và khả năng đọc biểu cảm ở cả hai phía sau AN3. Chưa kiểm round 39.
+
+### Kiểm lại lỗi cũ
+
+- **V19 đóng trên round 38:** [Anh nhận lời mời và cùng bay](shots/r8/sleigh.webp). Hai sự kiện `start`, `exit` có ở bên gửi lẫn bên nhận, không chỉ có người ngồi trên xe.
+- **V20 đóng trên round 38:** [sau khi hạ](shots/r8/landing.webp), [thử cánh](shots/r8/wings.webp), [động tác đôi](shots/r8/couple.webp). Trục đứng dương và đầu cao hơn chân ở cả hai vai trên hai máy tại 13 mốc. Chuyến đủ thời lượng, chưa thử xuống sớm.
