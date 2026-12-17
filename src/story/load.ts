@@ -1,15 +1,20 @@
 type Resource = Pick<PerformanceResourceTiming, 'name' | 'encodedBodySize' | 'decodedBodySize' | 'responseStatus'>;
 
-export function payload(entries: Resource[]) {
+export function payload(entries: Resource[], scope: 'media' | 'download' = 'media') {
   let bytes = 0;
   for (const entry of entries) {
     if (entry.responseStatus >= 400) continue;
+    if (scope === 'download') {
+      if (/^https?:/.test(entry.name)) bytes += entry.encodedBodySize || 0;
+      continue;
+    }
     if (/\.(?:glb|gltf|vrm|bin|webp|png|jpe?g|avif|ktx2|hdr|exr)(?:[?#]|$)/i.test(entry.name)) {
       bytes += entry.encodedBodySize || entry.decodedBodySize || 0;
     }
   }
   return bytes;
 }
+
 
 export function watchLoad(meter: HTMLElement) {
   const postcard = document.querySelector('#gs-postcard');
@@ -28,10 +33,10 @@ export function watchLoad(meter: HTMLElement) {
   const arc = meter.querySelector<SVGCircleElement>('.gs-fill')!;
   arc.style.strokeDashoffset = String(1 - initial);
   function count(entries: PerformanceEntry[]) {
-    bytes += payload(entries as PerformanceResourceTiming[]);
+    bytes += payload(entries as PerformanceResourceTiming[], 'download');
     if (!bytes) return;
     meter.dataset.bytes = String(bytes);
-    meter.setAttribute('aria-valuetext', bytes.toLocaleString('vi-VN') + ' byte ảnh và mô hình');
+    meter.setAttribute('aria-valuetext', bytes.toLocaleString('vi-VN') + ' byte đã tải');
     value.textContent = bytes < 1e6 ? Math.ceil(bytes / 1000) + ' kB' : (bytes / 1e6).toFixed(1).replace('.', ',') + ' MB';
   }
   function advance(event: Event) {

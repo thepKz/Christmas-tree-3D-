@@ -1,3 +1,12 @@
+import type { GiftConfig } from '../types';
+
+export function characterNames(config: Pick<GiftConfig, 'herName'> & { hisName?: string }) {
+  function clean(value?: string) {
+    return typeof value === 'string' ? value.normalize('NFC').replace(/[\s\u00b7\u2014]+/gu, ' ').trim() : '';
+  }
+  return { her: clean(config.herName) || 'Công Túa', him: clean(config.hisName) || 'Anh' };
+}
+
 export function offerCopy(root: HTMLElement) {
   const installed = !!(navigator as Navigator & { standalone?: boolean }).standalone ||
     matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;

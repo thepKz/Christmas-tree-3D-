@@ -1,14 +1,14 @@
 import { Group, WebGLRenderTarget } from 'three';
 import type { Ctx } from '../types';
 
-const lift = 1.6;
 const flight = 2.8;
 
 export function playOpening(start: number, cues: {
   launch(): void;
   fly(progress: number, light: number): void;
   dock(instant: boolean): void;
-}) {
+}, alreadyOpen = false) {
+  const lift = alreadyOpen ? 0 : 1.6;
   let active = true;
   let flying = false;
   const deadline = setTimeout(finish, (lift + flight + .4) * 1000);

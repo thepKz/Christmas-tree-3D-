@@ -56,21 +56,14 @@
     const key = (%VISIT_KEY%)(new URL(location.href));
     if (JSON.parse(localStorage.getItem(key))?.opened === true) card.firstElementChild.textContent = 'Chào mừng trở lại';
   } catch {}
-  const paths = new Set(Array.from(document.querySelectorAll('script[src],link[rel=modulepreload],link[rel=stylesheet]'), el => el.src || el.href));
-  const total = paths.size + 1;
   const meter = card.querySelector('[role=progressbar]');
-  meter.setAttribute('aria-valuemax', total);
-  function tick() {
-    const done = total - paths.size;
-    meter.setAttribute('aria-valuenow', done);
-    meter.querySelector('circle:last-child').style.strokeDashoffset = 1 - done / (total * 4);
-    meter.querySelector('span').textContent = done + '/' + total;
-  }
-  tick();
+  let bytes = 0;
   if ('PerformanceObserver' in window) {
     const observer = new PerformanceObserver(list => {
-      for (const entry of list.getEntries()) if (!(entry.responseStatus >= 400)) paths.delete(entry.name);
-      tick();
+      for (const entry of list.getEntries()) {
+        if (/^https?:/.test(entry.name) && !(entry.responseStatus >= 400)) bytes += entry.encodedBodySize || 0;
+      }
+      meter.querySelector('span').textContent = Math.ceil(bytes / 1000) + ' kB';
     });
     card.addEventListener('handoff', () => observer.disconnect(), { once: true });
     observer.observe({ type: 'resource', buffered: true });

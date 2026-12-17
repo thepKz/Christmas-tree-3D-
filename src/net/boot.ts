@@ -1,28 +1,7 @@
-import type { GiftConfig } from '../types';
-import { base } from './invitation.ts';
+import { base, loadLetter } from './invitation.ts';
 import { plazaLink } from '../render/plazaLink.ts';
 import './net.css';
 
-let letterRequest: Promise<GiftConfig | undefined> | undefined;
-
-async function fetchLetter() {
-  for (const delay of [0, 600, 1200]) {
-    if (delay) await new Promise(resolve => setTimeout(resolve, delay));
-    try {
-      const response = await fetch(new URL('gift/config.json', base), {
-        priority: 'high', cache: delay ? 'reload' : 'default', signal: AbortSignal.timeout(9000),
-      });
-      if (response.status === 401 || response.status === 403) break;
-      if (!response.ok) continue;
-      const config: GiftConfig = await response.json();
-      if (Array.isArray(config.letter) && config.letter.length && config.letter.every(line => typeof line === 'string') &&
-          typeof config.fromName === 'string' && (config.passcode === undefined || typeof config.passcode === 'string')) {
-        return config;
-      }
-    } catch {}
-  }
-  letterRequest = undefined;
-}
 
 async function offline() {
   if (!base || !import.meta.env.PROD || !('serviceWorker' in navigator)) return;
@@ -68,7 +47,7 @@ function quickLetter() {
   async function open() {
     retry.hidden = true;
     text.textContent = 'Đang mở thư…';
-    const config = await (letterRequest ??= fetchLetter());
+    const config = await loadLetter();
     if (!dialog.open) return;
     if (!config) {
       text.textContent = 'Chưa nhận được thư. Kiểm tra kết nối rồi thử lại nhé.';

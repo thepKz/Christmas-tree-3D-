@@ -1,7 +1,10 @@
-import { visitFor } from './visit';
+import type { GiftConfig } from '../types';
+import { visitFor } from './visit.ts';
 import { plazaLink } from '../render/plazaLink.ts';
-import { watchLoad } from './load';
-import { offerCopy, preloadInvite } from './arrival';
+import { watchLoad } from './load.ts';
+import { characterNames, offerCopy, preloadInvite } from './arrival.ts';
+
+export const display = (text: string) => text.replace(/[\u00b7\u2014]/g, ' ');
 
 const star = `<svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
   <path d="M20 0Q21 18 35 20Q21 22 20 40Q19 22 5 20Q19 18 20 0Z"/>
@@ -119,6 +122,7 @@ export function mountStory() {
           <footer class="gs-signature"><span></span>${flourish}</footer>
         </article>
       </div>
+      <div class="gs-lighting"><span role="status">Đang thắp cây…</span></div>
       <button class="gs-skip gs-secondary">Xem trọn lá thư</button>
       <div class="gs-letter-actions" hidden>
         <button class="gs-continue gs-secondary">Dạo làng</button>
@@ -161,7 +165,104 @@ export function mountStory() {
   welcome(visit.state.opened);
   document.querySelector('#ui')!.append(root);
   offerCopy(root);
-  return { root, get, sound, muted, visit, welcome, stopLoad: watchLoad(get('.gs-meter')) };
+  const intro = get('.gs-intro');
+  const envelope = get<HTMLButtonElement>('.gs-envelope');
+  const start = get<HTMLButtonElement>('.gs-start');
+  const input = get<HTMLInputElement>('.gs-lock input');
+  const error = get('#gs-error');
+  const letter = get('.gs-letter');
+  const sheet = get('.gs-sheet');
+  const meter = get('.gs-meter');
+  const stopLoad = watchLoad(meter);
+  let config: GiftConfig | undefined;
+  let open: ((reread: boolean, early: boolean) => void) | undefined;
+  let pending: 'open' | 'reread' | undefined;
+
+  function address(gift: GiftConfig) {
+    if (open) return;
+    config = gift;
+    const names = characterNames(config);
+    const greeting = 'Gửi ' + names.her;
+    get('.gs-read span').textContent = 'Thư gửi ' + names.her;
+    letter.setAttribute('aria-label', 'Thư gửi ' + names.her);
+    get('.gs-wish span').textContent = 'Ước cùng ' + names.him;
+    get('.gs-recipient').textContent = names.her;
+    get('.gs-name').textContent = greeting;
+    get('.gs-dedication').textContent = greeting;
+    envelope.setAttribute('aria-label', `Mở phong bì gửi ${names.her}`);
+    envelope.style.setProperty('--name-size', `${Math.min(8.5, 96 / greeting.length)}cqw`);
+    const initials = display(typeof config.initials === 'string' ? config.initials : 'A ♥ E');
+    root.querySelectorAll<HTMLElement>('.gs-wax span').forEach(label => {
+      label.textContent = initials;
+      label.style.fontSize = `${Math.min(4.8, 25 / Math.max(1, initials.length))}cqw`;
+    });
+    get('.gs-signature span').textContent = display(config.fromName);
+    get('.gs-lock').hidden = !config.passcode;
+    input.inputMode = config.passcode && /^\d+$/.test(config.passcode) ? 'numeric' : 'text';
+    intro.setAttribute('aria-busy', 'false');
+    envelope.disabled = start.disabled = false;
+    if (pending === undefined) root.append(meter);
+  }
+
+  function dismiss() {
+    pending = undefined;
+    root.removeAttribute('data-lighting');
+    root.append(meter);
+    intro.inert = false;
+    letter.inert = true;
+    get('.gs-skip').hidden = false;
+  }
+  get('.gs-close').addEventListener('click', event => {
+    if (pending === undefined) return;
+    event.stopImmediatePropagation();
+    dismiss();
+    start.focus({ preventScroll: true });
+  });
+  letter.addEventListener('keydown', event => {
+    if (pending !== undefined && event.key === 'Escape') get('.gs-close').click();
+  });
+  input.addEventListener('input', () => {
+    error.textContent = '';
+    input.removeAttribute('aria-invalid');
+  });
+  get<HTMLFormElement>('form').addEventListener('submit', event => {
+    event.preventDefault();
+    if (!config || start.disabled || intro.inert) return;
+    if (config.passcode && input.value !== config.passcode) {
+      error.textContent = input.value ? 'Chưa đúng rồi, thử lại nhé.' : 'Nhập mật mã để mở quà nhé.';
+      input.setAttribute('aria-invalid', 'true');
+      input.focus();
+      input.select();
+      return;
+    }
+    input.value = '';
+    input.blur();
+    const reread = event.submitter === get('.gs-reread');
+    if (open) return open(reread, false);
+    pending = reread ? 'reread' : 'open';
+    if (!visit.state.opened) performance.mark('story:seal');
+    root.setAttribute('data-lighting', '');
+    intro.inert = true;
+    get('.gs-skip').hidden = true;
+    get('.gs-lighting').prepend(meter);
+    writeLetter(get('.gs-copy'), config.letter.map(display), () => {})(Infinity);
+    letter.inert = false;
+    sheet.scrollTop = 0;
+    sheet.focus({ preventScroll: true });
+    performance.mark('story:letter-preview');
+  });
+
+  function connect(gift: GiftConfig, reveal: NonNullable<typeof open>) {
+    const sameLock = (config?.passcode || '') === (gift.passcode || '');
+    address(gift);
+    open = reveal;
+    const request = pending;
+    if (request !== undefined) dismiss();
+    stopLoad();
+    meter.remove();
+    if (request !== undefined && sameLock) reveal(request === 'reread', true);
+  }
+  return { root, get, sound, muted, visit, welcome, address, connect, stopLoad };
 }
 
 export function writeLetter(parent: HTMLElement, paragraphs: string[], onPage: () => void) {
