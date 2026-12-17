@@ -2,7 +2,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const buttons = [
   '.gift-story', '.gs-mobile', '.walk-controls', '.memories-view', '.qs',
   '.ui-panel', '.net-loader', '.net-letter',
-].map(scope => scope + ' button:enabled').join(', ') + ', .gs-expand:enabled, .village-door:enabled, .winter-prompt:enabled, .wardrobe-trigger:enabled';
+].map(scope => scope + ' button:enabled').join(', ') + ', .gs-expand:enabled, .winter-prompt:enabled, .wardrobe-trigger:enabled';
 
 function tap(event: PointerEvent) {
   if (!event.isTrusted || event.button !== 0 || reduced.matches || !(event.target instanceof Element)) return;

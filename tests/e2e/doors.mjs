@@ -23,7 +23,7 @@ async function approach(page, route) {
         await page.mouse.up();
         await page.waitForFunction(({ axis, target, direction }) =>
           (__ctx.player.position[axis] - target) * direction >= -.28 ||
-          !!document.querySelector('.village-door:not([hidden])'),
+          !!document.querySelector('.winter-prompt[data-kind=door]:not([hidden])'),
         { axis, target, direction }, { timeout: 12000 });
       } finally { await page.keyboard.up(key); }
     }
@@ -100,7 +100,7 @@ async function doors(open, data) {
   await page.waitForFunction(() => __ctx.player.character === 'her');
   data.checks.push('switch him and her');
 
-  const door = page.locator('.village-door');
+  const door = page.locator('.winter-prompt[data-kind=door]');
   const curtain = page.locator('.village-curtain');
   const hitTest = () => door.evaluate(button => {
     const { x, y, width, height } = button.getBoundingClientRect();

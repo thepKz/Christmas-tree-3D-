@@ -1,5 +1,6 @@
 import { Group, Vector3 } from 'three';
 import type { Ctx, SceneModule } from '../types';
+import { promptSource } from '../ui/prompts';
 import { cueVfx } from '../vfx/cue';
 import type { Partner } from '../net/sync';
 import { durations, invitationMs, type Activity, type Filter, type Keepsake, type Pair } from '../../server/social-rules';
@@ -43,12 +44,16 @@ export async function createSocial(ctx: Ctx): Promise<SceneModule> {
     },
     press: sound.press, toggle: sound.toggle, listen: sound.request, hangup: sound.stop, unlock: sound.unlock,
   }, signal, still);
+  const bench = promptSource(ctx.bus, {
+    id: 'bench', icon: 'bench', key: 'B', priority: 10, action: () => invite('sit', '', 'winter'),
+  });
   function say(mine: boolean, text: string) {
     const role = pair?.active ? pair.mine ? pair.lead : pair.lead === 'her' ? 'him' : 'her' : (ctx.player as Player | null)?.character ?? 'her';
     ui.say(mine, text, mine ? role : role === 'her' ? 'him' : 'her');
   }
   function answer(text: string) { reply = text; nextLine = clock.value + .83; }
   function begin(next: Pair, solo: boolean) {
+    bench();
     requestUntil = 0;
     pair = next;
     started = clock.value;
@@ -130,6 +135,7 @@ export async function createSocial(ctx: Ctx): Promise<SceneModule> {
   }
   function leave() {
     if (!walking) return;
+    bench();
     cancel();
     sound.stop();
     walking = near = object.visible = false;
@@ -174,6 +180,7 @@ export async function createSocial(ctx: Ctx): Promise<SceneModule> {
     const stage = director.update(actor, remote, pair, elapsed, dt, time);
     near = stage.near && (paired ? remote?.opacity === 1 : !remote);
     if (stage.blocked) cancel();
+    bench(near && stage.byBench && !pair && !requestUntil ? 'Ngồi' : undefined);
     if (!paired && !remote && !pair) {
       if (stage.wave) answer('Ở đây này!');
       if (time >= nextLine && near) {

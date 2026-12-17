@@ -1,6 +1,7 @@
 import { Group } from 'three';
 import type { Ctx, SceneModule } from '../types';
 import { characterNames } from '../story/names';
+import { mountPrompts } from './prompts';
 import './feedback';
 
 function closeMenuFirst(event: KeyboardEvent) {
@@ -38,15 +39,7 @@ export async function createWalkHud(ctx: Ctx): Promise<SceneModule> {
   menu.type = 'button';
   menu.className = 'winter-menu walk-icon';
   const tag = nameTag(menu, '');
-  const prompt = document.createElement('button');
-  prompt.type = 'button';
-  prompt.className = 'winter-prompt';
-  prompt.hidden = true;
-  const wave = controls.querySelector<HTMLButtonElement>('.walk-wave');
-  const together = document.querySelector<HTMLButtonElement>('.qs-together');
-  const arc = document.querySelector<HTMLElement>('.qs-arc');
-  const sit = arc?.querySelector<HTMLButtonElement>('[data-action=sit]');
-  const social = together?.closest<HTMLElement>('.qs');
+  mountPrompts(ctx, signal);
   const compact = matchMedia('(max-height: 430px), (max-width: 960px) and (any-pointer: coarse)');
 
   function setOpen(open: boolean) {
@@ -62,7 +55,6 @@ export async function createWalkHud(ctx: Ctx): Promise<SceneModule> {
   }
   syncCrest();
   controls.prepend(menu);
-  document.body.append(prompt);
   root.setAttribute('data-winter-hud', '');
   const observer = new MutationObserver(syncCrest);
   for (const crest of crests) observer.observe(crest, { attributeFilter: ['aria-pressed'] });
@@ -78,44 +70,14 @@ export async function createWalkHud(ctx: Ctx): Promise<SceneModule> {
   document.addEventListener('click', event => {
     if (!root.hasAttribute('data-winter-open') || !(event.target instanceof Element)) return;
     const button = event.target.closest('button, a');
-    if (button && button !== menu) close();
+    if (button && button !== menu && !button.closest('[hidden], [inert], :disabled')) close();
   }, { signal, capture: true });
 
-  const santa = () => ctx.world.colliders.find(item => item.tag === 'santa' && item.kind === 'circle' && item.r === .48);
-  let host = santa();
-  let colliderCount = -1;
-  function update() {
-    const player = ctx.player;
-    if (!player?.active || controls?.hidden || controls?.inert) {
-      if (!prompt.hidden) prompt.hidden = true;
-      return;
-    }
-    if (ctx.world.colliders.length !== colliderCount) {
-      colliderCount = ctx.world.colliders.length;
-      host = santa();
-    }
-    const seat = together?.dataset.suggestion === 'sit' && !social?.hidden && (!together.hidden || !arc?.hidden);
-    const nearSanta = wave && host?.kind === 'circle' &&
-      (player.position.x - host.x) ** 2 + (player.position.z - host.z) ** 2 < 2.75 ** 2;
-    const action = nearSanta ? wave : seat ? sit : null;
-    if (!action || action.disabled) {
-      if (!prompt.hidden) prompt.hidden = true;
-      return;
-    }
-    const kind = nearSanta ? 'santa' : 'bench';
-    if (prompt.dataset.kind !== kind) {
-      prompt.dataset.kind = kind;
-      prompt.textContent = nearSanta ? 'Gặp ông già Noel' : 'Ngồi';
-      prompt.onclick = () => action.click();
-    }
-    if (prompt.hidden) prompt.hidden = false;
-  }
-  return { ...module, update, dispose() {
+  return { ...module, dispose() {
     controller.abort();
     observer.disconnect();
     close();
     root.removeAttribute('data-winter-hud');
     menu.remove();
-    prompt.remove();
   } };
 }

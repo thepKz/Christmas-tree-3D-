@@ -186,6 +186,7 @@ export function hud(ctx: Ctx, commands: Commands, signal: AbortSignal, still: bo
     action.style.setProperty('--angle', `${index * 60}deg`);
     return action;
   });
+  const sit = actions.find(button => button.dataset.action === 'sit')!;
   button(near, 'Thêm hoạt động cùng nhau', () => options('more'), 'more').dataset.action = 'more';
   near.onclick = event => {
     if (event.target !== near || together.hidden) return;
@@ -434,6 +435,8 @@ export function hud(ctx: Ctx, commands: Commands, signal: AbortSignal, still: bo
         if (!close && !menu.hidden) open(null);
         else showArc();
       }
+      const hideSeat = near.hidden || (byBench && together.hidden);
+      if (sit.hidden !== hideSeat) sit.hidden = sit.inert = sit.disabled = hideSeat;
       if (time > toastUntil && toast.textContent) toast.textContent = '';
       if (!frame.hidden) {
         const number = elapsed >= 1 && elapsed < 4 ? String(Math.ceil(4 - elapsed)) : '';
