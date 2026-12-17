@@ -12,7 +12,7 @@ function owl() {
 }
 
 function owls(layers: Layers) {
-  layers.add('Cánh cú đêm', instances([2, 3, 5][layers.tier], owl()), -1.05, {
+  return layers.add('Cánh cú đêm', instances([2, 3, 5][layers.tier], owl()), -1.05, {
     blending: THREE.NormalBlending, side: THREE.DoubleSide,
     vertexShader: `
       varying float opacity;
@@ -50,7 +50,8 @@ const route = `
   }`;
 
 export function moonFlight(ctx: Ctx, layers: Layers) {
-  owls(layers);
+  const flock = owls(layers);
+  const lastBird = [1, 2, 4][layers.tier];
   let moonDirection = { value: new THREE.Vector3(ctx.camera.aspect < .8 ? -.114 : -.258, .25, -1).normalize() };
   let moonRadius = { value: .033 };
   ctx.scene.traverse(child => {
@@ -151,6 +152,8 @@ export function moonFlight(ctx: Ctx, layers: Layers) {
     departure.value = -100;
   }
   function update(now: number, enabled: boolean, wait: boolean, crossing?: number) {
+    const flight = (now + 4) % 55;
+    flock.visible = !layers.still.value && flight < 21 + lastBird * 1.11;
     if (!checked) adoptSleigh();
     if (crossing !== undefined) {
       departure.value = crossing;

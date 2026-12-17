@@ -160,7 +160,13 @@ for (const tier of [0, 1, 2]) {
     const send = (key, detail) => ctx.bus.dispatchEvent(new CustomEvent(key, { detail }));
     assert.equal(!!motes, tier > 0);
     assert.equal(!!light.defines.MOON_SHAFTS, tier > 0);
-    assert.equal(sky.object.children.filter(child => child.material).length, tier ? 11 : 10);
+    assert.equal(sky.object.children.filter(child => child.material).length, tier ? 10 : 9);
+    const lanterns = find('Đèn trời');
+    assert.ok(lanterns.material.premultipliedAlpha);
+    const { uv } = lanterns.geometry.attributes;
+    const halo = Array.from(lanterns.geometry.index.array.slice(-6));
+    assert.equal(new Set(halo).size, 4);
+    assert.ok(halo.every(vertex => uv.getY(vertex) === 3));
     assert.equal(find('Cánh hoa').visible, false);
     camera.position.set(0, 4, 16);
     camera.lookAt(0, 1, 0);

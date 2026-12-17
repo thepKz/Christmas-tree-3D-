@@ -1,0 +1,3622 @@
+{
+  "before": {
+    "t0-667": {
+      "name": "t0-667",
+      "chromium": "158.0.8127.18",
+      "completed": true,
+      "load": {
+        "readyMs": 3306,
+        "width": 667,
+        "height": 375,
+        "dpr": 2,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "mobile": true,
+        "memories": 6
+      },
+      "explore": {
+        "fps": 16.7,
+        "p50": 32.3,
+        "p95": 125.3,
+        "worst": 951,
+        "hitches50ms": 43,
+        "calls": 60,
+        "triangles": 221774,
+        "textures": 93,
+        "geometries": 68,
+        "tier": 0,
+        "scale": 0.8,
+        "dpr": 1,
+        "gpuMs": 4.55,
+        "peak": {
+          "calls": 60,
+          "triangles": 221910
+        },
+        "shares": {
+          "environment": [
+            8,
+            22613
+          ],
+          "village": [
+            9,
+            73258
+          ],
+          "villagers": [
+            3,
+            6184
+          ],
+          "tree": [
+            6,
+            36494
+          ],
+          "props": [
+            10,
+            23760
+          ],
+          "ornaments": [
+            6,
+            37258
+          ],
+          "lights": [
+            4,
+            4282
+          ],
+          "memories": [
+            4,
+            12597
+          ],
+          "sky": [
+            5,
+            4694
+          ],
+          "particles": [
+            3,
+            768
+          ],
+          "post": [
+            2,
+            2
+          ]
+        }
+      },
+      "walk": {
+        "fps": 28.4,
+        "p50": 31,
+        "p95": 49.9,
+        "worst": 951,
+        "hitches50ms": 65,
+        "calls": 71,
+        "triangles": 276590,
+        "textures": 111,
+        "geometries": 88,
+        "tier": 0,
+        "scale": 0.8,
+        "dpr": 1,
+        "gpuMs": 2.54,
+        "peak": {
+          "calls": 71,
+          "triangles": 276590
+        },
+        "shares": {
+          "environment": [
+            8,
+            22611
+          ],
+          "village": [
+            8,
+            74400
+          ],
+          "villagers": [
+            3,
+            4374
+          ],
+          "tree": [
+            7,
+            39320
+          ],
+          "props": [
+            10,
+            23760
+          ],
+          "ornaments": [
+            3,
+            33416
+          ],
+          "lights": [
+            4,
+            4282
+          ],
+          "memories": [
+            4,
+            12597
+          ],
+          "character": [
+            8,
+            14858
+          ],
+          "wardrobe": [
+            2,
+            9776
+          ],
+          "santa": [
+            6,
+            33780
+          ],
+          "sky": [
+            3,
+            2646
+          ],
+          "particles": [
+            3,
+            768
+          ],
+          "post": [
+            2,
+            2
+          ]
+        }
+      },
+      "santa": {
+        "fps": 30,
+        "p50": 31,
+        "p95": 61.4,
+        "worst": 951,
+        "hitches50ms": 99,
+        "calls": 56,
+        "triangles": 163551,
+        "textures": 111,
+        "geometries": 90,
+        "tier": 0,
+        "scale": 0.8,
+        "dpr": 1,
+        "gpuMs": 0.63,
+        "peak": {
+          "calls": 56,
+          "triangles": 163565
+        },
+        "shares": {
+          "environment": [
+            7,
+            1960
+          ],
+          "village": [
+            8,
+            53214
+          ],
+          "villagers": [
+            2,
+            1810
+          ],
+          "tree": [
+            6,
+            27392
+          ],
+          "props": [
+            3,
+            11776
+          ],
+          "ornaments": [
+            3,
+            1024
+          ],
+          "lights": [
+            4,
+            4282
+          ],
+          "memories": [
+            3,
+            12595
+          ],
+          "character": [
+            4,
+            7060
+          ],
+          "wardrobe": [
+            1,
+            5160
+          ],
+          "santa": [
+            5,
+            33780
+          ],
+          "sky": [
+            5,
+            2742
+          ],
+          "particles": [
+            3,
+            768
+          ],
+          "post": [
+            2,
+            2
+          ]
+        }
+      },
+      "attic": {
+        "fps": 26.7,
+        "p50": 31.5,
+        "p95": 110.2,
+        "worst": 951,
+        "hitches50ms": 164,
+        "calls": 19,
+        "triangles": 50742,
+        "textures": 121,
+        "geometries": 114,
+        "tier": 0,
+        "scale": 0.8,
+        "dpr": 1,
+        "gpuMs": 2.75,
+        "peak": {
+          "calls": 19,
+          "triangles": 50742
+        },
+        "shares": {
+          "memories": [
+            6,
+            11474
+          ],
+          "character": [
+            1,
+            5848
+          ],
+          "wardrobe": [
+            1,
+            4616
+          ],
+          "room": [
+            9,
+            28802
+          ],
+          "post": [
+            2,
+            2
+          ]
+        }
+      }
+    },
+    "t0-1366": {
+      "name": "t0-1366",
+      "chromium": "158.0.8127.18",
+      "completed": true,
+      "load": {
+        "readyMs": 5668,
+        "width": 1366,
+        "height": 768,
+        "dpr": 1,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "mobile": false,
+        "memories": 6
+      },
+      "explore": {
+        "fps": 87.7,
+        "p50": 10.2,
+        "p95": 23.2,
+        "worst": 140.9,
+        "hitches50ms": 9,
+        "calls": 59,
+        "triangles": 221210,
+        "textures": 83,
+        "geometries": 65,
+        "tier": 0,
+        "scale": 1,
+        "dpr": 1,
+        "gpuMs": 2.29,
+        "peak": {
+          "calls": 60,
+          "triangles": 221210
+        },
+        "shares": {
+          "environment": [
+            8,
+            22611
+          ],
+          "village": [
+            9,
+            74512
+          ],
+          "villagers": [
+            3,
+            6184
+          ],
+          "tree": [
+            6,
+            36494
+          ],
+          "props": [
+            10,
+            23760
+          ],
+          "ornaments": [
+            6,
+            37258
+          ],
+          "lights": [
+            4,
+            4282
+          ],
+          "memories": [
+            4,
+            12597
+          ],
+          "sky": [
+            5,
+            2744
+          ],
+          "particles": [
+            3,
+            768
+          ],
+          "post": [
+            2,
+            2
+          ]
+        }
+      },
+      "walk": {
+        "fps": 93.8,
+        "p50": 10.3,
+        "p95": 53,
+        "worst": 422.5,
+        "hitches50ms": 22,
+        "calls": 72,
+        "triangles": 276686,
+        "textures": 107,
+        "geometries": 85,
+        "tier": 0,
+        "scale": 1,
+        "dpr": 1,
+        "gpuMs": 2.33,
+        "peak": {
+          "calls": 72,
+          "triangles": 276686
+        },
+        "shares": {
+          "environment": [
+            8,
+            22611
+          ],
+          "village": [
+            8,
+            74400
+          ],
+          "villagers": [
+            3,
+            4374
+          ],
+          "tree": [
+            7,
+            39320
+          ],
+          "props": [
+            10,
+            23760
+          ],
+          "ornaments": [
+            3,
+            33416
+          ],
+          "lights": [
+            4,
+            4282
+          ],
+          "memories": [
+            4,
+            12597
+          ],
+          "character": [
+            8,
+            14858
+          ],
+          "wardrobe": [
+            2,
+            9776
+          ],
+          "santa": [
+            6,
+            33780
+          ],
+          "sky": [
+            4,
+            2742
+          ],
+          "particles": [
+            3,
+            768
+          ],
+          "post": [
+            2,
+            2
+          ]
+        }
+      },
+      "santa": {
+        "fps": 81.6,
+        "p50": 9.9,
+        "p95": 27.3,
+        "worst": 422.5,
+        "hitches50ms": 32,
+        "calls": 53,
+        "triangles": 161457,
+        "textures": 108,
+        "geometries": 88,
+        "tier": 0,
+        "scale": 1,
+        "dpr": 1,
+        "gpuMs": 5.17,
+        "peak": {
+          "calls": 53,
+          "triangles": 161553
+        },
+        "shares": {
+          "environment": [
+            7,
+            1960
+          ],
+          "village": [
+            8,
+            53114
+          ],
+          "tree": [
+            6,
+            27392
+          ],
+          "props": [
+            3,
+            11758
+          ],
+          "ornaments": [
+            3,
+            1024
+          ],
+          "lights": [
+            4,
+            4282
+          ],
+          "memories": [
+            3,
+            12595
+          ],
+          "character": [
+            4,
+            7060
+          ],
+          "wardrobe": [
+            1,
+            5160
+          ],
+          "santa": [
+            5,
+            33780
+          ],
+          "sky": [
+            3,
+            2646
+          ],
+          "vfx": [
+            1,
+            12
+          ],
+          "particles": [
+            3,
+            768
+          ],
+          "post": [
+            2,
+            2
+          ]
+        }
+      },
+      "attic": {
+        "fps": 89.6,
+        "p50": 10.1,
+        "p95": 23.7,
+        "worst": 422.5,
+        "hitches50ms": 40,
+        "calls": 19,
+        "triangles": 50742,
+        "textures": 118,
+        "geometries": 112,
+        "tier": 0,
+        "scale": 1,
+        "dpr": 1,
+        "gpuMs": 8.56,
+        "peak": {
+          "calls": 19,
+          "triangles": 50742
+        },
+        "shares": {
+          "memories": [
+            6,
+            11474
+          ],
+          "character": [
+            1,
+            5848
+          ],
+          "wardrobe": [
+            1,
+            4616
+          ],
+          "room": [
+            9,
+            28802
+          ],
+          "post": [
+            2,
+            2
+          ]
+        }
+      }
+    },
+    "t1-667": {
+      "name": "t1-667",
+      "chromium": "158.0.8127.18",
+      "completed": true,
+      "load": {
+        "readyMs": 46552,
+        "width": 667,
+        "height": 375,
+        "dpr": 2,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "mobile": true,
+        "memories": 6
+      },
+      "plazaPosition": [
+        -8.489958358708032e-16,
+        0,
+        13.93257710273612
+      ],
+      "ringPosition": [
+        2,
+        0.000264524066208146,
+        16.5
+      ],
+      "explore": {
+        "fps": 51.1,
+        "p50": 19.4,
+        "p95": 45.8,
+        "worst": 423.5,
+        "hitches50ms": 20,
+        "calls": 62,
+        "triangles": 353856,
+        "textures": 93,
+        "geometries": 67,
+        "tier": 1,
+        "scale": 1,
+        "dpr": 1.6,
+        "gpuMs": 5.22,
+        "peak": {
+          "calls": 63,
+          "triangles": 353854
+        },
+        "shares": {
+          "environment": [
+            13,
+            43673
+          ],
+          "village": [
+            10,
+            89377
+          ],
+          "villagers": [
+            3,
+            6184
+          ],
+          "tree": [
+            6,
+            63054
+          ],
+          "props": [
+            6,
+            51532
+          ],
+          "ornaments": [
+            6,
+            71565
+          ],
+          "lights": [
+            4,
+            7818
+          ],
+          "memories": [
+            4,
+            13429
+          ],
+          "sky": [
+            6,
+            5492
+          ],
+          "particles": [
+            3,
+            1728
+          ],
+          "post": [
+            2,
+            2
+          ]
+        }
+      },
+      "walk": {
+        "fps": 32.4,
+        "p50": 19.4,
+        "p95": 73.5,
+        "worst": 423.5,
+        "hitches50ms": 38,
+        "calls": 80,
+        "triangles": 441248,
+        "textures": 118,
+        "geometries": 88,
+        "tier": 1,
+        "scale": 1,
+        "dpr": 1.6,
+        "gpuMs": 4.99,
+        "peak": {
+          "calls": 80,
+          "triangles": 441252
+        },
+        "shares": {
+          "environment": [
+            13,
+            43673
+          ],
+          "village": [
+            10,
+            103381
+          ],
+          "villagers": [
+            3,
+            6184
+          ],
+          "tree": [
+            7,
+            71047
+          ],
+          "props": [
+            6,
+            51536
+          ],
+          "ornaments": [
+            3,
+            65076
+          ],
+          "lights": [
+            4,
+            7818
+          ],
+          "memories": [
+            4,
+            13429
+          ],
+          "character": [
+            12,
+            28476
+          ],
+          "santa": [
+            6,
+            33780
+          ],
+          "wardrobe": [
+            2,
+            9776
+          ],
+          "sky": [
+            5,
+            5346
+          ],
+          "particles": [
+            3,
+            1728
+          ],
+          "post": [
+            2,
+            2
+          ]
+        }
+      },
+      "santa": {
+        "fps": 36.2,
+        "p50": 18.4,
+        "p95": 111.8,
+        "worst": 513.4,
+        "hitches50ms": 94,
+        "calls": 65,
+        "triangles": 262748,
+        "textures": 119,
+        "geometries": 94,
+        "tier": 1,
+        "scale": 1,
+        "dpr": 1.6,
+        "gpuMs": 1.24,
+        "peak": {
+          "calls": 65,
+          "triangles": 262748
+        },
+        "shares": {
+          "environment": [
+            12,
+            23018
+          ],
+          "village": [
+            10,
+            59463
+          ],
+          "tree": [
+            5,
+            58779
+          ],
+          "props": [
+            4,
+            38822
+          ],
+          "ornaments": [
+            3,
+            1920
+          ],
+          "lights": [
+            4,
+            7818
+          ],
+          "memories": [
+            3,
+            13427
+          ],
+          "character": [
+            7,
+            13487
+          ],
+          "santa": [
+            5,
+            33780
+          ],
+          "wardrobe": [
+            1,
+            5160
+          ],
+          "sky": [
+            5,
+            5346
+          ],
+          "vfx": [
+            1,
+            2
+          ],
+          "particles": [
+            3,
+            1728
+          ],
+          "post": [
+            2,
+            2
+          ]
+        }
+      },
+      "attic": {
+        "fps": 51,
+        "p50": 17.8,
+        "p95": 35.9,
+        "worst": 513.4,
+        "hitches50ms": 105,
+        "calls": 20,
+        "triangles": 59822,
+        "textures": 129,
+        "geometries": 118,
+        "tier": 1,
+        "scale": 1,
+        "dpr": 1.6,
+        "gpuMs": 3.11,
+        "peak": {
+          "calls": 20,
+          "triangles": 59822
+        },
+        "shares": {
+          "memories": [
+            6,
+            14706
+          ],
+          "character": [
+            2,
+            11696
+          ],
+          "wardrobe": [
+            1,
+            4616
+          ],
+          "room": [
+            9,
+            28802
+          ],
+          "post": [
+            2,
+            2
+          ]
+        }
+      },
+      "plaza": {
+        "fps": 47.6,
+        "p50": 19.6,
+        "p95": 50.8,
+        "worst": 450.8,
+        "hitches50ms": 63,
+        "calls": 84,
+        "triangles": 445556,
+        "textures": 119,
+        "geometries": 91,
+        "tier": 1,
+        "scale": 1,
+        "dpr": 1.6,
+        "gpuMs": 5.28,
+        "peak": {
+          "calls": 84,
+          "triangles": 445602
+        },
+        "shares": {
+          "environment": [
+            13,
+            43673
+          ],
+          "village": [
+            10,
+            103441
+          ],
+          "villagers": [
+            3,
+            9804
+          ],
+          "tree": [
+            6,
+            63054
+          ],
+          "props": [
+            6,
+            51578
+          ],
+          "ornaments": [
+            6,
+            71565
+          ],
+          "lights": [
+            4,
+            7818
+          ],
+          "memories": [
+            4,
+            13429
+          ],
+          "character": [
+            12,
+            28476
+          ],
+          "santa": [
+            6,
+            33780
+          ],
+          "wardrobe": [
+            2,
+            9776
+          ],
+          "sky": [
+            6,
+            7466
+          ],
+          "vfx": [
+            1,
+            12
+          ],
+          "particles": [
+            3,
+            1728
+          ],
+          "post": [
+            2,
+            2
+          ]
+        }
+      },
+      "ring": {
+        "fps": 56.6,
+        "p50": 19,
+        "p95": 33,
+        "worst": 450.8,
+        "hitches50ms": 67,
+        "calls": 82,
+        "triangles": 461764,
+        "textures": 119,
+        "geometries": 91,
+        "tier": 1,
+        "scale": 1,
+        "dpr": 1.6,
+        "gpuMs": 5.32,
+        "peak": {
+          "calls": 82,
+          "triangles": 461768
+        },
+        "shares": {
+          "environment": [
+            13,
+            43673
+          ],
+          "village": [
+            10,
+            119619
+          ],
+          "villagers": [
+            3,
+            9804
+          ],
+          "tree": [
+            6,
+            63054
+          ],
+          "props": [
+            6,
+            51578
+          ],
+          "ornaments": [
+            6,
+            71565
+          ],
+          "lights": [
+            4,
+            7818
+          ],
+          "memories": [
+            4,
+            13429
+          ],
+          "character": [
+            12,
+            28476
+          ],
+          "santa": [
+            5,
+            33780
+          ],
+          "wardrobe": [
+            2,
+            9776
+          ],
+          "sky": [
+            6,
+            7466
+          ],
+          "particles": [
+            3,
+            1728
+          ],
+          "post": [
+            2,
+            2
+          ]
+        }
+      }
+    },
+    "t1-1366": {
+      "name": "t1-1366",
+      "chromium": "158.0.8127.18",
+      "completed": true,
+      "load": {
+        "readyMs": 3194,
+        "width": 1366,
+        "height": 768,
+        "dpr": 1,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "mobile": false,
+        "memories": 6
+      },
+      "explore": {
+        "fps": 98.2,
+        "p50": 9.9,
+        "p95": 18.1,
+        "worst": 350.9,
+        "hitches50ms": 18,
+        "calls": 62,
+        "triangles": 353852,
+        "textures": 99,
+        "geometries": 67,
+        "tier": 1,
+        "scale": 1,
+        "dpr": 1,
+        "gpuMs": 11.94,
+        "peak": {
+          "calls": 63,
+          "triangles": 353858
+        },
+        "shares": {
+          "environment": [
+            13,
+            43673
+          ],
+          "village": [
+            10,
+            89377
+          ],
+          "villagers": [
+            3,
+            6184
+          ],
+          "tree": [
+            6,
+            63054
+          ],
+          "props": [
+            6,
+            51536
+          ],
+          "ornaments": [
+            6,
+            71565
+          ],
+          "lights": [
+            4,
+            7818
+          ],
+          "memories": [
+            4,
+            13429
+          ],
+          "sky": [
+            6,
+            5492
+          ],
+          "particles": [
+            3,
+            1728
+          ],
+          "post": [
+            2,
+            2
+          ]
+        }
+      },
+      "walk": {
+        "fps": 71.8,
+        "p50": 10.2,
+        "p95": 27.9,
+        "worst": 424.7,
+        "hitches50ms": 34,
+        "calls": 80,
+        "triangles": 439582,
+        "textures": 123,
+        "geometries": 87,
+        "tier": 1,
+        "scale": 1,
+        "dpr": 1,
+        "gpuMs": 1.13,
+        "peak": {
+          "calls": 81,
+          "triangles": 439586
+        },
+        "shares": {
+          "environment": [
+            13,
+            43673
+          ],
+          "village": [
+            10,
+            103381
+          ],
+          "villagers": [
+            3,
+            4374
+          ],
+          "tree": [
+            7,
+            71047
+          ],
+          "props": [
+            6,
+            51536
+          ],
+          "ornaments": [
+            3,
+            65076
+          ],
+          "lights": [
+            4,
+            7818
+          ],
+          "memories": [
+            4,
+            13429
+          ],
+          "character": [
+            12,
+            28476
+          ],
+          "wardrobe": [
+            2,
+            9776
+          ],
+          "santa": [
+            6,
+            33780
+          ],
+          "sky": [
+            6,
+            5490
+          ],
+          "particles": [
+            3,
+            1728
+          ],
+          "post": [
+            2,
+            2
+          ]
+        }
+      },
+      "santa": {
+        "fps": 54,
+        "p50": 10.4,
+        "p95": 56.9,
+        "worst": 424.7,
+        "hitches50ms": 48,
+        "calls": 65,
+        "triangles": 264694,
+        "textures": 123,
+        "geometries": 94,
+        "tier": 1,
+        "scale": 1,
+        "dpr": 1,
+        "gpuMs": 1.22,
+        "peak": {
+          "calls": 66,
+          "triangles": 266430
+        },
+        "shares": {
+          "environment": [
+            12,
+            23018
+          ],
+          "village": [
+            10,
+            59399
+          ],
+          "tree": [
+            6,
+            60411
+          ],
+          "props": [
+            4,
+            38814
+          ],
+          "ornaments": [
+            3,
+            1920
+          ],
+          "lights": [
+            4,
+            7818
+          ],
+          "memories": [
+            3,
+            13427
+          ],
+          "character": [
+            7,
+            13487
+          ],
+          "wardrobe": [
+            1,
+            5160
+          ],
+          "santa": [
+            5,
+            33780
+          ],
+          "sky": [
+            6,
+            7466
+          ],
+          "particles": [
+            3,
+            1728
+          ],
+          "post": [
+            2,
+            2
+          ]
+        }
+      },
+      "attic": {
+        "fps": 81.5,
+        "p50": 10,
+        "p95": 22.1,
+        "worst": 460.1,
+        "hitches50ms": 68,
+        "calls": 20,
+        "triangles": 59822,
+        "textures": 133,
+        "geometries": 118,
+        "tier": 1,
+        "scale": 1,
+        "dpr": 1,
+        "gpuMs": 1.39,
+        "peak": {
+          "calls": 20,
+          "triangles": 59822
+        },
+        "shares": {
+          "memories": [
+            6,
+            14706
+          ],
+          "character": [
+            2,
+            11696
+          ],
+          "wardrobe": [
+            1,
+            4616
+          ],
+          "room": [
+            9,
+            28802
+          ],
+          "post": [
+            2,
+            2
+          ]
+        }
+      }
+    },
+    "t2-667": {
+      "name": "t2-667",
+      "chromium": "158.0.8127.18",
+      "completed": true,
+      "load": {
+        "readyMs": 5591,
+        "width": 667,
+        "height": 375,
+        "dpr": 2,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "mobile": true,
+        "memories": 6
+      },
+      "explore": {
+        "fps": 60,
+        "p50": 19.8,
+        "p95": 21.7,
+        "worst": 148.8,
+        "hitches50ms": 10,
+        "calls": 75,
+        "triangles": 597561,
+        "textures": 109,
+        "geometries": 68,
+        "tier": 2,
+        "scale": 1,
+        "dpr": 2,
+        "gpuMs": 1.43,
+        "peak": {
+          "calls": 76,
+          "triangles": 597563
+        },
+        "shares": {
+          "environment": [
+            13,
+            64779
+          ],
+          "village": [
+            10,
+            109321
+          ],
+          "villagers": [
+            3,
+            13424
+          ],
+          "tree": [
+            6,
+            130558
+          ],
+          "props": [
+            9,
+            65340
+          ],
+          "ornaments": [
+            6,
+            153892
+          ],
+          "lights": [
+            4,
+            17828
+          ],
+          "memories": [
+            4,
+            29093
+          ],
+          "sky": [
+            6,
+            9956
+          ],
+          "particles": [
+            3,
+            3360
+          ],
+          "post": [
+            12,
+            12
+          ]
+        }
+      },
+      "walk": {
+        "fps": 56.5,
+        "p50": 19.7,
+        "p95": 27,
+        "worst": 450.6,
+        "hitches50ms": 16,
+        "calls": 94,
+        "triangles": 753507,
+        "textures": 134,
+        "geometries": 89,
+        "tier": 2,
+        "scale": 1,
+        "dpr": 2,
+        "gpuMs": 1.63,
+        "peak": {
+          "calls": 95,
+          "triangles": 753511
+        },
+        "shares": {
+          "environment": [
+            13,
+            64785
+          ],
+          "village": [
+            10,
+            122477
+          ],
+          "villagers": [
+            4,
+            15066
+          ],
+          "tree": [
+            7,
+            190694
+          ],
+          "props": [
+            9,
+            65340
+          ],
+          "ornaments": [
+            3,
+            139574
+          ],
+          "lights": [
+            4,
+            17828
+          ],
+          "memories": [
+            4,
+            29093
+          ],
+          "character": [
+            12,
+            28476
+          ],
+          "wardrobe": [
+            2,
+            9776
+          ],
+          "santa": [
+            6,
+            57076
+          ],
+          "sky": [
+            6,
+            9954
+          ],
+          "particles": [
+            3,
+            3360
+          ],
+          "post": [
+            12,
+            12
+          ]
+        }
+      },
+      "santa": {
+        "fps": 55.4,
+        "p50": 18.5,
+        "p95": 27.2,
+        "worst": 450.6,
+        "hitches50ms": 27,
+        "calls": 77,
+        "triangles": 453251,
+        "textures": 135,
+        "geometries": 94,
+        "tier": 2,
+        "scale": 1,
+        "dpr": 2,
+        "gpuMs": 7.53,
+        "peak": {
+          "calls": 77,
+          "triangles": 453383
+        },
+        "shares": {
+          "environment": [
+            12,
+            44126
+          ],
+          "village": [
+            10,
+            67651
+          ],
+          "tree": [
+            6,
+            154856
+          ],
+          "props": [
+            6,
+            46978
+          ],
+          "ornaments": [
+            3,
+            4032
+          ],
+          "lights": [
+            4,
+            17828
+          ],
+          "memories": [
+            3,
+            29091
+          ],
+          "character": [
+            7,
+            13487
+          ],
+          "wardrobe": [
+            1,
+            5160
+          ],
+          "santa": [
+            5,
+            57076
+          ],
+          "sky": [
+            4,
+            9714
+          ],
+          "vfx": [
+            1,
+            12
+          ],
+          "particles": [
+            3,
+            3360
+          ],
+          "post": [
+            12,
+            12
+          ]
+        }
+      },
+      "attic": {
+        "fps": 50.1,
+        "p50": 18.6,
+        "p95": 39.9,
+        "worst": 450.6,
+        "hitches50ms": 35,
+        "calls": 28,
+        "triangles": 59688,
+        "textures": 145,
+        "geometries": 120,
+        "tier": 2,
+        "scale": 1,
+        "dpr": 2,
+        "gpuMs": 1.28,
+        "peak": {
+          "calls": 30,
+          "triangles": 71384
+        },
+        "shares": {
+          "memories": [
+            6,
+            26258
+          ],
+          "wardrobe": [
+            1,
+            4616
+          ],
+          "room": [
+            9,
+            28802
+          ],
+          "post": [
+            12,
+            12
+          ],
+          "character": [
+            2,
+            11696
+          ]
+        }
+      }
+    },
+    "t2-1366": {
+      "name": "t2-1366",
+      "chromium": "158.0.8127.18",
+      "completed": true,
+      "load": {
+        "readyMs": 4717,
+        "width": 1366,
+        "height": 768,
+        "dpr": 1,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "mobile": false,
+        "memories": 6
+      },
+      "explore": {
+        "fps": 98.4,
+        "p50": 10,
+        "p95": 20.8,
+        "worst": 221.6,
+        "hitches50ms": 26,
+        "calls": 75,
+        "triangles": 597557,
+        "textures": 120,
+        "geometries": 68,
+        "tier": 2,
+        "scale": 1,
+        "dpr": 1,
+        "gpuMs": 6.98,
+        "peak": {
+          "calls": 75,
+          "triangles": 597561
+        },
+        "shares": {
+          "environment": [
+            13,
+            64779
+          ],
+          "village": [
+            10,
+            109321
+          ],
+          "villagers": [
+            3,
+            13424
+          ],
+          "tree": [
+            6,
+            130558
+          ],
+          "props": [
+            9,
+            65340
+          ],
+          "ornaments": [
+            6,
+            153892
+          ],
+          "lights": [
+            4,
+            17828
+          ],
+          "memories": [
+            4,
+            29093
+          ],
+          "sky": [
+            5,
+            9954
+          ],
+          "particles": [
+            3,
+            3360
+          ],
+          "post": [
+            12,
+            12
+          ]
+        }
+      },
+      "walk": {
+        "fps": 63.1,
+        "p50": 10.1,
+        "p95": 25.2,
+        "worst": 608.8,
+        "hitches50ms": 34,
+        "calls": 94,
+        "triangles": 753507,
+        "textures": 138,
+        "geometries": 89,
+        "tier": 2,
+        "scale": 1,
+        "dpr": 1,
+        "gpuMs": 1.73,
+        "peak": {
+          "calls": 94,
+          "triangles": 753507
+        },
+        "shares": {
+          "environment": [
+            13,
+            64785
+          ],
+          "village": [
+            10,
+            122477
+          ],
+          "villagers": [
+            4,
+            15066
+          ],
+          "tree": [
+            7,
+            190694
+          ],
+          "props": [
+            9,
+            65336
+          ],
+          "ornaments": [
+            3,
+            139574
+          ],
+          "lights": [
+            4,
+            17828
+          ],
+          "memories": [
+            4,
+            29093
+          ],
+          "character": [
+            12,
+            28476
+          ],
+          "wardrobe": [
+            2,
+            9776
+          ],
+          "santa": [
+            6,
+            57076
+          ],
+          "sky": [
+            5,
+            9954
+          ],
+          "particles": [
+            3,
+            3360
+          ],
+          "post": [
+            12,
+            12
+          ]
+        }
+      },
+      "santa": {
+        "fps": 85.1,
+        "p50": 10,
+        "p95": 17.4,
+        "worst": 608.8,
+        "hitches50ms": 45,
+        "calls": 77,
+        "triangles": 458766,
+        "textures": 138,
+        "geometries": 94,
+        "tier": 2,
+        "scale": 1,
+        "dpr": 1,
+        "gpuMs": 3.79,
+        "peak": {
+          "calls": 77,
+          "triangles": 458766
+        },
+        "shares": {
+          "environment": [
+            12,
+            44126
+          ],
+          "village": [
+            10,
+            73036
+          ],
+          "tree": [
+            6,
+            154856
+          ],
+          "props": [
+            6,
+            46978
+          ],
+          "ornaments": [
+            3,
+            4032
+          ],
+          "lights": [
+            4,
+            17828
+          ],
+          "memories": [
+            3,
+            29091
+          ],
+          "character": [
+            7,
+            13487
+          ],
+          "wardrobe": [
+            1,
+            5160
+          ],
+          "santa": [
+            5,
+            57076
+          ],
+          "sky": [
+            4,
+            9714
+          ],
+          "vfx": [
+            1,
+            14
+          ],
+          "particles": [
+            3,
+            3360
+          ],
+          "post": [
+            12,
+            12
+          ]
+        }
+      },
+      "attic": {
+        "fps": 100,
+        "p50": 10,
+        "p95": 12.3,
+        "worst": 608.8,
+        "hitches50ms": 47,
+        "calls": 30,
+        "triangles": 71384,
+        "textures": 148,
+        "geometries": 118,
+        "tier": 2,
+        "scale": 1,
+        "dpr": 1,
+        "gpuMs": 6.1,
+        "peak": {
+          "calls": 30,
+          "triangles": 71384
+        },
+        "shares": {
+          "memories": [
+            6,
+            26258
+          ],
+          "character": [
+            2,
+            11696
+          ],
+          "wardrobe": [
+            1,
+            4616
+          ],
+          "room": [
+            9,
+            28802
+          ],
+          "post": [
+            12,
+            12
+          ]
+        }
+      }
+    }
+  },
+  "after": {
+    "t0-667": {
+      "name": "t0-667",
+      "chromium": "158.0.8127.18",
+      "completed": true,
+      "load": {
+        "readyMs": 1953,
+        "width": 667,
+        "height": 375,
+        "dpr": 2,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "mobile": true,
+        "memories": 6
+      },
+      "explore": {
+        "fps": 30,
+        "p50": 30.1,
+        "p95": 40.2,
+        "worst": 46.8,
+        "hitches50ms": 0,
+        "calls": 56,
+        "triangles": 214006,
+        "textures": 93,
+        "geometries": 64,
+        "tier": 0,
+        "scale": 0.8,
+        "dpr": 1,
+        "gpuMs": 0.46,
+        "peak": {
+          "calls": 56,
+          "triangles": 214102
+        },
+        "shares": {
+          "environment": [
+            8,
+            22613
+          ],
+          "village": [
+            9,
+            73258
+          ],
+          "villagers": [
+            3,
+            6184
+          ],
+          "tree": [
+            6,
+            36494
+          ],
+          "props": [
+            10,
+            23760
+          ],
+          "ornaments": [
+            4,
+            31498
+          ],
+          "lights": [
+            4,
+            4282
+          ],
+          "memories": [
+            4,
+            12597
+          ],
+          "sky": [
+            3,
+            2646
+          ],
+          "particles": [
+            3,
+            768
+          ],
+          "post": [
+            2,
+            2
+          ]
+        }
+      },
+      "walk": {
+        "fps": 30,
+        "p50": 30.1,
+        "p95": 40.1,
+        "worst": 711.7,
+        "hitches50ms": 5,
+        "calls": 73,
+        "triangles": 278662,
+        "textures": 111,
+        "geometries": 86,
+        "tier": 0,
+        "scale": 0.8,
+        "dpr": 1,
+        "gpuMs": 3.3,
+        "peak": {
+          "calls": 73,
+          "triangles": 280472
+        },
+        "shares": {
+          "environment": [
+            8,
+            22611
+          ],
+          "village": [
+            8,
+            74400
+          ],
+          "villagers": [
+            3,
+            6184
+          ],
+          "tree": [
+            7,
+            39320
+          ],
+          "props": [
+            10,
+            23784
+          ],
+          "ornaments": [
+            3,
+            33416
+          ],
+          "lights": [
+            4,
+            4282
+          ],
+          "memories": [
+            4,
+            12597
+          ],
+          "character": [
+            8,
+            14858
+          ],
+          "wardrobe": [
+            2,
+            9776
+          ],
+          "santa": [
+            6,
+            33780
+          ],
+          "sky": [
+            5,
+            4694
+          ],
+          "particles": [
+            3,
+            768
+          ],
+          "post": [
+            2,
+            2
+          ]
+        }
+      },
+      "santa": {
+        "fps": 30,
+        "p50": 30.1,
+        "p95": 40.1,
+        "worst": 711.7,
+        "hitches50ms": 7,
+        "calls": 53,
+        "triangles": 161641,
+        "textures": 111,
+        "geometries": 88,
+        "tier": 0,
+        "scale": 0.8,
+        "dpr": 1,
+        "gpuMs": 0.48,
+        "peak": {
+          "calls": 53,
+          "triangles": 161641
+        },
+        "shares": {
+          "environment": [
+            7,
+            1960
+          ],
+          "village": [
+            8,
+            53214
+          ],
+          "tree": [
+            6,
+            27392
+          ],
+          "props": [
+            3,
+            11758
+          ],
+          "ornaments": [
+            3,
+            1024
+          ],
+          "lights": [
+            4,
+            4282
+          ],
+          "memories": [
+            3,
+            12595
+          ],
+          "character": [
+            4,
+            7060
+          ],
+          "wardrobe": [
+            1,
+            5160
+          ],
+          "santa": [
+            5,
+            33780
+          ],
+          "sky": [
+            4,
+            2646
+          ],
+          "particles": [
+            3,
+            768
+          ],
+          "post": [
+            2,
+            2
+          ]
+        }
+      },
+      "attic": {
+        "fps": 30,
+        "p50": 30.1,
+        "p95": 40.1,
+        "worst": 711.7,
+        "hitches50ms": 13,
+        "calls": 19,
+        "triangles": 50742,
+        "textures": 121,
+        "geometries": 112,
+        "tier": 0,
+        "scale": 0.8,
+        "dpr": 1,
+        "gpuMs": 4.54,
+        "peak": {
+          "calls": 19,
+          "triangles": 50742
+        },
+        "shares": {
+          "memories": [
+            6,
+            11474
+          ],
+          "character": [
+            1,
+            5848
+          ],
+          "wardrobe": [
+            1,
+            4616
+          ],
+          "room": [
+            9,
+            28802
+          ],
+          "post": [
+            2,
+            2
+          ]
+        }
+      }
+    },
+    "t0-1366": {
+      "name": "t0-1366",
+      "chromium": "158.0.8127.18",
+      "completed": true,
+      "load": {
+        "readyMs": 1747,
+        "width": 1366,
+        "height": 768,
+        "dpr": 1,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "mobile": false,
+        "memories": 6
+      },
+      "explore": {
+        "fps": 100,
+        "p50": 10,
+        "p95": 10.2,
+        "worst": 26.7,
+        "hitches50ms": 0,
+        "calls": 57,
+        "triangles": 215450,
+        "textures": 83,
+        "geometries": 63,
+        "tier": 0,
+        "scale": 1,
+        "dpr": 1,
+        "gpuMs": 4.82,
+        "peak": {
+          "calls": 57,
+          "triangles": 215450
+        },
+        "shares": {
+          "environment": [
+            8,
+            22611
+          ],
+          "village": [
+            9,
+            74512
+          ],
+          "villagers": [
+            3,
+            6184
+          ],
+          "tree": [
+            6,
+            36494
+          ],
+          "props": [
+            10,
+            23760
+          ],
+          "ornaments": [
+            4,
+            31498
+          ],
+          "lights": [
+            4,
+            4282
+          ],
+          "memories": [
+            4,
+            12597
+          ],
+          "sky": [
+            4,
+            2742
+          ],
+          "particles": [
+            3,
+            768
+          ],
+          "post": [
+            2,
+            2
+          ]
+        }
+      },
+      "walk": {
+        "fps": 100,
+        "p50": 10,
+        "p95": 10.5,
+        "worst": 186.6,
+        "hitches50ms": 5,
+        "calls": 72,
+        "triangles": 276686,
+        "textures": 107,
+        "geometries": 83,
+        "tier": 0,
+        "scale": 1,
+        "dpr": 1,
+        "gpuMs": 2.42,
+        "peak": {
+          "calls": 72,
+          "triangles": 276686
+        },
+        "shares": {
+          "environment": [
+            8,
+            22611
+          ],
+          "village": [
+            8,
+            74400
+          ],
+          "villagers": [
+            3,
+            4374
+          ],
+          "tree": [
+            7,
+            39320
+          ],
+          "props": [
+            10,
+            23760
+          ],
+          "ornaments": [
+            3,
+            33416
+          ],
+          "lights": [
+            4,
+            4282
+          ],
+          "memories": [
+            4,
+            12597
+          ],
+          "character": [
+            8,
+            14858
+          ],
+          "wardrobe": [
+            2,
+            9776
+          ],
+          "santa": [
+            6,
+            33780
+          ],
+          "sky": [
+            4,
+            2742
+          ],
+          "particles": [
+            3,
+            768
+          ],
+          "post": [
+            2,
+            2
+          ]
+        }
+      },
+      "santa": {
+        "fps": 83.3,
+        "p50": 10,
+        "p95": 17.1,
+        "worst": 186.6,
+        "hitches50ms": 6,
+        "calls": 54,
+        "triangles": 161719,
+        "textures": 108,
+        "geometries": 86,
+        "tier": 0,
+        "scale": 1,
+        "dpr": 1,
+        "gpuMs": 0.49,
+        "peak": {
+          "calls": 54,
+          "triangles": 161909
+        },
+        "shares": {
+          "environment": [
+            7,
+            1960
+          ],
+          "village": [
+            8,
+            53470
+          ],
+          "tree": [
+            6,
+            27392
+          ],
+          "props": [
+            3,
+            11758
+          ],
+          "ornaments": [
+            3,
+            1024
+          ],
+          "lights": [
+            4,
+            4282
+          ],
+          "memories": [
+            3,
+            12595
+          ],
+          "character": [
+            4,
+            7060
+          ],
+          "wardrobe": [
+            1,
+            5160
+          ],
+          "santa": [
+            5,
+            33780
+          ],
+          "sky": [
+            4,
+            2646
+          ],
+          "vfx": [
+            1,
+            12
+          ],
+          "particles": [
+            3,
+            768
+          ],
+          "post": [
+            2,
+            2
+          ]
+        }
+      },
+      "attic": {
+        "fps": 92.3,
+        "p50": 10,
+        "p95": 11.6,
+        "worst": 295.6,
+        "hitches50ms": 10,
+        "calls": 18,
+        "triangles": 44894,
+        "textures": 118,
+        "geometries": 110,
+        "tier": 0,
+        "scale": 1,
+        "dpr": 1,
+        "gpuMs": 2.86,
+        "peak": {
+          "calls": 19,
+          "triangles": 50742
+        },
+        "shares": {
+          "memories": [
+            6,
+            11474
+          ],
+          "wardrobe": [
+            1,
+            4616
+          ],
+          "room": [
+            9,
+            28802
+          ],
+          "post": [
+            2,
+            2
+          ],
+          "character": [
+            1,
+            5848
+          ]
+        }
+      }
+    },
+    "t1-667": {
+      "name": "t1-667",
+      "chromium": "158.0.8127.18",
+      "completed": true,
+      "load": {
+        "readyMs": 3993,
+        "width": 667,
+        "height": 375,
+        "dpr": 2,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "mobile": true,
+        "memories": 6
+      },
+      "plazaPosition": [
+        -8.4876508012194e-16,
+        0,
+        13.930692839052739
+      ],
+      "ringPosition": [
+        2,
+        0.000264524066208146,
+        16.5
+      ],
+      "explore": {
+        "fps": 60,
+        "p50": 19.9,
+        "p95": 20.2,
+        "worst": 228.4,
+        "hitches50ms": 7,
+        "calls": 57,
+        "triangles": 328120,
+        "textures": 104,
+        "geometries": 62,
+        "tier": 1,
+        "scale": 1,
+        "dpr": 1.6,
+        "gpuMs": 1.05,
+        "peak": {
+          "calls": 57,
+          "triangles": 328124
+        },
+        "shares": {
+          "environment": [
+            10,
+            30041
+          ],
+          "village": [
+            10,
+            89377
+          ],
+          "villagers": [
+            3,
+            6184
+          ],
+          "tree": [
+            6,
+            63054
+          ],
+          "props": [
+            6,
+            51536
+          ],
+          "ornaments": [
+            4,
+            59465
+          ],
+          "lights": [
+            4,
+            7818
+          ],
+          "memories": [
+            4,
+            13429
+          ],
+          "sky": [
+            5,
+            5490
+          ],
+          "particles": [
+            3,
+            1728
+          ],
+          "post": [
+            2,
+            2
+          ]
+        }
+      },
+      "walk": {
+        "fps": 60,
+        "p50": 20,
+        "p95": 20.2,
+        "worst": 770.8,
+        "hitches50ms": 10,
+        "calls": 77,
+        "triangles": 427810,
+        "textures": 122,
+        "geometries": 82,
+        "tier": 1,
+        "scale": 1,
+        "dpr": 1.6,
+        "gpuMs": 3.21,
+        "peak": {
+          "calls": 77,
+          "triangles": 429620
+        },
+        "shares": {
+          "environment": [
+            10,
+            31897
+          ],
+          "village": [
+            10,
+            103381
+          ],
+          "villagers": [
+            3,
+            6184
+          ],
+          "tree": [
+            7,
+            71047
+          ],
+          "props": [
+            6,
+            51536
+          ],
+          "ornaments": [
+            3,
+            65076
+          ],
+          "lights": [
+            4,
+            7818
+          ],
+          "memories": [
+            4,
+            13429
+          ],
+          "character": [
+            12,
+            28476
+          ],
+          "wardrobe": [
+            2,
+            9776
+          ],
+          "santa": [
+            6,
+            33780
+          ],
+          "sky": [
+            5,
+            5490
+          ],
+          "particles": [
+            3,
+            1728
+          ],
+          "post": [
+            2,
+            2
+          ]
+        }
+      },
+      "santa": {
+        "fps": 60,
+        "p50": 20,
+        "p95": 20.2,
+        "worst": 770.8,
+        "hitches50ms": 16,
+        "calls": 63,
+        "triangles": 248984,
+        "textures": 122,
+        "geometries": 89,
+        "tier": 1,
+        "scale": 1,
+        "dpr": 1.6,
+        "gpuMs": 4.13,
+        "peak": {
+          "calls": 63,
+          "triangles": 249084
+        },
+        "shares": {
+          "environment": [
+            9,
+            7942
+          ],
+          "village": [
+            10,
+            59229
+          ],
+          "tree": [
+            6,
+            60411
+          ],
+          "props": [
+            4,
+            38822
+          ],
+          "ornaments": [
+            3,
+            1920
+          ],
+          "lights": [
+            4,
+            7818
+          ],
+          "memories": [
+            3,
+            13427
+          ],
+          "character": [
+            7,
+            13487
+          ],
+          "wardrobe": [
+            1,
+            5160
+          ],
+          "santa": [
+            5,
+            33780
+          ],
+          "sky": [
+            5,
+            5346
+          ],
+          "vfx": [
+            1,
+            12
+          ],
+          "particles": [
+            3,
+            1728
+          ],
+          "post": [
+            2,
+            2
+          ]
+        }
+      },
+      "attic": {
+        "fps": 60,
+        "p50": 19.9,
+        "p95": 20.1,
+        "worst": 770.8,
+        "hitches50ms": 20,
+        "calls": 20,
+        "triangles": 59822,
+        "textures": 132,
+        "geometries": 113,
+        "tier": 1,
+        "scale": 1,
+        "dpr": 1.6,
+        "gpuMs": 3.13,
+        "peak": {
+          "calls": 20,
+          "triangles": 59822
+        },
+        "shares": {
+          "memories": [
+            6,
+            14706
+          ],
+          "character": [
+            2,
+            11696
+          ],
+          "wardrobe": [
+            1,
+            4616
+          ],
+          "room": [
+            9,
+            28802
+          ],
+          "post": [
+            2,
+            2
+          ]
+        }
+      },
+      "plaza": {
+        "fps": 60,
+        "p50": 19.9,
+        "p95": 20.2,
+        "worst": 770.8,
+        "hitches50ms": 12,
+        "calls": 77,
+        "triangles": 420180,
+        "textures": 122,
+        "geometries": 84,
+        "tier": 1,
+        "scale": 1,
+        "dpr": 1.6,
+        "gpuMs": 3.24,
+        "peak": {
+          "calls": 77,
+          "triangles": 421990
+        },
+        "shares": {
+          "environment": [
+            10,
+            32505
+          ],
+          "village": [
+            10,
+            103441
+          ],
+          "villagers": [
+            3,
+            11614
+          ],
+          "tree": [
+            6,
+            63054
+          ],
+          "props": [
+            6,
+            51536
+          ],
+          "ornaments": [
+            4,
+            59465
+          ],
+          "lights": [
+            4,
+            7818
+          ],
+          "memories": [
+            4,
+            13429
+          ],
+          "character": [
+            12,
+            28476
+          ],
+          "wardrobe": [
+            2,
+            9776
+          ],
+          "santa": [
+            6,
+            33780
+          ],
+          "sky": [
+            4,
+            5346
+          ],
+          "vfx": [
+            1,
+            20
+          ],
+          "particles": [
+            3,
+            1728
+          ],
+          "post": [
+            2,
+            2
+          ]
+        }
+      },
+      "ring": {
+        "fps": 60,
+        "p50": 20,
+        "p95": 20.1,
+        "worst": 770.8,
+        "hitches50ms": 12,
+        "calls": 77,
+        "triangles": 440428,
+        "textures": 122,
+        "geometries": 86,
+        "tier": 1,
+        "scale": 1,
+        "dpr": 1.6,
+        "gpuMs": 3.32,
+        "peak": {
+          "calls": 77,
+          "triangles": 440470
+        },
+        "shares": {
+          "environment": [
+            10,
+            32665
+          ],
+          "village": [
+            10,
+            119619
+          ],
+          "villagers": [
+            3,
+            11614
+          ],
+          "tree": [
+            6,
+            63054
+          ],
+          "props": [
+            6,
+            51578
+          ],
+          "ornaments": [
+            4,
+            59465
+          ],
+          "lights": [
+            4,
+            7818
+          ],
+          "memories": [
+            4,
+            13429
+          ],
+          "character": [
+            12,
+            28476
+          ],
+          "wardrobe": [
+            2,
+            9776
+          ],
+          "santa": [
+            5,
+            33780
+          ],
+          "sky": [
+            6,
+            7466
+          ],
+          "particles": [
+            3,
+            1728
+          ],
+          "post": [
+            2,
+            2
+          ]
+        }
+      }
+    },
+    "t1-1366": {
+      "name": "t1-1366",
+      "chromium": "158.0.8127.18",
+      "completed": true,
+      "load": {
+        "readyMs": 1523,
+        "width": 1366,
+        "height": 768,
+        "dpr": 1,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "mobile": false,
+        "memories": 6
+      },
+      "explore": {
+        "fps": 99.9,
+        "p50": 10,
+        "p95": 10.2,
+        "worst": 80.1,
+        "hitches50ms": 1,
+        "calls": 57,
+        "triangles": 328120,
+        "textures": 93,
+        "geometries": 62,
+        "tier": 1,
+        "scale": 1,
+        "dpr": 1,
+        "gpuMs": 5.39,
+        "peak": {
+          "calls": 57,
+          "triangles": 328124
+        },
+        "shares": {
+          "environment": [
+            10,
+            30041
+          ],
+          "village": [
+            10,
+            89377
+          ],
+          "villagers": [
+            3,
+            6184
+          ],
+          "tree": [
+            6,
+            63054
+          ],
+          "props": [
+            6,
+            51536
+          ],
+          "ornaments": [
+            4,
+            59465
+          ],
+          "lights": [
+            4,
+            7818
+          ],
+          "memories": [
+            4,
+            13429
+          ],
+          "sky": [
+            5,
+            5490
+          ],
+          "particles": [
+            3,
+            1728
+          ],
+          "post": [
+            2,
+            2
+          ]
+        }
+      },
+      "walk": {
+        "fps": 99.9,
+        "p50": 10,
+        "p95": 10.1,
+        "worst": 137.8,
+        "hitches50ms": 4,
+        "calls": 78,
+        "triangles": 431424,
+        "textures": 118,
+        "geometries": 82,
+        "tier": 1,
+        "scale": 1,
+        "dpr": 1,
+        "gpuMs": 4.28,
+        "peak": {
+          "calls": 78,
+          "triangles": 431428
+        },
+        "shares": {
+          "environment": [
+            10,
+            31897
+          ],
+          "village": [
+            10,
+            103381
+          ],
+          "villagers": [
+            4,
+            7992
+          ],
+          "tree": [
+            7,
+            71047
+          ],
+          "props": [
+            6,
+            51536
+          ],
+          "ornaments": [
+            3,
+            65076
+          ],
+          "lights": [
+            4,
+            7818
+          ],
+          "memories": [
+            4,
+            13429
+          ],
+          "character": [
+            12,
+            28476
+          ],
+          "wardrobe": [
+            2,
+            9776
+          ],
+          "santa": [
+            6,
+            33780
+          ],
+          "sky": [
+            5,
+            5490
+          ],
+          "particles": [
+            3,
+            1728
+          ],
+          "post": [
+            2,
+            2
+          ]
+        }
+      },
+      "santa": {
+        "fps": 100,
+        "p50": 10,
+        "p95": 10.2,
+        "worst": 137.8,
+        "hitches50ms": 5,
+        "calls": 63,
+        "triangles": 248990,
+        "textures": 119,
+        "geometries": 87,
+        "tier": 1,
+        "scale": 1,
+        "dpr": 1,
+        "gpuMs": 2.74,
+        "peak": {
+          "calls": 63,
+          "triangles": 249086
+        },
+        "shares": {
+          "environment": [
+            9,
+            7942
+          ],
+          "village": [
+            10,
+            59229
+          ],
+          "tree": [
+            6,
+            60411
+          ],
+          "props": [
+            4,
+            38822
+          ],
+          "ornaments": [
+            3,
+            1920
+          ],
+          "lights": [
+            4,
+            7818
+          ],
+          "memories": [
+            3,
+            13427
+          ],
+          "character": [
+            7,
+            13487
+          ],
+          "wardrobe": [
+            1,
+            5160
+          ],
+          "santa": [
+            5,
+            33780
+          ],
+          "sky": [
+            5,
+            5346
+          ],
+          "vfx": [
+            1,
+            14
+          ],
+          "particles": [
+            3,
+            1728
+          ],
+          "post": [
+            2,
+            2
+          ]
+        }
+      },
+      "attic": {
+        "fps": 100,
+        "p50": 10,
+        "p95": 10.3,
+        "worst": 159.6,
+        "hitches50ms": 6,
+        "calls": 20,
+        "triangles": 59822,
+        "textures": 129,
+        "geometries": 111,
+        "tier": 1,
+        "scale": 1,
+        "dpr": 1,
+        "gpuMs": 2.32,
+        "peak": {
+          "calls": 20,
+          "triangles": 59822
+        },
+        "shares": {
+          "memories": [
+            6,
+            14706
+          ],
+          "character": [
+            2,
+            11696
+          ],
+          "wardrobe": [
+            1,
+            4616
+          ],
+          "room": [
+            9,
+            28802
+          ],
+          "post": [
+            2,
+            2
+          ]
+        }
+      }
+    },
+    "t2-667": {
+      "name": "t2-667",
+      "chromium": "158.0.8127.18",
+      "completed": true,
+      "load": {
+        "readyMs": 3058,
+        "width": 667,
+        "height": 375,
+        "dpr": 2,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "mobile": true,
+        "memories": 6
+      },
+      "explore": {
+        "fps": 60,
+        "p50": 19.9,
+        "p95": 20.3,
+        "worst": 252.1,
+        "hitches50ms": 3,
+        "calls": 70,
+        "triangles": 542649,
+        "textures": 120,
+        "geometries": 63,
+        "tier": 2,
+        "scale": 1,
+        "dpr": 2,
+        "gpuMs": 1.66,
+        "peak": {
+          "calls": 70,
+          "triangles": 542649
+        },
+        "shares": {
+          "environment": [
+            10,
+            40107
+          ],
+          "village": [
+            10,
+            109321
+          ],
+          "villagers": [
+            3,
+            13424
+          ],
+          "tree": [
+            6,
+            130558
+          ],
+          "props": [
+            9,
+            65340
+          ],
+          "ornaments": [
+            4,
+            123652
+          ],
+          "lights": [
+            4,
+            17828
+          ],
+          "memories": [
+            4,
+            29093
+          ],
+          "sky": [
+            5,
+            9954
+          ],
+          "particles": [
+            3,
+            3360
+          ],
+          "post": [
+            12,
+            12
+          ]
+        }
+      },
+      "walk": {
+        "fps": 60,
+        "p50": 20,
+        "p95": 20.2,
+        "worst": 252.1,
+        "hitches50ms": 6,
+        "calls": 91,
+        "triangles": 729639,
+        "textures": 138,
+        "geometries": 84,
+        "tier": 2,
+        "scale": 1,
+        "dpr": 2,
+        "gpuMs": 1.57,
+        "peak": {
+          "calls": 91,
+          "triangles": 729639
+        },
+        "shares": {
+          "environment": [
+            10,
+            40913
+          ],
+          "village": [
+            10,
+            122477
+          ],
+          "villagers": [
+            4,
+            15066
+          ],
+          "tree": [
+            7,
+            190694
+          ],
+          "props": [
+            9,
+            65340
+          ],
+          "ornaments": [
+            3,
+            139574
+          ],
+          "lights": [
+            4,
+            17828
+          ],
+          "memories": [
+            4,
+            29093
+          ],
+          "character": [
+            12,
+            28476
+          ],
+          "wardrobe": [
+            2,
+            9776
+          ],
+          "santa": [
+            6,
+            57076
+          ],
+          "sky": [
+            5,
+            9954
+          ],
+          "particles": [
+            3,
+            3360
+          ],
+          "post": [
+            12,
+            12
+          ]
+        }
+      },
+      "santa": {
+        "fps": 59.9,
+        "p50": 20,
+        "p95": 21.5,
+        "worst": 252.1,
+        "hitches50ms": 7,
+        "calls": 76,
+        "triangles": 425527,
+        "textures": 138,
+        "geometries": 89,
+        "tier": 2,
+        "scale": 1,
+        "dpr": 2,
+        "gpuMs": 2.13,
+        "peak": {
+          "calls": 76,
+          "triangles": 425623
+        },
+        "shares": {
+          "environment": [
+            9,
+            16124
+          ],
+          "village": [
+            10,
+            67651
+          ],
+          "tree": [
+            6,
+            154856
+          ],
+          "props": [
+            6,
+            46978
+          ],
+          "ornaments": [
+            3,
+            4032
+          ],
+          "lights": [
+            4,
+            17828
+          ],
+          "memories": [
+            3,
+            29091
+          ],
+          "character": [
+            7,
+            13487
+          ],
+          "wardrobe": [
+            1,
+            5160
+          ],
+          "santa": [
+            5,
+            57076
+          ],
+          "sky": [
+            6,
+            9954
+          ],
+          "vfx": [
+            1,
+            14
+          ],
+          "particles": [
+            3,
+            3360
+          ],
+          "post": [
+            12,
+            12
+          ]
+        }
+      },
+      "attic": {
+        "fps": 60,
+        "p50": 19.9,
+        "p95": 20.1,
+        "worst": 252.1,
+        "hitches50ms": 9,
+        "calls": 30,
+        "triangles": 71384,
+        "textures": 148,
+        "geometries": 113,
+        "tier": 2,
+        "scale": 1,
+        "dpr": 2,
+        "gpuMs": 3.31,
+        "peak": {
+          "calls": 30,
+          "triangles": 71384
+        },
+        "shares": {
+          "memories": [
+            6,
+            26258
+          ],
+          "character": [
+            2,
+            11696
+          ],
+          "wardrobe": [
+            1,
+            4616
+          ],
+          "room": [
+            9,
+            28802
+          ],
+          "post": [
+            12,
+            12
+          ]
+        }
+      }
+    },
+    "t2-1366": {
+      "name": "t2-1366",
+      "chromium": "158.0.8127.18",
+      "completed": true,
+      "load": {
+        "readyMs": 2635,
+        "width": 1366,
+        "height": 768,
+        "dpr": 1,
+        "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "mobile": false,
+        "memories": 6
+      },
+      "explore": {
+        "fps": 100,
+        "p50": 10,
+        "p95": 10.3,
+        "worst": 84.9,
+        "hitches50ms": 1,
+        "calls": 70,
+        "triangles": 542649,
+        "textures": 120,
+        "geometries": 63,
+        "tier": 2,
+        "scale": 1,
+        "dpr": 1,
+        "gpuMs": 5.29,
+        "peak": {
+          "calls": 70,
+          "triangles": 542649
+        },
+        "shares": {
+          "environment": [
+            10,
+            40107
+          ],
+          "village": [
+            10,
+            109321
+          ],
+          "villagers": [
+            3,
+            13424
+          ],
+          "tree": [
+            6,
+            130558
+          ],
+          "props": [
+            9,
+            65340
+          ],
+          "ornaments": [
+            4,
+            123652
+          ],
+          "lights": [
+            4,
+            17828
+          ],
+          "memories": [
+            4,
+            29093
+          ],
+          "sky": [
+            5,
+            9954
+          ],
+          "particles": [
+            3,
+            3360
+          ],
+          "post": [
+            12,
+            12
+          ]
+        }
+      },
+      "walk": {
+        "fps": 100.1,
+        "p50": 10,
+        "p95": 11.6,
+        "worst": 289.7,
+        "hitches50ms": 8,
+        "calls": 91,
+        "triangles": 729639,
+        "textures": 138,
+        "geometries": 84,
+        "tier": 2,
+        "scale": 1,
+        "dpr": 1,
+        "gpuMs": 2.75,
+        "peak": {
+          "calls": 91,
+          "triangles": 729639
+        },
+        "shares": {
+          "environment": [
+            10,
+            40913
+          ],
+          "village": [
+            10,
+            122477
+          ],
+          "villagers": [
+            4,
+            15066
+          ],
+          "tree": [
+            7,
+            190694
+          ],
+          "props": [
+            9,
+            65340
+          ],
+          "ornaments": [
+            3,
+            139574
+          ],
+          "lights": [
+            4,
+            17828
+          ],
+          "memories": [
+            4,
+            29093
+          ],
+          "character": [
+            12,
+            28476
+          ],
+          "wardrobe": [
+            2,
+            9776
+          ],
+          "santa": [
+            6,
+            57076
+          ],
+          "sky": [
+            5,
+            9954
+          ],
+          "particles": [
+            3,
+            3360
+          ],
+          "post": [
+            12,
+            12
+          ]
+        }
+      },
+      "santa": {
+        "fps": 78.4,
+        "p50": 10,
+        "p95": 13.4,
+        "worst": 289.7,
+        "hitches50ms": 12,
+        "calls": 75,
+        "triangles": 425187,
+        "textures": 138,
+        "geometries": 89,
+        "tier": 2,
+        "scale": 1,
+        "dpr": 1,
+        "gpuMs": 2.47,
+        "peak": {
+          "calls": 75,
+          "triangles": 425347
+        },
+        "shares": {
+          "environment": [
+            9,
+            16124
+          ],
+          "village": [
+            10,
+            67619
+          ],
+          "tree": [
+            6,
+            154856
+          ],
+          "props": [
+            6,
+            46978
+          ],
+          "ornaments": [
+            3,
+            4032
+          ],
+          "lights": [
+            4,
+            17828
+          ],
+          "memories": [
+            3,
+            29091
+          ],
+          "character": [
+            7,
+            13487
+          ],
+          "wardrobe": [
+            1,
+            5160
+          ],
+          "santa": [
+            5,
+            57076
+          ],
+          "sky": [
+            5,
+            9714
+          ],
+          "vfx": [
+            1,
+            14
+          ],
+          "particles": [
+            3,
+            3360
+          ],
+          "post": [
+            12,
+            12
+          ]
+        }
+      },
+      "attic": {
+        "fps": 100,
+        "p50": 10,
+        "p95": 10.2,
+        "worst": 317.2,
+        "hitches50ms": 14,
+        "calls": 30,
+        "triangles": 71384,
+        "textures": 148,
+        "geometries": 113,
+        "tier": 2,
+        "scale": 1,
+        "dpr": 1,
+        "gpuMs": 0.59,
+        "peak": {
+          "calls": 30,
+          "triangles": 71384
+        },
+        "shares": {
+          "memories": [
+            6,
+            26258
+          ],
+          "character": [
+            2,
+            11696
+          ],
+          "wardrobe": [
+            1,
+            4616
+          ],
+          "room": [
+            9,
+            28802
+          ],
+          "post": [
+            12,
+            12
+          ]
+        }
+      }
+    }
+  }
+}

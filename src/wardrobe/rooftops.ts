@@ -56,7 +56,7 @@ export function rooftops(ctx: Ctx) {
     if (active?.kind==='church' && height===peak.y) return peak;
   }
   function sample(feet: Vector3, flying: boolean) {
-    if (!ctx.world || feet.y<2 || (!flying && !active)) return reset();
+    if (!ctx.world || feet.y<2 || (!flying && !active)) return active ? reset() : undefined;
     if (active && Math.hypot(feet.x-previous.x,feet.z-previous.z)<.035) {
       return support(feet,flying);
     }

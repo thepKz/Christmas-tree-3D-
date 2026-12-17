@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { clipVillage } from './ranges';
 import {
   BlendFunction, BloomEffect, Effect, EffectAttribute, EffectComposer, EffectPass,
   RenderPass, SMAAEffect, ToneMappingEffect, ToneMappingMode,
@@ -25,8 +26,11 @@ function diffraction(bloom: BloomEffect, tier: Tier) {
     void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor) {
       vec2 stepSize = texelSize * ${tier === 2 ? '1.0' : '2.0'};
       vec3 core = texture2D(brightPass, uv).rgb;
-      vec3 mist = texture2D(haze, uv).rgb;
+      vec3 mist = ${tier === 2 ? 'texture2D(haze, uv).rgb' : `mix(
+        textureLod(brightPass, uv, 1.4).rgb, textureLod(brightPass, uv, 3.0).rgb,
+        ${bloom.mipmapBlurPass.radius.toFixed(2)})`};
       vec3 light = 0.21 * core + vec3(0.28, 0.077, 0.04) * mist.r;
+      ${tier === 2 ? '' : `light += mist * ${bloom.intensity.toFixed(2)};`}
       ${tier > 0 ? `
         vec3 rays = vec3(0.0);
         for (int tap = 0; tap < ${tier === 2 ? 7 : 2}; tap++) {
@@ -115,19 +119,32 @@ export function createPost(ctx: Ctx): Post {
   extraction.scale = desktop ? .75 : .375;
   const tone = new ToneMappingEffect({ mode: ToneMappingMode.AGX });
   const finish = new FilmPrint(ctx, desktop, legacy);
-  const lens = legacy ? [bloom, tone] : [bloom, diffraction(bloom, quality.tier), tone];
+  const compact = !desktop && !legacy;
+  if (compact) {
+    bloom.luminancePass.texture.generateMipmaps = true;
+    bloom.luminancePass.texture.minFilter = THREE.LinearMipmapLinearFilter;
+    composer.addPass(bloom.luminancePass);
+  }
+  const lens: Effect[] = compact ? [] : [bloom];
+  if (!legacy) lens.push(diffraction(bloom, quality.tier));
+  lens.push(tone);
   if (desktop) {
     composer.addPass(new EffectPass(camera, new SMAAEffect(), ...lens));
     composer.addPass(new EffectPass(camera, finish));
   } else {
     composer.addPass(new EffectPass(camera, ...lens, finish));
   }
-  const sizeBlur = () => bloom.mipmapBlurPass.setSize(extraction.width, extraction.height);
+  const sizeBlur = () => {
+    if (!compact) bloom.mipmapBlurPass.setSize(extraction.width, extraction.height);
+  };
   sizeBlur();
   let batches: ReturnType<typeof facadeBatches> | undefined;
   return {
     render(dt) {
-      batches ??= renderer.extensions.has('WEBGL_multi_draw') ? facadeBatches(scene) : [];
+      if (!batches) {
+        clipVillage(scene);
+        batches = renderer.extensions.has('WEBGL_multi_draw') ? facadeBatches(scene) : [];
+      }
       for (const sync of batches) sync();
       composer.render(dt);
     },

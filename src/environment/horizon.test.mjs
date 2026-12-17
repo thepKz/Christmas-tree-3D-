@@ -7,6 +7,7 @@ import { cost } from './forest.ts';
 
 const hooks = registerHooks({
   resolve(specifier, context, next) {
+    if (specifier === '../render/ranges') return next('../render/ranges.ts', context);
     return next(specifier === './assets' ? './assets.ts' : specifier, context);
   },
 });
@@ -29,7 +30,7 @@ for (const tier of [0, 1, 2]) {
     const expected = tier ? [`quay${high}.webp`, `ridge${high}.webp`, 'spruce.webp'] : ['horizon.webp'];
     assert.deepEqual(loaded.filter(name => /^(quay|ridge|spruce|horizon)/.test(name)).sort(), expected);
     const { draws, triangles } = cost(root);
-    assert.equal(draws, tier ? 6 : 1);
+    assert.equal(draws, tier ? 3 : 1);
     assert(triangles > 0 && triangles <= [600, 20000, 37000][tier]);
     const textures = new Set(Object.values(maps));
     const tracked = new Set(textures);
@@ -54,12 +55,23 @@ for (const tier of [0, 1, 2]) {
       assert.equal(material.uniforms.uTime, uniforms.uTime);
       assert(!material.transparent || material.forceSinglePass);
       if (material.uniforms.shade) tracked.add(material.uniforms.shade.value);
-      if (material.name === 'Silver firs') {
-        const { position } = geometry.attributes;
-        for (let index = 0; index < position.count; index += 4) {
+      if (material.name === 'Alpine skyline') {
+        const { position, blade } = geometry.attributes;
+        const layers = new Set();
+        let firs = 0;
+        for (let index = 0; index < position.count; index++) {
+          if (!blade.getX(index)) {
+            layers.add(blade.getY(index));
+            continue;
+          }
+          assert(Math.abs(blade.getX(index)) <= 5);
+          if (index % 4) continue;
+          firs++;
           assert(Math.hypot(position.getX(index), position.getZ(index)) >= 79.99);
           assert(position.getY(index + 2) > position.getY(index));
         }
+        assert(firs > 3000);
+        assert.deepEqual(layers, new Set([-1, 0, 1]));
       }
     }
     const disposals = new Map();

@@ -193,6 +193,21 @@ export function path(ctx: Ctx, material: THREE.Material, figure?: THREE.Group, p
     return { center,bend };
   });
   group.add(procession);
+  pole.computeBoundingSphere();
+  const bounds = route.map((_, index) => {
+    procession.getMatrixAt(index, frame.matrix);
+    const sphere = pole.boundingSphere!.clone();
+    sphere.radius += .3;
+    return sphere.applyMatrix4(frame.matrix);
+  });
+  const frustum = new THREE.Frustum(), view = new THREE.Matrix4();
+  const inView = (sphere: THREE.Sphere) => frustum.intersectsSphere(sphere);
+  procession.frustumCulled = false;
+  procession.onBeforeRender = (_renderer, _scene, camera) => {
+    frustum.setFromProjectionMatrix(view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(procession.matrixWorld));
+    procession.count = bounds.some(inView) ? route.length : 0;
+  };
+  procession.onAfterRender = () => { procession.count = route.length; };
   const point = new THREE.Vector3();
   const spill = site(grotto.position.x+.69,grotto.position.z+.77);
   spill.y += .035;

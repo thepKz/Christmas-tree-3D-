@@ -142,7 +142,8 @@ export function buildings(ctx: Ctx, group: THREE.Group, sites: Site[], maps: Pai
       ? batch(distantHouse(detailed.geometry),facade(maps,true,detailed.surface,detailed.glass),'glb-lod')
       : home || (detailed && ['lamp_post','bench','church','fence'].includes(kind))
       ? batch(craft(copies[0],true),home ? distant : close,'lod') : full;
-    const reach = home ? 44.6 : kind === 'church' ? 46 : [15,24,36][tier];
+    const houseReach = tier === 1 && detailed && kind.startsWith('house') ? 40 : 44.6;
+    const reach = home ? houseReach : kind === 'church' ? 46 : [15,24,36][tier];
     for (const site of copies) {
       const center = site.center.clone();
       center.y += site.height/2;

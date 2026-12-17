@@ -41,7 +41,8 @@ test('HUD events: NFC, IME, emoji, safe text, stacked bubbles, expiry, invite an
   globalThis.document = { body, createElement: tag => new NodeStub(tag), createElementNS: (_, tag) => new NodeStub(tag) };
   const sent = [], controller = new AbortController();
   const camera = new PerspectiveCamera(43, innerWidth / innerHeight, .1, 100);
-  const ctx = { camera, base: './', quality: { tier: 0 }, uniforms: { uTime: { value: 0 } } };
+  const renderer = { getSize: target => target.set(375, 812) };
+  const ctx = { camera, renderer, base: './', quality: { tier: 0 }, uniforms: { uTime: { value: 0 } } };
   const ui = hud(ctx, { chat: value => sent.push(value), press() {}, unlock() {}, accept: text => sent.push(text) }, controller.signal, false);
   ui.show(true);
   const field = body.tree.find(node => node.tag === 'input');

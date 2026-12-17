@@ -1,0 +1,917 @@
+{
+  "count": 130,
+  "body": 21578171,
+  "transfer": 21565088,
+  "files": [
+    {
+      "file": "/models/village/houses.glb",
+      "status": 200,
+      "body": 1475652,
+      "transfer": 1475952,
+      "decoded": 1475652
+    },
+    {
+      "file": "/models/village/plaza.glb",
+      "status": 200,
+      "body": 1014144,
+      "transfer": 1014444,
+      "decoded": 1014144
+    },
+    {
+      "file": "/sound/winter.mp3",
+      "status": 200,
+      "body": 939501,
+      "transfer": 939801,
+      "decoded": 939501
+    },
+    {
+      "file": "/characters/her/her_lod1.glb",
+      "status": 200,
+      "body": 852816,
+      "transfer": 853116,
+      "decoded": 852816
+    },
+    {
+      "file": "/characters/him/him_lod1.glb",
+      "status": 200,
+      "body": 830140,
+      "transfer": 830440,
+      "decoded": 830140
+    },
+    {
+      "file": "/models/village/market.glb",
+      "status": 200,
+      "body": 698640,
+      "transfer": 698940,
+      "decoded": 698640
+    },
+    {
+      "file": "/models/santa/santa_lod1.glb",
+      "status": 200,
+      "body": 643888,
+      "transfer": 644188,
+      "decoded": 643888
+    },
+    {
+      "file": "/models/village/church.glb",
+      "status": 200,
+      "body": 613448,
+      "transfer": 613748,
+      "decoded": 613448
+    },
+    {
+      "file": "/textures/character/expressions.webp",
+      "status": 200,
+      "body": 554344,
+      "transfer": 554644,
+      "decoded": 554344
+    },
+    {
+      "file": "/textures/tree/balsam.webp",
+      "status": 200,
+      "body": 513752,
+      "transfer": 514052,
+      "decoded": 513752
+    },
+    {
+      "file": "/textures/village/villagers.glb",
+      "status": 200,
+      "body": 445280,
+      "transfer": 445580,
+      "decoded": 445280
+    },
+    {
+      "file": "/models/gifts.glb",
+      "status": 200,
+      "body": 427964,
+      "transfer": 428264,
+      "decoded": 427964
+    },
+    {
+      "file": "/textures/props/atelier.webp",
+      "status": 200,
+      "body": 412896,
+      "transfer": 413196,
+      "decoded": 412896
+    },
+    {
+      "file": "/textures/village/cobbles.webp",
+      "status": 200,
+      "body": 412796,
+      "transfer": 413096,
+      "decoded": 412796
+    },
+    {
+      "file": "/textures/tree/fir.webp",
+      "status": 200,
+      "body": 407936,
+      "transfer": 408236,
+      "decoded": 407936
+    },
+    {
+      "file": "/textures/env/snow-nrg.webp",
+      "status": 200,
+      "body": 377754,
+      "transfer": 378054,
+      "decoded": 377754
+    },
+    {
+      "file": "/models/santa/noel.webp",
+      "status": 200,
+      "body": 364630,
+      "transfer": 364930,
+      "decoded": 364630
+    },
+    {
+      "file": "/models/cabin.glb",
+      "status": 200,
+      "body": 362824,
+      "transfer": 363124,
+      "decoded": 362824
+    },
+    {
+      "file": "/models/grotto.glb",
+      "status": 200,
+      "body": 350164,
+      "transfer": 350464,
+      "decoded": 350164
+    },
+    {
+      "file": "/models/santa/sleigh_lod1.glb",
+      "status": 200,
+      "body": 347644,
+      "transfer": 347944,
+      "decoded": 347644
+    },
+    {
+      "file": "/textures/village/timber.webp",
+      "status": 200,
+      "body": 341736,
+      "transfer": 342036,
+      "decoded": 341736
+    },
+    {
+      "file": "/textures/tree/velvet.webp",
+      "status": 200,
+      "body": 332116,
+      "transfer": 332416,
+      "decoded": 332116
+    },
+    {
+      "file": "/models/santa/deer_lod1.glb",
+      "status": 200,
+      "body": 320204,
+      "transfer": 320504,
+      "decoded": 320204
+    },
+    {
+      "file": "/assets/index-Cus-8G2w.js",
+      "status": 200,
+      "body": 306465,
+      "transfer": 306765,
+      "decoded": 803411
+    },
+    {
+      "file": "/textures/env/ice.webp",
+      "status": 200,
+      "body": 297298,
+      "transfer": 297598,
+      "decoded": 297298
+    },
+    {
+      "file": "/models/snowman.glb",
+      "status": 200,
+      "body": 290428,
+      "transfer": 290728,
+      "decoded": 290428
+    },
+    {
+      "file": "/models/train.glb",
+      "status": 200,
+      "body": 282832,
+      "transfer": 283132,
+      "decoded": 282832
+    },
+    {
+      "file": "/textures/story/envelope.webp",
+      "status": 200,
+      "body": 276458,
+      "transfer": 276758,
+      "decoded": 276458
+    },
+    {
+      "file": "/gift/m1.jpg",
+      "status": 200,
+      "body": 265377,
+      "transfer": 265677,
+      "decoded": 265377
+    },
+    {
+      "file": "/textures/memories/atelier.webp",
+      "status": 200,
+      "body": 252764,
+      "transfer": 253064,
+      "decoded": 252764
+    },
+    {
+      "file": "/characters/her/face_lod1.glb",
+      "status": 200,
+      "body": 247320,
+      "transfer": 247620,
+      "decoded": 247320
+    },
+    {
+      "file": "/characters/him/face_lod1.glb",
+      "status": 200,
+      "body": 235992,
+      "transfer": 236292,
+      "decoded": 235992
+    },
+    {
+      "file": "/textures/ornaments/felt.webp",
+      "status": 200,
+      "body": 223406,
+      "transfer": 223706,
+      "decoded": 223406
+    },
+    {
+      "file": "/models/pine.glb",
+      "status": 200,
+      "body": 220552,
+      "transfer": 220852,
+      "decoded": 220552
+    },
+    {
+      "file": "/textures/ornaments/gilt.webp",
+      "status": 200,
+      "body": 216450,
+      "transfer": 216750,
+      "decoded": 216450
+    },
+    {
+      "file": "/wardrobe/winter.webp",
+      "status": 200,
+      "body": 212338,
+      "transfer": 212638,
+      "decoded": 212338
+    },
+    {
+      "file": "/textures/tree/bark.webp",
+      "status": 200,
+      "body": 197652,
+      "transfer": 197952,
+      "decoded": 197652
+    },
+    {
+      "file": "/textures/particles/crystals.webp",
+      "status": 200,
+      "body": 183630,
+      "transfer": 183930,
+      "decoded": 183630
+    },
+    {
+      "file": "/textures/tree/bark-n.webp",
+      "status": 200,
+      "body": 174574,
+      "transfer": 174874,
+      "decoded": 174574
+    },
+    {
+      "file": "/ui/crests@2x.webp",
+      "status": 200,
+      "body": 174536,
+      "transfer": 174836,
+      "decoded": 174536
+    },
+    {
+      "file": "/models/lantern_star.glb",
+      "status": 200,
+      "body": 171360,
+      "transfer": 171660,
+      "decoded": 171360
+    },
+    {
+      "file": "/textures/social/frost.webp",
+      "status": 200,
+      "body": 170222,
+      "transfer": 170522,
+      "decoded": 170222
+    },
+    {
+      "file": "/ui/tokens@2x.webp",
+      "status": 200,
+      "body": 156352,
+      "transfer": 156652,
+      "decoded": 156352
+    },
+    {
+      "file": "/gift/m3.jpg",
+      "status": 200,
+      "body": 148234,
+      "transfer": 148534,
+      "decoded": 148234
+    },
+    {
+      "file": "/textures/character/wool.webp",
+      "status": 200,
+      "body": 145304,
+      "transfer": 145604,
+      "decoded": 145304
+    },
+    {
+      "file": "/textures/PF-perf/spruce.webp",
+      "status": 200,
+      "body": 139338,
+      "transfer": 139638,
+      "decoded": 139338
+    },
+    {
+      "file": "/textures/vfx/frost.webp",
+      "status": 200,
+      "body": 134158,
+      "transfer": 134458,
+      "decoded": 134158
+    },
+    {
+      "file": "/gift/m5.jpg",
+      "status": 200,
+      "body": 132192,
+      "transfer": 132492,
+      "decoded": 132192
+    },
+    {
+      "file": "/gift/v1-poster.jpg",
+      "status": 200,
+      "body": 126535,
+      "transfer": 126835,
+      "decoded": 126535
+    },
+    {
+      "file": "/textures/env/wind.webp",
+      "status": 200,
+      "body": 120902,
+      "transfer": 121202,
+      "decoded": 120902
+    },
+    {
+      "file": "/gift/m2.jpg",
+      "status": 200,
+      "body": 118277,
+      "transfer": 118577,
+      "decoded": 118277
+    },
+    {
+      "file": "/wardrobe/her-winter.glb",
+      "status": 200,
+      "body": 117392,
+      "transfer": 117692,
+      "decoded": 117392
+    },
+    {
+      "file": "/textures/village/wreath.webp",
+      "status": 200,
+      "body": 107862,
+      "transfer": 108162,
+      "decoded": 107862
+    },
+    {
+      "file": "/gift/m6.jpg",
+      "status": 200,
+      "body": 107492,
+      "transfer": 107792,
+      "decoded": 107492
+    },
+    {
+      "file": "/wardrobe/him-winter.glb",
+      "status": 200,
+      "body": 105276,
+      "transfer": 105576,
+      "decoded": 105276
+    },
+    {
+      "file": "/assets/three.core-DbXhRA8X.js",
+      "status": 200,
+      "body": 100594,
+      "transfer": 100894,
+      "decoded": 382791
+    },
+    {
+      "file": "/ui/globe@2x.webp",
+      "status": 200,
+      "body": 99550,
+      "transfer": 99850,
+      "decoded": 99550
+    },
+    {
+      "file": "/textures/particles/stellar.webp",
+      "status": 200,
+      "body": 91312,
+      "transfer": 91612,
+      "decoded": 91312
+    },
+    {
+      "file": "/assets/midwinter-DxdjCmSp.webp",
+      "status": 200,
+      "body": 89390,
+      "transfer": 89690,
+      "decoded": 89390
+    },
+    {
+      "file": "/textures/memories/ivory.webp",
+      "status": 200,
+      "body": 89102,
+      "transfer": 89402,
+      "decoded": 89102
+    },
+    {
+      "file": "/textures/village/fir-rope.webp",
+      "status": 200,
+      "body": 88162,
+      "transfer": 88462,
+      "decoded": 88162
+    },
+    {
+      "file": "/assets/three.module-t0MyPJHQ.js",
+      "status": 200,
+      "body": 87905,
+      "transfer": 88205,
+      "decoded": 364561
+    },
+    {
+      "file": "/textures/sky/nocturne.webp",
+      "status": 200,
+      "body": 83632,
+      "transfer": 83932,
+      "decoded": 83632
+    },
+    {
+      "file": "/textures/village/ice.webp",
+      "status": 200,
+      "body": 82288,
+      "transfer": 82588,
+      "decoded": 82288
+    },
+    {
+      "file": "/textures/sky/mulberry.webp",
+      "status": 200,
+      "body": 74080,
+      "transfer": 74380,
+      "decoded": 74080
+    },
+    {
+      "file": "/textures/village/knit.webp",
+      "status": 200,
+      "body": 67612,
+      "transfer": 67912,
+      "decoded": 67612
+    },
+    {
+      "file": "/characters/him/face_sdf.webp",
+      "status": 200,
+      "body": 65610,
+      "transfer": 65910,
+      "decoded": 65610
+    },
+    {
+      "file": "/textures/village/snow.webp",
+      "status": 200,
+      "body": 64604,
+      "transfer": 64904,
+      "decoded": 64604
+    },
+    {
+      "file": "/textures/story/starlight.webp",
+      "status": 200,
+      "body": 63034,
+      "transfer": 63334,
+      "decoded": 63034
+    },
+    {
+      "file": "/textures/P-type/noel.webp",
+      "status": 200,
+      "body": 62554,
+      "transfer": 62854,
+      "decoded": 62554
+    },
+    {
+      "file": "/characters/her/face_sdf.webp",
+      "status": 200,
+      "body": 62180,
+      "transfer": 62480,
+      "decoded": 62180
+    },
+    {
+      "file": "/textures/ornaments/pile.webp",
+      "status": 200,
+      "body": 61104,
+      "transfer": 61404,
+      "decoded": 61104
+    },
+    {
+      "file": "/textures/village/lantern-silk.webp",
+      "status": 200,
+      "body": 56738,
+      "transfer": 57038,
+      "decoded": 56738
+    },
+    {
+      "file": "/textures/village/window.webp",
+      "status": 200,
+      "body": 55968,
+      "transfer": 56268,
+      "decoded": 55968
+    },
+    {
+      "file": "/textures/memories/relief.webp",
+      "status": 200,
+      "body": 54258,
+      "transfer": 54558,
+      "decoded": 54258
+    },
+    {
+      "file": "/textures/story/winter-flower.webp",
+      "status": 200,
+      "body": 52512,
+      "transfer": 52812,
+      "decoded": 52512
+    },
+    {
+      "file": "/icons/tree-192.png",
+      "status": 200,
+      "body": 51359,
+      "transfer": 51659,
+      "decoded": 51359
+    },
+    {
+      "file": "/icons/tree-192.png",
+      "status": 200,
+      "body": 51359,
+      "transfer": 300,
+      "decoded": 51359
+    },
+    {
+      "file": "/textures/story/seal.webp",
+      "status": 200,
+      "body": 50532,
+      "transfer": 50832,
+      "decoded": 50532
+    },
+    {
+      "file": "/assets/index-MSOdVdpS.css",
+      "status": 200,
+      "body": 42022,
+      "transfer": 42322,
+      "decoded": 121672
+    },
+    {
+      "file": "/textures/story/sole.webp",
+      "status": 200,
+      "body": 41024,
+      "transfer": 41324,
+      "decoded": 41024
+    },
+    {
+      "file": "/textures/env/moon.webp",
+      "status": 200,
+      "body": 39074,
+      "transfer": 39374,
+      "decoded": 39074
+    },
+    {
+      "file": "/textures/env/treads.webp",
+      "status": 200,
+      "body": 38072,
+      "transfer": 38372,
+      "decoded": 38072
+    },
+    {
+      "file": "/textures/props/relief.webp",
+      "status": 200,
+      "body": 37522,
+      "transfer": 37822,
+      "decoded": 37522
+    },
+    {
+      "file": "/ui/garland@2x.webp",
+      "status": 200,
+      "body": 35430,
+      "transfer": 35730,
+      "decoded": 35430
+    },
+    {
+      "file": "/ui/gilt@2x.webp",
+      "status": 200,
+      "body": 32454,
+      "transfer": 32754,
+      "decoded": 32454
+    },
+    {
+      "file": "/textures/character/silk.webp",
+      "status": 200,
+      "body": 31960,
+      "transfer": 32260,
+      "decoded": 31960
+    },
+    {
+      "file": "/textures/env/spruce.webp",
+      "status": 200,
+      "body": 30892,
+      "transfer": 31192,
+      "decoded": 30892
+    },
+    {
+      "file": "/assets/chimes-DxJw0r4L.webp",
+      "status": 200,
+      "body": 27476,
+      "transfer": 27776,
+      "decoded": 27476
+    },
+    {
+      "file": "/textures/lights/glass.webp",
+      "status": 200,
+      "body": 25270,
+      "transfer": 25570,
+      "decoded": 25270
+    },
+    {
+      "file": "/models/santa/present.glb",
+      "status": 200,
+      "body": 24016,
+      "transfer": 24316,
+      "decoded": 24016
+    },
+    {
+      "file": "/textures/env/dust.webp",
+      "status": 200,
+      "body": 23660,
+      "transfer": 23960,
+      "decoded": 23660
+    },
+    {
+      "file": "/ui/chalet@2x.webp",
+      "status": 200,
+      "body": 23636,
+      "transfer": 23936,
+      "decoded": 23636
+    },
+    {
+      "file": "/textures/social/gem.webp",
+      "status": 200,
+      "body": 21780,
+      "transfer": 22080,
+      "decoded": 21780
+    },
+    {
+      "file": "/textures/lights/braid.webp",
+      "status": 200,
+      "body": 20632,
+      "transfer": 20932,
+      "decoded": 20632
+    },
+    {
+      "file": "/ui/holly@2x.webp",
+      "status": 200,
+      "body": 18936,
+      "transfer": 19236,
+      "decoded": 18936
+    },
+    {
+      "file": "/ui/enamel@2x.webp",
+      "status": 200,
+      "body": 18534,
+      "transfer": 18834,
+      "decoded": 18534
+    },
+    {
+      "file": "/textures/sky/cirrus.webp",
+      "status": 200,
+      "body": 18154,
+      "transfer": 18454,
+      "decoded": 18154
+    },
+    {
+      "file": "/ui/speech@2x.webp",
+      "status": 200,
+      "body": 18090,
+      "transfer": 18390,
+      "decoded": 18090
+    },
+    {
+      "file": "/ui/snowcap@2x.webp",
+      "status": 200,
+      "body": 18088,
+      "transfer": 18388,
+      "decoded": 18088
+    },
+    {
+      "file": "/ui/plate@2x.webp",
+      "status": 200,
+      "body": 17778,
+      "transfer": 18078,
+      "decoded": 17778
+    },
+    {
+      "file": "/assets/visit-BohaatZZ.js",
+      "status": 200,
+      "body": 16972,
+      "transfer": 17272,
+      "decoded": 30729
+    },
+    {
+      "file": "/ui/rime@2x.webp",
+      "status": 200,
+      "body": 15146,
+      "transfer": 15446,
+      "decoded": 15146
+    },
+    {
+      "file": "/ui/garnet@2x.webp",
+      "status": 200,
+      "body": 14692,
+      "transfer": 14992,
+      "decoded": 14692
+    },
+    {
+      "file": "/assets/GLTFLoader-BYS_08L1.js",
+      "status": 200,
+      "body": 14419,
+      "transfer": 14719,
+      "decoded": 50658
+    },
+    {
+      "file": "/ui/ruby@2x.webp",
+      "status": 200,
+      "body": 13628,
+      "transfer": 13928,
+      "decoded": 13628
+    },
+    {
+      "file": "/textures/env/ridge.webp",
+      "status": 200,
+      "body": 13058,
+      "transfer": 13358,
+      "decoded": 13058
+    },
+    {
+      "file": "/ui/frost@2x.webp",
+      "status": 200,
+      "body": 12876,
+      "transfer": 13176,
+      "decoded": 12876
+    },
+    {
+      "file": "/textures/lights/dapple.webp",
+      "status": 200,
+      "body": 11492,
+      "transfer": 11792,
+      "decoded": 11492
+    },
+    {
+      "file": "/assets/meshopt_decoder.module-DJFPZKxS.js",
+      "status": 200,
+      "body": 7267,
+      "transfer": 7567,
+      "decoded": 26465
+    },
+    {
+      "file": "/ui/notice@2x.webp",
+      "status": 200,
+      "body": 7114,
+      "transfer": 7414,
+      "decoded": 7114
+    },
+    {
+      "file": "/assets/mtoon-BYLz8n82.js",
+      "status": 200,
+      "body": 6193,
+      "transfer": 6493,
+      "decoded": 12335
+    },
+    {
+      "file": "/ui/sigils@2x.webp",
+      "status": 200,
+      "body": 5598,
+      "transfer": 5898,
+      "decoded": 5598
+    },
+    {
+      "file": "/ui/rail@2x.webp",
+      "status": 200,
+      "body": 5036,
+      "transfer": 5336,
+      "decoded": 5036
+    },
+    {
+      "file": "/textures/env/afterglow.webp",
+      "status": 200,
+      "body": 4432,
+      "transfer": 4732,
+      "decoded": 4432
+    },
+    {
+      "file": "/assets/vrm-AU51NwIM.js",
+      "status": 200,
+      "body": 3412,
+      "transfer": 3712,
+      "decoded": 6863
+    },
+    {
+      "file": "/characters/her/skeleton.json",
+      "status": 200,
+      "body": 2748,
+      "transfer": 3048,
+      "decoded": 21531
+    },
+    {
+      "file": "/characters/him/skeleton.json",
+      "status": 200,
+      "body": 2572,
+      "transfer": 2872,
+      "decoded": 20020
+    },
+    {
+      "file": "/assets/batch-49Yd5pIy.js",
+      "status": 200,
+      "body": 2323,
+      "transfer": 2623,
+      "decoded": 4958
+    },
+    {
+      "file": "/assets/blender-NxjuLRP-.js",
+      "status": 200,
+      "body": 2175,
+      "transfer": 2475,
+      "decoded": 4438
+    },
+    {
+      "file": "/assets/rig-SzvTAMij.js",
+      "status": 200,
+      "body": 1344,
+      "transfer": 1644,
+      "decoded": 2794
+    },
+    {
+      "file": "/assets/avatar-CETlZMgn.js",
+      "status": 200,
+      "body": 1146,
+      "transfer": 1446,
+      "decoded": 2088
+    },
+    {
+      "file": "/assets/prompts-BZMLuXag.js",
+      "status": 200,
+      "body": 1067,
+      "transfer": 1367,
+      "decoded": 2282
+    },
+    {
+      "file": "/",
+      "status": 200,
+      "body": 794,
+      "transfer": 1094,
+      "decoded": 1962
+    },
+    {
+      "file": "/characters/vrm/him.vrm",
+      "status": 200,
+      "body": 794,
+      "transfer": 1094,
+      "decoded": 1962
+    },
+    {
+      "file": "/characters/vrm/her.vrm",
+      "status": 200,
+      "body": 794,
+      "transfer": 1094,
+      "decoded": 1962
+    },
+    {
+      "file": "/gift/config.json",
+      "status": 200,
+      "body": 724,
+      "transfer": 1024,
+      "decoded": 1632
+    },
+    {
+      "file": "/gift/config.json",
+      "status": 200,
+      "body": 724,
+      "transfer": 300,
+      "decoded": 1632
+    },
+    {
+      "file": "/textures/lights/glint.webp",
+      "status": 200,
+      "body": 402,
+      "transfer": 702,
+      "decoded": 402
+    },
+    {
+      "file": "/assets/vrm-CqlR2Zia.js",
+      "status": 200,
+      "body": 53,
+      "transfer": 353,
+      "decoded": 53
+    }
+  ]
+}

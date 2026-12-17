@@ -1,4 +1,4 @@
-import { Box3, MathUtils, Vector3, type Object3D } from 'three';
+import { Box3, MathUtils, Vector2, Vector3, type Object3D } from 'three';
 import { boomLimit } from '../character/physics';
 import type { Ctx, GiftConfig } from '../types';
 
@@ -110,6 +110,7 @@ export function nameplates(ctx: Ctx, names: Names, hud: HTMLElement, signal: Abo
     return { tag, anchor, body, left: 0, bottom: 0, alpha: 0, radius: 0, width: 96 };
   });
   const point = new Vector3();
+  const viewport = new Vector2();
   if (typeof ResizeObserver !== 'undefined') {
     const measure = new ResizeObserver(entries => {
       for (const entry of entries) {
@@ -121,7 +122,8 @@ export function nameplates(ctx: Ctx, names: Names, hud: HTMLElement, signal: Abo
     signal.addEventListener('abort', () => measure.disconnect(), { once: true });
   }
   return () => {
-    const focal = camera.projectionMatrix.elements[5] * innerHeight / 2;
+    const { width: screenWidth, height: screenHeight } = ctx.renderer.getSize(viewport);
+    const focal = camera.projectionMatrix.elements[5] * screenHeight / 2;
     const obscured = document.querySelector('dialog[open]') ||
       social?.classList.contains('qs-photo') || social?.classList.contains('qs-dialog');
     for (const plate of plates) {
@@ -136,8 +138,8 @@ export function nameplates(ctx: Ctx, names: Names, hud: HTMLElement, signal: Abo
       const distance = point.length();
       plate.radius = .34 * focal / -point.z;
       point.applyMatrix4(camera.projectionMatrix);
-      plate.left = Math.round((1 + point.x) * innerWidth / 2);
-      plate.bottom = Math.round((1 - point.y) * innerHeight / 2 - plate.radius - 5);
+      plate.left = Math.round((1 + point.x) * screenWidth / 2);
+      plate.bottom = Math.round((1 - point.y) * screenHeight / 2 - plate.radius - 5);
       if (Math.abs(point.x) < 1 && Math.abs(point.y) < 1) plate.alpha = 1 - MathUtils.smoothstep(distance, 5, 13);
     }
     const [her, him] = plates;
@@ -155,7 +157,7 @@ export function nameplates(ctx: Ctx, names: Names, hud: HTMLElement, signal: Abo
       if (gap < (her.width + him.width) / 2 + 5) higher.bottom = Math.min(higher.bottom, lower.bottom - 28);
     }
     for (const { tag, alpha, left, bottom, width } of plates) {
-      const visible = alpha > .01 && bottom >= 26 && left >= width / 2 && left <= innerWidth - width / 2;
+      const visible = alpha > .01 && bottom >= 26 && left >= width / 2 && left <= screenWidth - width / 2;
       if (tag.hidden === visible) tag.hidden = !visible;
       if (!visible) continue;
       tag.style.transform = 'translate3d(' + left + 'px,' + bottom + 'px,0) translate(-50%,-100%)';
