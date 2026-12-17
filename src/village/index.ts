@@ -17,10 +17,10 @@ export async function createVillage(ctx: Ctx): Promise<SceneModule> {
   const walls = square(group,maps,assets.roots.get('plaza'));
   const architecture = buildings(ctx,group,sites,maps,assets);
   const crowd = people(tier,maps);
-  const entrances = doors(ctx,group,sites,assets.roots,maps);
+  let available = [114000,198000,448000][tier];
+  const entrances = doors(ctx,group,sites,assets.roots,maps,camera => architecture.refresh(available,camera));
   group.add(landscape(tier,sites,maps),footprints(tier),crowd.figures,crowd.reflections,
     ...festival(tier,sites,architecture.anchors,maps));
-  let available = [114000,198000,448000][tier];
   group.traverse(child => {
     if (child instanceof THREE.Mesh) available -= triangles(child) * (child instanceof THREE.InstancedMesh ? child.count : 1);
   });

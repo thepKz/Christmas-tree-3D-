@@ -47,7 +47,16 @@ function prepare(model: THREE.Object3D, door: Door) {
       node.visible = false;
       const box = new THREE.Box3().setFromObject(node,true);
       if (box.isEmpty() || !Number.isFinite(box.min.lengthSq()+box.max.lengthSq())) return;
+      if (node.name === 'col_tree' || node.name === 'col_cocoa') {
+        const centre = box.getCenter(new THREE.Vector3());
+        const half = node.name === 'col_tree' ? .67 : .46;
+        box.min.x = centre.x-half;
+        box.max.x = centre.x+half;
+        box.min.z = centre.z-half;
+        box.max.z = centre.z+half;
+      }
       const {min,max} = box;
+      max.y = Math.max(max.y,spawn.y+1.04);
       world.addBox(min.x,min.z,max.x,max.z,max.y,node.name);
       bounds.union(box);
       return;
@@ -55,6 +64,8 @@ function prepare(model: THREE.Object3D, door: Door) {
     if (!(node instanceof THREE.Mesh)) return;
     for (const material of [node.material].flat()) {
       if (!(material instanceof THREE.MeshStandardMaterial)) continue;
+      if (material.name === 'lamp_emissive') material.emissiveIntensity = 2.35;
+      if (material.name === 'ember_emissive') material.emissiveIntensity = 3.1;
       if (material.name.endsWith('_emissive') && material.emissive.getHex() === 0) {
         material.emissive.set(0xffc682);
         material.emissiveIntensity = 2.3;
@@ -100,17 +111,19 @@ async function readModel(ctx: Ctx, door: Door, maps: Paints) {
 export async function loadRoom(ctx: Ctx, door: Door, maps: Paints) {
   const room = await readModel(ctx,door,maps);
   const view = windowView(ctx,room.root,room.exit);
-  const lights = room.fires.map(anchor => fireplace(ctx,anchor,maps.uTime));
-  const fill = new THREE.HemisphereLight(0xffead7,0xbb7587,.82);
-  const lamp = new THREE.PointLight(0xffcf92,6.8,6,1.7);
-  lamp.position.set(.4,2.12,.15);
+  const mantel = room.photos.find(node => node.name === 'photo_mantel');
+  const lights = room.fires.map(anchor => fireplace(ctx,anchor,maps.uTime,mantel));
+  const fill = new THREE.HemisphereLight(0xffead7,0xbb7587,.65);
+  const lamp = new THREE.PointLight(0xffce95,4.45,6,1.7);
+  lamp.position.set(.4,2.32,.15);
   room.root.add(lamp,fill);
   contactShadows(room.root,room.model);
   const first = { house_01:0, house_04:2, house_07:4 }[door.house];
   const stop = photographs(ctx,room.photos,first);
   return { ...room, capture:view.capture,
-    update() { for (const light of lights) light(); },
+    update() { for (const light of lights) light.update(); },
     dispose() {
+      for (const light of lights) light.dispose();
       stop();
       view.dispose();
       release(room.root,maps);

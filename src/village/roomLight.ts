@@ -43,10 +43,11 @@ export function windowView(ctx: Ctx, root: THREE.Group, exit: THREE.Vector3) {
   backdrop.name = 'winter-window';
   root.add(backdrop);
   const {renderer,scene} = ctx;
-  function capture() {
+  function capture(frameWindow?: (camera: THREE.PerspectiveCamera) => void) {
     const camera = new THREE.PerspectiveCamera(58,1,.1,300);
     camera.position.copy(exit).setY(0).setLength(14).setY(1.55);
     camera.lookAt(0,4.1,0);
+    frameWindow?.(camera);
     const previous = renderer.getRenderTarget();
     const actors = scene.getObjectByName('character');
     const shown = actors?.visible;
@@ -93,56 +94,98 @@ export function contactShadows(root: THREE.Group, model: THREE.Object3D) {
   root.add(shade);
 }
 
-export function fireplace(ctx: Ctx, anchor: THREE.Object3D, time: THREE.IUniform<number>) {
-  const fire = new THREE.PointLight(0xff8d38,3.4,3.8,1.45);
-  fire.position.y = .21;
+function bankCoals(anchor: THREE.Object3D) {
+  const local = anchor.matrixWorld.clone().invert();
+  const vertex = new THREE.Vector3();
+  anchor.parent?.traverse(node => {
+    if (!(node instanceof THREE.Mesh) || !['ember_emissive','lamp_emissive'].includes(node.name)) return;
+    const transform = local.clone().multiply(node.matrixWorld);
+    const inverse = transform.clone().invert();
+    const position = node.geometry.attributes.position;
+    for (let index=0; index<position.count; index++) {
+      vertex.fromBufferAttribute(position,index).applyMatrix4(transform);
+      if (vertex.lengthSq() > .66**2 || vertex.y > .4 || vertex.y < -.04) continue;
+      vertex.y = vertex.y*.22-.018;
+      vertex.applyMatrix4(inverse);
+      position.setXYZ(index,vertex.x,vertex.y,vertex.z);
+    }
+    position.needsUpdate = true;
+  });
+}
+
+export function fireplace(ctx: Ctx, anchor: THREE.Object3D, time: THREE.IUniform<number>, mantel?: THREE.Object3D) {
+  const fire = new THREE.PointLight(0xff862d,1.2,3.8,1.45);
+  fire.position.set(0,.18,.46);
+  if (mantel) fire.position.applyQuaternion(mantel.quaternion);
   const batch = new Batch();
-  for (let index=0; index<[15,24,36][ctx.quality.tier]; index++) {
-    batch.panel(0,0,0,1,1,0xffffff,index);
-  }
+  batch.panel(0,0,0,1,1,0xffffff,0);
+  for (let index=1; index<=[8,17,29][ctx.quality.tier]; index++) batch.panel(0,0,0,1,1,0xffffff,index);
+  const flames = {value:null as THREE.Texture | null};
+  const ready = {value:false};
+  let disposed = false;
+  void new THREE.TextureLoader().loadAsync(ctx.base+'textures/village/embers.webp').then(texture => {
+    if (disposed) return texture.dispose();
+    texture.colorSpace = THREE.SRGBColorSpace;
+    flames.value = texture;
+    ready.value = true;
+    if (mantel) bankCoals(anchor);
+  }).catch(() => {});
   const sparks = new THREE.Mesh(batch.build(),new THREE.ShaderMaterial({
-    uniforms: {uTime:time}, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
+    uniforms: {uTime:time,flames,ready}, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
     vertexShader: `
       attribute vec4 paint;
       uniform float uTime;
       varying vec2 point;
-      varying float ember, fade;
+      varying float fade;
       void main() {
-        float seed = paint.w, noise = fract(seed*.61803);
-        float age = fract(uTime*(.67+.61*noise)+seed*.382);
-        float phase = 5.1*uTime+seed*11.7;
-        point = vec2(uv.x*2.-1.,uv.y);
-        ember = step(7.,seed);
-        vec2 pos;
-        if (ember < .5) {
-          float height = .24+.12*noise+.08*sin(phase)+.07*cos(phase*.48);
-          pos = vec2((seed-3.)*.102+point.x*.135,point.y*height);
-          pos.x += point.y*point.y*(.052*sin(phase)+.037*cos(phase*1.6));
-          fade = .82;
+        point = uv;
+        float seed = paint.w;
+        if (seed < .5) {
+          fade = -1.;
+          vec3 sheet = vec3((uv.x-.5)*.94,uv.y*(.56+.035*sin(4.3*uTime))-.045,.091);
+          gl_Position = projectionMatrix*modelViewMatrix*vec4(sheet,1.);
         } else {
-          pos = (uv-.5)*vec2(.018,.039)*(1.-.5*age);
-          pos += vec2((noise-.5)*.77+.07*sin(phase*.57),age*.69);
+          float noise = fract(seed*.61803), age = fract(uTime*(.67+.61*noise)+seed*.382);
+          float phase = 5.1*uTime+seed*11.7;
+          vec3 ember = vec3((noise-.5)*.77+.07*sin(phase*.57),age*.64,.11);
+          vec4 center = modelViewMatrix*vec4(ember,1.);
+          center.xy += (uv-.5)*vec2(.014,.033)*(1.-.5*age);
           fade = sin(age*3.14159);
+          gl_Position = projectionMatrix*center;
         }
-        vec4 center = modelViewMatrix[3];
-        center.xy += pos;
-        gl_Position = projectionMatrix*center;
       }`,
     fragmentShader: `
       varying vec2 point;
-      varying float ember, fade;
+      varying float fade;
+      uniform float uTime;
+      uniform sampler2D flames;
+      uniform bool ready;
       void main() {
-        float rim = abs(point.x)/max(.02,1.-point.y);
-        float body = (1.-smoothstep(.05,1.,rim))*(1.-smoothstep(.18,1.,point.y));
-        vec3 colour = mix(vec3(3.7,.44,.028),vec3(4.8,2.2,.51),body);
-        float dotLight = 1.-smoothstep(.05,1.,length(vec2(point.x,point.y*2.-1.)));
-        gl_FragColor = vec4(colour,mix(body,dotLight,ember)*fade);
+        if (fade < 0.) {
+          vec2 st = point;
+          st.x += .018*point.y*sin(16.*point.y-6.2*uTime+point.x*13.);
+          st.y *= 1.+.104*sin(5.3*uTime+point.x*23.)+.06*cos(7.9*uTime-point.x*31.);
+          float edge = smoothstep(0.,.065,min(point.x,1.-point.x))*smoothstep(0.,.083,point.y);
+          vec3 colour = texture2D(flames,st).rgb*vec3(4.8,3.4,1.6);
+          if (!ready) {
+            float ripple = sin(st.x*43.+st.y*2.)*.105+cos(st.x*17.-uTime)*.083;
+            colour = vec3(3.2,.84,.086)*(1.-smoothstep(.02,.52,st.y+ripple));
+          }
+          gl_FragColor = vec4(colour,edge);
+        } else {
+          float spark = 1.-smoothstep(.05,1.,length(point*2.-1.));
+          gl_FragColor = vec4(3.2,.88,.09,spark*fade);
+        }
       }`,
   }));
+  if (mantel) sparks.quaternion.copy(mantel.quaternion);
   sparks.name = 'hearth-sparks';
   anchor.add(fire,sparks);
-  return () => {
-    const phase = time.value;
-    fire.intensity = 3.4 + .28*Math.sin(phase*6.1) + .19*Math.cos(phase*12.7);
+  return {
+    update() {
+      const phase = time.value;
+      fire.intensity = 1.2 + .14*Math.sin(phase*6.1) + .09*Math.cos(phase*12.7);
+    },
+    dispose() { disposed = true; flames.value?.dispose(); },
   };
 }

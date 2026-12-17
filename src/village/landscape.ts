@@ -8,6 +8,7 @@ function relief(tier: Tier, sites: Site[]) {
   const geometry = new THREE.PlaneGeometry(160,160,steps,steps).rotateX(-Math.PI / 2);
   const { position } = geometry.attributes;
   const pools = new Float32Array(position.count * 2);
+  const approaches = new Float32Array(position.count);
   for (let index = 0; index < position.count; index++) {
     const east = position.getX(index), south = position.getZ(index);
     position.setY(index,groundHeight(east,south));
@@ -15,11 +16,16 @@ function relief(tier: Tier, sites: Site[]) {
   for (const { kind, width, depth, center, yaw } of sites) {
     const sine = Math.sin(yaw), cosine = Math.cos(yaw);
     const lamp = kind === 'lamp_post';
+    const entrance = ['house_01','house_04','house_07'].includes(kind) && center.lengthSq()<24**2;
     const lit = kind.startsWith('house') || kind.startsWith('stall') || kind === 'church' || kind === 'cabin';
     for (let index = 0; index < position.count; index++) {
       const east = position.getX(index) - center.x, south = position.getZ(index) - center.z;
       if (east * east + south * south > 169) continue;
       const side = east * cosine - south * sine, front = east * sine + south * cosine;
+      if (entrance) {
+        const apron = Math.hypot(side,front-depth*.5-1.95);
+        approaches[index] = Math.max(approaches[index],1-THREE.MathUtils.smoothstep(apron,3.7,6.5));
+      }
       const edge = Math.max(Math.abs(side) - width * .5, Math.abs(front) - depth * .5, 0);
       const shadow = Math.exp(-1.7 * edge * edge) * (lamp ? .3 : .74);
       pools[2 * index] = Math.max(pools[2 * index],shadow);
@@ -30,6 +36,7 @@ function relief(tier: Tier, sites: Site[]) {
     }
   }
   geometry.setAttribute('pools',new THREE.BufferAttribute(pools,2));
+  geometry.setAttribute('approaches',new THREE.BufferAttribute(approaches,1));
   geometry.computeVertexNormals();
   return geometry;
 }
@@ -39,16 +46,20 @@ export function landscape(tier: Tier, sites: Site[], maps: Paints) {
     uniforms: { ...maps, pond: { value: pond } },
     vertexShader: `
       attribute vec2 pools;
+      attribute float approaches;
+      varying float porch;
       varying vec2 lighting;
       varying vec3 point, slope;
       void main() {
         point = position;
         slope = normal;
         lighting = pools;
+        porch = approaches;
         gl_Position = projectionMatrix * viewMatrix * vec4(position,1.);
       }`,
     fragmentShader: `
       varying vec2 lighting;
+      varying float porch;
       varying vec3 point, slope;
       uniform vec4 pond;
       uniform sampler2D snow, cobbles, ice;
@@ -78,6 +89,8 @@ export function landscape(tier: Tier, sites: Site[], maps: Paints) {
         vec3 colour = mix(powder * vec3(.203,.29,.447), glazed, worn);
         colour *= .88+.31*dot(slope,vec3(.73,.16,-.52));
         colour *= (1.-lighting.x) * (.21+.79*smoothstep(.62,3.45,radius));
+        vec3 frost = powder * vec3(.022,.051,.132) * (.75+.33*slope.y) + .28*worn*glazed;
+        colour = mix(colour,frost*(1.-.78*lighting.x),porch);
         vec3 gold = vec3(1.,.455,.136);
         float lamps = (.28+.72*uReveal)*lighting.y;
         if (ground.x < -10. && ground.y > 10.) lamps += uReveal*.57*exp(-.31*arcade*arcade)*
