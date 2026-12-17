@@ -145,6 +145,19 @@ export function path(ctx: Ctx, material: THREE.Material, figure?: THREE.Group, p
   grotto.position.y -= .091;
   grotto.rotation.y = .692;
   group.add(friend,greeting,grotto);
+  const fixtures = [friend,greeting,grotto].filter(mesh => mesh.material === material);
+  if (fixtures.length > 1 && ctx.renderer.extensions.has('WEBGL_multi_draw')) {
+    const batch = new THREE.BatchedMesh(fixtures.length,
+      fixtures.reduce((total, mesh) => total + mesh.geometry.attributes.position.count, 0),
+      fixtures.reduce((total, mesh) => total + mesh.geometry.index!.count, 0), material);
+    batch.sortObjects = false;
+    for (const mesh of fixtures) {
+      mesh.updateMatrix();
+      batch.setMatrixAt(batch.addInstance(batch.addGeometry(mesh.geometry)),mesh.matrix);
+      mesh.layers.disable(0);
+    }
+    group.add(batch);
+  }
   if (figure) {
     const packed = enamel([friend]);
     group.add(packed);

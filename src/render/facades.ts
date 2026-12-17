@@ -1,11 +1,28 @@
 import * as THREE from 'three';
 
 type Facade = THREE.InstancedMesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
+const atlasFinish = 7, glassFinish = 8;
 
-function matches(left: THREE.ShaderMaterial, right: THREE.ShaderMaterial) {
-  return left.vertexShader === right.vertexShader && left.fragmentShader === right.fragmentShader &&
-    JSON.stringify(left.defines) === JSON.stringify(right.defines) &&
-    Object.entries(left.uniforms).every(([key, uniform]) => uniform.value === right.uniforms[key]?.value);
+function samples(mesh: Facade, kind: number) {
+  const paint = mesh.geometry.attributes.paint;
+  for (let vertex = 0; vertex < paint.count; vertex++) {
+    if (paint.getW(vertex) === kind) return true;
+  }
+  return false;
+}
+
+function matches(left: THREE.ShaderMaterial, mesh: Facade) {
+  const right = mesh.material;
+  if (left.vertexShader !== right.vertexShader || left.fragmentShader !== right.fragmentShader) return false;
+  const plain = !right.uniforms.atlas?.value && !samples(mesh, atlasFinish);
+  const defines = { ...left.defines };
+  if (plain && !right.defines.RELIEF) delete defines.RELIEF;
+  if (JSON.stringify(defines) !== JSON.stringify(right.defines)) return false;
+  return Object.entries(left.uniforms).every(([key, uniform]) => {
+    if (uniform.value === right.uniforms[key]?.value) return true;
+    if (key === 'atlas' || key === 'relief') return plain;
+    return key === 'glass' && !right.uniforms.glass?.value && !samples(mesh, glassFinish);
+  });
 }
 
 function combine(sources: Facade[]) {
@@ -54,14 +71,21 @@ function combine(sources: Facade[]) {
 }
 
 export function facadeBatches(scene: THREE.Scene) {
+  const candidates: Facade[] = [];
   const sets: Facade[][] = [];
   for (const mesh of scene.getObjectByName('village')?.children ?? []) {
     if (!(mesh instanceof THREE.InstancedMesh) || !(mesh.material instanceof THREE.ShaderMaterial) ||
       mesh.material.transparent || !mesh.geometry.index || !mesh.geometry.attributes.paint || mesh.instanceColor ||
       !mesh.material.vertexShader.includes('mat4 frame = modelMatrix;') || !mesh.matrix.equals(new THREE.Matrix4())) continue;
-    const set = sets.find(group => matches(group[0].material, mesh.material));
-    if (set) set.push(mesh as Facade);
-    else sets.push([mesh as Facade]);
+    candidates.push(mesh as Facade);
+  }
+  const coverage = ({ material: { uniforms } }: Facade) =>
+    Number(!!uniforms.atlas?.value) + Number(!!uniforms.glass?.value) + Number(!!uniforms.relief?.value);
+  candidates.sort((first, second) => coverage(second) - coverage(first));
+  for (const mesh of candidates) {
+    const set = sets.find(group => matches(group[0].material, mesh));
+    if (set) set.push(mesh);
+    else sets.push([mesh]);
   }
   return sets.filter(group => group.length > 1).map(combine);
 }
