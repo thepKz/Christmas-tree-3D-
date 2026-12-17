@@ -21,30 +21,58 @@ export function frameGate() {
 }
 
 function thermalTier(initial: Tier) {
-  let last = -1, elapsed = 0, frames = 0, streak = 0;
+  const debug = new URLSearchParams(window.location?.search).get('debug') === 'perf';
+  const graceMs = 8000, spikeMs = 100, burstMs = 4000;
+  let last = -1, resumeAt = 0, resources = 0;
+  let lastSpike = -Infinity, previousSpike = -Infinity;
+  let elapsed = 0, cost = 0, frames = 0, pressure = 0, recovery = 0;
+  function clearWindows() {
+    elapsed = cost = frames = pressure = recovery = 0;
+  }
   function reset() {
     last = -1;
-    elapsed = frames = streak = 0;
+    lastSpike = previousSpike = -Infinity;
+    clearWindows();
   }
-  function sample(now: number, tier: Tier): Tier {
-    if (last < 0 || now <= last || now - last > 500) {
-      reset();
-      last = now;
+  function sample(now: number, tier: Tier, resourceCount: number): Tier {
+    const gap = now - last;
+    const start = last < 0 || gap <= 0;
+    const newAssets = resourceCount > resources;
+    resources = resourceCount;
+    const spike = gap >= spikeMs || (newAssets && gap > 50);
+    const hitch = gap > 2000 || (spike && now - previousSpike > burstMs);
+    if (!start && spike) {
+      previousSpike = lastSpike;
+      lastSpike = now;
+    }
+    const warming = last < resumeAt;
+    last = now;
+    if (start || hitch) {
+      resumeAt = now + graceMs;
+      clearWindows();
+      if (debug) {
+        const reason = start ? 'scene/resume' : newAssets ? 'load' : 'hitch';
+        console.info('[mobile:tier]', Math.round(now), reason, `tier=${tier} gap=${start ? 0 : Math.round(gap)}ms until=${Math.round(resumeAt)}`);
+      }
       return tier;
     }
-    elapsed += now - last;
-    last = now;
+    if (warming) return tier;
+    elapsed += gap;
+    cost += Math.min(spikeMs, gap);
     frames++;
     if (elapsed < 1000) return tier;
-    const mean = elapsed / frames;
-    if (mean > 22 && tier > 0) streak = Math.min(0, streak) - elapsed;
-    else if (mean < 18.5 && tier < initial) streak = Math.max(0, streak) + elapsed;
-    else streak = 0;
-    frames = elapsed = 0;
-    if (streak > -10_000 && streak < 30_000) return tier;
-    const next = tier + Math.sign(streak);
-    reset();
-    return next as Tier;
+    const mean = cost / frames;
+    const weight = mean >= 1000 / 30 ? 2 : 1;
+    pressure = mean > 22 && tier > 0 ? pressure + elapsed * weight : 0;
+    recovery = mean < 18.5 && tier < initial ? recovery + elapsed : 0;
+    const down = pressure >= 10_000;
+    const up = recovery >= 30_000;
+    const next = (down ? tier - 1 : up ? tier + 1 : tier) as Tier;
+    if (debug) console.info('[mobile:tier]', Math.round(now), down ? 'down' : up ? 'up' : 'hold',
+      `${tier}->${next} mean=${mean.toFixed(1)}ms pressure=${Math.round(pressure)} recovery=${Math.round(recovery)}ms`);
+    frames = elapsed = cost = 0;
+    if (next !== tier) pressure = recovery = 0;
+    return next;
   }
   return { sample, reset };
 }
@@ -58,7 +86,7 @@ export function mobilePacing(quality: Quality, dpr: number | (() => number), sig
     if (stored === '30' || stored === '60') saver = stored === '30';
   } catch {}
   const due = frameGate();
-  let resting = false;
+  let resting = false, inScene = true;
   let adaptive = quality.scale;
   const bounds = () => renderLimits(quality.tier, innerWidth, innerHeight, typeof dpr === 'number' ? dpr : dpr());
   let limits = bounds();
@@ -79,6 +107,10 @@ export function mobilePacing(quality: Quality, dpr: number | (() => number), sig
   }, { once: true });
   return {
     get saver() { return saver; },
+    scene(active = inScene) {
+      inScene = active;
+      thermal.reset();
+    },
     togglePower() {
       thermal.reset();
       const previous = quality.scale;
@@ -91,13 +123,14 @@ export function mobilePacing(quality: Quality, dpr: number | (() => number), sig
       resting = value;
     },
     pause() { thermal.reset(); due(0, 0); },
-    render(now: number, visible: boolean) {
+    render(now: number, visible: boolean, resourceCount = 0) {
       if (!visible) thermal.reset();
       if (!due(now, !visible ? 0 : resting ? 15 : saver ? 30 : 60)) return false;
-      if (!resting && !saver && initial > 0) {
-        const next = thermal.sample(now, quality.tier);
+      if (inScene && !resting && !saver && initial > 0) {
+        const next = thermal.sample(now, quality.tier, resourceCount);
         if (next !== quality.tier) {
           quality.tier = next;
+          updateBounds();
           resize();
         }
       }
