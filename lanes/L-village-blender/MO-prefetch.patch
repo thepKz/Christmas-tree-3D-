@@ -1,0 +1,228 @@
+diff --git a/src/village/doors.ts b/src/village/doors.ts
+index 8593d05..31ac8a6 100644
+--- a/src/village/doors.ts
++++ b/src/village/doors.ts
+@@ -150,6 +150,33 @@ export function doors(ctx: Ctx, group: THREE.Group, sites: Site[], models: Map<s
+     return entries.find(door => near(feet,door.point));
+   }
+
++  let candidate: Door | undefined;
++  let unschedule: (() => void) | undefined;
++  let warm: ReturnType<typeof import('./rooms').prefetch> | undefined;
++  function watch(door?: Door) {
++    if (candidate === door) return;
++    unschedule?.();
++    unschedule = undefined;
++    warm?.dispose();
++    warm = undefined;
++    candidate = door;
++    if (!door || cache.has(door.house)) return;
++    const start = () => {
++      void import('./rooms').then(module => {
++        if (signal.aborted || candidate !== door || cache.has(door.house) || warm) return;
++        const entry = warm = module.prefetch(ctx,door,maps);
++        void entry.pending.then(asset => { if (!asset && warm === entry) warm = undefined; });
++      },() => {});
++    };
++    if (window.requestIdleCallback) {
++      const idle = window.requestIdleCallback(start);
++      unschedule = () => window.cancelIdleCallback(idle);
++    } else {
++      const timer = setTimeout(start,200);
++      unschedule = () => clearTimeout(timer);
++    }
++  }
++
+   function interact() {
+     const door = target();
+     if (!door) return;
+@@ -162,13 +189,17 @@ export function doors(ctx: Ctx, group: THREE.Group, sites: Site[], models: Map<s
+     if (inside) return;
+     let load = cache.get(door.house);
+     if (!load) {
+-      load = import('./rooms').then(module => module.loadRoom(ctx,door,maps));
++      const pending = candidate === door ? warm?.pending : undefined;
++      if (pending) warm = undefined;
++      watch();
++      load = import('./rooms').then(module => module.loadRoom(ctx,door,maps,pending));
+       cache.set(door.house,load);
+     }
+     load.then(room => { request.room = room; },() => cache.delete(door.house))
+       .finally(() => { request.ready = true; });
+   }
+   function cancel() {
++    watch();
+     change = undefined;
+     opacity = 0;
+     prompt();
+@@ -182,6 +213,7 @@ export function doors(ctx: Ctx, group: THREE.Group, sites: Site[], models: Map<s
+
+   function update(dt: number) {
+     if (!ctx.player?.active) {
++      watch();
+       if (inside || change || opacity) cancel();
+       else prompt();
+       return false;
+@@ -209,6 +241,23 @@ export function doors(ctx: Ctx, group: THREE.Group, sites: Site[], models: Map<s
+       veil.hidden = !opacity;
+     }
+     const door = target();
++    let closest: Door | undefined;
++    let best = Infinity;
++    const velocity = (ctx.player as {velocity?: THREE.Vector3}).velocity;
++    const speed = velocity ? Math.hypot(velocity.x,velocity.z) : 0;
++    if (!inside && !change) for (const entry of entries) {
++      const squared = feet.distanceToSquared(entry.point);
++      if (squared > 15 ** 2) continue;
++      const distance = Math.sqrt(squared);
++      let score = distance;
++      if (distance > 1.5 && velocity && speed > .2) {
++        const ahead = ((entry.point.x-feet.x)*velocity.x + (entry.point.z-feet.z)*velocity.z)/(distance*speed);
++        if (ahead < .5) continue;
++        score += 32*(1-ahead);
++      }
++      if (score < best) { closest = entry; best = score; }
++    }
++    watch(closest);
+     view.approach(!inside && entries.some(entry => feet.distanceToSquared(entry.point) < 9));
+     prompt(door ? (inside ? 'Ra quảng trường' : invitations[door.house]) : undefined);
+     inside?.update();
+diff --git a/src/village/rooms.ts b/src/village/rooms.ts
+index f559c25..bba8e79 100644
+--- a/src/village/rooms.ts
++++ b/src/village/rooms.ts
+@@ -85,15 +85,28 @@ function prepare(model: THREE.Object3D, door: Door) {
+   };
+ }
+
+-async function readModel(ctx: Ctx, door: Door, maps: Paints) {
+-  const url = ctx.base + 'models/village/' + door.house.replace('house','interior') + '.glb';
++function modelURL(ctx: Ctx, door: Door) {
++  return ctx.base + 'models/village/' + door.house.replace('house','interior') + '.glb';
++}
++
++export function prefetch(ctx: Ctx, door: Door, maps: Paints) {
++  const pending = loadGLB(modelURL(ctx,door));
++  return { pending, dispose() {
++    void pending.then(asset => { if (asset) release(asset.scene,maps); });
++  }};
++}
++
++type Pending = ReturnType<typeof prefetch>['pending'];
++
++async function readModel(ctx: Ctx, door: Door, maps: Paints, pending?: Pending) {
+   let expired = false;
+   let timer: ReturnType<typeof setTimeout> | undefined;
+   const deadline = new Promise<null>(resolve => {
+     timer = setTimeout(() => { expired = true; resolve(null); },4800);
+   });
+   try {
+-    const model = await Promise.race([deadline,loadGLB(url,4800).then(asset => {
++    const load = pending ?? loadGLB(modelURL(ctx,door),4800);
++    const model = await Promise.race([deadline,load.then(asset => {
+       if (expired && asset) release(asset.scene,maps);
+       return asset?.scene;
+     })]);
+@@ -108,8 +121,8 @@ async function readModel(ctx: Ctx, door: Door, maps: Paints) {
+   return room;
+ }
+
+-export async function loadRoom(ctx: Ctx, door: Door, maps: Paints) {
+-  const room = await readModel(ctx,door,maps);
++export async function loadRoom(ctx: Ctx, door: Door, maps: Paints, pending?: Pending) {
++  const room = await readModel(ctx,door,maps,pending);
+   const view = windowView(ctx,room.root,room.exit);
+   const mantel = room.photos.find(node => node.name === 'photo_mantel');
+   const lights = room.fires.map(anchor => fireplace(ctx,anchor,maps.uTime,mantel));
+diff --git a/src/village/doors.test.mjs b/src/village/doors.test.mjs
+index 2cb9251..854e6bc 100644
+--- a/src/village/doors.test.mjs
++++ b/src/village/doors.test.mjs
+@@ -625,3 +625,39 @@ test('GLB: spawn, exit, UV2, fireplace and mounted prints',{
+   }
+   controls.dispose();
+ });
++
++test('nearest door only: schedule at 15 m, cancel on leaving, consume warmed GLB',async run => {
++  const {ctx,entries,requests,controls,frame,position,aim,press,settle,scene} = fixture(run,1,true);
++  let pending;
++  window.requestIdleCallback = action => { pending = action; return 1; };
++  window.cancelIdleCallback = () => { pending = undefined; };
++  const door = entries.find(entry => entry.house==='house_01');
++  const approach = distance => {
++    position.copy(door.point).addScaledVector(new THREE.Vector3(0,0,1).transformDirection(door.site.matrix),distance);
++    ctx.player.velocity.copy(door.point).sub(position).normalize();
++    frame();
++  };
++  position.set(0,0,0);
++  frame();
++  assert.equal(pending,undefined);
++  approach(14.99);
++  assert.equal(typeof pending,'function');
++  position.set(0,0,0);
++  frame();
++  assert.equal(pending,undefined);
++  assert.equal(requests.length,0);
++  approach(14.99);
++  pending();
++  for (let step=0;step<100 && !requests.length;step++) await new Promise(resolve=>setTimeout(resolve,5));
++  assert.ok(requests[0]?.url.endsWith('interior_01.glb'));
++  assert.ok(!scene.getObjectByName('spawn_in'));
++  aim(door,1.35);
++  assert.ok(press());
++  await settle();
++  assert.ok(scene.getObjectByName('spawn_in'));
++  assert.equal(requests.filter(item=>item.url.endsWith('.glb')).length,1);
++  assert.equal(requests.filter(item=>item.url.endsWith('heirlooms.bin')).length,1);
++  ctx.player.active = false;
++  frame();
++  controls.dispose();
++});
+diff --git a/public/sw.js b/public/sw.js
+index 7097d47..cc1db0b 100644
+--- a/public/sw.js
++++ b/public/sw.js
+@@ -53,6 +53,7 @@ async function warm(paths) {
+     while (pending.length) {
+       const path = pending.shift();
+       if (typeof path !== 'string' || !resource.test(path)) continue;
++      if (/^models\/village\/(interior_\d+\.glb|heirlooms\.bin|textiles\.webp)$/.test(path)) continue;
+       const url = new URL(path, scope);
+       if (!resource.test(relative(url) ?? '')) continue;
+       try {
+diff --git a/server/sw.test.mjs b/server/sw.test.mjs
+index 1a3b370..a7aa6c7 100644
+--- a/server/sw.test.mjs
++++ b/server/sw.test.mjs
+@@ -159,12 +159,31 @@ test('SW: cache-first media, network-first invite + gift + UI, offline reload an
+   assert.equal((await run.request('gift/clip.mp4', { headers: { Range: 'bytes=999-' } })).status, 416);
+ });
+
++test('SW: rooms skip bulk warm, then cache on demand',async () => {
++  const run = await worker();
++  const paths = ['interior_01.glb','interior_08.glb','heirlooms.bin','textiles.webp'].map(file => 'models/village/'+file);
++  await run.warm([...paths,'models/village/houses.glb']);
++  assert.ok(run.records.has(scope+'models/village/houses.glb'));
++  for (const path of paths) {
++    assert.ok(!run.fetched.includes(scope+path));
++    assert.ok((await run.request(path)).ok);
++  }
++  await Promise.all(run.writes);
++  run.off();
++  for (const path of paths) assert.equal(await (await run.request(path)).text(),'/'+path);
++});
++
+ if (process.env.VERIFY_DIST) test('SW: all stamped dist resources readable byte for byte offline', async context => {
+   const dist = new URL('../dist/', import.meta.url);
+   const source = await readFile(new URL('sw.js', dist), 'utf8');
+   const release = JSON.parse(source.match(/^const release = (.+);/)[1]);
+   const fromDisk = url => readFile(new URL(url.pathname.slice(1), dist));
+   const run = await worker(source, fromDisk);
++  for (const path of release.paths.filter(name => /^models\/village\/(interior_\d+\.glb|heirlooms\.bin|textiles\.webp)$/.test(name))) {
++    assert.ok(!run.records.has(scope+path));
++    await run.request(path);
++  }
++  await Promise.all(run.writes);
+   run.off();
+   assert.equal(run.records.size, release.paths.length + 1);
+   for (const path of ['index.html', ...release.paths]) {

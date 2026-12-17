@@ -26,6 +26,14 @@ export async function createSound(ctx: Ctx): Promise<SceneModule> {
   let player: ReturnType<typeof performanceFor> | undefined;
   let phase: Phase = 'intro';
   const saved = preferences();
+  let music = 1, effects = 1;
+  ctx.bus.addEventListener('sound:volume', event => {
+    const detail = (event as CustomEvent<{ music: number; effects: number }>).detail;
+    if (!Number.isFinite(detail?.music) || !Number.isFinite(detail?.effects)) return;
+    music = Math.max(0, Math.min(1, detail.music));
+    effects = Math.max(0, Math.min(1, detail.effects));
+    player?.levels(music, effects);
+  }, { signal });
   let muted = saved.muted, preparing = false;
   let filmStart: number | undefined;
   let inside = false;
@@ -64,6 +72,7 @@ export async function createSound(ctx: Ctx): Promise<SceneModule> {
       const bank = await context.decodeAudioData(bytes);
       if (signal.aborted) return;
       player = performanceFor(ctx, context, bank, muted, saved.volume);
+      player.levels(music, effects, true);
       timer = window.setInterval(player.schedule, 40);
       playback();
       player.enter(phase, filmStart);

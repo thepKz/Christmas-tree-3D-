@@ -1,0 +1,243 @@
+html[data-winter-hide-names] :is(.gs-nameplate, .walk-switch .gs-ribbon, .winter-menu .winter-name) { display: none; }
+html[data-winter-reduced] :is(#ui, dialog, .walk-controls) *,
+html[data-winter-reduced] :is(#ui, dialog, .walk-controls) ::before,
+html[data-winter-reduced] :is(#ui, dialog, .walk-controls) ::after {
+  animation-duration: .01ms !important;
+  animation-iteration-count: 1 !important;
+  animation-delay: 0s !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+body:has(.winter-settings[open]) > :not(#scene, dialog) { visibility: hidden; }
+.winter-tools .winter-adjust::before {
+  background-image: url('/ui/clockwork.webp');
+  width: 24px;
+  height: 24px;
+}
+dialog.winter-settings {
+  --edge-size: 43px;
+  --jewel: url('/ui/cabochon.webp') center / contain no-repeat;
+  --ridge: linear-gradient(90deg, transparent, #957445, #ffe7a5, #957445, transparent);
+  --knob: 26px;
+  position: fixed;
+  inset: var(--hud-top) var(--hud-right) var(--hud-bottom) var(--hud-left);
+  margin: auto;
+  width: 43rem;
+  max-width: calc(100vw - var(--hud-left) - var(--hud-right) - 16px);
+  max-height: calc(100dvh - var(--hud-top) - var(--hud-bottom));
+  padding: 9px clamp(20px, 4.5vw, 36px) 18px;
+  font-size: clamp(.875rem, 2.2vw, 1rem);
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  container-type: inline-size;
+}
+.winter-settings::backdrop { background: #05081a9c; }
+.winter-settings button {
+  color: var(--ivory);
+  font: inherit;
+  border: 1px solid transparent;
+  min-height: 46px;
+  cursor: pointer;
+}
+.winter-settings svg {
+  fill: none;
+  stroke: var(--foil);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  width: 1.35em;
+  height: 1.35em;
+}
+.winter-settings header {
+  position: relative;
+  min-height: 48px;
+  display: grid;
+  align-items: center;
+  padding: 0 50px;
+}
+.winter-settings header h2 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--ivory);
+  margin: 0;
+  font-size: clamp(1.75rem, 5.4cqw, 2.25rem);
+  text-shadow: 0 2px 4px #020414, 0 0 14px #ffce7550;
+  background: var(--ridge) left center / 28% 1px no-repeat, var(--ridge) right center / 28% 1px no-repeat;
+}
+.winter-settings h2::before, .winter-settings h2::after {
+  content: '';
+  width: 24px;
+  height: 24px;
+  background: var(--winter-tokens) right top / 400% 200% no-repeat;
+}
+.winter-settings h2::after { transform: scaleX(-1); }
+.winter-settings .ws-close {
+  position: absolute;
+  right: -10px;
+  width: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--winter-crests) 33.333% 0% / 400% 200% no-repeat, #0b1930;
+  box-shadow: var(--winter-depth);
+}
+.ws-close svg { width: 24px; height: 24px; stroke: currentColor; stroke-width: 2.2; }
+.ws-body {
+  display: grid;
+  grid-template-columns: 1.12fr 1fr;
+  gap: 7%;
+  margin: 1px 0 12px;
+  background: linear-gradient(transparent, #ebc7838f, transparent) 52.5% center / 1px 100% no-repeat;
+}
+.ws-body label { cursor: pointer; }
+.ws-level, .ws-toggles label {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto 1fr auto;
+  column-gap: 9px;
+}
+.ws-level span { color: var(--foil); font-variant-numeric: tabular-nums; }
+.ws-level input {
+  appearance: none;
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+  height: 46px;
+  margin: -6px 0 0;
+  cursor: pointer;
+  background: none;
+  border-radius: 8px;
+  --fill: linear-gradient(90deg, #ba712c, #ffe7a2 var(--level), #02091e var(--level));
+  --rim: inset 0 1px 2px #2c1a0ea3, 0 0 0 1px #d1a46e, 0 2px 3px #04081b;
+}
+.ws-level input::-webkit-slider-runnable-track {
+  height: 6px;
+  background: var(--fill);
+  box-shadow: var(--rim);
+  border-radius: 6px;
+}
+.ws-level input::-moz-range-track {
+  height: 6px;
+  background: var(--fill);
+  box-shadow: var(--rim);
+  border-radius: 6px;
+}
+.ws-level input::-webkit-slider-thumb {
+  appearance: none;
+  margin-top: calc((6px - var(--knob)) / 2);
+  width: var(--knob);
+  height: var(--knob);
+  border-radius: 50%;
+  background: var(--jewel);
+  box-shadow: 0 2px 4px #020618, 0 0 7px #fdb54f66;
+}
+.ws-level input::-moz-range-thumb {
+  width: var(--knob);
+  height: var(--knob);
+  border: 0;
+  border-radius: 50%;
+  background: var(--jewel);
+  box-shadow: 0 2px 4px #020618, 0 0 7px #fdb54f66;
+}
+.ws-mix fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.ws-mix legend { padding: 0; margin-bottom: 5px; }
+.ws-mix legend svg { vertical-align: -.25em; margin-right: 9px; }
+.ws-mix fieldset div { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 4px; }
+.ws-mix fieldset label { position: relative; display: grid; }
+.ws-mix [type=radio] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; }
+.ws-mix fieldset span, .winter-settings footer button:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  border-radius: 11px;
+  background: #0a1630;
+  border: 1px solid transparent;
+  border-image: var(--winter-notice) 32% 20% fill / 13px 14px stretch;
+  box-shadow: var(--winter-depth);
+}
+.ws-mix fieldset span { font-size: .92em; }
+.ws-mix :checked + span {
+  color: #fff5c7;
+  border-image: var(--winter-ruby) 30% 19% fill / 12px 12px stretch;
+  box-shadow: 0 0 12px #f8b65855;
+}
+.ws-toggles { display: grid; grid-template-rows: repeat(3, 1fr); }
+.ws-toggles label { min-height: 50px; }
+.ws-toggles label + label { background: var(--ridge) top / 100% 1px no-repeat; }
+.ws-toggles input {
+  appearance: none;
+  margin: 0;
+  width: 55px;
+  height: 46px;
+  display: grid;
+  align-items: center;
+  cursor: pointer;
+  border-radius: 8px;
+}
+.ws-toggles input::before, .ws-toggles input::after {
+  content: '';
+  grid-area: 1 / 1;
+  border-radius: 20px;
+}
+.ws-toggles input::before {
+  height: 26px;
+  border: 1px solid #ad926a;
+  background: #071128;
+  box-shadow: inset 0 3px 6px #010514, 0 1px 1px #44547a;
+}
+.ws-toggles input::after {
+  width: 22px;
+  height: 22px;
+  margin-left: 3px;
+  background: var(--jewel);
+  filter: grayscale(.95);
+  box-shadow: 0 2px 3px #03051bcc;
+}
+.ws-toggles :checked::before {
+  border-color: var(--champagne);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 8l4 4 8-8' fill='none' stroke='%23fff2d7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 6px center / 15px 15px no-repeat, #8a283b;
+  box-shadow: inset 0 3px 6px #39091a, 0 1px 1px #e1a55966;
+}
+.ws-toggles :checked::after { transform: translateX(27px); filter: none; }
+.winter-settings footer { display: flex; justify-content: center; gap: 10px; }
+.winter-settings footer button:not([hidden]) { padding: 6px 23px; gap: 7px; border-image: var(--winter-rime) 32% 24% fill / 14px 18px; }
+.winter-settings footer .ws-intro:not([hidden]) { border-image-source: var(--winter-garnet); }
+.winter-settings :is(button, input:not([type=radio])):focus-visible, .ws-mix :focus-visible + span {
+  outline: 2px solid var(--ivory);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .winter-settings :is(button, label):hover { filter: brightness(1.22); }
+}
+.winter-settings :is(button, label):active { filter: brightness(1.32); }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-winter-reduced]) .ws-toggles input::after { transition: transform .18s ease-out; }
+}
+@container (width < 540px) {
+  .winter-settings footer { gap: 6px; }
+  .winter-settings footer button:not([hidden]) { padding-inline: 12px; font-size: .8125rem; }
+  .winter-settings footer svg { display: none; }
+  .ws-toggles label { grid-template-columns: 1fr auto; }
+  .ws-toggles svg { display: none; }
+}
+@container (width < 444px) {
+  .ws-body { grid-template-columns: 1fr; background: none; gap: 10px; }
+  .winter-settings footer { flex-direction: column; }
+  .winter-settings header h2 { background: none; }
+  .winter-settings header h2::before, .winter-settings header h2::after { display: none; }
+}
+@media (max-height: 390px) {
+  dialog.winter-settings {
+    inset-block: calc(var(--hud-top) - 5px) calc(var(--hud-bottom) - 11px);
+    max-height: calc(100dvh - var(--hud-top) - var(--hud-bottom) + 16px);
+  }
+}
+@media (min-height: 470px) {
+  dialog.winter-settings { padding-block: 22px 30px; }
+  .ws-body { margin-block: 20px; }
+  .ws-level { margin-bottom: 10px; }
+}

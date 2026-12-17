@@ -13,6 +13,29 @@ html[data-walking] {
 html[data-walking]:has(.gs-expand:not([hidden])) { --hud-crew: calc(var(--hud-first) + 58px); }
 html[data-walking]:not(:has(.gs-expand:not([hidden]))) { --hud-crew: calc(var(--hud-first) + 32px); }
 html[data-walking] .walk-controls { --pad-r: var(--hud-right); --pad-b: var(--hud-bottom); }
+html[data-walking] .walk-controls .walk-zone {
+  left: calc(18px + var(--safe-left, 0px));
+  width: calc((100% - var(--safe-left, 0px) - var(--safe-right, 0px)) * .45 - 18px);
+  bottom: var(--hud-bottom);
+  height: calc(100% - var(--hud-bottom) - var(--hud-top) - 76px);
+}
+html[data-walking] .walk-zone .walk-stick:not(.is-active) { left: 66px; bottom: 4px; }
+html[data-walking] .walk-controls .walk-sprint {
+  width: 52px;
+  height: 52px;
+  right: 228px;
+  bottom: 10px;
+  border: 0;
+  background: #0b1930 url('/textures/CT-control/sprint.webp') 0 0 / 200% 100% no-repeat;
+}
+html[data-walking] .walk-controls .walk-sprint[aria-pressed=true] {
+  background-position: 100% 0;
+  box-shadow: 0 0 0 2px var(--foil), 0 0 17px #ebc783a8;
+}
+html[data-winter-open] .walk-controls .walk-sprint { display: none; }
+@media (max-height: 430px), (max-width: 960px) and (any-pointer: coarse) {
+  html[data-walking] .walk-controls .walk-sprint { right: 100px; bottom: 16px; }
+}
 html[data-walking] .walk-top-left { left: var(--hud-crew); top: var(--hud-top); gap: 12px; }
 html[data-walking] .walk-switch { border: 0; padding: 0; gap: 12px; background: none; box-shadow: none; }
 html[data-walking] :is(.walk-top-left button, .walk-icon, .gs-expand, .gift-story .gs-round, .qs-bar .qs-icon) {
@@ -193,7 +216,7 @@ html[data-walking] .winter-prompt:not([hidden]) {
   box-shadow: 0 0 0 2px #872438;
 }
 html[data-walking] .winter-prompt:has(img) { padding-block: 6px; gap: 10px; }
-.winter-prompt:is([data-icon=door], [data-icon=bench])::before {
+.winter-prompt:is([data-icon=door], [data-icon=bench], [data-icon=heart], [data-icon=bauble], [data-icon=photo])::before {
   content: '';
   width: 24px;
   height: 24px;
@@ -201,6 +224,10 @@ html[data-walking] .winter-prompt:has(img) { padding-block: 6px; gap: 10px; }
   mask: var(--hud-sigils) 100% 0 / 400% 100% no-repeat;
 }
 .winter-prompt[data-icon=bench]::before { mask: var(--winter-signs) 25% 50% / 500% 500% no-repeat; }
+.winter-prompt[data-icon=heart]::before { mask: var(--winter-signs) 100% 25% / 500% 500% no-repeat; }
+.winter-prompt[data-icon=bauble]::before { background: url('/textures/CT-control/bauble.webp') center / contain no-repeat; mask: none; }
+.winter-prompt[data-icon=photo]::before { mask: var(--winter-signs) 100% 50% / 500% 500% no-repeat; }
+body:has(.winter-prompt[data-kind=photo]) .gift-story .gs-photo { display: none; }
 @media (pointer: fine) {
   .winter-prompt::after {
     content: attr(aria-keyshortcuts);
@@ -210,6 +237,7 @@ html[data-walking] .winter-prompt:has(img) { padding-block: 6px; gap: 10px; }
     font-size: .8125rem;
     color: var(--foil);
   }
+  .winter-prompt:is([data-kind=santa],[data-kind=bench])::after { content: 'E'; }
   .winter-prompt:hover { filter: brightness(1.12); }
 }
 .winter-prompt:enabled:active { filter: brightness(.84); }

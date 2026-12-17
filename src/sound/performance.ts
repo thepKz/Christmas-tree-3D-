@@ -451,6 +451,7 @@ export function performanceFor(ctx: Ctx, audio: BaseAudioContext, bank: AudioBuf
   return {
     enter, cue, ornament, touch, update, interior, glide, schedule, video, carol,
     ride: scene.ride, duet: scene.duet, reset: scene.reset,
+    levels: mix.levels,
     mute(value: boolean) { muted = value; mix.mute(value); },
   };
 }

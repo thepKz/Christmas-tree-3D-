@@ -5,6 +5,8 @@ import type { Character } from '../character/rig';
 import { boomLimit, locomotion } from '../character/physics';
 import { layout } from '../village/layout';
 import type { Pair } from '../../server/social-rules';
+import { performers } from '../character/animation';
+import { company } from '../../lanes/AN-anim/duet';
 
 export type Player = NonNullable<Ctx['player']> & {
   character: Character; velocity: Vector3; yaw: number; emote: string | null;
@@ -62,6 +64,7 @@ function stride(body: Object3D, phase: number, amount: number, seat = 0, lean = 
 export function motion(ctx: Ctx, cast: Object3D, still: boolean) {
   const { world, camera } = ctx;
   const actors = { her: cast.getObjectByName('her')!, him: cast.getObjectByName('him')! };
+  const film = company(ctx,actors,performers);
   const benches = layout(ctx.quality.tier).filter(site => site.kind === 'bench');
   function benchAt(x: number, z: number) {
     for (const site of benches) {
@@ -121,7 +124,7 @@ export function motion(ctx: Ctx, cast: Object3D, still: boolean) {
       for (const body of [actors.her, actors.him]) {
         const giver = body.name === pair.lead;
         const face = joint(body, 'head');
-        if (face) {
+        if (face && !performers.get(body)?.external) {
           const sign = body === actors.her ? 1 : -1;
           face.rotation.y = sign * (giver ? MathUtils.lerp(1.14, .035, weight) : 1.19);
           face.rotation.x = MathUtils.lerp(face.rotation.x, body === actors.her ? -.17 : .12, weight);
@@ -145,6 +148,7 @@ export function motion(ctx: Ctx, cast: Object3D, still: boolean) {
     };
   }
   function release() {
+    film.release();
     unbind?.();
     unbind = undefined;
     if (lying || riding) {
@@ -347,8 +351,10 @@ export function motion(ctx: Ctx, cast: Object3D, still: boolean) {
     if (!active) {
       lastId = '';
       phase += dt * speed * 3.6;
-      stride(them, phase, Math.min(.72, speed * .17));
-      if (remote ? remote.emote === 'wave' : time < waveUntil) {
+      const wave = remote ? remote.emote === 'wave' : time < waveUntil;
+      const driven = film.follow(them,speed,wave,dt,local);
+      if (!driven) stride(them, phase, Math.min(.72, speed * .17));
+      if (!driven && wave) {
         const shoulder = joint(them, 'rightUpperArm'), elbow = joint(them, 'rightLowerArm');
         shoulder?.rotation.set(-.56, 0, -1.13);
         elbow?.rotation.set(-.4, 0, -1.7 - .32 * Math.sin(time * 10));
@@ -356,6 +362,7 @@ export function motion(ctx: Ctx, cast: Object3D, still: boolean) {
     } else {
       const { kind } = active;
       if (lastId !== active.id) {
+        film.release();
         lastId = active.id;
         phase = 0;
         seat = benchAt(active.x, active.z);
@@ -363,7 +370,16 @@ export function motion(ctx: Ctx, cast: Object3D, still: boolean) {
       lead.visible = follower.visible = true;
       center.set(active.x, 0, active.z);
       let yaw = active.yaw;
-      if (kind === 'carry') {
+      const acting = (kind === 'hug' || kind === 'kiss') && performers.has(lead) && performers.has(follower);
+      if (acting) {
+        floor(center);
+        film.direct(kind === 'hug' ? 'hug' : 'cheek',lead,center,yaw,elapsed,dt,0,still);
+        if (kind === 'hug') frame(kind,yaw,elapsed);
+        else {
+          focus.copy(center);
+          focus.y += 1.46;
+        }
+      } else if (kind === 'carry') {
         const driver = !remote || me === actors.him;
         yaw = driver ? player.yaw : remote.yaw;
         carry(player, driver, yaw, driver ? Math.hypot(player.velocity.x, player.velocity.z) : speed, dt, elapsed);
@@ -383,11 +399,13 @@ export function motion(ctx: Ctx, cast: Object3D, still: boolean) {
           else if (!remote) buddy.copy(follower.position);
         }
         lead.rotation.y = follower.rotation.y = yaw;
-        for (const body of [lead, follower]) stride(body, phase, Math.min(.72, speed * .17));
         center.lerpVectors(lead.position, follower.position, .5);
-        goal.copy(center).y += .9 + .028 * Math.cos(phase);
-        reach(lead, 'left', goal);
-        reach(follower, 'right', goal);
+        if (!film.direct('hands',lead,center,yaw,elapsed,dt,speed,still)) {
+          for (const body of [lead, follower]) stride(body, phase, Math.min(.72, speed * .17));
+          goal.copy(center).y += .9 + .028 * Math.cos(phase);
+          reach(lead, 'left', goal);
+          reach(follower, 'right', goal);
+        }
       } else {
         if (kind === 'dance') {
           if (center.lengthSq() < .01) center.z = 1;
@@ -466,5 +484,5 @@ export function motion(ctx: Ctx, cast: Object3D, still: boolean) {
     partnerHead.copy(other).y += 1.83;
     return stage;
   }
-  return { update, kissShot, release, reset() { release(); following = waving = false; waveUntil = 0; lastId = ''; } };
+  return { update, kissShot, direct:film.direct, release, reset() { release(); following = waving = false; waveUntil = 0; lastId = ''; } };
 }

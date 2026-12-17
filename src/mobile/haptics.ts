@@ -7,6 +7,7 @@ export function haptics(ctx: Ctx, signal: AbortSignal) {
   let lastHug = -Infinity;
   function pulse(pattern: VibratePattern) {
     if (document.hidden || reduced.matches || !ctx.player?.active) return;
+    if (document.documentElement?.hasAttribute('data-winter-no-haptics')) return;
     try { navigator.vibrate(pattern); } catch {}
   }
   function hug() {

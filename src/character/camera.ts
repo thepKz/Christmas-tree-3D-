@@ -1,11 +1,26 @@
-import { MathUtils, Vector3 } from 'three';
+import { MathUtils, Vector3, type Object3D } from 'three';
 import type { Ctx } from '../types';
+import type { Character } from './rig';
 import { boomLimit } from './physics';
 
 const shoulderPitch = .085;
 const walkDistance = 3.55;
 const portraitDistance = .82;
+const zoomStops = [portraitDistance, walkDistance, 5.85];
+const walkTurnDamping = 14, manualTurnRate = 2.7;
 const { clamp, damp, lerp, smoothstep } = MathUtils;
+
+type Walker = NonNullable<Ctx['player']> & { character: Character; yaw: number; velocity: Vector3 };
+export interface LocomotionCue {
+  character: Character;
+  clip: 'start' | 'stop' | 'turn90' | 'turn180' | 'pivot';
+  radians: number;
+  speed: number;
+}
+
+export function onLocomotion(bus: EventTarget, receive: (cue: LocomotionCue) => void, signal: AbortSignal) {
+  bus.addEventListener('character:locomotion',event => receive((event as CustomEvent<LocomotionCue>).detail),{signal});
+}
 
 export function shortest(angle: number) {
   return Math.atan2(Math.sin(angle), Math.cos(angle));
@@ -20,8 +35,20 @@ export function follow(ctx: Ctx) {
   let turning = false, idle = false, touched = false, interrupted = false;
   let startYaw = yaw, startZoom = zoom, startPitch = pitch;
   let viewYaw = yaw;
+  let basis: number | undefined, followTime = 0, lead = 0, lastBearing = 0;
+  let walking = false, pivoting = false, zoomIndex = 1, wheel = 0, lastZoom = -1;
+  let cast: Object3D | undefined, partner: Vector3 | undefined;
+
+  function release() {
+    basis = undefined;
+    followTime = wheel = 0;
+    walking = pivoting = false;
+  }
 
   function reset() {
+    release();
+    zoomIndex = 1;
+    lead = 0;
     yaw = desiredYaw = viewYaw = Math.PI;
     pitch = desiredPitch = shoulderPitch;
     zoom = distance = walkDistance;
@@ -31,6 +58,7 @@ export function follow(ctx: Ctx) {
   function wake() {
     lastInput = ctx.uniforms.uTime.value;
     if (idle) {
+      zoom = startZoom;
       desiredYaw = yaw;
       desiredPitch = pitch;
       idle = false;
@@ -42,12 +70,53 @@ export function follow(ctx: Ctx) {
   }
   function orbit(horizontal: number, vertical: number) {
     interrupt();
+    followTime = 0;
+    basis = undefined;
     turning = false;
     desiredYaw -= horizontal * .0054;
-    desiredPitch = clamp(desiredPitch - vertical * .0045,-.75,1.14);
+    desiredPitch = clamp(desiredPitch - vertical * .004,-.75,1.14);
+  }
+  function steer(right: number, forward: number, jump: boolean, rotate: boolean) {
+    const player = ctx.player as Walker | null;
+    const speed = Math.hypot(right,forward);
+    const bearing = Math.atan2(right,forward);
+    if (!speed || Math.abs(shortest(bearing-lastBearing)) > .32) {
+      basis = undefined;
+      followTime = 0;
+    }
+    lastBearing = bearing;
+    const radians = player && speed ? shortest((basis ?? viewYaw)-bearing-player.yaw) : 0;
+    const run = speed > 3.1 || !!player && Math.hypot(player.velocity.x,player.velocity.z) > 3.1;
+    const cap = (run ? 3 : 4) * Math.PI;
+    const inPlace = Math.abs(radians) > (pivoting ? .32 : cap/walkTurnDamping);
+    const starting = speed > .01 && !inPlace;
+    let clip: LocomotionCue['clip'] | undefined;
+    if (inPlace && !pivoting) clip = run && walking ? 'pivot' : Math.abs(radians) >= Math.PI*.75 ? 'turn180' : 'turn90';
+    else if (starting && !walking) clip = 'start';
+    else if (!speed && walking) clip = 'stop';
+    if (clip && player) ctx.bus.dispatchEvent(new CustomEvent<LocomotionCue>('character:locomotion',{
+      detail:{clip,character:player.character,radians,speed},
+    }));
+    pivoting = inPlace;
+    walking = starting;
+    if (inPlace) return { right:0,forward:0,jump,turn:clamp(radians*walkTurnDamping,-cap,cap)/manualTurnRate };
+    return { right,forward,jump,turn:Number(rotate) };
   }
   function aim(angle: number) {
     ray.set(-Math.sin(angle)*Math.cos(pitch),Math.sin(pitch),-Math.cos(angle)*Math.cos(pitch));
+  }
+  function limit(reach: number) {
+    const wall = boomLimit(world,pivot,ray,reach);
+    if (!partner) return wall;
+    const east = partner.x-pivot.x, north = partner.z-pivot.z;
+    const along = ray.x*east + ray.z*north;
+    if (along <= 0) return wall;
+    const flat = ray.x**2 + ray.z**2;
+    const discriminant = along**2 - flat*(east**2+north**2-.67**2);
+    if (discriminant <= 0) return wall;
+    const near = Math.max(.08,(along-Math.sqrt(discriminant))/flat);
+    const height = pivot.y + ray.y*near - partner.y;
+    return height > 2.05 || height < -.16 ? wall : Math.min(wall,near);
   }
   function clearAngle(target: number) {
     const delta = shortest(viewYaw-target);
@@ -55,11 +124,11 @@ export function follow(ctx: Ctx) {
       const side = (step%2 ? 1 : -1)*(delta < 0 ? -1 : 1);
       let clear = Math.ceil(step/2)*Math.PI/6, blocked = clear-Math.PI/6;
       aim(target+side*clear);
-      if (boomLimit(world,pivot,ray,.56) < .56) continue;
+      if (limit(.56) < .56) continue;
       for (let pass = 0; pass < 6; pass++) {
         const mid = (clear+blocked)*.5;
         aim(target+side*mid);
-        if (boomLimit(world,pivot,ray,.56) < .56) blocked = mid;
+        if (limit(.56) < .56) blocked = mid;
         else clear = mid;
       }
       return target+side*clear;
@@ -67,11 +136,19 @@ export function follow(ctx: Ctx) {
     return target;
   }
   function update(dt: number, position: Vector3, heading: number, moving: boolean, eyeLine = 1.57, framing = false) {
+    const player = ctx.player as Walker | null;
+    cast ??= ctx.scene?.children.find(child => child.name === 'character');
+    partner = player && !framing ? cast?.children.find(child => child.name === (player.character === 'her' ? 'him' : 'her'))?.position : undefined;
     if (framing) wake();
+    if (!moving || framing) { followTime = 0; basis = undefined; }
     if (moving) {
-      if (idle) zoom = startZoom;
       interrupt();
       turning = false;
+      if (!framing && !reduced && (followTime += dt) > 1.5) {
+        basis ??= viewYaw;
+        desiredYaw += clamp(shortest(heading-desiredYaw)*dt*3.8,-dt*2.35,dt*2.35);
+        desiredPitch = damp(desiredPitch,shoulderPitch,3.8,dt);
+      }
     }
     interrupted = touched;
     touched = false;
@@ -101,11 +178,11 @@ export function follow(ctx: Ctx) {
     const delta = shortest(yaw-viewYaw);
     const target = dt ? viewYaw+clamp(delta,-dt*5,dt*5) : yaw;
     aim(target);
-    distance = boomLimit(world,pivot,ray,eased);
-    if (distance < .56 && zoom < 2.83) {
+    distance = limit(eased);
+    if (distance < .56) {
       viewYaw = clearAngle(target);
       aim(viewYaw);
-      distance = boomLimit(world,pivot,ray,Math.max(.56,eased));
+      distance = limit(Math.max(.56,eased));
     } else viewYaw = target;
     camera.position.copy(pivot).addScaledVector(ray,distance);
     camera.position.y = Math.max(camera.position.y,world.groundHeight(camera.position.x,camera.position.z)+.24);
@@ -114,18 +191,29 @@ export function follow(ctx: Ctx) {
       camera.fov = fov;
       camera.updateProjectionMatrix();
     }
-    const shoulder = .26 * smoothstep(camera.aspect,.85,1.42) * smoothstep(distance,1.4,3.4);
+    const pace = player && moving && !framing && !reduced ? Math.min(1,Math.hypot(player.velocity.x,player.velocity.z)/4.35) : 0;
+    lead = damp(lead,pace*Math.sin(heading-viewYaw)*.36,7,dt);
+    const shoulder = (.26 * smoothstep(camera.aspect,.85,1.42) - lead) * smoothstep(distance,1.4,3.4);
     camera.lookAt(pivot.x-Math.cos(viewYaw)*shoulder,pivot.y,pivot.z+Math.sin(viewYaw)*shoulder);
     camera.updateMatrixWorld();
     return distance;
   }
-  return { reset, update, orbit, interrupt, wake, yaw: () => viewYaw, interrupted: () => interrupted,
+  return { ctx, reset, update, orbit, interrupt, wake, steer, release, yaw: () => basis ?? viewYaw, interrupted: () => interrupted,
+    endPinch() { wheel = 0; },
     zoom(amount: number) {
       interrupt();
-      const next = clamp(zoom*Math.exp(amount*.0012),portraitDistance,6.6);
-      if (next <= 2.35 && zoom > 2.35) turning = !reduced;
-      if (next > 2.35) turning = false;
-      zoom = next;
+      followTime = 0;
+      const time = ctx.uniforms.uTime.value;
+      if (time-lastZoom > .22) wheel = 0;
+      lastZoom = time;
+      wheel += amount;
+      if (Math.abs(wheel) < 80) return;
+      const next = clamp(zoomIndex+Math.sign(wheel),0,zoomStops.length-1);
+      wheel = 0;
+      if (zoomIndex === next) return;
+      zoomIndex = next;
+      zoom = zoomStops[next];
+      turning = !reduced && !next;
     },
   };
 }

@@ -1,0 +1,347 @@
+{
+  "chromium": "158.0.8127.18",
+  "load": {
+    "readyMs": 3697,
+    "width": 667,
+    "height": 375,
+    "dpr": 2,
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "mobile": true,
+    "memories": 6
+  },
+  "visit": {
+    "id": "interior_06",
+    "label": "Vào phòng áp mái",
+    "threshold": [
+      6.328244306948955,
+      0.0027622781156975535,
+      -17.91840540577094
+    ],
+    "entryButton": {
+      "x": 228.0625,
+      "y": 311,
+      "width": 210.875,
+      "height": 46,
+      "reachable": true,
+      "gap": 146.0625,
+      "target": "Vào phòng áp mái",
+      "input": "tap"
+    },
+    "inside": {
+      "colliders": 11,
+      "visible": false,
+      "walking": true,
+      "snowVisible": false
+    },
+    "model": {
+      "bytes": 700440,
+      "status": 200,
+      "mount": "spawn",
+      "requests": 1,
+      "loadMs": 2,
+      "cameraDistance": 1.49
+    },
+    "tags": [],
+    "exitKey": "s",
+    "exitButton": {
+      "x": 233.7421875,
+      "y": 311,
+      "width": 199.515625,
+      "height": 46,
+      "reachable": true,
+      "gap": 151.7421875,
+      "target": "Ra quảng trường",
+      "input": "tap"
+    },
+    "outside": {
+      "colliders": 355,
+      "visible": true,
+      "walking": true,
+      "snowVisible": true
+    },
+    "events": [
+      [
+        "world:enter",
+        "house_06"
+      ],
+      [
+        "world:exit",
+        "house_06"
+      ]
+    ],
+    "position": [
+      6.123936985339115,
+      0.007070797958094636,
+      -17.785204407023148
+    ]
+  },
+  "series": [
+    {
+      "taps": [
+        {
+          "name": "attic-print-0",
+          "x": 151.1799419902016,
+          "y": 108.3100549337768
+        },
+        {
+          "name": "attic-print-1",
+          "x": 207.884188200783,
+          "y": 107.86949763544412
+        },
+        {
+          "name": "attic-print-2",
+          "x": 304.14532113911997,
+          "y": 112.70556291531489
+        },
+        {
+          "name": "attic-print-4",
+          "x": 365.0979185264931,
+          "y": 112.7170933247672
+        },
+        {
+          "name": "attic-print-5",
+          "x": 456.8079562219394,
+          "y": 106.13257899260067
+        }
+      ],
+      "movie": [
+        {
+          "src": "/gift/v1.mp4",
+          "controls": false,
+          "time": 0.4587,
+          "width": 720,
+          "height": 720,
+          "frames": 17
+        },
+        {
+          "src": "/gift/v1.mp4",
+          "controls": false,
+          "time": 1.3824,
+          "width": 720,
+          "height": 720,
+          "frames": 45
+        }
+      ]
+    },
+    {
+      "taps": [
+        {
+          "name": "attic-print-0",
+          "x": 151.17252550954368,
+          "y": 107.62930124593056
+        },
+        {
+          "name": "attic-print-1",
+          "x": 208.58924466705776,
+          "y": 108.83952659528438
+        },
+        {
+          "name": "attic-print-2",
+          "x": 305.25888226946535,
+          "y": 114.74435761883696
+        },
+        {
+          "name": "attic-print-4",
+          "x": 365.21038103130655,
+          "y": 110.79441031394002
+        },
+        {
+          "name": "attic-print-5",
+          "x": 453.7916626098342,
+          "y": 108.8523746948909
+        }
+      ],
+      "movie": [
+        {
+          "src": "/gift/v1.mp4",
+          "controls": false,
+          "time": 0.5085,
+          "width": 720,
+          "height": 720,
+          "frames": 19
+        },
+        {
+          "src": "/gift/v1.mp4",
+          "controls": false,
+          "time": 1.4182,
+          "width": 720,
+          "height": 720,
+          "frames": 47
+        }
+      ]
+    },
+    {
+      "taps": [
+        {
+          "name": "attic-print-0",
+          "x": 151.5904999010109,
+          "y": 107.51361221256813
+        },
+        {
+          "name": "attic-print-1",
+          "x": 212.9607522513308,
+          "y": 110.45623821044225
+        },
+        {
+          "name": "attic-print-2",
+          "x": 302.6999822001235,
+          "y": 112.00366741735733
+        },
+        {
+          "name": "attic-print-4",
+          "x": 364.3268000485212,
+          "y": 112.40297029911778
+        },
+        {
+          "name": "attic-print-5",
+          "x": 455.608911360074,
+          "y": 108.63624473750995
+        }
+      ],
+      "movie": [
+        {
+          "src": "/gift/v1.mp4",
+          "controls": false,
+          "time": 0.5655,
+          "width": 720,
+          "height": 720,
+          "frames": 20
+        },
+        {
+          "src": "/gift/v1.mp4",
+          "controls": false,
+          "time": 1.5273,
+          "width": 720,
+          "height": 720,
+          "frames": 49
+        }
+      ]
+    },
+    {
+      "taps": [
+        {
+          "name": "attic-print-0",
+          "x": 148.13398936131398,
+          "y": 106.37315830490802
+        },
+        {
+          "name": "attic-print-1",
+          "x": 208.7887943782258,
+          "y": 108.4245869209162
+        },
+        {
+          "name": "attic-print-2",
+          "x": 304.28876100383644,
+          "y": 112.45078418456002
+        },
+        {
+          "name": "attic-print-4",
+          "x": 363.4746936801309,
+          "y": 112.35116157626751
+        },
+        {
+          "name": "attic-print-5",
+          "x": 456.1004316070345,
+          "y": 108.4603478299022
+        }
+      ],
+      "movie": [
+        {
+          "src": "/gift/v1.mp4",
+          "controls": false,
+          "time": 0.5362,
+          "width": 720,
+          "height": 720,
+          "frames": 20
+        },
+        {
+          "src": "/gift/v1.mp4",
+          "controls": false,
+          "time": 1.4826,
+          "width": 720,
+          "height": 720,
+          "frames": 49
+        }
+      ]
+    },
+    {
+      "taps": [
+        {
+          "name": "attic-print-0",
+          "x": 150.12996074255608,
+          "y": 107.83444528655562
+        },
+        {
+          "name": "attic-print-1",
+          "x": 208.49444226657667,
+          "y": 108.42327660514722
+        },
+        {
+          "name": "attic-print-2",
+          "x": 303.88734295156746,
+          "y": 112.78369100523376
+        },
+        {
+          "name": "attic-print-4",
+          "x": 365.1983693892125,
+          "y": 111.45881915993073
+        },
+        {
+          "name": "attic-print-5",
+          "x": 454.3825630212722,
+          "y": 108.68004829081163
+        }
+      ],
+      "movie": [
+        {
+          "src": "/gift/v1.mp4",
+          "controls": false,
+          "time": 0.5601,
+          "width": 720,
+          "height": 720,
+          "frames": 21
+        },
+        {
+          "src": "/gift/v1.mp4",
+          "controls": false,
+          "time": 1.4898,
+          "width": 720,
+          "height": 720,
+          "frames": 49
+        }
+      ]
+    }
+  ],
+  "console": [
+    {
+      "tab": 1,
+      "type": "http",
+      "text": "404 https://localhost:58884/characters/vrm/her.vrm",
+      "count": 1
+    },
+    {
+      "tab": 1,
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "count": 2
+    },
+    {
+      "tab": 1,
+      "type": "http",
+      "text": "404 https://localhost:58884/characters/vrm/him.vrm",
+      "count": 1
+    },
+    {
+      "tab": 1,
+      "type": "warning",
+      "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+      "count": 1
+    },
+    {
+      "tab": 1,
+      "type": "warning",
+      "text": "[.WebGL-0x1df4003b5600] GL_INVALID_VALUE: glGetProgramiv: Program object expected.",
+      "count": 12
+    }
+  ]
+}
