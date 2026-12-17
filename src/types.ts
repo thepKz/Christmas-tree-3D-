@@ -1,0 +1,71 @@
+// Shared contracts between lanes. Owned by the coordinator: lanes must NOT change this file
+// (ask in result.md if you need a new field).
+import type * as THREE from 'three';
+
+export type Tier = 0 | 1 | 2; // 0 = low phone, 1 = mid phone / laptop, 2 = desktop GPU
+
+export interface Quality {
+  tier: Tier;
+  isMobile: boolean;
+  /** Current render scale applied on top of devicePixelRatio (adaptive, 0.6..1). */
+  scale: number;
+}
+
+export interface MemoryItem {
+  type: 'image' | 'video';
+  src: string;          // relative to /gift/
+  poster?: string;      // for video
+  caption: string;      // one specific sentence
+  date?: string;        // e.g. "24.12.2025"
+  place?: string;
+}
+
+export interface GiftConfig {
+  herName: string;
+  fromName: string;
+  initials: string;     // shown on the envelope seal, e.g. "A ♥ B"
+  dateTogether?: string;
+  /** Optional passcode (e.g. her birthday 'ddmm'); empty = no lock. */
+  passcode?: string;
+  letter: string[];     // paragraphs
+  finale: string;       // final line, e.g. "Giáng sinh an lành, em yêu"
+  music?: string;       // relative to /gift/, optional mp3
+  memories: MemoryItem[];
+}
+
+/** Events on ctx.bus (CustomEvent detail types). */
+export interface BusEvents {
+  'story:phase': { phase: 'intro' | 'reveal' | 'explore' | 'letter' | 'finale' };
+  'memory:open': { index: number; object: THREE.Object3D };
+  'memory:close': { index: number };
+  'finale:heart': { name: string };
+  'ornament:tap': { object: THREE.Object3D; pitch: number };
+}
+
+export interface Ctx {
+  renderer: THREE.WebGLRenderer;
+  scene: THREE.Scene;
+  camera: THREE.PerspectiveCamera;
+  canvas: HTMLCanvasElement;
+  quality: Quality;
+  config: GiftConfig;
+  /** Shared uniforms: uTime (s), uReveal (0..1 light-up progress, driven by story), uWind (0..1). */
+  uniforms: { uTime: { value: number }; uReveal: { value: number }; uWind: { value: number } };
+  /** Environment map (PMREM) for reflective materials; set by the environment module, may be null early. */
+  envMap: THREE.Texture | null;
+  /** Objects that should react to taps; modules push into this list. */
+  interactive: THREE.Object3D[];
+  bus: EventTarget;
+  emit<K extends keyof BusEvents>(type: K, detail: BusEvents[K]): void;
+  on<K extends keyof BusEvents>(type: K, fn: (detail: BusEvents[K]) => void): void;
+  /** Base URL for public assets (import.meta.env.BASE_URL). */
+  base: string;
+}
+
+/** Every lane's module returns this. */
+export interface SceneModule {
+  name: string;
+  object: THREE.Object3D;
+  update?(dt: number, t: number): void;
+  dispose?(): void;
+}

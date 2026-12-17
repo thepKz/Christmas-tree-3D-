@@ -1,0 +1,10 @@
+lane 7 OK  295s  searches=24  chars=11630
+lane 3 OK  306s  searches=30  chars=11543
+lane 9 OK  308s  searches=31  chars=12701
+lane 6 OK  326s  searches=27  chars=11321
+lane 8 OK  379s  searches=36  chars=11651
+lane 2 OK  392s  searches=41  chars=11828
+lane 4 OK  394s  searches=39  chars=11614
+lane 5 OK  406s  searches=39  chars=12470
+lane 10 OK  465s  searches=36  chars=10691
+done: 9/9 lanes OK

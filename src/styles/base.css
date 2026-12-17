@@ -1,0 +1,12 @@
+/* Coordinator-owned base. Palette from research lane 10. Lane G adds src/story/story.css for its UI. */
+:root {
+  --midnight: #0B1930; --evergreen: #123D32; --champagne: #EBC783; --burgundy: #872438; --ivory: #FFF2D7;
+  --serif: "Source Serif 4", Georgia, serif; --sans: "Be Vietnam Pro", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--midnight); color: var(--ivory); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#ui { position: fixed; inset: 0; pointer-events: none; }
+#ui > * { pointer-events: auto; }
+.stub-start { position: absolute; left: 50%; bottom: 10%; transform: translateX(-50%); padding: 14px 28px; border-radius: 999px; border: 1px solid var(--champagne); background: rgba(235,199,131,.15); color: var(--ivory); font: 500 16px var(--sans); cursor: pointer; }
+.fatal { position: fixed; inset: 20px; overflow: auto; background: #200; color: #fbb; padding: 12px; font: 12px monospace; z-index: 100; }

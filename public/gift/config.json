@@ -1,0 +1,22 @@
+{
+  "herName": "Em",
+  "fromName": "Anh",
+  "initials": "A ♥ E",
+  "dateTogether": "14.02.2025",
+  "passcode": "",
+  "letter": [
+    "Gửi em,",
+    "Mùa Giáng sinh này anh không gói được tuyết, cũng không bắt được ánh trăng, nên anh trồng cho em một cây thông. Mỗi chiếc đèn trên cây là một lần em làm anh cười.",
+    "Cảm ơn em vì đã đi cùng anh qua những con phố lạnh, những tối mưa, và cả những ngày anh vụng về nhất.",
+    "Năm nay, và những năm sau nữa, anh vẫn muốn được thắp đèn cùng em."
+  ],
+  "finale": "Giáng sinh an lành, em yêu",
+  "memories": [
+    { "type": "image", "src": "m1.jpg", "caption": "Lần đầu mình nắm tay nhau giữa phố tuyết.", "date": "24.12.2025", "place": "Phố đèn" },
+    { "type": "image", "src": "m2.jpg", "caption": "Hai cốc cacao, và em lấy luôn phần kẹo dẻo của anh.", "date": "02.01.2026" },
+    { "type": "image", "src": "m3.jpg", "caption": "Pháo hoa năm mới, chung một tấm chăn.", "date": "01.01.2026" },
+    { "type": "video", "src": "v1.mp4", "poster": "v1-poster.jpg", "caption": "Cây thông nhỏ đầu tiên của hai đứa.", "date": "20.12.2025" },
+    { "type": "image", "src": "m5.jpg", "caption": "Chở em đi khắp phố đèn lồng.", "place": "Hội An" },
+    { "type": "image", "src": "m6.jpg", "caption": "Trái tim trên cát, sóng chưa kịp xoá.", "date": "30.04.2026" }
+  ]
+}
