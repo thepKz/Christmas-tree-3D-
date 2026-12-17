@@ -67,6 +67,17 @@ test('GLB uses the final passenger transform and camera once per render, even wh
   assert.ok(rig);
   context.after(() => rig.dispose());
   const eyes = rig.root.getObjectByName('eye_over'), face = rig.root.getObjectByName('Face');
+  const passes = [];
+  rig.root.traverse(mesh => { if (mesh.isSkinnedMesh) passes.push(mesh); });
+  assert.equal(passes.length+1,6);
+  assert.ok(passes.every(mesh => mesh.material.defines.TWO_WEIGHTS));
+  const hulls = passes.filter(mesh => mesh.material.defines.INK);
+  assert.equal(hulls.length,2);
+  for (const hull of hulls) {
+    assert.equal(hull.material.side,THREE.BackSide);
+    assert.equal(hull.geometry,hull.parent.geometry);
+    assert.equal(hull.geometry.attributes._outline.count,hull.geometry.attributes.position.count);
+  }
   const {eyeView,glow,play} = eyes.material.uniforms;
   assert.equal(face.material.uniforms.play,play);
   const renderer = {info:{render:{frame:1}}};
@@ -198,6 +209,74 @@ test('face light rotates with the head and a nearby lantern adds warm rim withou
   assert.equal(glow.value.r,0);
   her.dispose();
   lantern.geometry.dispose(); lantern.material.dispose(); lantern.dispose();
+});
+
+test('film ramps keep warm, distinct shadows and share one filtered matcap with a loading fallback', context => {
+  const {her,him} = fixture(context,0);
+  const {palette,matcap,gilded} = her.fill.uniforms;
+  assert.equal(matcap.value,him.fill.uniforms.matcap.value);
+  assert.equal(matcap.value.name,'gilt.webp');
+  assert.equal(matcap.value.colorSpace,THREE.SRGBColorSpace);
+  assert.equal(gilded.value,0);
+  assert.equal(palette.value,him.fill.uniforms.palette.value);
+  assert.equal(palette.value.minFilter,THREE.LinearFilter);
+  const {data,width,height} = palette.value.image;
+  assert.equal(height,9);
+  const shadows = new Set();
+  for (const row of [0,2,4,5,7,8]) {
+    const start = row*width*4;
+    shadows.add(data.slice(start,start+3).join(','));
+    assert.ok(data[start]>data[start+2] && data[start+2]>0);
+    assert.ok(data[start+1]<data[start+4*(width-1)+1]);
+  }
+  assert.equal(shadows.size,6);
+  her.dispose();
+});
+
+test('a local key steers only the nearby head and removing the room restores moonlight', context => {
+  const {her,him,shop,head,scene,uniforms} = fixture(context,1);
+  uniforms.uReveal.value = 0;
+  const moon = new THREE.DirectionalLight(0xbdd6ff,.36);
+  moon.position.set(1,1,-1);
+  scene.add(moon);
+  shop.scan();
+  her.update(head);
+  const {lightDir,keyColor,faceLight,shadowHead} = her.fill.uniforms;
+  const initial = lightDir.value.clone(), azimuth = faceLight.value.x;
+  const lamp = new THREE.PointLight(0xff862d,4.45);
+  lamp.position.set(-.6,.3,.55);
+  scene.add(lamp);
+  scene.updateMatrixWorld();
+  shop.scan();
+  her.update(head);
+  assert.ok(faceLight.value.x<azimuth && faceLight.value.y===1);
+  assert.ok(keyColor.value.r>keyColor.value.b);
+  const local = lightDir.value.clone(), caster = shadowHead.value.clone();
+  const other = new THREE.Object3D();
+  other.position.x = 10;
+  him.update(other);
+  assert.deepEqual(him.fill.uniforms.lightDir.value,initial);
+  assert.deepEqual(lightDir.value,local);
+  assert.deepEqual(shadowHead.value,caster);
+  lamp.removeFromParent();
+  shop.scan();
+  her.update(head);
+  assert.deepEqual(lightDir.value,initial);
+  assert.equal(faceLight.value.x,azimuth);
+  her.dispose();
+});
+
+test('close profile opens the obscured side only, preserving the frontal fringe', context => {
+  const {camera,head,her,him} = fixture(context,1);
+  const part = her.fill.uniforms.sidePart;
+  for (const [lateral,depth,expected] of [[0,1,0],[-.9,.45,1],[.9,.45,0],[-.9,-.45,0]]) {
+    camera.position.set(lateral,0,depth);
+    her.update(head);
+    him.update(head);
+    assert.equal(part.value,expected);
+    assert.equal(him.fill.uniforms.sidePart.value,0);
+  }
+  her.dispose();
 });
 
 test('breath uses the scene clock, separate phases, no depth writes and one quad per actor', context => {

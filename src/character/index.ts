@@ -89,6 +89,8 @@ export async function createCharacter(ctx: Ctx): Promise<SceneModule> {
   const controller = new AbortController();
   if (query.has('debug')) attachVrmDebug(controller.signal);
   const shared = fabrics(ctx);
+  ctx.bus.addEventListener('world:enter',shared.scan,{signal:controller.signal});
+  ctx.bus.addEventListener('world:exit',shared.scan,{signal:controller.signal});
   const actors = { her:actor(ctx,'her',shared,controller.signal), him:actor(ctx,'him',shared,controller.signal) };
   object.add(actors.her.body,actors.him.body);
   const position = new THREE.Vector3(), plaza = new THREE.Vector3(), tree = new THREE.Vector3();
