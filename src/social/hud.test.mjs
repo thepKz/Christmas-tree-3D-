@@ -78,6 +78,56 @@ test('HUD events: NFC, IME, emoji, safe text, stacked bubbles, expiry, invite an
   assert.equal(body.children.length, 0);
 });
 
+test('walk HUD: distance, icons, tap vs hold, T selects; Q/E and IME stay untouched', async () => {
+  const body = new NodeStub('body');
+  globalThis.window = Object.assign(new EventTarget(), { setTimeout });
+  globalThis.document = { body, createElement: tag => new NodeStub(tag), createElementNS: (_, tag) => new NodeStub(tag) };
+  const sent = [], controller = new AbortController();
+  const ctx = { camera: new PerspectiveCamera(), base: './', quality: { tier: 1 } };
+  const ui = hud(ctx, { chat: text => sent.push(text), invite: kind => sent.push(kind) }, controller.signal, false);
+  const find = name => body.tree.find(node => node.className === name);
+  const bar = find('qs-bar'), arc = find('qs-arc'), wheel = find('qs-wheel'), chat = bar.firstChild;
+  const key = (code, type = 'keydown', isComposing = false) => !window.dispatchEvent(Object.assign(
+    new Event(type, { cancelable: true }), { code, key: code.slice(-1), isComposing }));
+  const step = close => ui.update(0, close, new Vector3(), new Vector3(), 0);
+  ui.show(true);
+  step(false);
+  assert.ok(arc.hidden);
+  step(true);
+  assert.ok(!arc.hidden);
+  assert.deepEqual(arc.children.map(button => button.dataset.action), ['hug', 'hands', 'dance', 'sit', 'throw', 'photo', 'more']);
+  assert.ok([...bar.children, ...arc.children].every(button => button['aria-label'] && !button.textContent));
+  arc.firstChild.onclick();
+  assert.deepEqual(sent, ['hug']);
+  assert.ok(!key('KeyQ') && !key('KeyE') && !key('KeyT', 'keydown', true) && wheel.hidden);
+  assert.ok(key('KeyT') && !wheel.hidden && arc.hidden);
+  key('Digit2');
+  key('KeyT', 'keyup');
+  assert.deepEqual(sent, ['hug', 'Lại đây nè']);
+  chat.setPointerCapture = () => {};
+  const event = { pointerId: 7, button: 0, type: 'pointerup' };
+  chat.onpointerdown(event);
+  chat.onpointerup(event);
+  chat.onclick();
+  const log = body.tree.find(node => node.dataset.mobileChat === '');
+  assert.ok(!log.hidden && wheel.hidden);
+  chat.onclick();
+  chat.onpointerdown(event);
+  chat.onpointerup({ ...event, pointerId: 1 });
+  await new Promise(resolve => setTimeout(resolve, 350));
+  chat.onpointerup(event);
+  chat.onclick();
+  assert.ok(!wheel.hidden && log.hidden);
+  key('Escape');
+  assert.ok(wheel.hidden && !arc.hidden);
+  ui.pair({ mine: true, active: true, kind: 'sit' });
+  assert.ok(arc.hidden);
+  ui.pair();
+  step(false);
+  assert.ok(arc.hidden);
+  controller.abort();
+});
+
 test('mic refusal is silent, tracks granted after keyup are stopped', async () => {
   const packets = [];
   let stopped = false, allow = false;
