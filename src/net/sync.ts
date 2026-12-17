@@ -15,6 +15,7 @@ type Invitation = { room: string; key: string; endpoint: string };
 type Hooks = {
   state: (status: Status) => void;
   event: (action: Action, self: boolean) => void;
+  wardrobe?: (character: Pose['character'], look: unknown) => void;
   dial?: (url: string) => WebSocket;
   now?: () => number;
 };
@@ -160,6 +161,9 @@ export function connect(link: Invitation, id: string, hooks: Hooks) {
       if (message.type === 'pong') deadline = time + 9500;
       if (message.type === 'pose') remote.push(message, time);
       if (message.type === 'away') remote.away(time);
+      if (message.type==='event' && message.action==='wardrobe' && message.self===false) {
+        hooks.wardrobe?.(message.character,message.look);
+      }
       if (message.type === 'event' && actions.includes(message.action) && typeof message.self === 'boolean') {
         hooks.event(message.action, message.self);
       }
@@ -193,6 +197,9 @@ export function connect(link: Invitation, id: string, hooks: Hooks) {
         const { position, velocity, yaw, anim, character } = pose;
         send({ type: 'pose', position, velocity, yaw: angle(yaw), anim, character });
       }
+    },
+    wardrobe(character: Pose['character'], look: unknown) {
+      if (joined && !hidden) send({type:'event',action:'wardrobe',character,look});
     },
     action(action: Action) {
       if (joined && !hidden && actions.includes(action)) send({ type: 'event', action });

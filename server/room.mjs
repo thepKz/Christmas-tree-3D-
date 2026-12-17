@@ -89,7 +89,7 @@ export function createRoomServer({ directory, origin, clock = () => performance.
   });
 
   function connect(socket) {
-    const nonce = token(24), packets = {}, updates = {}, actions = {};
+    const nonce = token(24), packets = {}, updates = {}, actions = {}, wardrobe = {};
     let player, members, authenticating = false;
     const timeout = setTimeout(() => socket.terminate(), 6000);
     const partner = () => members && [...members.values()].find(other => other !== player);
@@ -170,6 +170,16 @@ export function createRoomServer({ directory, origin, clock = () => performance.
         }
         case 'event': {
           const { action } = message;
+          if (action === 'wardrobe') {
+            if (!other || !consume(wardrobe, 2, 4, now)) return;
+            const { character, look } = message;
+            if (!['her','him'].includes(character) || !look) return;
+            const { outfit, wings, head, scarf, dye } = look;
+            if (!['winter','snow','star','lantern'].includes(outfit) || !['none','gold','silk','ice'].includes(wings) ||
+                !['none','halo','muffs','crown'].includes(head) || !['none','berry','mist'].includes(scarf) ||
+                !['original','honey','aqua','lilac','blush'].includes(dye)) return;
+            return send(other.socket, { type:'event', action, character, look:{ outfit, wings, head, scarf, dye }, self:false });
+          }
           if (action === 'hug' && (player.social || other?.social)) return;
           if (!other || !effects.has(action) || !consume(actions, 2, 4, now)) return;
           if (action === 'wave' || action === 'hug') {
