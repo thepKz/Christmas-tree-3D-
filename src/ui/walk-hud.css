@@ -271,7 +271,7 @@ html[data-walking] .qs-stack { --ceiling: calc(var(--hud-top) + 88px); }
   }
 }
 html[data-walking] body:has(.qs-dialog:not([hidden])) :is(.walk-controls, .gift-story .gs-sound) { display: none; }
-html[data-walking] .qs-dialog:has(.qs-log:not([hidden])) .qs-bar button:first-child { display: none; }
+html[data-walking] .qs-dialog:has(.qs-log:not([hidden])) .qs-bar .qs-icon:first-child { display: none; }
 html[data-walking] .wardrobe header .gs-round { font-size: 0; }
 html[data-walking] .wardrobe header .gs-round::after {
   content: '';

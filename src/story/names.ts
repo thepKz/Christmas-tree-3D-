@@ -87,7 +87,7 @@ export function nameplates(ctx: Ctx, names: Names, hud: HTMLElement, signal: Abo
     const tag = document.createElement('span');
     tag.className = 'gs-nameplate';
     tag.textContent = names[role];
-    tag.hidden = true;
+    tag.style.display = 'none';
     tag.setAttribute('aria-hidden', 'true');
     hud.prepend(tag);
     signal.addEventListener('abort', () => { ribbon.remove(); tag.remove(); }, { once: true });
@@ -153,7 +153,8 @@ export function nameplates(ctx: Ctx, names: Names, hud: HTMLElement, signal: Abo
     }
     for (const { tag, alpha, left, bottom, width } of plates) {
       const visible = alpha > .01 && bottom >= 26 && left >= width / 2 && left <= screenWidth - width / 2;
-      if (tag.hidden === visible) tag.hidden = !visible;
+      const display = visible ? '' : 'none';
+      if (tag.style.display !== display) tag.style.display = display;
       if (!visible) continue;
       tag.style.transform = 'translate3d(' + left + 'px,' + bottom + 'px,0) translate(-50%,-100%)';
       tag.style.opacity = alpha.toFixed(2);

@@ -55,7 +55,7 @@ export function settingsSheet(ctx: Ctx, tools: HTMLElement, menu: HTMLButtonElem
     '<button type="button" class="winter-replay">Xem lại hướng dẫn</button>' +
     '<button type="button" class="ws-finale" hidden>Xem lại màn kết</button>' +
     '<button type="button" class="ws-intro">' + icon('M2 5h20v14H2zM2 6l10 8L22 6M2 19l7-7M22 19l-7-7') + 'Về phong bì</button></footer>';
-  document.body.append(dialog);
+  document.body.prepend(dialog);
   const button = (name: string) => dialog.querySelector<HTMLButtonElement>('.' + name)!;
   const finale = button('ws-finale');
   finale.hidden = !visitFor(new URL(location.href)).state.moments?.includes('finale');
