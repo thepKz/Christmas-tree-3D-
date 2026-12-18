@@ -2,12 +2,39 @@ import { Group, MathUtils, Object3D, Quaternion, Vector3 } from 'three';
 import { joints, type Bones } from '../rig';
 import type { Avatar } from '../vendor/three-vrm-3.6.1/lib/three-vrm.module.min.js';
 import { fitStudio, type Springs } from './studio';
+import { signature } from './signature';
 
 type Model = Avatar & { springBoneManager?: Springs };
 const arms = ['leftUpperArm', 'rightUpperArm'] as const;
+const pitch = new Vector3(1, 0, 0), yaw = new Vector3(0, 1, 0);
+
+function fitEmbrace(targets: Bones, coat: boolean) {
+  const forward = (arm: Object3D) => {
+    const rotation = arm.quaternion;
+    return 2 * (rotation.x * rotation.z - rotation.w * rotation.y);
+  };
+  const reach = MathUtils.smoothstep(Math.min(forward(targets.leftUpperArm), -forward(targets.rightUpperArm)), .17, .43);
+  if (!reach) return;
+  const turn = targets.head.rotation.y;
+  const cheek = MathUtils.smoothstep(Math.abs(turn), .45, 1.02);
+  const lean = MathUtils.smoothstep(targets.spine.rotation.x, .04, .2);
+  const embrace = MathUtils.smoothstep(Math.abs(targets.head.rotation.z), .08, .15);
+  const wrap = reach * embrace * (1 - cheek) * (1 - lean);
+  const touch = reach * Math.max(cheek, lean, embrace);
+  const raise = coat ? .11 : -.74 + .17 * cheek + .03 * lean + .05 * Math.sign(targets.head.rotation.z) * wrap;
+  targets.head.rotateZ((coat ? -.12 : -.39) * Math.sign(turn) * cheek * reach);
+  targets.head.rotateX(-.19 * lean * reach);
+  for (const arm of arms) {
+    const left = arm === 'leftUpperArm';
+    targets[arm].rotateOnWorldAxis(pitch, raise * touch);
+    targets[arm].rotateOnWorldAxis(yaw, (left ? -.17 : -.54) * wrap);
+    targets[left ? 'leftHand' : 'rightHand'].rotateY((left ? -1 : 1) * touch * (coat ? .85 : .21));
+  }
+}
 
 export class VrmBody extends Group {
   readonly bones = {} as Bones;
+  winterWear?: ReturnType<typeof signature>;
   private readonly targets = {} as Bones;
   private readonly vrm: Model;
   private readonly facing: number;
@@ -44,6 +71,10 @@ export class VrmBody extends Group {
     this.add(vrm.scene);
   }
 
+  dress(base: string, tier: number) {
+    if (this.studio) this.winterWear = signature(this.vrm.scene, this.studio.coat, this.scale.y, base, tier, this.studio.dye);
+  }
+
   queuePose(dt: number) {
     this.pending = Math.min(dt, .05);
   }
@@ -62,6 +93,7 @@ export class VrmBody extends Group {
           const lowered = MathUtils.smoothstep(-sign * this.bones[arm].rotation.z, .92, 1.36);
           this.targets[arm].rotateZ(sign * this.studio.clearance * lowered);
         }
+        fitEmbrace(this.targets, this.studio.coat);
       }
       this.targets.hips.position.y = this.bones.hips.position.y;
       this.getWorldPosition(this.positionNow);

@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs';
 import { Box3, Group, Vector3 } from 'three';
 import { readFile } from 'node:fs/promises';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { io, pack, sharp } from './codec.mjs';
 import { fixture } from './fixture.mjs';
 import { mergeMaterials, optimize } from './optimize.mjs';
@@ -364,8 +365,91 @@ for (const who of ['her', 'him']) {
       console.log(who, speed || 'jump', joints.length, 'joints, max rad/frame', maxAngle.toFixed(4), 'hem mm', (1000 * swing).toFixed(2));
     }
     assert.ok(['walk', 'run', 'start', 'air', 'land'].every(state => states.has(state)));
-    assert.deepEqual(totals(rig.root), { calls: 2, triangles: who === 'her' ? 19584 : 17460 });
+    const accessory = rig.root.getObjectByName('WinterKnit');
+    const knit = accessory.geometry.index.count / 3;
+    assert.ok(knit > 0 && knit <= 1630);
+    assert.deepEqual(totals(rig.root), { calls: 3, triangles: (who === 'her' ? 19584 : 17460) + knit });
+    assert.deepEqual(totals(rig.root), { calls: rig.calls, triangles: rig.triangles });
     studio.dispose();
+  });
+}
+
+const { options, dyes, room, winter } = await import('../../src/wardrobe/style.ts');
+
+for (const who of ['her', 'him']) {
+  const source = new URL(`../../public/characters/vrm/${who}.vrm`, import.meta.url);
+  test(`VRoid ${who}: wardrobe, peer, rollback and worst case budget`, { skip: !existsSync(source) }, async () => {
+    const original = array(await readFile(source));
+    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+    const wings = new Map();
+    for (const key of Object.keys(options.wings).filter(key => key !== 'none')) {
+      const path = new URL(`../../public/wardrobe/${key}.glb`, import.meta.url);
+      const loaded = await loader.parseAsync(array(await readFile(path)), '');
+      wings.set(key, { mesh: loaded.scene.getObjectByName(key), texture: null });
+    }
+    const assets = { get(key) {
+      assert.ok(wings.has(key), 'VRM must not load Blender garments or rigid accessories: ' + key);
+      return wings.get(key);
+    } };
+    for (const tier of [0, 1, 2]) {
+      const ctx = context(tier), rig = await parseVrm(original.slice(0), who, ctx);
+      const model = inspect(rig);
+      const mesh = model.winterWear.mesh;
+      const standard = mesh.geometry;
+      assert.ok(model.vrm && mesh.isSkinnedMesh);
+      assert.deepEqual(mesh.skeleton.bones.map(bone => bone.name), ['J_Bip_C_Head', 'J_Bip_C_Neck']);
+      const face = rig.root.getObjectByName('Face'), body = rig.root.getObjectByName('Body');
+      const surface = body.material[0];
+      const dye = surface.uniforms.garmentDye.value;
+      assert.equal(face.material[0].uniforms.garmentDye, undefined);
+      const fabric = body.geometry, skin = face.material;
+      const base = totals(rig.root);
+      let maximum = 0, count = 0;
+      const sender = new EventTarget(), receiver = new EventTarget(), controller = new AbortController();
+      const { signal } = controller;
+      let look, remote;
+      const send = room(sender, signal, () => ({ character: who, look }), assert.fail);
+      room(receiver, signal, () => assert.fail(), (actor, value) => {
+        assert.equal(actor, who);
+        remote = value;
+      });
+      sender.addEventListener('net:send', event => receiver.dispatchEvent(new CustomEvent('net:event', {
+        detail: { ...structuredClone(event.detail), self: false },
+      })), { signal });
+      for (const head of Object.keys(options.head)) for (const scarf of Object.keys(options.scarf)) {
+        for (const wing of Object.keys(options.wings)) {
+          const dyeName = Object.keys(options.dye)[count % Object.keys(options.dye).length];
+          const outfit = Object.keys(options.outfit)[count % Object.keys(options.outfit).length];
+          look = { outfit, head, scarf, wings: wing, dye: dyeName };
+          send();
+          assert.deepEqual(remote, look);
+          const fit = (await prepare(assets, model, who, remote))(ctx);
+          fit.animate(step, true, true);
+          rig.root.updateMatrixWorld(true);
+          assert.equal(fit.pair.length, wing === 'none' ? 0 : 2);
+          assert.equal(mesh.geometry === standard, head === 'none' && scarf === 'none');
+          assert.equal(dye.getHexString(), dyeName === 'original' ? '000000' : dyes[dyeName].slice(1));
+          assert.equal(body.geometry, fabric);
+          assert.equal(body.material[0], surface);
+          assert.equal(face.material, skin);
+          const { calls, triangles } = totals(rig.root);
+          assert.equal(calls, fit.wings ? 5 : 3);
+          assert.ok(triangles <= 24998);
+          maximum = Math.max(maximum, triangles);
+          count++;
+          fit.dispose();
+          assert.equal(mesh.geometry, standard);
+          assert.equal(dye.getHex(), 0);
+          assert.deepEqual(totals(rig.root), base);
+        }
+      }
+      controller.abort();
+      look = winter;
+      send();
+      assert.notDeepEqual(remote, winter);
+      console.log(who, 'tier', tier, 'looks', count, 'base', base, 'max', maximum);
+      rig.dispose();
+    }
   });
 }
 

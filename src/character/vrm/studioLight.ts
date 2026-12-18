@@ -1,4 +1,4 @@
-import type { ShaderMaterial } from 'three';
+import { Color, type ShaderMaterial } from 'three';
 
 function relight(pass: ShaderMaterial, shading: string) {
   pass.fragmentShader = pass.fragmentShader
@@ -80,7 +80,9 @@ export function lightStudio(face: ShaderMaterial, body: ShaderMaterial, coat: bo
       col = mix(col, vec3(.98, .94, 1.), .9 * catchlight);
     }`);
 
+  body.uniforms.garmentDye = { value: new Color(0) };
   body.fragmentShader = `
+    uniform vec3 garmentDye;
     float tuck(vec2 point, vec2 root, vec2 tip, float width) {
       vec2 axis = tip - root;
       float along = clamp(dot(point - root, axis) / dot(axis, axis), 0., 1.);
@@ -107,6 +109,10 @@ export function lightStudio(face: ShaderMaterial, body: ShaderMaterial, coat: bo
       ${coat ? coatFolds : hoodieFolds}
       vec3 fold = clamp(tint * vec3(.65, .59, .56), .34, .68);
       col *= mix(vec3(1.06), fold, shadow);
+      if (garmentDye.r > 0.) {
+        float thread = col.r * ${coat ? '.92' : '1.12'};
+        col = thread * garmentDye;
+      }
     }${coat ? ` else if (uv.x < .25 && uv.y > .25 && uv.y < .5) {
       float collar = smoothstep(.29, .314, uv.y);
       col *= mix(.56, 1.35, collar * smoothstep(-.24, .5, facing));

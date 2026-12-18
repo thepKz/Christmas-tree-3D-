@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Character } from '../character/rig';
+import type { VrmBody } from '../character/vrm/body';
 import type { Ctx } from '../types';
 import { brocade, type Item, type stock } from './assets';
 import { dyes, type Look } from './style';
@@ -24,7 +25,8 @@ export function inspect({root,bones}: Fitting) {
   const joint = (key: Joint) => bones?.[key] ?? nodes.get('Normalized_J_Bip_C_'+key[0].toUpperCase()+key.slice(1))
     ?? nodes.get('Normalized_'+key) ?? nodes.get(key) ?? nodes.get('J_Bip_C_'+key[0].toUpperCase()+key.slice(1));
   const chest = joint('upperChest') ?? joint('chest') ?? joint('spine');
-  return { root, meshes, body, vrm:!body, head:joint('head'), neck:joint('neck'), chest };
+  const { winterWear } = root as VrmBody;
+  return { root, meshes, body, vrm:!body, winterWear, head:joint('head'), neck:joint('neck'), chest };
 }
 
 export type Model = ReturnType<typeof inspect>;
@@ -165,7 +167,8 @@ function recolour(model: Model, look: Look, undo: Undo[]) {
 export async function prepare(assets: ReturnType<typeof stock>, model: Model, who: Character, look: Look) {
   const optional = (name: string) => name==='none' ? undefined : assets.get(name);
   const [outfit,wings,head,scarf] = await Promise.all([
-    model.vrm ? undefined : assets.get(who+'-'+look.outfit), optional(look.wings), optional(look.head), optional(look.scarf),
+    model.vrm ? undefined : assets.get(who+'-'+look.outfit), optional(look.wings),
+    model.winterWear ? undefined : optional(look.head), model.winterWear ? undefined : optional(look.scarf),
   ]);
   if ((head && !model.head) || (scarf && !model.neck && !model.head) || (wings && !model.chest)) {
     throw Error('Chưa tìm thấy xương để gắn phụ kiện.');
@@ -202,6 +205,7 @@ export async function prepare(assets: ReturnType<typeof stock>, model: Model, wh
     let correct: (() => void) | undefined;
     try {
       if (outfit) correct = suit(ctx,model,who,outfit,look,undo);
+      else if (model.winterWear) undo.push(model.winterWear.dress(look,dyes[look.dye]));
       else recolour(model,look,undo);
       if (head) mount(head,model.head!);
       if (scarf) mount(scarf,(model.neck ?? model.head)!);
@@ -211,7 +215,7 @@ export async function prepare(assets: ReturnType<typeof stock>, model: Model, wh
     const motion = outfit && winterMotion(ctx,model,who,look);
     if (motion) undo.push(motion.dispose);
     const socket = model.body?.geometry.attributes.surface ? undefined : outfit?.mesh.userData.wingDepth;
-    const mountDepth = socket ?? (look.outfit==='star' ? -.16 : -.095);
+    const mountDepth = model.winterWear ? (who==='her' ? -.19 : -.13) : socket ?? (look.outfit==='star' ? -.16 : -.095);
     let spread = 0;
     return { dispose, wings:!!wings, pair, animate(dt: number, open: boolean, reduced: boolean, roll = 0, beat = 0) {
       correct?.();

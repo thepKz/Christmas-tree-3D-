@@ -75,7 +75,7 @@ export function panel(ctx: Ctx, signal: AbortSignal, handlers: {
         empty.innerHTML = '<svg viewBox="0 0 48 48" stroke="currentColor" fill="none" stroke-width="1.8"><circle cx="24" cy="24" r="17"/><path d="M12 36 36 12"/></svg>';
         button.append(empty);
       }
-      button.append(label);
+      button.append(vrm && slot==='head' && id==='none' ? 'Nguyên bản' : label);
       button.onclick = () => {
         draft = { ...draft, [slot]:id };
         pressed();

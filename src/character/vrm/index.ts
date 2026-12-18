@@ -193,15 +193,17 @@ export async function parseVrm(buffer: ArrayBuffer, who: Character, ctx?: Scene,
     VRMUtils.rotateVRM0(vrm);
     const root = new VrmBody(vrm);
     const { bones } = root;
-    const { calls, triangles, light } = surface(model.scene, ctx);
     root.updateMatrixWorld(true);
     const box = new Box3().setFromObject(model.scene, true);
     const height = box.max.y - box.min.y;
-    if (!calls || !Number.isFinite(height) || height <= 0) throw new Error('Không tìm thấy hình thể.');
+    if (!Number.isFinite(height) || height <= 0) throw new Error('Không tìm thấy hình thể.');
     const stature = who === 'her' ? 1.70 : 1.80;
     root.scale.setScalar(stature / height);
     root.position.y = -box.min.y * root.scale.y;
     root.updateMatrixWorld(true);
+    root.dress(ctx?.base ?? './', ctx?.quality.tier ?? 2);
+    const { calls, triangles, light } = surface(model.scene, ctx);
+    if (!calls) throw new Error('Không tìm thấy hình thể.');
     const expression = new Vector4(0, 0, 0, 0);
     const face = expressionDriver(vrm, expression);
     const rig: VrmRig = {
