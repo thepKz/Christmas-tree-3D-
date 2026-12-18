@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { run, hud, phase, shot } from './harness.mjs';
 import { production } from './production.mjs';
-import { recheck } from './round5.mjs';
+import { chat, recheck } from './round5.mjs';
 
 async function phone(open) {
   const page = await open(667, 375);
@@ -79,7 +79,7 @@ async function cameraYaw(page) {
   });
 }
 
-async function move(page, direction, until, relative = false) {
+export async function move(page, direction, until, relative = false) {
   const delta = { north: [0, -62], south: [0, 62], east: [62, 0], west: [-62, 0] }[direction];
   let drag = delta;
   if (!relative && !mode.startsWith('r7-')) {
@@ -97,7 +97,7 @@ async function move(page, direction, until, relative = false) {
   });
 }
 
-async function home(page) {
+export async function home(page) {
   await hud(page, '[data-role=home]');
   await page.waitForFunction(() => __ctx.player.position.length() < 7.1);
   await page.waitForTimeout(600);
@@ -109,7 +109,9 @@ async function visit(open, data, url, server) {
   const her = first.page, him = second.page;
   const both = action => Promise.all([her, him].map(action));
   data.pids = [first.pid, second.pid];
-  assert.notEqual(first.pid, second.pid);
+  assert.notEqual(her.context(), him.context());
+  if (single) assert.equal(first.pid, second.pid);
+  else assert.notEqual(first.pid, second.pid);
   data.server = server;
   data.steps = [];
   const states = page => page.evaluate(() => ({
@@ -126,6 +128,8 @@ async function visit(open, data, url, server) {
     return ['her', 'him'].map(role => {
       const body = group.getObjectByName(role);
       const y = joint => round(body.getObjectByName(joint).matrixWorld.elements[13]);
+      if (body.getObjectByName('J_Bip_C_Head')) return { role, vrm: true,
+        headY: y('J_Bip_C_Head'), footY: y('J_Bip_L_Foot'), knit: !!body.getObjectByName('WinterKnit') };
       return { role, up: round(body.matrixWorld.elements[5]), headY: y('head'), footY: y('leftFoot'),
         rotation: [body.rotation.x, body.rotation.y, body.rotation.z].map(round) };
     });
@@ -173,6 +177,10 @@ async function visit(open, data, url, server) {
   await both(pair);
   assert.equal(await her.evaluate(() => __ctx.player.character), 'her');
   await record('05-village', true);
+  if (single && mode.endsWith('-journey')) {
+    await chat(her, him, data, 'pair-');
+    await both(page => page.getByRole('button', { name: 'Đóng trò chuyện' }).tap());
+  }
   if (mode.endsWith('-focus') || mode.endsWith('-market')) {
     if (mode.endsWith('-market')) {
       const { baubles } = mode === 'r10-market' ? await import('./round10.mjs') : await import('./round9.mjs');
@@ -238,7 +246,17 @@ async function visit(open, data, url, server) {
   await record('10-landed', true);
   await home(her);
   await hud(her, '.wardrobe-trigger');
-  await tap(her, '.wardrobe [data-slot=outfit][data-value=star]');
+  if (single) {
+    await tap(her, '.wardrobe [data-tab=outfit]');
+    await her.locator('.wardrobe-scroll p').waitFor();
+    await shot(her, 'outfit');
+    await tap(her, '.wardrobe [data-tab=head]');
+    await tap(her, '.wardrobe [data-slot=scarf][data-value=berry]');
+    await shot(her, 'scarf');
+    await tap(her, '.wardrobe [data-tab=dye]');
+    await tap(her, '.wardrobe [data-slot=dye][data-value=aqua]');
+    await shot(her, 'dye');
+  } else await tap(her, '.wardrobe [data-slot=outfit][data-value=star]');
   await tap(her, '.wardrobe [data-tab=wings]');
   await tap(her, '.wardrobe [data-slot=wings][data-value=ice]');
   await her.locator('.wardrobe-apply:enabled').waitFor();
@@ -253,6 +271,10 @@ async function visit(open, data, url, server) {
     await him.waitForFunction(base => window.other?.position.y > base + 2, floor);
     await record('12-flight', true);
   });
+  if (single) {
+    await her.waitForFunction(() => __ctx.player.velocity.y < -.1);
+    await record('12-glide', true);
+  }
   await her.waitForFunction(base => __ctx.player.position.y < base + .1, floor, { timeout: 25000 });
   await record('13-landing');
   data.checks.push('flight');
@@ -521,11 +543,13 @@ async function offline(page, data, url) {
   data.checks.push('offline');
 }
 
-const mode = process.argv[2];
-assert(['r7-journey', 'r7-exit', 'r8-journey', 'r8-focus', 'r9-focus', 'r9-journey', 'r9-market',
+const name = process.argv[2];
+const single = ['r11-journey', 'r11-market'].includes(name);
+const mode = single ? name.replace('r11-', 'r10-') : name;
+if (import.meta.main) assert(['r7-journey', 'r7-exit', 'r8-journey', 'r8-focus', 'r9-focus', 'r9-journey', 'r9-market',
   'r10-journey', 'r10-focus', 'r10-market', 'r10-load'].includes(mode), 'Unknown production case');
-await production((url, args, stats) => run({
-  [mode]: (open, data) => visit(open, data, url, stats),
+if (import.meta.main) await production((url, args, stats) => run({
+  [name]: (open, data) => visit(open, data, url, stats),
   'r10-load': async (open, data) => {
     const { cold } = await import('./round10.mjs');
     const { page, pid } = await phone(open);
@@ -543,4 +567,4 @@ await production((url, args, stats) => run({
     }
     data.checks.push('5 visits to projector, 25 taps on prints');
   },
-}, { twoBrowsers: !['r7-exit', 'r10-load'].includes(mode), args }));
+}, { twoBrowsers: !single && !['r7-exit', 'r10-load'].includes(mode), args }));

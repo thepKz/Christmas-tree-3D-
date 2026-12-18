@@ -175,7 +175,7 @@ async function dress(page, data, prefix) {
   data.checks.push('snow selected after reopening wardrobe');
 }
 
-async function chat(first, second, data, prefix) {
+export async function chat(first, second, data, prefix) {
   for (const page of [first, second]) {
     await page.locator('.net-dot[data-state=connected]').waitFor({ state: 'attached' });
     await activate(page, page.getByRole('button', { name: /^Trò chuyện/ }));

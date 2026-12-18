@@ -1,0 +1,156 @@
+{
+  "name": "r11-667",
+  "chromium": "158.0.8127.18",
+  "console": [
+    {
+      "tab": 1,
+      "type": "warning",
+      "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+      "count": 2
+    },
+    {
+      "tab": 1,
+      "type": "warning",
+      "text": "[.WebGL-0x447c00397200] GL_INVALID_VALUE: glGetProgramiv: Program object expected.",
+      "count": 12
+    }
+  ],
+  "checks": [
+    "passcode, envelope, letter, sound, village",
+    "welcome, relock, direct entry, sound",
+    "walk, sprint, jump, land",
+    "wardrobe copy"
+  ],
+  "load": {
+    "readyMs": 2974,
+    "width": 667,
+    "height": 375,
+    "dpr": 2,
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "mobile": true,
+    "memories": 6
+  },
+  "errors": [
+    "Nhập mật mã để mở quà nhé.",
+    "Chưa đúng rồi, thử lại nhé."
+  ],
+  "audio": [
+    {
+      "step": "start",
+      "muted": false,
+      "peak": 0.47845813632011414,
+      "seconds": 0.8986666666666672,
+      "title": "Tắt âm thanh",
+      "pressed": "false",
+      "saved": false
+    },
+    {
+      "step": "return",
+      "muted": false,
+      "peak": 0.648634135723114,
+      "seconds": 0.9200000000000002,
+      "title": "Tắt âm thanh",
+      "pressed": "false",
+      "saved": false
+    }
+  ],
+  "perf": {
+    "fps": 27.8,
+    "p50": 30.1,
+    "p95": 40.1,
+    "worst": 335.7,
+    "hitches50ms": 3,
+    "calls": 62,
+    "triangles": 260523,
+    "textures": 128,
+    "geometries": 73,
+    "tier": 0,
+    "scale": 0.8,
+    "dpr": 1,
+    "gpuMs": 0.86,
+    "cpu": {
+      "count": 220,
+      "updateMs": {
+        "environment": 0.0691,
+        "village": 0.1441,
+        "sky": 0.0145,
+        "tree": 0.0059,
+        "props": 0.1118,
+        "ornaments": 0.0855,
+        "lights": 0.0073,
+        "memories": 0.0336,
+        "particles": 0.0127,
+        "mobile": 0.0018,
+        "story": 0.14,
+        "character": 0.1136,
+        "wardrobe": 0.0255,
+        "santa": 0.0714,
+        "vfx": 0.0077,
+        "net": null,
+        "social": 0.1055,
+        "sound": 0.0391,
+        "walk-hud": 0.0109
+      },
+      "totalMs": 1,
+      "p95Ms": 1.7,
+      "renderMs": 10.4173
+    }
+  },
+  "repeat": {
+    "readyMs": 2375,
+    "width": 667,
+    "height": 375,
+    "dpr": 2,
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "mobile": true,
+    "memories": 6
+  },
+  "motion": {
+    "start": {
+      "position": [
+        0,
+        0,
+        7
+      ],
+      "speed": 0,
+      "time": 2.9547999999970203
+    },
+    "walk": {
+      "position": [
+        0.6393656788454865,
+        0,
+        7
+      ],
+      "speed": 1.8780098160818173,
+      "time": 3.55289999999106
+    },
+    "run": {
+      "position": [
+        4.199306743449668,
+        0,
+        7
+      ],
+      "speed": 5.599975833458866,
+      "time": 4.217899999991059
+    },
+    "jump": {
+      "position": [
+        4.355791645696215,
+        0.46495848602640416,
+        7
+      ],
+      "speed": 0.00004412263164856494,
+      "time": 4.837099999994038
+    },
+    "ground": {
+      "position": [
+        4.355798985843769,
+        0.018056679922729996,
+        7
+      ],
+      "speed": 0.000004262998730961309,
+      "time": 5.304499999999998
+    }
+  },
+  "completed": true
+}

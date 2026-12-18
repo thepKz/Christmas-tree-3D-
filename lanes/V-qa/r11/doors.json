@@ -1,0 +1,581 @@
+{
+  "name": "r11-doors",
+  "chromium": "158.0.8127.18",
+  "console": [
+    {
+      "tab": 1,
+      "type": "warning",
+      "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+      "count": 1
+    },
+    {
+      "tab": 1,
+      "type": "warning",
+      "text": "[.WebGL-0x509c00397800] GL_INVALID_VALUE: glGetProgramiv: Program object expected.",
+      "count": 12
+    }
+  ],
+  "checks": [
+    "interior_01 in and out: tap / tap",
+    "interior_02 in and out: tap / tap",
+    "interior_03 in and out: tap / tap",
+    "interior_04 in and out: tap / tap",
+    "interior_05 in and out: tap / tap",
+    "interior_06 in and out: tap / tap",
+    "interior_07 in and out: tap / tap",
+    "interior_08 in and out: tap / tap"
+  ],
+  "load": {
+    "readyMs": 5307,
+    "width": 667,
+    "height": 375,
+    "dpr": 2,
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "mobile": true,
+    "memories": 6
+  },
+  "plazaColliders": {
+    "total": 356,
+    "santa": 12
+  },
+  "visits": [
+    {
+      "id": "interior_01",
+      "label": "Vào nhà",
+      "threshold": [
+        6.007854146346843,
+        0.0005031908610596536,
+        18.576935589265503
+      ],
+      "entryButton": {
+        "x": 264.7734375,
+        "y": 311,
+        "width": 137.453125,
+        "height": 46,
+        "reachable": true,
+        "gap": 182.7734375,
+        "target": "Vào nhà",
+        "input": "tap"
+      },
+      "inside": {
+        "colliders": 13,
+        "visible": false,
+        "walking": true,
+        "snowVisible": false
+      },
+      "model": {
+        "bytes": 225500,
+        "status": 200,
+        "mount": "spawn",
+        "requests": 1,
+        "loadMs": 4,
+        "cameraDistance": 2.672912405579526
+      },
+      "tags": [
+        {
+          "name": "Công Túa",
+          "x": 269.8046875,
+          "y": 59,
+          "width": 84.390625,
+          "height": 26,
+          "opacity": "1"
+        }
+      ],
+      "exitKey": "a",
+      "exitButton": {
+        "x": 233.7421875,
+        "y": 311,
+        "width": 199.515625,
+        "height": 46,
+        "reachable": true,
+        "gap": 151.7421875,
+        "target": "Ra quảng trường",
+        "input": "tap"
+      },
+      "outside": {
+        "colliders": 356,
+        "visible": true,
+        "walking": true,
+        "snowVisible": true
+      },
+      "events": [
+        [
+          "world:enter",
+          "house_01"
+        ],
+        [
+          "world:exit",
+          "house_01"
+        ]
+      ],
+      "position": [
+        6.140215393061977,
+        0.0036673181101232522,
+        17.832480335803115
+      ]
+    },
+    {
+      "id": "interior_02",
+      "label": "Vào hiệu sách",
+      "threshold": [
+        13.428613302871774,
+        0.10392899567952076,
+        12.312811530849793
+      ],
+      "entryButton": {
+        "x": 243.53125,
+        "y": 311,
+        "width": 179.9375,
+        "height": 46,
+        "reachable": true,
+        "gap": 161.53125,
+        "target": "Vào hiệu sách",
+        "input": "tap"
+      },
+      "inside": {
+        "colliders": 17,
+        "visible": false,
+        "walking": true,
+        "snowVisible": false
+      },
+      "model": {
+        "bytes": 406832,
+        "status": 200,
+        "mount": "spawn",
+        "requests": 1,
+        "loadMs": 7,
+        "cameraDistance": 1.49
+      },
+      "tags": [],
+      "exitKey": "s",
+      "exitButton": {
+        "x": 233.7421875,
+        "y": 311,
+        "width": 199.515625,
+        "height": 46,
+        "reachable": true,
+        "gap": null,
+        "target": "Ra quảng trường",
+        "input": "tap"
+      },
+      "outside": {
+        "colliders": 356,
+        "visible": true,
+        "walking": true,
+        "snowVisible": true
+      },
+      "events": [
+        [
+          "world:enter",
+          "house_02"
+        ],
+        [
+          "world:exit",
+          "house_02"
+        ]
+      ],
+      "position": [
+        12.593571772932412,
+        0.247608009863354,
+        12.593571772932414
+      ]
+    },
+    {
+      "id": "interior_03",
+      "label": "Vào xưởng đồ chơi",
+      "threshold": [
+        17.461968651826304,
+        0.02794301835161022,
+        6.121287641789709
+      ],
+      "entryButton": {
+        "x": 226.0546875,
+        "y": 311,
+        "width": 214.890625,
+        "height": 46,
+        "reachable": true,
+        "gap": 144.0546875,
+        "target": "Vào xưởng đồ chơi",
+        "input": "tap"
+      },
+      "inside": {
+        "colliders": 11,
+        "visible": false,
+        "walking": true,
+        "snowVisible": false
+      },
+      "model": {
+        "bytes": 245776,
+        "status": 200,
+        "mount": "spawn",
+        "requests": 1,
+        "loadMs": 7,
+        "cameraDistance": 1.49
+      },
+      "tags": [],
+      "exitKey": "s",
+      "exitButton": {
+        "x": 233.7421875,
+        "y": 311,
+        "width": 199.515625,
+        "height": 46,
+        "reachable": true,
+        "gap": 151.7421875,
+        "target": "Ra quảng trường",
+        "input": "tap"
+      },
+      "outside": {
+        "colliders": 356,
+        "visible": true,
+        "walking": true,
+        "snowVisible": true
+      },
+      "events": [
+        [
+          "world:enter",
+          "house_03"
+        ],
+        [
+          "world:exit",
+          "house_03"
+        ]
+      ],
+      "position": [
+        17.37863141951544,
+        0.047829472801859785,
+        5.983942678922541
+      ]
+    },
+    {
+      "id": "interior_04",
+      "label": "Vào tiệm bánh",
+      "threshold": [
+        18.84964417162545,
+        0.004289915568130352,
+        -6.240029757198231
+      ],
+      "entryButton": {
+        "x": 241.546875,
+        "y": 311,
+        "width": 183.90625,
+        "height": 46,
+        "reachable": true,
+        "gap": 159.546875,
+        "target": "Vào tiệm bánh",
+        "input": "tap"
+      },
+      "inside": {
+        "colliders": 14,
+        "visible": false,
+        "walking": true,
+        "snowVisible": false
+      },
+      "model": {
+        "bytes": 343784,
+        "status": 200,
+        "mount": "spawn",
+        "requests": 1,
+        "loadMs": 5,
+        "cameraDistance": 1.49
+      },
+      "tags": [],
+      "exitKey": "s",
+      "exitButton": {
+        "x": 233.7421875,
+        "y": 311,
+        "width": 199.515625,
+        "height": 46,
+        "reachable": true,
+        "gap": 151.7421875,
+        "target": "Ra quảng trường",
+        "input": "tap"
+      },
+      "outside": {
+        "colliders": 356,
+        "visible": true,
+        "walking": true,
+        "snowVisible": true
+      },
+      "events": [
+        [
+          "world:enter",
+          "house_04"
+        ],
+        [
+          "world:exit",
+          "house_04"
+        ]
+      ],
+      "position": [
+        18.068859979702946,
+        0.002029259970199805,
+        -6.221607431676265
+      ]
+    },
+    {
+      "id": "interior_05",
+      "label": "Vào bếp bánh",
+      "threshold": [
+        12.733120273552561,
+        0.006628285056934864,
+        -14.031043026629098
+      ],
+      "entryButton": {
+        "x": 243.6875,
+        "y": 311,
+        "width": 179.625,
+        "height": 46,
+        "reachable": true,
+        "gap": 161.6875,
+        "target": "Vào bếp bánh",
+        "input": "tap"
+      },
+      "inside": {
+        "colliders": 10,
+        "visible": false,
+        "walking": true,
+        "snowVisible": false
+      },
+      "model": {
+        "bytes": 291264,
+        "status": 200,
+        "mount": "spawn",
+        "requests": 1,
+        "loadMs": 5,
+        "cameraDistance": 1.49
+      },
+      "tags": [],
+      "exitKey": "s",
+      "exitButton": {
+        "x": 233.7421875,
+        "y": 311,
+        "width": 199.515625,
+        "height": 46,
+        "reachable": true,
+        "gap": null,
+        "target": "Ra quảng trường",
+        "input": "tap"
+      },
+      "outside": {
+        "colliders": 356,
+        "visible": true,
+        "walking": true,
+        "snowVisible": true
+      },
+      "events": [
+        [
+          "world:enter",
+          "house_05"
+        ],
+        [
+          "world:exit",
+          "house_05"
+        ]
+      ],
+      "position": [
+        12.77034846822905,
+        0.15862821428842525,
+        -12.770348468229049
+      ]
+    },
+    {
+      "id": "interior_06",
+      "label": "Vào phòng áp mái",
+      "threshold": [
+        6.288657052745659,
+        0.002349551567254646,
+        -17.975464016037566
+      ],
+      "entryButton": {
+        "x": 228.0625,
+        "y": 311,
+        "width": 210.875,
+        "height": 46,
+        "reachable": true,
+        "gap": 146.0625,
+        "target": "Vào phòng áp mái",
+        "input": "tap"
+      },
+      "inside": {
+        "colliders": 11,
+        "visible": false,
+        "walking": true,
+        "snowVisible": false
+      },
+      "model": {
+        "bytes": 268332,
+        "status": 200,
+        "mount": "spawn",
+        "requests": 1,
+        "loadMs": 5,
+        "cameraDistance": 1.49
+      },
+      "tags": [],
+      "exitKey": "s",
+      "exitButton": {
+        "x": 233.7421875,
+        "y": 311,
+        "width": 199.515625,
+        "height": 46,
+        "reachable": true,
+        "gap": null,
+        "target": "Ra quảng trường",
+        "input": "tap"
+      },
+      "outside": {
+        "colliders": 356,
+        "visible": true,
+        "walking": true,
+        "snowVisible": true
+      },
+      "events": [
+        [
+          "world:enter",
+          "house_06"
+        ],
+        [
+          "world:exit",
+          "house_06"
+        ]
+      ],
+      "position": [
+        6.123936985339115,
+        0.007070797958094636,
+        -17.785204407023148
+      ]
+    },
+    {
+      "id": "interior_07",
+      "label": "Vào nhà mình",
+      "threshold": [
+        -5.739077121943861,
+        0.056886387619160754,
+        -17.477258366477315
+      ],
+      "entryButton": {
+        "x": 245.4140625,
+        "y": 311,
+        "width": 176.171875,
+        "height": 46,
+        "reachable": true,
+        "gap": 163.4140625,
+        "target": "Vào nhà mình",
+        "input": "tap"
+      },
+      "inside": {
+        "colliders": 13,
+        "visible": false,
+        "walking": true,
+        "snowVisible": false
+      },
+      "model": {
+        "bytes": 242740,
+        "status": 200,
+        "mount": "spawn",
+        "requests": 1,
+        "loadMs": 9,
+        "cameraDistance": 1.49
+      },
+      "tags": [],
+      "exitKey": "s",
+      "exitButton": {
+        "x": 233.7421875,
+        "y": 311,
+        "width": 199.515625,
+        "height": 46,
+        "reachable": true,
+        "gap": 151.7421875,
+        "target": "Ra quảng trường",
+        "input": "tap"
+      },
+      "outside": {
+        "colliders": 356,
+        "visible": true,
+        "walking": true,
+        "snowVisible": true
+      },
+      "events": [
+        [
+          "world:enter",
+          "house_07"
+        ],
+        [
+          "world:exit",
+          "house_07"
+        ]
+      ],
+      "position": [
+        -5.896039277219103,
+        0.14654730541478894,
+        -17.12334140410363
+      ]
+    },
+    {
+      "id": "interior_08",
+      "label": "Vào nhà thờ",
+      "threshold": [
+        -1.3544675876590007,
+        5.341931036814964e-7,
+        -31.206162137836362
+      ],
+      "entryButton": {
+        "x": 250.4765625,
+        "y": 311,
+        "width": 166.046875,
+        "height": 46,
+        "reachable": true,
+        "gap": 168.4765625,
+        "target": "Vào nhà thờ",
+        "input": "tap"
+      },
+      "inside": {
+        "colliders": 22,
+        "visible": false,
+        "walking": true,
+        "snowVisible": false
+      },
+      "model": {
+        "bytes": 391152,
+        "status": 200,
+        "mount": "spawn",
+        "requests": 1,
+        "loadMs": 6,
+        "cameraDistance": 1.49
+      },
+      "tags": [],
+      "exitKey": "s",
+      "exitButton": {
+        "x": 233.7421875,
+        "y": 311,
+        "width": 199.515625,
+        "height": 46,
+        "reachable": true,
+        "gap": 151.7421875,
+        "target": "Ra quảng trường",
+        "input": "tap"
+      },
+      "outside": {
+        "colliders": 356,
+        "visible": true,
+        "walking": true,
+        "snowVisible": true
+      },
+      "events": [
+        [
+          "world:enter",
+          "house_08"
+        ],
+        [
+          "world:exit",
+          "house_08"
+        ]
+      ],
+      "position": [
+        -1.4444,
+        0.0000015111082532313035,
+        -30.96
+      ]
+    }
+  ],
+  "completed": true
+}
