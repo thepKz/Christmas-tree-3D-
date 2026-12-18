@@ -65,6 +65,35 @@ export function hairLayout(geometry: THREE.BufferGeometry) {
   return 'HAIR_REST';
 }
 
+export function fringeProfile(geometry: THREE.BufferGeometry, eyeLevel: number) {
+  const { position, _surface } = geometry.attributes;
+  const indices = geometry.index!;
+  const profile = new Uint8Array(128).fill(255);
+  for (let triangle=0; triangle<indices.count; triangle+=3) {
+    if (Math.round(_surface.getX(indices.getX(triangle))) !== 4) continue;
+    for (let edge=0; edge<3; edge++) {
+      const start = indices.getX(triangle+edge), end = indices.getX(triangle+(edge+1)%3);
+      const startZ = position.getZ(start), endZ = position.getZ(end);
+      if (Math.max(startZ,endZ) < .066) continue;
+      const from = (position.getX(start)/.192+.5)*profile.length-.5;
+      const to = (position.getX(end)/.192+.5)*profile.length-.5;
+      if (from === to) continue;
+      const upper = Math.min(profile.length-1,Math.max(from,to));
+      for (let column=Math.max(0,Math.ceil(Math.min(from,to))); column<=upper; column++) {
+        const fraction = (column-from)/(to-from);
+        if (THREE.MathUtils.lerp(startZ,endZ,fraction) < .066) continue;
+        const height = THREE.MathUtils.lerp(position.getY(start),position.getY(end),fraction)-eyeLevel;
+        if (height < -.025) continue;
+        profile[column] = Math.min(profile[column],Math.round((height+.025)*2550));
+      }
+    }
+  }
+  const map = new THREE.DataTexture(profile,profile.length,1,THREE.RedFormat);
+  map.magFilter = map.minFilter = THREE.LinearFilter;
+  map.needsUpdate = true;
+  return map;
+}
+
 function skins(scene: THREE.Group, body = false) {
   const meshes: THREE.SkinnedMesh[] = [];
   scene.updateMatrixWorld(true);
@@ -179,6 +208,8 @@ export async function blender(path: string, contract: Contract, shop: Shop, sign
     const catchlight = { value: 1 };
     const laugh = eyes?.morphTargetDictionary?.laugh;
     const toon = shop.material(character);
+    const fringeMap = eyes ? fringeProfile(body.geometry,eyeLevel) : null;
+    if (fringeMap) textures.add(fringeMap);
     let litFrame = -1;
     function relight(renderer: THREE.WebGLRenderer) {
       if (litFrame === renderer.info.render.frame) return;
@@ -201,6 +232,7 @@ export async function blender(path: string, contract: Contract, shop: Shop, sign
       if (twoWeights(mesh.geometry)) defines.TWO_WEIGHTS = 1;
       if (mesh === body) {
         defines[hairLayout(mesh.geometry)] = 1;
+        if (defines.HAIR_LOCKS && mesh.geometry.attributes.uv1) defines.HAIR_RING = 1;
       } else {
         defines.PAINT = 1;
         if (eyes) defines.WINTER_FACE = 1;
@@ -210,7 +242,8 @@ export async function blender(path: string, contract: Contract, shop: Shop, sign
         if (!sdf) defines.NO_SDF = 1;
       }
       const options = {vertexShader:toon.fill.vertexShader, fragmentShader:toon.fill.fragmentShader,
-        uniforms:{...toon.fill.uniforms,catchlight,blush:{value:0},eyeLevel:{value:eyeLevel},levels,albedo:{value:map},distanceMap:{value:sdf}},vertexColors:mesh === body};
+        uniforms:{...toon.fill.uniforms,catchlight,blush:{value:0},eyeLevel:{value:eyeLevel},levels,
+          albedo:{value:map},distanceMap:{value:sdf},fringeMap:{value:fringeMap}},vertexColors:mesh === body};
       mesh.material = new THREE.ShaderMaterial({...options,defines,transparent:brows,depthTest:true,depthWrite:!brows});
       mesh.onBeforeRender = relight;
       if (overlay) mesh.renderOrder = 3;

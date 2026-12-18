@@ -13,6 +13,9 @@ const vertexShader = `
     #endif
     uniform float eyeLevel, female, parting, sidePart;
     attribute vec2 _surface;
+    #if defined(HAIR_RING) && !defined(USE_UV1)
+      attribute vec2 uv1;
+    #endif
     uniform vec3 eyeView;
     #ifdef GLINT
       attribute float _glint;
@@ -41,10 +44,13 @@ const vertexShader = `
       #else
         tint = color.rgb;
         kind = int(_surface.x + .5);
+        #ifdef HAIR_RING
+          if (kind == 4) tint.b = uv1.y;
+        #endif
         if (kind == 0 && uv.x > .5 && uv.y > .5 && color.g > .29) kind = 8;
         float pen = _surface.y;
         float minimumLift = max(.46*(1.-female),.6*sidePart);
-        if (kind == 4 && (parting > 0. || play > 0. || minimumLift > 0.)) {
+        if (kind == 4) {
           float height = position.y-eyeLevel;
           float fringe = smoothstep(.057,.09,position.z)*(1.-smoothstep(.066,.105,abs(position.x)));
           float sweep = .032+.004*sin(216.*position.x)+.002*cos(381.*position.x);
@@ -52,7 +58,12 @@ const vertexShader = `
           float overhead = smoothstep(.18,.55,eyeView.y);
           float sockets = smoothstep(.009,.036,abs(position.x));
           float opening = max(.52+.48*overhead,(.65+.35*sockets)*(1.-female));
-          transformed.y += max(max(parting,play*opening),minimumLift)*fringe*lift*mix(.85,1.,female);
+          float gap = clamp((position.z-.095)/max(.45,eyeView.z),.0,.055);
+          float iris = 1.-smoothstep(.011,.026,abs(abs(position.x-gap*eyeView.x)-.041));
+          float lid = .012+gap*max(.0,eyeView.y-.08);
+          float clearance = clamp(lid-height,.0,.024)*iris*smoothstep(.45,.85,eyeView.z);
+          float raise = max(max(parting,play*opening),minimumLift)*lift*mix(.85,1.,female);
+          transformed.y += max(raise,clearance)*fringe;
           float temple = smoothstep(.018,.072,position.x*eyeView.x)*smoothstep(.008,.089,position.z);
           float profile = sidePart*(1.-smoothstep(.033,.062,height));
           float tuck = mix(.54,1.,female)*max(play,profile)*temple*(1.-smoothstep(.061,.19,abs(height)));
@@ -110,7 +121,8 @@ const vertexShader = `
       if (kind == 4) {
         stroke = mix(.84,.33,play);
         #ifdef HAIR_LOCKS
-          pen = color.b;
+          pen = color.b*(1.-smoothstep(.9,1.,uv.y));
+          stroke = mix(1.31,.77,play)*mix(1.,.69,color.g);
         #elif defined(HAIR_ATLAS)
           pen = (.43+pen)*(1.-.73*smoothstep(.91,.99,uv.y));
         #endif
@@ -124,6 +136,12 @@ const vertexShader = `
       #endif
       #ifdef GLB
         vec3 direction = toView * _outline;
+        #ifdef HAIR_LOCKS
+          if (kind == 4) {
+            direction *= inversesqrt(max(1.e-6,dot(direction,direction)));
+            view.z -= width*1.5;
+          }
+        #endif
         view.xyz += pen * width * direction;
       #else
         view.xyz += pen * width * normalView;
@@ -135,7 +153,9 @@ const vertexShader = `
       float fringe = smoothstep(.48,.91,eyeView.z) * smoothstep(.38,.79,socketFacing);
       float nearEye = smoothstep(.12,.52,sign(rest.x)*eyeView.x);
       fringe = max(fringe,play*nearEye*smoothstep(.06,.45,eyeView.z));
-      #ifdef GLINT
+      #ifdef FRINGE_INK
+        fringe *= mix(.16,1.,play);
+      #elif defined(GLINT)
         if (rest.x < 0.) fringe *= 1.-female*(1.-.86*subpixel);
       #endif
       float socketRadius = length(vec2(abs(rest.x)-.044,rest.y-eyeLevel));
@@ -163,6 +183,7 @@ const fragmentShader = `
   #if defined(WINTER_FACE) && !defined(OVERLAY)
     uniform float blush;
     uniform vec2 levels;
+    uniform sampler2D fringeMap;
   #endif
   #ifdef GLB
     uniform sampler2D albedo;
@@ -276,6 +297,14 @@ const fragmentShader = `
     float across = abs(rest.x);
     float below = eyeLevel-rest.y;
     float front = smoothstep(.035,.081,rest.z);
+    float forehead = front*smoothstep(.002,.014,-below)*(1.-smoothstep(.071,.092,across));
+    float lateralShift = headLight.x*mix(.0035,.0025,female);
+    float fringe = texture2D(fringeMap,vec2(.5+(rest.x+lateralShift)/.192,.5)).r*.10-.025;
+    fringe += max(.0,.032-fringe)*max(.31*(1.-female),.43*play);
+    float drop = mix(.006,.005,female)+.003*headLight.y;
+    float soft = .002+.003*play;
+    float cover = smoothstep(-soft,soft,drop-below-fringe);
+    skin *= 1.-vec3(.37,1.,.89)*forehead*cover*mix(.054,.202,lit);
     vec2 cheek = vec2(across-.047,below-.022)/vec2(.029,.009);
     float rouge = exp2(-dot(cheek,cheek))*front*(mix(.229,.442,female)+blush);
     skin = mix(skin,vec3(1.,.214,.258),rouge);
@@ -326,6 +355,13 @@ const fragmentShader = `
     #endif
   }
   #ifndef INK
+  #ifndef LOW
+  float shiftedLobe(vec3 flow, vec3 normalDir, vec3 halfway, float shift, float power) {
+    vec3 axis = flow+shift*normalDir;
+    float along = dot(axis,halfway);
+    return pow(max(0.,1.-along*along/max(dot(axis,axis),1.e-6)),power);
+  }
+  #endif
   vec3 inkSilk(vec3 normalDir, vec3 facing, vec3 halfway, float shade) {
     float progress = lockProgress();
     #ifdef GLB
@@ -347,53 +383,74 @@ const fragmentShader = `
       float lock = sin(2.4*floor(card)-1.);
       float across = fract(card);
     #endif
-    float edge = abs(2.*across-1.);
-    float tip = smoothstep(.77,1.,progress);
-    float graphite = .62*max(-.18,shade)+.14*normalDir.y+.045*frame+.09*tip;
-    graphite -= .22*(1.-smoothstep(.0,.32,progress))+.26*smoothstep(.33,.97,edge);
-    vec3 shadow = vec3(.021,.019,.010);
-    vec3 mid = vec3(.038,.032,.034);
-    vec3 lit = vec3(.080,.066,.072);
-    vec3 base = mix(shadow,mid,smoothstep(-.37,.09,graphite));
-    base = mix(base,lit,smoothstep(.38,.75,graphite))*(1.+.06*lock);
-
-    float wave = sin(7.*across+3.*lock+progress*2.);
-    float brush = 0., glint = 1.;
+    float strand = 2.*across-1.;
+    float edge = abs(strand);
+    float tip = smoothstep(.76,.985,progress);
+    float root = 1.-smoothstep(.0,.29,progress);
+    float brush = 0.;
     #ifndef LOW
-      vec2 flow = vec2(across*.19,progress*.68);
-      brush = (texture2D(silk,flow).r-.5)*strands;
-      vec3 tangent = dFdy(positionView)*dFdx(across)-dFdx(positionView)*dFdy(across);
-      float along = dot(tangent,halfway)*inversesqrt(max(1.e-18,dot(tangent,tangent)));
-      float lobe = max(0.,1.-along*along);
-      glint = .42+.58*lobe*lobe*lobe;
+      brush = (texture2D(silk,vec2(.176*across+.37*lock,.44*progress)).r-.5)*strands;
     #endif
-    float arc = height-mix(.061,.037,female)+.72*rest.x*rest.x;
-    arc += .022*(.46-progress)+.012*eyeView.y+.051*rest.x*headLight.x-.012*(headLight.y-.55);
-    arc += .005*lock+.002*wave+.005*brush;
-    float feather = clamp(fwidth(arc)*.56,.001,.009);
-    float sweep = sin(91.*rest.x+55.*rest.z);
-    float cluster = smoothstep(-.62,.88,.55*wave+.43*lock+1.23*brush+.28*sweep);
-    float width = .0015+.007*cluster+.004*play;
-    float band = 1.-smoothstep(.001-feather,width+feather,abs(arc));
-    float spark = smoothstep(.73,.94,edge)*(1.-smoothstep(.0,.016,abs(arc-.042*lock)));
-    float light = smoothstep(.04,.72,shade);
-    float gloss = band*cluster*glint*(.035+.965*light);
-    vec3 sheen = mix(vec3(.38,.19,.91),vec3(.32,.34,.82),female);
-    base = mix(base,sheen,max(gloss,.15*spark*light));
+    float plane = smoothstep(.15,.94,edge);
+    float power = .85*shade+.075*frame+.10*tip-.47*plane-.32*root;
+    float feather = clamp(fwidth(shade),.165,.33);
+    float mid = smoothstep(-.12-feather,-.12+feather,power);
+    float lit = smoothstep(.48-feather,.48+feather,power);
+    vec3 shadow = vec3(.020,.019,.015);
+    vec3 graphite = mix(vec3(.034,.03,.029),vec3(.031,.028,.032),female);
+    vec3 light = mix(vec3(.072,.062,.078),vec3(.069,.06,.074),female);
+    vec3 base = mix(mix(shadow,graphite,mid),light,lit);
+    base *= (1.+.06*lock+.19*brush)*(1.-.22*root-.21*plane);
 
-    float grazing = 1.-smoothstep(.025,.19,abs(dot(normalDir,facing)));
-    grazing *= mix(.94,1.,female);
-    vec3 halo = keyColor;
-    halo = mix(halo,vec3(.72,.65,1.26)*dot(halo,vec3(.3,.55,.15)),.36*(1.-female));
+    float visible = clamp(dot(normalDir,facing),0.,1.);
+    float seed = fract(7.37*lock+.63);
+    float lean = mix(-.006,.002,female)+.006*lock;
+    #ifdef HAIR_RING
+      float arc = (.5-tint.b)*.14-.009*(1.-female);
+    #else
+      float arc = height-mix(.070,.041,female)+.81*rest.x*rest.x;
+      arc += .012*(.48-progress);
+    #endif
+    arc += mix(.006,.008,female)*eyeView.y+.0024*(1.-visible);
+    arc += mix(.005,.0035,female)*lock+.003*(headLight.y-.5);
+    arc += lean*strand+.003*strand*strand+.005*brush;
+    float center = strand+.65*(seed-.5);
+    float tooth = fract(2.7*across+.25*lock);
+    float cut = 1.-smoothstep(.0,.21,abs(tooth-.27));
+    float shape = 1.-center*center*mix(1.62,1.29,female)-.64*cut;
+    float width = mix(.0055,.0063,female)*(.66+.68*seed);
+    float aa = clamp(.7*fwidth(arc),.0016,.009);
+    float island = smoothstep(-aa,aa,width*shape+.0046*brush-abs(arc+.0013*cut));
+    float accent = .0024*(1.-abs(center-.55*lock)*3.2)-abs(arc+.006+.005*seed);
+    float flick = smoothstep(-aa,aa,accent)*smoothstep(.51,.85,seed)*(1.-play);
+    float mask = smoothstep(.08,.54,seed+.12*female)*smoothstep(.06,.46,visible);
+    float response = .74;
+    #ifndef LOW
+      vec3 flow = dFdy(positionView)*dFdx(across)-dFdx(positionView)*dFdy(across);
+      float handed = dFdx(across)*dFdy(progress)-dFdy(across)*dFdx(progress);
+      flow *= sign(handed)*inversesqrt(max(1.e-20,dot(flow,flow)));
+      float primary = shiftedLobe(flow,normalDir,halfway,.10+.035*lock,mix(24.,32.,female));
+      response = .62+.30*primary;
+    #endif
+    float gloss = max(island*(.50+.34*seed+.57*brush+.15*tooth),flick)*mask*mix(.45,1.,mid)*response;
+    vec3 sheen = mix(vec3(.345,.268,.636),vec3(.39,.43,.80),female);
+    float warm = smoothstep(-.32,.91,dot(normalDir,mat3(viewMatrix)*warmDir));
+    base += (sheen-light)*gloss*mix(vec3(1.),keyColor,.22);
+    base += glow*warm*(.009*lit+.042*gloss);
+    float bevel = smoothstep(.54,.95,edge)*smoothstep(.06,.71,shade)*(.5+.5*lock);
+    base += sheen*bevel*(.043-.028*root);
+
     vec3 dome = vec3(rest.x,max(height,0.),rest.z);
-    float silhouette = smoothstep(.08,.12,length(cross(dome,eyeView)));
-    float rim = silhouette*smoothstep(0.,.07,dot(dome,headLight));
-    return base+halo*light*grazing*rim*(.20+.08*play);
+    float rim = (1.-smoothstep(.025,.235,visible))*smoothstep(-.28,.56,shade);
+    rim *= smoothstep(.074,.113,length(cross(dome,eyeView)))*smoothstep(-.024,.055,dot(dome,headLight));
+    float back = max(0.,-dot(eyeView,headLight));
+    base += vec3(.05,.022,.018)*tip*back*back;
+    return base+(.19*keyColor+.16*glow*warm)*rim;
   }
   #endif
   #endif
   void main(void) {
-    #ifndef PAINT
+    #if !defined(PAINT) && !defined(HAIR_LOCKS)
       if (kind == 4) {
         #if defined(INK) && (defined(HAIR_ATLAS) || defined(HAIR_REST))
           if (abs(dot(normalView,normalize(positionView))) > .105) discard;
@@ -410,7 +467,7 @@ const fragmentShader = `
       vec3 result = tint * vec3(.076,.034,.052) + vec3(.019,.007,.013);
       if (kind == 1) result = vec3(.032,.011,.014);
       if (kind == 2) result = vec3(.11,.034,.012);
-      if (kind == 4) result = vec3(.044,.022,.015);
+      if (kind == 4) result = vec3(.014,.011,.018);
       if (kind == 5) result = vec3(.093,.029,.037);
       if (kind == 8) result = vec3(.15,.065,.068);
     #else
@@ -620,7 +677,6 @@ function ramps() {
   map.needsUpdate = true;
   return map;
 }
-
 function faceSdf() {
   const pixels = new Uint8Array(128 * 128);
   for (let row = 0; row < 128; row++) {
@@ -638,7 +694,6 @@ function faceSdf() {
   map.needsUpdate = true;
   return map;
 }
-
 export function fabrics(ctx: Ctx) {
   const texture = plazaTextures(ctx).setPath(`${ctx.base}textures/character/`);
   const woven = { value: 0 };
