@@ -2,7 +2,8 @@ import { MathUtils, Object3D, Quaternion, Vector3, type Mesh } from 'three';
 import type { Ctx } from '../types';
 import type { Partner } from '../net/sync';
 import type { Character } from '../character/rig';
-import { boomLimit, locomotion } from '../character/physics';
+import { boomLimit } from '../character/physics';
+import { companion } from './companion';
 import { layout } from '../village/layout';
 import type { Pair } from '../../server/social-rules';
 import { performers } from '../character/animation';
@@ -71,13 +72,39 @@ export function motion(ctx: Ctx, cast: Object3D, still: boolean) {
       if ((x - site.center.x) ** 2 + (z - site.center.z) ** 2 < 2.35 ** 2) return site;
     }
   }
-  const buddy = new Vector3(), companion = locomotion(world, buddy);
+  const guide = companion(ctx, still);
+  const restHeight = new WeakMap<Object3D, number>();
+  function soloStep(body: Object3D, speed: number, glance: number, dt: number) {
+    const head = joint(body, 'head'), hips = joint(body, 'hips');
+    if (head) head.rotation.y = .74 * glance;
+    const run = MathUtils.smoothstep(speed, 1.88, 5.6);
+    phase += dt * speed * 2 * Math.PI / (1.46 + .99 * run);
+    stride(body, phase, Math.min(.38 + .1 * run, speed * .23));
+    if (hips) {
+      if (!restHeight.has(hips)) restHeight.set(hips, hips.position.y);
+      let rise = Infinity;
+      for (const side of sides) {
+        const thigh = joint(body, side + 'UpperLeg'), shin = joint(body, side + 'LowerLeg'), foot = joint(body, side + 'Foot');
+        if (!thigh || !shin || !foot) continue;
+        const angle = thigh.rotation.x, bend = angle + shin.rotation.x;
+        const lift = shin.position.y * (Math.cos(angle) - 1) - shin.position.z * Math.sin(angle)
+          + foot.position.y * (Math.cos(bend) - 1) - foot.position.z * Math.sin(bend);
+        rise = Math.min(rise, lift);
+      }
+      if (Number.isFinite(rise)) hips.position.y = restHeight.get(hips)! - rise;
+    }
+    const rig = body.children.at(-1);
+    if (rig && 'queuePose' in rig && typeof rig.queuePose === 'function') {
+      if ('held' in body && speed > .065) body.held = false;
+      rig.queuePose(dt);
+    }
+  }
   const local = new Vector3(), other = new Vector3(), center = new Vector3();
   const head = new Vector3(), partnerHead = new Vector3(), target = new Vector3(), goal = new Vector3();
   const focus = new Vector3(), eye = new Vector3(), original = new Quaternion();
   const track = new Vector3(), step = new Vector3(), parcel = new Vector3();
   const stage = { local, other, center, head, partnerHead, parcel, near: false, byBench: false, blocked: false, wave: false, yaw: 0 };
-  let following = false, buddyYaw = 0, waving = false, waveUntil = 0, phase = 0, stuck = 0, lastId = '';
+  let waving = false, waveUntil = 0, phase = 0, lastId = '';
   let seat: typeof benches[number] | undefined;
   function floor(point: Vector3) {
     point.y = world.floorAt(point.x, point.z, world.groundHeight(point.x, point.z), .18);
@@ -319,12 +346,12 @@ export function motion(ctx: Ctx, cast: Object3D, still: boolean) {
     const mine = active?.mine !== false;
     const me = mine ? lead : follower, them = mine ? follower : lead;
     local.copy(player.position);
-    let speed = 0;
+    let speed = 0, glance = 0, attention = local;
     stage.blocked = false;
     stage.wave = player.emote === 'wave' && !waving;
     waving = player.emote === 'wave';
     if (remote) {
-      following = false;
+      guide.reset();
       other.copy(remote.position);
       if (!active && other.distanceToSquared(local) < .49) {
         target.subVectors(other, local).setY(0);
@@ -333,28 +360,16 @@ export function motion(ctx: Ctx, cast: Object3D, still: boolean) {
       }
       speed = Math.hypot(remote.velocity.x, remote.velocity.z);
       them.rotation.y = remote.yaw;
-    } else {
-      const heading = player.yaw;
-      target.set(Math.cos(heading), 0, -Math.sin(heading)).multiplyScalar(.98).add(local);
-      target.x += Math.sin(heading) * .76;
-      target.z += Math.cos(heading) * .76;
-      if (!following || buddy.distanceTo(local) > 8 || stuck > 1.6) {
-        companion.spawn(target.x, target.z);
-        buddyYaw = Math.atan2(local.x - buddy.x, local.z - buddy.z);
-        following = true;
-        stuck = 0;
-      }
-      const distance = target.sub(buddy).setY(0).length();
-      target.setLength(Math.min(5.6, Math.max(0, distance - .04) * 6.4));
-      speed = companion.advance(dt, target.x, target.z, false).speed;
-      stuck = distance > 1.6 && speed < .1 ? stuck + dt : 0;
-      other.copy(buddy);
+    } else if (!active) {
+      const buddy = guide.update(local, player.yaw, dt);
+      other.copy(buddy.position);
+      speed = buddy.speed;
+      attention = buddy.look;
+      glance = buddy.glance;
+      them.rotation.y = buddy.yaw;
       if (stage.wave) waveUntil = time + 1.85;
-      if (speed < .12) target.subVectors(local, other);
-      const facing = Math.atan2(target.x, target.z);
-      const turn = facing - buddyYaw;
-      buddyYaw += Math.atan2(Math.sin(turn), Math.cos(turn)) * (still ? 1 : 1 - Math.exp(-12 * dt));
-      them.rotation.y = buddyYaw;
+    } else {
+      other.copy(guide.position);
     }
     me.position.copy(local);
     them.position.copy(other);
@@ -366,10 +381,13 @@ export function motion(ctx: Ctx, cast: Object3D, still: boolean) {
       : benchAt(local.x, local.z));
     if (!active) {
       lastId = '';
-      phase += dt * speed * 3.6;
       const wave = remote ? remote.emote === 'wave' : time < waveUntil;
-      const driven = film.follow(them,speed,wave,dt,local);
-      if (!driven) stride(them, phase, Math.min(.72, speed * .17));
+      const driven = film.follow(them,speed,wave,dt,attention);
+      if (!driven && !remote) soloStep(them, speed, glance, dt);
+      else if (!driven) {
+        phase += dt * speed * 3.6;
+        stride(them, phase, Math.min(.72, speed * .17));
+      }
       if (!driven && wave) {
         const shoulder = joint(them, 'rightUpperArm'), elbow = joint(them, 'rightLowerArm');
         shoulder?.rotation.set(-.56, 0, -1.13);
@@ -412,7 +430,7 @@ export function motion(ctx: Ctx, cast: Object3D, still: boolean) {
         stage.blocked = target.distanceTo(follower.position) > .36 || Math.hypot(resolved.x, resolved.z) > 70;
         if (!stage.blocked) {
           if (!mine) player.position.copy(follower.position);
-          else if (!remote) buddy.copy(follower.position);
+          else if (!remote) guide.hold(local, follower.position, yaw);
         }
         lead.rotation.y = follower.rotation.y = yaw;
         center.lerpVectors(lead.position, follower.position, .5);
@@ -449,6 +467,11 @@ export function motion(ctx: Ctx, cast: Object3D, still: boolean) {
           floor(target);
           const blend = still || kind === 'dance' ? 1 : MathUtils.smootherstep(elapsed, 0, .6);
           position.lerp(target, blend);
+          if (!remote && body === them && blend < 1) {
+            const arc = .82 * Math.sin(blend * Math.PI);
+            position.x += Math.sin(player.yaw) * arc;
+            position.z += Math.cos(player.yaw) * arc;
+          }
           const facing = across ? yaw - sign * Math.PI / 2 : yaw;
           body.rotation.y = facing;
           const seatDepth = kind === 'sit' ? blend : 0;
@@ -500,5 +523,5 @@ export function motion(ctx: Ctx, cast: Object3D, still: boolean) {
     partnerHead.copy(other).y += 1.83;
     return stage;
   }
-  return { update, hugShot, kissShot, direct:film.direct, release, reset() { release(); following = waving = false; waveUntil = 0; lastId = ''; } };
+  return { update, hugShot, kissShot, direct:film.direct, release, reset() { release(); guide.reset(); waving = false; waveUntil = 0; lastId = ''; } };
 }
