@@ -22,6 +22,24 @@ test('portrait masks: opposite cheeks, clear lips, distinct fringes and coloured
   }
 });
 
+test('portrait SDF keeps frontal light, a clear lower eyelid and a single side-lit edge', () => {
+  const { data, width, height } = portraitMap(false).image;
+  const threshold = (column, row) => data[(row * width + column) * 2] / 255;
+  for (let row = 0; row < height; row++) {
+    let previous = 1;
+    for (let column = 0; column < width; column++) {
+      const limit = threshold(column, row);
+      assert.ok(limit > .25 && limit <= previous);
+      previous = limit;
+      const side = Math.abs((column + .5) / (2 * width) - .25);
+      const vertical = (row + .5) / (2 * height);
+      if (side < .103 && vertical >= .29 && vertical <= .322) assert.ok(limit > .51);
+    }
+  }
+  assert.ok(threshold(120, 115) < .5);
+  assert.ok(threshold(72, 115) > .5);
+});
+
 for (const who of ['her', 'him']) {
   test('screen-space ink and close/far VRoid budget: ' + who, async () => {
     const file = await readFile(new URL('../../../public/characters/vrm/' + who + '.vrm', import.meta.url));
@@ -43,6 +61,7 @@ for (const who of ['her', 'him']) {
       assert.ok(fitsVrmBudget(rig));
       assert.equal(face.uniforms.portraitFrame.value, head.matrixWorld);
       assert.equal(face.uniforms.celRamp.value, cloth.uniforms.celRamp.value);
+      assert.equal(bodyInk.uniforms.portraitFrame.value, head.matrixWorld);
       assert.match(jaw.vertexShader, /gl_Position.xy \+= inkStep/);
       assert.match(jaw.fragmentShader, /discard;/);
       if (who === 'him') assert.equal(bodyInk.uniforms.hemSwing, cloth.uniforms.hemSwing);

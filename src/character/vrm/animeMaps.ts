@@ -52,14 +52,14 @@ export function portraitMap(coat: boolean) {
     }
     crossings.sort((first, second) => first - second);
     const vertical = scan / (2 * height);
-    const cheek = MathUtils.smoothstep(vertical, .292, .326) - MathUtils.smoothstep(vertical, .326, .38);
-    const jaw = MathUtils.smoothstep(vertical, .345, .425);
-    const ridge = .012 * cheek - .024 * jaw;
+    const cheek = MathUtils.smoothstep(vertical, .321, .406);
+    const jaw = MathUtils.smoothstep(vertical, .365, .458);
+    const contour = .083 * cheek + .076 * jaw;
     for (let column = 0; column < width; column++) {
       const offset = (row * width + column) * 2;
       const horizontal = (column + .5) / (2 * width) - .25;
-      const distance = horizontal * (1 + .45 * jaw) - ridge;
-      data[offset] = MathUtils.clamp(.53 - 2.48 * distance, 0, 1) * 255;
+      const distance = horizontal + contour;
+      data[offset] = vertical < .1 ? 255 : MathUtils.clamp(.84 - 2.65 * distance, .3, 1) * 255;
     }
     for (let index = 0; index < crossings.length; index += 2) {
       for (let column = Math.floor(crossings[index]); column < crossings[index + 1]; column++) {
