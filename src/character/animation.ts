@@ -41,7 +41,7 @@ export function animate(ctx: Ctx, body: THREE.Group, rig: Rig, clips: ClipSlots,
   let disposed = false;
   let film: Actor | undefined;
   async function prepare() {
-    if (!rig.baked?.idle || !rig.root.getObjectByName('upperChest') || (body.name !== 'her' && body.name !== 'him')) return;
+    if ((!rig.baked?.idle && !('character' in rig)) || !rig.root.getObjectByName('upperChest') || (body.name !== 'her' && body.name !== 'him')) return;
     const rest = bones.hips.position.clone();
     palette(rig.root,body.name === 'her');
     const { perform } = await import('./perform');
@@ -50,7 +50,7 @@ export function animate(ctx: Ctx, body: THREE.Group, rig: Rig, clips: ClipSlots,
     action = null;
     film = perform(ctx,body,rig,rest,phaseOffset);
     performers.set(body,film);
-    onLocomotion(ctx.bus,cue => {
+    if (ctx.bus) onLocomotion(ctx.bus,cue => {
       if (cue.character === body.name && !film?.external) film?.trigger(cue.clip,cue.radians);
     },cues.signal);
   }

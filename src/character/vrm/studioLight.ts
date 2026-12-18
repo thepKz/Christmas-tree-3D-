@@ -53,21 +53,25 @@ const hoodieFolds = `
         shadow = max(shadow, sleeveFold(sleeve));
       }`;
 
-export function lightStudio(face: ShaderMaterial, body: ShaderMaterial, coat: boolean) {
+export function lightStudio(face: ShaderMaterial, body: ShaderMaterial, coat: boolean, male = false) {
+  const fringeStart = male ? '.17' : '.205';
+  const fringeEnd = male ? '.29' : '.256';
+  const fringeWeight = male ? '.32' : '.86';
+  const skinTint = male ? 'vec3(.9, .86, .8)' : 'vec3(.8, .73, .65)';
   const hair = coat ? 'uv.y < .25 && (uv.x < .125 || (uv.x < .25 && uv.y > .125))'
     : 'uv.x > .5 && (uv.y < .25 || (uv.x < .75 && uv.y < .5))';
   relight(face, `
     if (uv.x < .5 && uv.y < .5) {
       float side = abs(uv.x - .25);
-      float fringe = 1. - smoothstep(.205, .256, uv.y - .048 * smoothstep(.055, .13, side)
+      float fringe = 1. - smoothstep(${fringeStart}, ${fringeEnd}, uv.y - .048 * smoothstep(.055, .13, side)
         - .038 * (1. - smoothstep(.0, .044, side)));
       ${coat ? `float roots = (1. - smoothstep(.165, .202, uv.y)) * (1. - smoothstep(.07, .12, side));
       col *= mix(vec3(1.), vec3(.006, .009, .023), roots);` : ''}
       float jaw = smoothstep(.391, .441, uv.y + .25 * side);
       float shade = 1. - getShading(.36 * facing, 1., -.069);
       shade *= .28 + .72 * smoothstep(.015, .052, side);
-      vec3 peach = clamp(tint * vec3(.8, .73, .65), .38, .76);
-      col *= mix(vec3(1.), peach, max(max(jaw, .86 * fringe), .9 * shade));
+      vec3 peach = clamp(tint * ${skinTint}, .38, .76);
+      col *= mix(vec3(1.), peach, max(max(jaw, ${fringeWeight} * fringe), .9 * shade));
       vec2 cheek = vec2((side - .082) / .059, (uv.y - .324) / .026);
       float blush = exp(-dot(cheek, cheek)) * ${coat ? '.38' : '1.'};
       col *= vec3(1.) + vec3(.14, -.31, -.185) * blush;
