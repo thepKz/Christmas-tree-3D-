@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
-import { blender } from './blender.ts';
+import { blender, hairLayout } from './blender.ts';
 import { fabrics } from './toon.ts';
 import { tuneMToon } from './mtoon.ts';
 
@@ -23,6 +23,22 @@ function fixture(context, tier) {
   context.after(() => { him.dispose(); shop.dispose(); });
   return {shop,head,her,him,scene,camera,canvas,uniforms};
 }
+
+test('hair reads lock UV and width only on the hair surface, with atlas and rest fallbacks', () => {
+  const geometry = new THREE.BufferGeometry();
+  const uv = new THREE.Float32BufferAttribute([0,0, .5,.509, .25,.99],2);
+  geometry.setAttribute('_surface',new THREE.Float32BufferAttribute([2,1, 4,.04, 4,.02],2));
+  geometry.setAttribute('color',new THREE.Float32BufferAttribute([1,1,1, .21,1,.85, .21,1,.02],3));
+  assert.equal(hairLayout(geometry),'HAIR_REST');
+  geometry.setAttribute('uv',uv);
+  assert.equal(hairLayout(geometry),'HAIR_ATLAS');
+  uv.setY(1,0);
+  assert.equal(hairLayout(geometry),'HAIR_LOCKS');
+  geometry.deleteAttribute('color');
+  assert.equal(hairLayout(geometry),'HAIR_REST');
+  uv.setY(2,0);
+  assert.equal(hairLayout(geometry),'HAIR_REST');
+});
 
 test('play shading tracks projected size, not distance alone, across zoom and resolution', context => {
   const {camera,canvas,head,her} = fixture(context,1);
@@ -73,6 +89,11 @@ test('GLB uses the final passenger transform and camera once per render, even wh
   assert.ok(passes.every(mesh => mesh.material.defines.TWO_WEIGHTS));
   const hulls = passes.filter(mesh => mesh.material.defines.INK);
   assert.equal(hulls.length,2);
+  const body = rig.root.getObjectByName('herBody');
+  const layout = hairLayout(body.geometry);
+  assert.notEqual(layout,'HAIR_REST');
+  assert.equal(body.material.defines[layout],1);
+  assert.equal(hulls.find(mesh => mesh.parent === body).material.defines[layout],1);
   for (const hull of hulls) {
     assert.equal(hull.material.side,THREE.BackSide);
     assert.equal(hull.geometry,hull.parent.geometry);
