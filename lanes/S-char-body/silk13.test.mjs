@@ -18,11 +18,11 @@ function coverage(body, eye) {
   const {index,attributes:{_surface,color,position}} = body.geometry;
   const facing = new Set();
   for (let slot=0;slot<position.count;slot++) {
-    if (_surface.getX(slot)===4 && color.getY(slot)===1 && position.getY(slot)<eye-.25) {
+    if (_surface.getX(slot)===4 && color.getY(slot)===1 && position.getY(slot)<eye-.075) {
       facing.add(color.getX(slot));
     }
   }
-  assert.equal(facing.size,6);
+  assert.equal(facing.size,4);
   const lengths=[];
   const triangles = [];
   for (let offset=0;offset<index.count;offset+=3) {
@@ -34,12 +34,12 @@ function coverage(body, eye) {
   }
   const ray = new Ray(), hit = new Vector3();
   let rays = 0;
-  const covered=(east,height,rear,mesh=triangles)=>{
+  const covered=(east,height,rear,mesh=triangles,minDepth=.084)=>{
     ray.direction.set(0,0,rear ? 1 : -1);
     ray.origin.set(east,eye+height,rear ? -.5 : .5);
     rays++;
     return mesh.some(points=>ray.intersectTriangle(...points,false,hit) &&
-      (rear ? hit.z<-.08 : hit.z>(mesh===lengths?0:.084)));
+      (rear ? hit.z<-.08 : hit.z>minDepth));
   };
   for(let row=0;row<=12;row++) for(let column=0;column<=16;column++) {
     assert(covered(-.079+.01*column,-.433+.033*row,true), 'Gap at '+ray.origin.toArray().join(','));
@@ -48,25 +48,48 @@ function coverage(body, eye) {
     assert(!covered(sign*(.026+.003*column),.001+.0015*row,false),'Covered eye at '+ray.origin.toArray().join(','));
   }
   for (const sign of [-1,1]) {
-    const edges=[];
-    for (let height=0;height>=-220;height-=10) {
-      let first, last, samples=0;
-      for (let east=30;east<=160;east+=2) {
-        if (!covered(sign*east*.001,height*.001,false,lengths)) continue;
-        first??=east;
-        last=east;
-        samples++;
+    const side = triangles.filter(points=>points.some(point=>sign*point.x>.05 && point.y>eye-.065));
+    for (const degrees of [30,60,90]) {
+      const angle = degrees*Math.PI/180;
+      ray.direction.set(sign*Math.sin(angle),0,Math.cos(angle));
+      if (degrees!==90) {
+        for (let height=-5;height<=5;height+=2) for (let east=26;east<=50;east+=2) {
+          ray.origin.set(sign*east*.001,eye+height*.001,.093);
+          rays++;
+          assert(!side.some(points=>ray.intersectTriangle(...points,false,hit)),
+            `Lock crosses eye at ${sign*degrees} degrees, ${east}/${height} mm`);
+        }
       }
-      assert(last-first>=42,'Thin facing locks at '+height+' mm on '+sign);
-      assert.equal(samples,(last-first)/2+1,'Gap at '+height+' mm on '+sign);
-      edges.push(first);
+      if (degrees!==30) {
+        for (let height=-40;height<=40;height+=4) {
+          const level = eye+height*.001;
+          const row = side.filter(points=>points.some(point=>point.y<=level) && points.some(point=>point.y>=level));
+          for (let depth=-20;depth<=52;depth+=2) {
+            ray.origin.set(sign*.09,level,depth*.001).addScaledVector(ray.direction,-.05);
+            rays++;
+            assert(row.some(points=>ray.intersectTriangle(...points,false,hit) && sign*hit.x>.067),
+              `Open temple at ${sign*degrees} degrees, ${depth}/${height} mm`);
+          }
+        }
+      }
     }
-    assert(edges[8]<edges[0] && edges[8]<edges[21],'Missing chin curve');
+    for (let height=-120;height>=-250;height-=10) {
+      assert(Array.from({length:46},(_,index)=>sign*(46+index*2)*.001).some(east=>
+        covered(east,height*.001,false,lengths,.09)),`No chest lock at ${height} mm on ${sign}`);
+    }
+    const edges=[];
+    for (let height=0;height>=-75;height-=5) {
+      const east = Array.from({length:60},(_,index)=>40+index).find(column=>
+        covered(sign*column*.001,height*.001,false,lengths,0));
+      assert(east>=42 && east<=78,'Lost cheek lock at '+height+' mm on '+sign);
+      edges.push(east);
+    }
+    assert(edges.at(-1)<edges[0]-4,'Missing chin curve');
   }
   return rays;
 }
 
-for (const tier of [0,1,2]) test('Opaque back, open eyes and spring lag, fitted GLB, tier '+tier,async()=>{
+for (const tier of [0,1,2]) test('Closed temples and back, clear eyes, cheek-to-chest locks and spring lag, tier '+tier,async()=>{
   const lod = tier===2 ? 0 : 1;
   const {scene:root} = await loader.parseAsync(binary('public/characters/her/her'+(lod?'_lod1':'')+'.glb'),'');
   const body = root.getObjectByName('herBody');

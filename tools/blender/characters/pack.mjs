@@ -61,7 +61,7 @@ function encode(who, low) {
   const inverseBindMatrices = accessor(binds);
   const attributes = {};
   for (const [key, values] of Object.entries(mesh.attributes)) {
-    const format = {JOINTS_0:'joint', TEXCOORD_0:'uv'}[key] ?? 'float';
+    const format = {JOINTS_0:'joint', TEXCOORD_0:'uv', TEXCOORD_1:'uv'}[key] ?? 'float';
     const precision = {POSITION:100000, COLOR_0:1024, _AO:1024, NORMAL:32768, _OUTLINE:32768}[key];
     const rounded = precision ? values.map((row,index) => {
       if (key==='COLOR_0' && mesh.attributes._SURFACE[index][0]===4) return row;

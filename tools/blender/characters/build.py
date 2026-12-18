@@ -77,16 +77,23 @@ def visibility(model):
     return ao
 
 
-def hair_normal(vertex,lift,normal,softness):
-    east, height, front = rel(vertex.co)
-    height -= lift
-    proxy = Vector((east,-front-.012,(height-1.481)*.92)).normalized()
-    weight = softness*clamp((height-1.391)/.17)
-    return normal.lerp(proxy,weight).normalized()
+def hair_normal(vertex, model, name, part, progress):
+    original = vertex.normal.copy()
+    if part.hair_normals:
+        proxy = local(part.hair_normals[vertex.index])
+    else:
+        east, height, front = rel(vertex.co)
+        proxy = Vector((east,-front-.012,(height-model.guide['eyeLine']-.030)*.92)).normalized()
+    if original.dot(proxy)<-.45:
+        proxy.negate()
+    amount = {'Fringe':.65,'Sideburns':.60,'Waves':.80,'Silk strands':.80,
+              'Details':.60,'Wisps':.60}.get(name,.85)
+    amount += (.4-amount)*clamp((progress-.79)/.21)
+    return original.lerp(proxy,amount).normalized()
 
 
 def assemble(model,rig,material):
-    attributes = {name:[] for name in ['POSITION','NORMAL','COLOR_0','TEXCOORD_0','JOINTS_0','WEIGHTS_0','_SURFACE','_OUTLINE','_AO']}
+    attributes = {name:[] for name in ['POSITION','NORMAL','COLOR_0','TEXCOORD_0','TEXCOORD_1','JOINTS_0','WEIGHTS_0','_SURFACE','_OUTLINE','_AO']}
     targets = {key:[] for key in KEYS}
     indices = []
     joints = list(model.bones)
@@ -103,7 +110,9 @@ def assemble(model,rig,material):
         check.free()
         mesh.materials.append(material)
         uv = mesh.uv_layers.new(name='Winter')
+        along = [0.]*len(part.points)
         for index,(across,down) in enumerate(part.loops):
+            along[mesh.loops[index].vertex_index] = down
             if part.surface[0][0]==HAIR:
                 across,down = .01+.48*across,.51+.48*down
             uv.data[index].uv = across,1-down
@@ -123,20 +132,17 @@ def assemble(model,rig,material):
         normals = []
         for index,vertex in enumerate(mesh.vertices):
             kind = part.surface[index][0]
-            normal = local(part.hair_normals[index]) if part.hair_normals else vertex.normal.copy()
+            normal = hair_normal(vertex,model,name,part,along[index]) if kind==HAIR else vertex.normal.copy()
             ambient = ao(vertex.co,normal)
             exposure.append(max(.84,ambient) if kind==HAIR else ambient)
             preview = (.022,.019,.035) if kind==HAIR else part.tint[index]
             color.data[index].color = tuple(channel*exposure[-1] for channel in preview)+(1.,)
-            if kind==HAIR:
-                softness = .42 if not model.her and part.hair_normals else .76
-                normal = hair_normal(vertex,model.guide['eyeLine']-1.451,normal,softness)
             normals.append(normal)
             finish.data[index].vector = (.63 if kind==GOLD else 0,.39 if kind==GEM else 0,.18 if kind==HAIR else 1.)
             if kind==HAIR:
                 point = part.points[index]
                 band = model.guide['eyeLine']+(.045 if model.her else .064)
-                mesh.attributes['SilkArc'].data[index].value = .5+6*(point.y-band+.85*point.x**2)
+                mesh.attributes['SilkArc'].data[index].value = clamp(.5+(band-point.y-.85*point.x**2)/.14)
             outline.data[index].vector = vertex.normal
             for joint,weight in part.weights[index].items():
                 group = obj.vertex_groups.get(joint) or obj.vertex_groups.new(name=joint)
@@ -170,6 +176,8 @@ def assemble(model,rig,material):
                     attributes['COLOR_0'].append(part.tint[index] if part.surface[index][0]==HAIR else
                                                  [value*exposure[index] for value in part.tint[index]])
                     attributes['TEXCOORD_0'].append(coord)
+                    arc = mesh.attributes.get('SilkArc')
+                    attributes['TEXCOORD_1'].append((coord[0],arc.data[index].value) if arc else (0,0))
                     attributes['JOINTS_0'].append([joints.index(joint) for joint,weight in weights])
                     attributes['WEIGHTS_0'].append([weight for joint,weight in weights])
                     for key in KEYS:
