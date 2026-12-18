@@ -28,12 +28,28 @@ async function binary(path: string, signal: AbortSignal) {
   return buffer.byteLength >= 12 && new DataView(buffer).getUint32(0,true) === 0x46546c67 ? buffer : null;
 }
 
-function skins(scene: THREE.Group) {
+export function hairLayout(geometry: THREE.BufferGeometry) {
+  const { _surface, uv, color } = geometry.attributes;
+  if (!_surface || !uv) return 'HAIR_REST';
+  let root = 1, tip = 0, width = 0;
+  for (let index=0; index<_surface.count; index++) {
+    if (Math.round(_surface.getX(index)) !== 4) continue;
+    const along = uv.getY(index);
+    root = Math.min(root,along);
+    tip = Math.max(tip,along);
+    if (color) width = Math.max(width,color.getZ(index));
+  }
+  if (root < .1 && tip > .9 && width > 0) return 'HAIR_LOCKS';
+  if (root >= .5 && tip-root > .3) return 'HAIR_ATLAS';
+  return 'HAIR_REST';
+}
+
+function skins(scene: THREE.Group, body = false) {
   const meshes: THREE.SkinnedMesh[] = [];
   scene.updateMatrixWorld(true);
   scene.traverseVisible(node => {
     if (!(node instanceof THREE.Mesh)) return;
-    if (!(node instanceof THREE.SkinnedMesh) || !node.geometry.index || !node.geometry.attributes.uv ||
+    if (!(node instanceof THREE.SkinnedMesh) || !node.geometry.index || (!body && !node.geometry.attributes.uv) ||
         !(node.material instanceof THREE.MeshStandardMaterial) || !node.material.map) throw Error('Invalid skin');
     meshes.push(node);
   });
@@ -111,7 +127,7 @@ export async function blender(path: string, contract: Contract, shop: Shop, sign
     const {scene:portrait} = await loader.parseAsync(faceData,path);
     scenes.push(portrait);
     signal.throwIfAborted();
-    const bodies = skins(root), parts = skins(portrait);
+    const bodies = skins(root,true), parts = skins(portrait);
     const body = bodies[0], face = parts.find(mesh => mesh.name === 'Face');
     const eyes = parts.find(mesh => mesh.name === 'eye_over' || (mesh.material as THREE.Material).name === 'eye_over');
     if (bodies.length !== 1 || !body.geometry.attributes._surface || !face || parts.length > 3) return null;
@@ -161,7 +177,9 @@ export async function blender(path: string, contract: Contract, shop: Shop, sign
       if (mesh !== body) map.anisotropy = toon.fill.uniforms.portrait.value.anisotropy;
       const defines: Record<string,number> = {...toon.fill.defines,GLB:1};
       if (twoWeights(mesh.geometry)) defines.TWO_WEIGHTS = 1;
-      if (mesh !== body) {
+      if (mesh === body) {
+        defines[hairLayout(mesh.geometry)] = 1;
+      } else {
         defines.PAINT = 1;
         if (eyes) defines.WINTER_FACE = 1;
         if (overlay) defines.OVERLAY = 1;
