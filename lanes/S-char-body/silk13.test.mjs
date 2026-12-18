@@ -15,29 +15,32 @@ const binary = file => Uint8Array.from(readFileSync(file)).buffer;
 const fit = fitting(binary('lanes/MO-model/geometry/her.bin'));
 
 function coverage(body, eye) {
-  const {index,attributes:{uv,_surface}} = body.geometry;
+  const {index,attributes:{_surface}} = body.geometry;
   const triangles = [];
   for (let offset=0;offset<index.count;offset+=3) {
     const corners = [0,1,2].map(slot=>index.getX(offset+slot));
-    if (_surface.getX(corners[0])!==4 || !corners.every(vertex=>uv.getX(vertex)<132/1024)) continue;
+    if (_surface.getX(corners[0])!==4) continue;
     triangles.push(corners.map(vertex=>body.getVertexPosition(vertex,new Vector3())));
   }
   const ray = new Ray(), hit = new Vector3();
   let rays = 0;
-  for (const rear of [true,false]) {
+  const covered=(east,height,rear)=>{
     ray.direction.set(0,0,rear ? 1 : -1);
-    for(let row=0;row<=12;row++) for(let column=0;column<=16;column++) {
-      const height = eye+(rear ? -.433+.033*row : .001+.004*row);
-      ray.origin.set(rear ? -.079+.01*column : -.062+.0035*column,height,rear ? -.5 : .5);
-      assert(triangles.some(points=>ray.intersectTriangle(...points,false,hit) &&
-        (rear ? hit.z<-.08 : hit.z>.084)), 'Gap at '+ray.origin.toArray().join(','));
-      rays++;
-    }
+    ray.origin.set(east,eye+height,rear ? -.5 : .5);
+    rays++;
+    return triangles.some(points=>ray.intersectTriangle(...points,false,hit) &&
+      (rear ? hit.z<-.08 : hit.z>.084));
+  };
+  for(let row=0;row<=12;row++) for(let column=0;column<=16;column++) {
+    assert(covered(-.079+.01*column,-.433+.033*row,true), 'Gap at '+ray.origin.toArray().join(','));
+  }
+  for (const sign of [-1,1]) for (let row=0;row<=4;row++) for (let column=0;column<=8;column++) {
+    assert(!covered(sign*(.026+.003*column),.001+.0015*row,false),'Covered eye at '+ray.origin.toArray().join(','));
   }
   return rays;
 }
 
-for (const tier of [0,1,2]) test('Continuous silk, fitted GLB, tier '+tier,async()=>{
+for (const tier of [0,1,2]) test('Opaque back, open eyes and spring lag, fitted GLB, tier '+tier,async()=>{
   const lod = tier===2 ? 0 : 1;
   const {scene:root} = await loader.parseAsync(binary('public/characters/her/her'+(lod?'_lod1':'')+'.glb'),'');
   const body = root.getObjectByName('herBody');
@@ -71,6 +74,6 @@ for (const tier of [0,1,2]) test('Continuous silk, fitted GLB, tier '+tier,async
   }
   for(let index=0;index<3;index++) assert(Math.abs(gust[index]-gust[index+3])<.002);
   rays+=coverage(body,eye);
-  console.log('tier',tier,'opaque hits',rays,'gust mm',gust.map(value=>(value*1000).toFixed(2)).join('/'));
+  console.log('tier',tier,'rays',rays,'gust mm',gust.map(value=>(value*1000).toFixed(2)).join('/'));
   motion.dispose();
 });

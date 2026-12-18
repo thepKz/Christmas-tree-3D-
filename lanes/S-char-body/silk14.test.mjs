@@ -50,12 +50,8 @@ for (const tier of [0,1,2]) test('T8 face and silk layers compose in both mount 
   acting.update(1/60,undefined,'her',3.1,new THREE.Vector3(-1,0,1));
   const late = fittings.him.equip(ctx);
   for (const [role,{hair,eyes,fragment,vertex,compile}] of Object.entries(fittings)) {
-    assert(!hair.fragmentShader.includes('result = blackSilk('));
-    assert(hair.fragmentShader.includes('float graphite'));
-    assert(hair.fragmentShader.includes('dot(halo,'));
-    assert(hair.fragmentShader.includes('grazing *= mix('));
-    assert.equal(hair.vertexShader.includes('.6*profilePart'),role==='her');
-    assert.equal(hair.vertexShader.includes('profile = profilePart'),role==='her');
+    assert.equal(hair.fragmentShader,fragment,'wardrobe must not consume lock IDs as albedo or cut holes in closed locks');
+    assert.equal(hair.vertexShader,vertex,'preserve the hair outline and leave the clip on the authored surface');
     const shader = {vertexShader:eyes.vertexShader};
     eyes.onBeforeCompile(shader,{});
     assert.equal(eyes.defines.FRINGE_INK,1);

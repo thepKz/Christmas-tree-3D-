@@ -63,7 +63,10 @@ function encode(who, low) {
   for (const [key, values] of Object.entries(mesh.attributes)) {
     const format = {JOINTS_0:'joint', TEXCOORD_0:'uv'}[key] ?? 'float';
     const precision = {POSITION:100000, COLOR_0:1024, _AO:1024, NORMAL:32768, _OUTLINE:32768}[key];
-    const rounded = precision ? values.map(row => Array.isArray(row) ? row.map(val => scale(val,precision)/precision) : scale(row,precision)/precision) : values;
+    const rounded = precision ? values.map((row,index) => {
+      if (key==='COLOR_0' && mesh.attributes._SURFACE[index][0]===4) return row;
+      return Array.isArray(row) ? row.map(val => scale(val,precision)/precision) : scale(row,precision)/precision;
+    }) : values;
     attributes[key] = accessor(rounded,format,key==='POSITION');
   }
   if (mesh.attributes.POSITION.length > 65535) throw Error('Index overflow');
