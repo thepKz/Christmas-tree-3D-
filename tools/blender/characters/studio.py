@@ -147,6 +147,8 @@ def portrait(model, export=False):
         for vertex in vertices:
             vertex.co.z = face_height(model.guide, vertex.co.z-level)
     mesh.update()
+    from face_reshape import reshape
+    reshape(model.who, [face, eyes], level)
     if export:
         portraits.export(model.who, model.low)
     else:
