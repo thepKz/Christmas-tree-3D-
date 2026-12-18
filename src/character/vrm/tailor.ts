@@ -1,0 +1,182 @@
+import { BufferGeometry, Color, Float32BufferAttribute, Uint16BufferAttribute, Vector3 } from 'three';
+import type { Look } from '../../wardrobe/style';
+
+const { sin, cos, PI } = Math;
+const turn = 2 * PI;
+const wool = 0, beret = 1, wrap = 2, enamel = 3, metal = 4, light = 5;
+const champagne = 0xffcb79;
+type Vertex = [across: number, height: number, depth: number, shade: number, stitch: number];
+
+export function tailor(origin: Vector3, scale: number, coat: boolean, hat: Look['head'], scarf: Look['scarf']) {
+  const points: number[] = [], colors: number[] = [], pattern: number[] = [], indices: number[] = [];
+  const joints: number[] = [], weights: number[] = [], seams: number[][] = [];
+  let bone = 0;
+  function shell(sides: number, rows: number, pigment: number, finish: number,
+                 sample: (angle: number, row: number) => Vertex) {
+    const color = new Color(pigment);
+    let previous: number[] = [];
+    for (let row = 0; row <= rows; row++) {
+      const ring: number[] = [];
+      for (let side = 0; side <= sides; side++) {
+        const along = side / sides;
+        const [across, height, depth, shade, stitch] = sample((along - .5) * turn, row);
+        const start = ring[0] * 3;
+        if (side === 1 && Math.abs(origin.x + across * scale - points[start]) < 1e-8 &&
+            Math.abs(origin.y + height * scale - points[start + 1]) < 1e-8 &&
+            Math.abs(origin.z + depth * scale - points[start + 2]) < 1e-8) {
+          while (ring.length <= sides) ring.push(ring[0]);
+          break;
+        }
+        ring.push(points.length / 3);
+        points.push(origin.x + across * scale, origin.y + height * scale, origin.z + depth * scale);
+        colors.push(color.r * shade, color.g * shade, color.b * shade);
+        pattern.push(along, stitch, finish);
+        joints.push(bone, 0, 0, 0);
+        weights.push(1, 0, 0, 0);
+      }
+      if (row) for (let side = 1; side <= sides; side++) {
+        if (previous[side - 1] !== previous[side]) indices.push(previous[side - 1], previous[side], ring[side]);
+        if (ring[side - 1] !== ring[side]) indices.push(previous[side - 1], ring[side], ring[side - 1]);
+      }
+      if (ring[0] !== ring[sides]) seams.push([ring[0], ring[sides]]);
+      previous = ring;
+    }
+  }
+
+  function bead(across: number, height: number, depth: number, radius: number, pigment = champagne, finish = metal) {
+    shell(7, 4, pigment, finish, (angle, row) => {
+      const latitude = (row - 2) * PI / 4;
+      const span = radius * cos(latitude);
+      return [across + span * sin(angle), height + radius * sin(latitude), depth + span * cos(angle), 1, row / 4];
+    });
+  }
+
+  if (!coat) {
+    if (hat === 'none') {
+      const profile = [
+        [100, 136, .28], [116, 136, .42], [119, 140, .65], [119, 153, .82], [118, 155, .34],
+        [136, 157, .61], [144, 171, .9], [144, 188, 1], [137, 207, 1.06], [113, 225, 1],
+        [72, 236, 1], [26, 240, .93], [0, 238, .7],
+      ];
+      shell(24, profile.length - 1, 0xcc1d36, beret, (angle, row) => {
+        const [radius, height, shade] = profile[row];
+        const fullness = row > 4 ? sin(PI * (row - 4) / 8) : 0;
+        const radiusNow = radius * (1 + fullness * (.028 * cos(5 * angle + .3) - .018 * sin(3 * angle)));
+        const across = sin(angle) * radiusNow;
+        const depth = cos(angle) * radiusNow * 1.09;
+        return [across - 17 * fullness, height + across * .105 + depth * .048 + 3 * fullness * sin(4 * angle),
+          depth - 20 * fullness, shade, row / 12];
+      });
+      shell(7, 3, 0x9d1530, wool, (angle, row) => {
+        const radius = [6, 5, 4, 0][row];
+        return [radius * sin(angle) - row * 2, [236, 245, 254, 255][row], radius * cos(angle), 1, row / 8];
+      });
+    }
+    const clip = [[-26, 0], [-25, 4], [-21, 6], [-11, 6.5], [8, 7], [21, 8], [26, 5], [27, 0]];
+    shell(9, clip.length - 1, 0xff779d, enamel, (angle, row) => {
+      const [offset, radius] = clip[row];
+      const arc = .685 + offset / 113;
+      const bulge = cos(angle) * radius;
+      return [sin(arc) * (111 + .65 * bulge), 104 + .32 * offset - sin(angle) * radius,
+        cos(arc) * (125 + .65 * bulge), .68 + .44 * cos(angle), offset / 54 + .5];
+    });
+    bead(91, 111, 83, 4);
+  }
+
+  if (hat === 'halo') {
+    for (const radius of [125, 146]) {
+      shell(24, 5, radius === 125 ? 0xffc260 : 0xffe197, light, (angle, row) => {
+        const cross = row * turn / 5;
+        const span = radius + (radius === 125 ? 4 : 1.7) * cos(cross);
+        return [span * sin(angle), 298 + 4 * sin(cross) + cos(angle) * 19 + (radius - 125) * .45,
+          span * cos(angle), .75, row];
+      });
+    }
+    for (const angle of [-PI / 2, 0, PI / 2, PI]) {
+      shell(4, 2, 0xffd16d, light, (spin, row) => {
+        const span = row === 1 ? 12 : 0;
+        return [136 * sin(angle) + span * sin(spin), 302 + 19 * cos(angle) + (row - 1) * 24,
+          136 * cos(angle) + span * cos(spin), 1, row];
+      });
+    }
+  } else if (hat === 'crown') {
+    const band = [[.92, 0, .38], [1, 0, 1.24], [1, 6, 1], [.99, 10, .42], [1, 16, 1], [1.04, 24, 1.1], [.96, 24, .8], [.92, 0, .38]];
+    shell(28, band.length - 1, champagne, metal, (angle, row) => {
+      const [span, height, shade] = band[row];
+      const crest = row === 5 || row === 6 ? (1 + cos(angle * 7)) ** 3 * (5 + 2 * cos(angle)) : 0;
+      return [sin(angle) * span * 105, 163 + 10 * cos(angle) + height + crest,
+        cos(angle) * span * 119, shade, row];
+    });
+    for (const angle of [-turn / 7, 0, turn / 7]) {
+      bead(sin(angle) * 107, 193 + 10 * cos(angle), cos(angle) * 122, angle ? 7 : 11, angle ? 0x5fdcc9 : 0xe02557);
+    }
+  } else if (hat === 'muffs' || hat === 'rose') {
+    const pink = hat === 'rose';
+    const fur = pink ? 0xf26a94 : 0xffe4b7;
+    shell(6, 16, pink ? 0x902440 : 0x372440, wool, (angle, row) => {
+      const arc = (row - 8) * PI / 16;
+      const radius = (coat ? 126 : 121) + cos(angle) * 6;
+      return [radius * sin(arc), 64 + (radius + 46) * cos(arc), sin(angle) * 13 - 10 + 15 * cos(arc), 1, row / 6];
+    });
+    for (const side of [-1, 1]) {
+      const disc = [[-17, 0], [-14, 45], [6, 53], [20, 46], [23, 34], [19, 29], [25, 24], [29, 0]];
+      shell(13, disc.length - 1, fur, pink ? enamel : wool, (angle, row) => {
+        const [offset, radius] = disc[row];
+        return [side * ((coat ? 117 : 118) + offset), 53 - side * radius * sin(angle),
+          radius * cos(angle), row === 5 ? .38 : .94, row / 8];
+      });
+      bead(side * (coat ? 146 : 147), 53, 0, 10);
+    }
+  } else if (hat === 'glasses') {
+    const frame = 0xb97240;
+    const center = coat ? 46 : 43;
+    for (const side of [-1, 1]) {
+      shell(18, 5, frame, metal, (angle, row) => {
+        const arc = turn * row / 5;
+        const radius = 35 + cos(arc) * 2.3;
+        const across = radius * sin(angle);
+        return [side * center + across, 54 + .91 * radius * cos(angle),
+          121 - side * across * .25 + 2.3 * sin(arc), 1, row];
+      });
+      shell(6, 4, frame, metal, (angle, row) => [side * [center + 33, 94, 103, 110, 108][row] + 2 * sin(angle),
+        60 + 2 * cos(angle) + row * 2, [112, 98, 61, 5, -16][row], 1, row]);
+      bead(side * (center + 35), 60, 111, 3.7);
+    }
+    shell(6, 4, frame, metal, (angle, row) => [(row - 2) * 6, 61 - (row - 2) ** 2 - sin(angle) * 2,
+      129 + cos(angle) * 2, 1, row]);
+  }
+
+  bone = 1;
+  const yarn = scarf === 'berry' ? 0xb1213d : scarf === 'mist' ? 0x8abedb : coat ? 0x49475a : 0xffebc6;
+  const pleats = [
+    [59, 62, -53, .38], [76, 88, -52, .62], [85, 99, -45, .9], [86, 101, -36, 1],
+    [85, 98, -26, .95], [77, 93, -22, .48], [78, 100, -17, .82], [80, 102, -8, 1],
+    [78, 97, 1, .72], [72, 90, 6, .48], [75, 94, 9, .83], [74, 91, 20, 1],
+    [68, 77, 28, .94], [55, 60, 27, .78], [40, 43, 15, .44], [39, 43, -30, .28], [59, 62, -53, .38],
+  ];
+  shell(20, pleats.length - 1, yarn, wrap, (angle, row) => {
+    const [width, depth, height, shade] = pleats[row];
+    const front = Math.max(cos(angle), 0), side = sin(angle);
+    const slope = row < 6 || row === 16 ? -12 : row < 10 ? 9 : -5;
+    return [width * (coat ? 1.38 : 1.32) * side, (coat ? -78 : -63) + height + side * slope * .68
+      + (1 - front) * (height < -25 ? 19 : 9)
+      - front * (row < 6 || row === 16 ? 15 : 12) + sin(3 * angle + row * .25) * 2,
+      (coat ? 7 : 5) + depth * (coat ? 1.1 : 1.22) * cos(angle), shade, row / 16];
+  });
+
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new Float32BufferAttribute(points, 3));
+  geometry.setAttribute('color', new Float32BufferAttribute(colors, 3));
+  geometry.setAttribute('pattern', new Float32BufferAttribute(pattern, 3));
+  geometry.setAttribute('skinIndex', new Uint16BufferAttribute(joints, 4));
+  geometry.setAttribute('skinWeight', new Float32BufferAttribute(weights, 4));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  const normals = geometry.getAttribute('normal');
+  const first = new Vector3(), last = new Vector3();
+  for (const [left, right] of seams) {
+    first.fromBufferAttribute(normals, left).add(last.fromBufferAttribute(normals, right)).normalize();
+    for (const index of [left, right]) normals.setXYZ(index, first.x, first.y, first.z);
+  }
+  return geometry;
+}

@@ -1,4 +1,4 @@
-import { MathUtils, SkinnedMesh, Vector2, type Group, type Object3D, type ShaderMaterial } from 'three';
+import { type Color, MathUtils, SkinnedMesh, Vector2, type Group, type Object3D, type ShaderMaterial } from 'three';
 import { lightStudio } from './studioLight';
 
 type StudioSpring = { bone: Object3D; settings: { dragForce: number } };
@@ -25,7 +25,18 @@ function fitLayers(body: SkinnedMesh, coat: boolean) {
     const skin = coat ? row > .75 && column < .25 : row > .5 && column < .5;
     const trousers = coat ? row < .125 && column < .25 : row > .25 && row < .5 && column > .75;
     const outer = coat ? row > .5 && row < .75 : row < .5 && column < .5;
-    if (skin && height < 1.12) {
+    const shoulder = coat ? 1.434 : 1.347;
+    if (outer && height > 1.2) {
+      const sleeve = MathUtils.smoothstep(Math.abs(across), coat ? .15 : .23, coat ? .42 : .39);
+      const tuck = Math.max(0, height - shoulder) * (1 - sleeve);
+      position.setY(index, height + sleeve * (coat ? .022 : .046) - tuck * (coat ? .65 : .51));
+      position.setZ(index, MathUtils.lerp(depth, -.028, Math.min(.15, tuck * 1.4)) + sleeve * (coat ? .008 : 0));
+    } else if (coat && row > .25 && row < .5 && height > shoulder && Math.abs(across) < .23) {
+      const opening = 1 - MathUtils.smoothstep(Math.abs(across), .052, .10);
+      position.setY(index, MathUtils.lerp(height, shoulder - .06, .85 - .65 * opening));
+    } else if (skin && Math.abs(across) < .115 && height > 1.2 && height < shoulder + .04) {
+      position.setZ(index, depth * .58);
+    } else if (skin && height < 1.12) {
       const coverage = coat ? 1 : MathUtils.smoothstep(height, .52, .58);
       const axis = Math.sign(across) * (coat ? .086 : .073);
       position.setX(index, MathUtils.lerp(across, axis, .49 * coverage));
@@ -75,5 +86,6 @@ export function fitStudio(scene: Group, manager: Springs) {
     if (joint.bone === left || joint.bone === right) joint.settings.dragForce = .46;
     else if (!active.has(joint.bone)) manager.deleteJoint(joint);
   }
-  return { swing: coat ? coatSwing(pass, left, right) : undefined, clearance: coat ? .112 : .15 };
+  const dye: Color | undefined = pass.uniforms.garmentDye?.value;
+  return { coat, dye, swing: coat ? coatSwing(pass, left, right) : undefined, clearance: coat ? .112 : .15 };
 }
