@@ -1,4 +1,5 @@
 import { MathUtils, SkinnedMesh, Vector2, type Group, type Object3D, type ShaderMaterial } from 'three';
+import { lightStudio } from './studioLight';
 
 type StudioSpring = { bone: Object3D; settings: { dragForce: number } };
 export type Springs = { reset(): void; joints: Iterable<StudioSpring>; deleteJoint(joint: StudioSpring): void };
@@ -57,6 +58,11 @@ export function fitStudio(scene: Group, manager: Springs) {
   const coat = position.count === 8812 && !!left && !!right;
   const hoodie = position.count === 10413 && !!scene.getObjectByName('J_Sec_C_Hood_01');
   if (!coat && !hoodie) return;
+  const face = scene.getObjectByName('Face');
+  if (face instanceof SkinnedMesh && face.geometry.attributes.position.count === (coat ? 3989 : 4305)) {
+    const portrait = Array.isArray(face.material) ? face.material[0] : face.material;
+    if (portrait?.isMToonMaterial && /^N\d+_.*_FACE\b/.test(portrait.name)) lightStudio(portrait, pass, coat);
+  }
   fitLayers(body, coat);
   const active = new Set<Object3D>();
   for (let index = 0; index < position.count; index++) {
