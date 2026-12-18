@@ -43,8 +43,9 @@ function fitLayers(body: SkinnedMesh, coat: boolean) {
       position.setZ(index, MathUtils.lerp(depth, coat && height < .16 ? -.012 : 0, .68 * coverage));
     } else if (trousers && height < 1.14) {
       const ease = MathUtils.smoothstep(height, coat ? .58 : .79, coat ? .71 : .89);
-      position.setX(index, across * (1 - .14 * ease));
-      position.setZ(index, depth * (1 - .34 * ease));
+      const knee = coat ? 0 : 1 - MathUtils.smoothstep(Math.abs(height - .59), .025, .17);
+      position.setX(index, across * (1 - .14 * ease) + knee * (across - Math.sign(across) * .073) * .12);
+      position.setZ(index, depth * (1 - .34 * ease + knee * .31));
     } else if (outer && height < 1.14) {
       const ease = 1 - MathUtils.smoothstep(height, coat ? .72 : .90, 1.14);
       position.setX(index, across * (1 + .045 * ease));

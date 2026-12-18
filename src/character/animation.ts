@@ -4,6 +4,7 @@ import { cueVfx } from '../vfx/cue';
 import { joints, palette, sides, type Motion, type ClipSlots, type Rig } from './rig';
 import { onLocomotion } from './camera';
 import type { Actor, Cue } from './perform';
+import { isVrmBody } from './vrm/pose';
 
 export const performers = new WeakMap<THREE.Object3D,Actor>();
 
@@ -75,6 +76,7 @@ export function animate(ctx: Ctx, body: THREE.Group, rig: Rig, clips: ClipSlots,
   const ready = prepare().catch(() => console.warn('Không tải được chuyển động, dùng clip có sẵn.'));
 
   function update(dt: number, gait: Gait, target: THREE.Vector3, audible: boolean) {
+    if (!film?.external && isVrmBody(rig.root)) rig.root.relaxArms();
     const { speed, turn, vertical, emote } = gait;
     const time = ctx.uniforms.uTime.value + phaseOffset;
     const position = body.position;

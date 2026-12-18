@@ -3,6 +3,7 @@ import type { Ctx } from '../types';
 import type { Character } from '../character/rig';
 import type { Actor } from '../character/perform';
 import type { Gait } from '../character/animation';
+import { isVrmBody, retargetArm } from '../character/vrm/pose';
 
 export type Duet = 'cheek' | 'forehead' | 'hug' | 'backHug' | 'liftSpin' | 'turnSmile' | 'hands';
 const { smoothstep, smootherstep, clamp } = MathUtils;
@@ -165,6 +166,7 @@ export function company(ctx: Ctx, cast: Record<Character,Object3D>, actors: Weak
     arm.upper.parent!.rotation.z = -side*(girl ? .052 : .095)*touch;
     arm.upper.rotation.set(.13 + (near ? girl ? -.14 : .07 : -.06)*touch,0,-side*(.34-.08*touch));
     arm.lower.rotation.set(-.32-(near ? girl ? .75 : .18 : .04)*touch,side*.085,side*.026);
+    if (isVrmBody(actor.rig.root)) retargetArm(arm.upper, arm.lower, side);
     if (!girl && near) {
       const reach = smoothstep(touch,.01,.47);
       goal.set(.171+.121*arc,1.049+.05*arc,.1+.315*(1-touch));
@@ -218,9 +220,9 @@ export function company(ctx: Ctx, cast: Record<Character,Object3D>, actors: Weak
           goal.y -= .113*(1-touch);
         }
         if (vrm) {
-          goal.x = -side*(girl ? .13 : .105);
-          goal.y = girl ? 1.32+side*.014 : 1.12+side*.014;
-          goal.z = girl ? .035 : .045;
+          goal.x = -side*(girl ? .15 : .143);
+          goal.y = (girl ? 1.115 + .33 * lift : 1.12) + side * .014;
+          goal.z = girl ? .02 + .13 * (1 - lift) : .045;
         }
       }
     }
@@ -289,6 +291,10 @@ export function company(ctx: Ctx, cast: Record<Character,Object3D>, actors: Weak
       wrap(her,him,-1,take,touch,lift);
       wrap(him,her,1,take,touch,lift);
       wrap(him,her,-1,take,touch,lift);
+    }
+    if (touch > 0 && take !== 'liftSpin') {
+      if (isVrmBody(her.rig.root)) her.rig.root.fitEmbrace();
+      if (isVrmBody(him.rig.root)) him.rig.root.fitEmbrace();
     }
     her.correct(take === 'hug' ? touch : 0);
     him.correct();

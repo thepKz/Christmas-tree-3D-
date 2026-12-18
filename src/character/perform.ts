@@ -5,6 +5,7 @@ import type { Ctx } from '../types';
 import { cueVfx } from '../vfx/cue';
 import { bank, catalog, joints } from './reel';
 import { boot, chain } from './kinematics';
+import { isVrmBody, retargetArm } from './vrm/pose';
 
 const { smoothstep, clamp, lerp, damp } = MathUtils;
 const clips = bank.map(blob => {
@@ -156,6 +157,10 @@ export function perform(ctx: Ctx, body: Object3D, rig: Rig, rest: Vector3, offse
       right.lower.rotation.x -= .061*effort+.021*Math.cos(time*2.32+offset);
       left.tip.rotation.z -= .052*(1+effort);
       right.tip.rotation.z += .038*(1+effort);
+    }
+    if (isVrmBody(rig.root)) {
+      retargetArm(left.upper, left.lower, 1, spine.rotation.x, rig.root.rotation.z);
+      retargetArm(right.upper, right.lower, -1, spine.rotation.x, rig.root.rotation.z);
     }
   }
 

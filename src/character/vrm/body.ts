@@ -1,5 +1,6 @@
 import { Group, MathUtils, Object3D, Quaternion, Vector3 } from 'three';
-import { joints, type Bones, type Character } from '../rig';
+import { joints, sides, type Bones, type Character } from '../rig';
+import { poseArm } from './pose';
 import type { Avatar } from '../vendor/three-vrm-3.6.1/lib/three-vrm.module.min.js';
 import { fitStudio, type Springs } from './studio';
 import { signature } from './signature';
@@ -38,7 +39,9 @@ export class VrmBody extends Group {
   private readonly targets = {} as Bones;
   private readonly vrm: Model;
   private readonly facing: number;
-  private readonly extras: { control: Object3D; target: Object3D }[] = [];
+  private readonly bindings: { control: Object3D; target: Object3D; applied: Quaternion }[] = [];
+  private readonly fingers: { node: Object3D; curl: number; tilt: number }[] = [];
+  private readonly lastHips = new Vector3();
   private readonly springs: { bone: Object3D; rotation: Quaternion }[];
   private readonly studio?: ReturnType<typeof fitStudio>;
   private readonly positionNow = new Vector3();
@@ -74,7 +77,6 @@ export class VrmBody extends Group {
       if (!target) continue;
       const node = control(target);
       node.name = name;
-      this.extras.push({ control: node, target });
     }
     this.add(vrm.scene);
     const marker = (name: string) => {
@@ -85,12 +87,24 @@ export class VrmBody extends Group {
     };
     for (const name of ['upperChest', 'chest', 'neck', 'hair_left_1', 'hair_right_1', 'hair_side_left_1',
       'hair_side_right_1', 'scarf_back_1', 'scarf_back_2']) marker(name);
-    for (const side of ['left', 'right']) {
-      for (const finger of ['ThumbProximal', 'IndexProximal', 'IndexIntermediate', 'MiddleProximal',
-        'MiddleIntermediate', 'RingProximal', 'RingIntermediate', 'LittleProximal', 'LittleIntermediate']) {
-        marker(side + finger);
+    for (const side of sides) {
+      const sign = side === 'left' ? 1 : -1;
+      for (const [index, digit] of ['Thumb', 'Index', 'Middle', 'Ring', 'Little'].entries()) {
+        for (const segment of digit === 'Thumb' ? ['Proximal'] : ['Proximal', 'Intermediate']) {
+          const name = side + digit + segment;
+          const target = vrm.humanoid.getNormalizedBoneNode(name);
+          if (!target) { marker(name); continue; }
+          const node = control(target);
+          node.name = name;
+          const curl = (.12 + .06 * index) * (segment === 'Proximal' ? 1 : .71);
+          this.fingers.push({ node, curl: -sign * curl, tilt: index ? 0 : .18 });
+        }
       }
     }
+    for (const [target, node] of controls) {
+      this.bindings.push({ control: node, target, applied: new Quaternion() });
+    }
+    this.relaxArms();
     const source = this.getObjectByName('Body') as (Object3D & {
       geometry?: unknown;
       skeleton?: unknown;
@@ -113,6 +127,19 @@ export class VrmBody extends Group {
     }
   }
 
+  fitEmbrace() {
+    if (this.studio) fitEmbrace(this.bones, this.studio.coat);
+  }
+
+  relaxArms() {
+    const { bones } = this;
+    poseArm(bones.leftUpperArm, bones.leftLowerArm, 1);
+    poseArm(bones.rightUpperArm, bones.rightLowerArm, -1);
+    bones.leftHand.rotation.set(0, 0, -.07);
+    bones.rightHand.rotation.set(0, 0, .07);
+    for (const { node, curl, tilt } of this.fingers) node.rotation.set(tilt, 0, curl);
+  }
+
   dress(base: string, tier: number) {
     if (this.studio) this.winterWear = signature(this.vrm.scene, this.studio.coat, this.scale.y, base, tier, this.studio.dye);
   }
@@ -123,32 +150,23 @@ export class VrmBody extends Group {
 
   override updateMatrixWorld(force?: boolean) {
     const dt = this.pending;
-    if (dt !== undefined) {
+    const hips = this.bones.hips.position;
+    if (dt !== undefined || !this.lastHips.equals(hips) ||
+      this.bindings.some(({ applied, control }) => !applied.equals(control.quaternion))) {
       this.pending = undefined;
-      const copyPose = () => {
-        for (const joint of joints) {
-          const rotation = this.bones[joint].quaternion;
-          this.targets[joint].quaternion.set(rotation.x * this.facing, rotation.y, rotation.z * this.facing, rotation.w);
-        }
-        for (const { control, target } of this.extras) {
-          const rotation = control.quaternion;
-          target.quaternion.set(rotation.x * this.facing, rotation.y, rotation.z * this.facing, rotation.w);
-        }
-      };
-      copyPose();
+      this.lastHips.copy(hips);
+      for (const { control, target, applied } of this.bindings) {
+        applied.copy(control.quaternion);
+        target.quaternion.set(applied.x * this.facing, applied.y, applied.z * this.facing, applied.w);
+      }
       if (this.studio) {
         for (const arm of arms) {
           const sign = arm === 'leftUpperArm' ? 1 : -1;
-          const lowered = MathUtils.smoothstep(-sign * this.bones[arm].rotation.z, .92, 1.36);
+          const lowered = MathUtils.smoothstep(-sign * this.bones[arm].rotation.z, 1.17, 1.51);
           this.targets[arm].rotateZ(sign * this.studio.clearance * lowered);
         }
-        fitEmbrace(this.targets, this.studio.coat);
       }
-      this.targets.hips.position.set(
-        this.bones.hips.position.x * this.facing,
-        this.bones.hips.position.y,
-        this.bones.hips.position.z * this.facing,
-      );
+      this.targets.hips.position.set(hips.x * this.facing, hips.y, hips.z * this.facing);
       this.getWorldPosition(this.positionNow);
       if (this.previous.distanceToSquared(this.positionNow) > 1 && this.vrm.springBoneManager) {
         super.updateMatrixWorld(true);
@@ -156,8 +174,8 @@ export class VrmBody extends Group {
         for (const { bone, rotation } of this.springs) rotation.copy(bone.quaternion);
       }
       this.previous.copy(this.positionNow);
-      this.vrm.update(dt);
-      const maxAngle = dt * Math.PI * 4;
+      this.vrm.update(dt ?? 0);
+      const maxAngle = (dt ?? 0) * Math.PI * 4;
       for (const { bone, rotation } of this.springs) {
         rotation.rotateTowards(bone.quaternion, maxAngle);
         bone.quaternion.copy(rotation);

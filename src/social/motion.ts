@@ -8,6 +8,8 @@ import { layout } from '../village/layout';
 import type { Pair } from '../../server/social-rules';
 import { performers } from '../character/animation';
 import { company } from './duet';
+import { isVrmBody } from '../character/vrm/pose';
+import { dance, sit } from '../character/vrm/partners';
 
 export type Player = NonNullable<Ctx['player']> & {
   character: Character; velocity: Vector3; yaw: number; emote: string | null;
@@ -292,6 +294,8 @@ export function motion(ctx: Ctx, cast: Object3D, still: boolean) {
       stride(body, 0, 0);
       const face = joint(body, 'head');
       if (lying) {
+        const vrm = body.children.find(isVrmBody);
+        vrm?.relaxArms();
         const shadow = body.children[0];
         if (shadow?.type === 'Mesh') shadow.visible = false;
         body.rotateX(-Math.PI / 2);
@@ -301,8 +305,10 @@ export function motion(ctx: Ctx, cast: Object3D, still: boolean) {
           const spread = side === 'left' ? 1 : -1;
           const outer = sign === spread;
           if (outer) {
-            joint(body, side + 'UpperArm')?.rotation.set(.015, 0, spread * .36);
-            joint(body, side + 'LowerArm')?.rotation.set(-.17, 0, -spread * .122);
+            if (!vrm) {
+              joint(body, side + 'UpperArm')?.rotation.set(.015, 0, spread * .36);
+              joint(body, side + 'LowerArm')?.rotation.set(-.17, 0, -spread * .122);
+            }
           } else {
             goal.set(sign * .047, .176, -.007).applyAxisAngle(up, yaw).add(center);
             reach(body, side, goal, true);
@@ -456,14 +462,18 @@ export function motion(ctx: Ctx, cast: Object3D, still: boolean) {
           yaw = Math.atan2(center.x, center.z);
         }
         floor(center);
+        const first = performers.get(lead), second = performers.get(follower);
+        const duet = (kind === 'sit' || kind === 'dance') && first && second &&
+          isVrmBody(first.rig.root) && isVrmBody(second.rig.root);
         const across = kind === 'throw' || kind === 'dance' || kind === 'hug';
         const half = kind === 'throw' ? 1.06 : kind === 'hug' ? .191 : kind === 'dance' ? .34 : kind === 'photo' ? .275 : kind === 'build' ? .55 : .41;
         const beat = elapsed * Math.PI * 2 / 1.8;
-        const sway = kind === 'dance' && !still ? Math.sin(beat) * .11 : 0;
+        const spacing = duet ? kind === 'dance' ? .274 : .304 : half;
+        const sway = kind === 'dance' && !still ? duet ? .038 * Math.sin(elapsed * Math.PI) : Math.sin(beat) * .11 : 0;
         for (const body of [lead, follower]) {
           const sign = body === lead ? 1 : -1;
           const position = body.position;
-          target.set(sign * half + sway, 0, kind === 'hug' ? sign * .084 : 0).applyAxisAngle(up, yaw).add(center);
+          target.set(sign * spacing + sway, 0, kind === 'hug' ? sign * .084 : 0).applyAxisAngle(up, yaw).add(center);
           floor(target);
           const blend = still || kind === 'dance' ? 1 : MathUtils.smootherstep(elapsed, 0, .6);
           position.lerp(target, blend);
@@ -477,7 +487,12 @@ export function motion(ctx: Ctx, cast: Object3D, still: boolean) {
           const seatDepth = kind === 'sit' ? blend : 0;
           const kneel = kind === 'build' || kind === 'write' ? blend * (.69 + .24 * Math.sin(elapsed * 5 + sign)) : 0;
           const dancing = kind === 'dance';
-          position.y += (seat ? -.33 : -.70) * seatDepth - .26 * kneel + (dancing && !still ? .033 * Math.sin(beat * 3) : 0);
+          if (duet && dancing) {
+            dance(body === lead ? first : second, sign, elapsed, dt, still);
+            continue;
+          }
+          const drop = seat ? -.33 : duet ? -.817 : -.70;
+          position.y += drop * seatDepth - .26 * kneel + (dancing && !still ? .033 * Math.sin(beat * 3) : 0);
           stride(body, beat * 1.5, dancing && !still ? .34 : 0, seatDepth, kneel);
           if (seatDepth && !seat) {
             for (const side of sides) {
@@ -494,7 +509,9 @@ export function motion(ctx: Ctx, cast: Object3D, still: boolean) {
             headBone.rotation.y = kind === 'photo' ? -sign * .14 : 0;
             headBone.rotation.x = kind === 'lantern' ? -.34 : kneel * .33;
           }
-          if (kind === 'hug' || dancing) {
+          if (duet && kind === 'sit') {
+            sit(body === lead ? first : second, sign, seatDepth, !!seat, still ? 0 : elapsed);
+          } else if (kind === 'hug' || dancing) {
             for (const side of sides) {
               const spread = side === 'left' ? 1 : -1;
               goal.set(spread * (dancing ? .36 : .225), (dancing ? 1.17 : 1.12) + sign * .052,
