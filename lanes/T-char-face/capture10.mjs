@@ -6,7 +6,7 @@ import { resolve, sep } from 'node:path';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const [, , phase='new', sample='2'] = process.argv;
 const tier = Number(sample), close = tier !== 1;
-const folder = 'assets-src/T-char-face/t10/';
+const folder = process.env.FACE_CAPTURE || 'assets-src/T-char-face/t10/';
 const root = resolve(phase === 'now' ? folder+'dist-now' : 'dist');
 const origin = 'http://127.0.0.1:5190';
 const output = folder+phase+tier;
@@ -94,10 +94,26 @@ try {
       if (!lamps.length || !moons.length) throw Error('light rig missing');
       const lamp=lamps[0], moon=moons.at(-1);
       const meshes=['Face','eye_over'].map(key=>actor.getObjectByName(key));
-      const original=scene.onBeforeRender;
+      const original=scene.onBeforeRender, after=scene.onAfterRender;
+      const head=meshes[0].skeleton.getBoneByName('head');
+      const {camera}=__ctx;
+      const position=camera.position.clone(), rotation=camera.quaternion.clone();
+      const pivot=camera.position.clone();
+      let aligned=false;
       window.light='moon';
       scene.onBeforeRender=function(...args) {
         original.apply(this,args);
+        if (window.turn!=null && args[2]===camera) {
+          position.copy(camera.position);
+          rotation.copy(camera.quaternion);
+          head.getWorldQuaternion(camera.quaternion);
+          camera.rotateY(-window.turn*Math.PI/180);
+          head.localToWorld(pivot.set(0,.083,.045));
+          camera.position.set(0,0,.774).applyQuaternion(camera.quaternion).add(pivot);
+          camera.updateMatrixWorld();
+          window.portraitDistance=camera.position.distanceTo(pivot);
+          aligned=true;
+        }
         const warm=window.light==='lamp';
         moon.intensity=warm ? .46 : 1.28;
         moon.color.set('#bdd6ff');
@@ -116,10 +132,22 @@ try {
           mesh.material.uniforms.catchlight.value=Number(window.pose!=='blink');
         }
       };
-      window.unhook=()=>{scene.onBeforeRender=original; window.pose=null;};
+      scene.onAfterRender=function(...args) {
+        if (aligned && args[2]===camera) {
+          camera.position.copy(position);
+          camera.quaternion.copy(rotation);
+          camera.updateMatrixWorld();
+          aligned=false;
+        }
+        after.apply(this,args);
+      };
+      window.unhook=()=>{scene.onBeforeRender=original; scene.onAfterRender=after; window.pose=window.turn=null;};
     },who);
     const snap=async (label,light,degrees,pose)=>{
-      await page.evaluate(([light,pose])=>{window.light=light;window.pose=pose;},[light,pose]);
+      const turn=close && process.env.FACE_CAPTURE ? degrees : null;
+      await page.evaluate(([light,pose,turn])=>{
+        window.light=light; window.pose=pose; window.turn=turn;
+      },[light,pose,turn]);
       await page.waitForTimeout(130);
       for(let retry=0;retry<4;retry++) {
         await orbit(-degrees,close);
@@ -143,15 +171,26 @@ try {
         const {camera,scene,renderer}=__ctx;
         const body=scene.getObjectByName(role+'Body'), uniforms=body.material.uniforms;
         const point=body.skeleton.getBoneByName('head').localToWorld(camera.position.clone().set(0,.082,.05)).project(camera);
-        return {gl:renderer.getContext().getError(),key:uniforms.headLight.value.toArray().map(value=>+value.toFixed(3)),
+        return {gl:renderer.getContext().getError(),portraitDistance:window.portraitDistance,
+          key:uniforms.headLight.value.toArray().map(value=>+value.toFixed(3)),
           center:[Math.round((1+point.x)*innerWidth/2),Math.round((1-point.y)*innerHeight/2)],
           eyes:body.skeleton.getBoneByName('leftEye').rotation.toArray().slice(0,2)};
       },who);
-      console.log(who,mode,label,JSON.stringify({...info,...check}));
+      console.log(who,mode,label,JSON.stringify({...info,...check,turn}));
       assert.equal(check.gl,0);
       assert.equal(info.tier,tier);
-      assert(close ? info.fov===43 && Math.abs(info.distance-.82)<.025 : info.fov>58);
+      if (turn!==null) assert(info.fov===43 && Math.abs(check.portraitDistance-.774)<1e-5);
+      else assert(close ? info.fov===43 && Math.abs(info.distance-.82)<.025 : info.fov>58);
       await page.screenshot({path:output+'/'+who+'-'+label+'.png',scale:'css'});
+      if (phase==='new' && tier===2 && light==='moon' && !pose && process.env.FACE_CAPTURE) {
+        const dress = visible=>page.evaluate(([role,visible])=>{
+          __ctx.scene.getObjectByName(role+'Body').visible=visible;
+        },[who,visible]);
+        await dress(false);
+        await page.waitForTimeout(90);
+        await page.screenshot({path:output+'/'+who+'-head'+degrees+'.png',scale:'css'});
+        await dress(true);
+      }
     };
     for(const degrees of [0,30,60,90,...(close?[]:[180])]) {
       await snap('moon'+degrees,'moon',degrees);

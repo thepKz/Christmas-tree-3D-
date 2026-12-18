@@ -1,4 +1,6 @@
 """Winter diffuse and directional shadow atlas. Use system Python with NumPy and Pillow."""
+from pathlib import Path
+
 import numpy as np
 from PIL import Image
 
@@ -8,14 +10,14 @@ from face_paint import image, sample, smooth
 
 
 def insert(design):
-    down, across = np.indices((354, 416))
-    position = (across+.5-208)/190
-    band = (834-670-down-.5)/284+.5
+    down, across = (np.indices((708, 832))+.5)/2
+    position = (across-208)/190
+    band = (834-670-down)/284+.5
     along = np.clip(position, -1, 1)
     upper, lower = design.arch(along, 1), design.arch(along, -1)
     height = design.aperture*(lower+(upper-lower)*band)+design.tilt*along
-    horizontal = (position+.034)*design.span/design.iris_width
-    vertical = (height-(.12 if design.her else .018)*design.aperture)*2/design.iris_height
+    horizontal = (position+.056)*design.span/design.iris_width
+    vertical = (height-(.045 if design.her else .07)*design.aperture)*2/design.iris_height
     radius = np.hypot(horizontal, vertical)
     source = np.asarray(Image.open(RAW/('sumi.png' if design.her else 'graphite.png')).convert('RGB'), dtype=float)
     ink = np.array([18., 15, 20] if design.her else [29., 26, 32])
@@ -27,18 +29,45 @@ def insert(design):
     mica = np.asarray(Image.open(RAW/'mica.png').convert('L'), dtype=float)
     spokes = sample(mica, .5+horizontal*.487, .5-vertical*.487)
     silver = .39*fibres + .61*spokes
-    gem = ink+brush*(.23 if design.her else .32)+silver[..., None]*(.36 if design.her else .48)
-    gem += smooth(.08, -.74, vertical)[..., None]*[16, 16, 23]
-    shade = smooth(.02, .43, vertical)
-    rim = smooth(.72, .911, radius)
-    gem += (ink-gem)*np.maximum(.88*shade, rim)[..., None]
-    crescent = smooth(-.17, -.72, vertical)*smooth(.47, .65, radius)*smooth(.86, .74, radius)
-    gem += crescent[..., None]*[32, 34, 41]
-    pupil = np.hypot(horizontal*1.14, vertical-.065)
-    gem += (ink*.51-gem)*smooth(.49, .40, pupil)[..., None]
-    white = [249., 243, 241]-smooth(.58, .77, band)[..., None]*[42, 47, 42]
-    white -= smooth(.58, 1, abs(position))[..., None]*[10, 22, 18]
-    return white+(gem-white)*smooth(1.015, .985, radius)[..., None]
+    gem = ink+brush*(.23 if design.her else .32)+silver[..., None]*(.33 if design.her else .395)
+    target = Path('lanes/T-char-face/target')/('her.webp' if design.her else 'him.webp')
+    box = (213, 216, 247, 241) if design.her else (208, 214, 236, 227)
+    swatch = Image.open(target).crop(box).convert('RGB').resize((512, 512), Image.Resampling.BICUBIC)
+    reference = sample(np.asarray(swatch, dtype=float), .5-.52*horizontal, .5-height/design.aperture)
+    gem = .57*gem+.43*np.minimum(reference, 138)
+    gem += smooth(.08, -.68, vertical)[..., None]*[14, 10, 17]
+    shade = smooth(.02, .44, vertical)
+    rim = smooth(.78, .97, radius)
+    gem += (ink-gem)*np.maximum(.83*shade, rim)[..., None]
+    bottom = smooth(.45, .08, band)*smooth(.90, .61, abs(horizontal))
+    gem += bottom[..., None]*[46, 33, 39]
+    pupil = np.hypot(horizontal*1.16, vertical*1.28-.034)
+    gem += (ink*.76-gem)*smooth(.50, .27, pupil)[..., None]
+    pearl_edge = smooth(.54, .98, abs(position))
+    white = [255., 246, 245]-smooth(.42, .96, band)[..., None]*[82, 89, 83]
+    white -= pearl_edge[..., None]*[10, 35, 29]
+    paint = white+(gem-white)*smooth(1.015, .985, radius)[..., None]
+    lining = smooth(.84, 1.02, band)*.68+smooth(.10, -.015, band)*.52
+    return paint+(ink-paint)*lining[..., None]
+
+
+def decals(atlas, design):
+    atlas.paste(image(insert(design)), (0, 1340))
+    down, across = np.indices((152, 112))
+    along, edge = (across-56)/44, (down-76)/52
+    root = smooth(-.98, -.31, along)
+    fibre = np.sin(93*edge+14*along+5*edge**2)
+    stroke = smooth(.22, 1.15, abs(edge))
+    liner = np.array([24, 17, 28])+(stroke+.5*(1-root))[..., None]*[33, 14, 10]
+    brow = np.array([53, 36, 41] if design.her else [32, 23, 34])
+    brow = brow+(stroke+.40*fibre+.82*(1-root))[..., None]*[22, 18, 17]
+    fold = [104, 54, 58]+(stroke+.66*along**2)[..., None]*[77, 60, 47]
+    for index, tile in enumerate((liner, brow, fold)):
+        atlas.paste(image(tile), (848+112*index, 1340))
+    radius = np.hypot((across-56)/42, (down-76)/56)
+    for index, tone in enumerate(([121, 100, 92], [86, 75, 64])):
+        highlight = [255, 255, 255]-smooth(.37, 1.21, radius)[..., None]*tone
+        atlas.paste(image(highlight), (848+112*index, 1492))
 
 
 def thresholds(design, row, col):
@@ -80,34 +109,36 @@ def neck(paint, data, design, skin):
 
 
 def powder(design, across, height, paint, wash):
-    blush = wash(40, design.eye-26, 39, 10)
-    paint -= blush[..., None]*([0, 25, 12] if design.her else [0, 11, 6])
-    corner = wash(design.center+design.span*.45, design.eye+3, 10, 8)
-    paint -= corner[..., None]*([7, 50, 35] if design.her else [6, 23, 19])
-    paint -= wash(18, design.eye-2, 5, 3)[..., None]*[4, 29, 22]
+    blush = wash(45, design.eye-22, 34, 12)
+    paint -= blush[..., None]*([1, 39, 22] if design.her else [1, 16, 11])
+    corner = wash(design.center+design.span*.42, design.eye+3, 11, 9)
+    duct = wash(design.center-design.span*.47, design.eye-2, 6, 4)
+    fold = wash(design.center, design.eye+design.aperture*.65, 22, 5)
+    liner = wash(design.center, design.eye-design.aperture*.57, 21, 3)
+    paint -= (corner+duct+.62*fold+.41*liner)[..., None]*([9, 54, 40] if design.her else [8, 37, 26])
     if design.her:
-        mark = np.hypot(across-54, height-design.eye+16)
+        mark = np.hypot(across-56, height-design.eye+17)
         paint += ([54, 36, 38]-paint)*smooth(1.46, .71, mark)[..., None]
     ridge = height-design.nose
-    bridge = np.exp(-((across+.11*ridge-1.1)/1.48)**2)
-    taper = smooth(-1, 4, ridge)*smooth(23, 6, ridge)
-    paint -= (bridge*taper)[..., None]*([21, 35, 30] if design.her else [31, 45, 38])
-    tip = np.hypot((across+.53*ridge-.8)/1.48, (ridge-.7)/4.2)
-    paint -= smooth(1.4, .12, tip)[..., None]*[65, 88, 77]
+    tip = np.hypot((across+.52*ridge-.65)/1.8, (ridge-.8)/4.2)
+    paint -= smooth(1.46, .1, tip)[..., None]*[68, 89, 82]
+    light = np.exp(-((across-3)/1.65)**2-((ridge-4)/3.25)**2)
+    paint += ([255, 255, 251]-paint)*light[..., None]
+    return light
 
 
 def lacquer(design, across, height, paint):
     position = 2*abs(across)/design.lip_span
     roll = np.maximum(0, 1-position**2)**.675
     lip = height-design.mouth-design.rest_curl*position**2
-    flush = np.exp(-((lip+.55)/3.7)**2)*roll
-    petal = np.array([224., 126, 138] if design.her else [201., 126, 124])
-    paint += (petal-paint)*flush[..., None]*(.74 if design.her else .33)
-    seam = np.exp(-(lip/.83)**2)*smooth(1.05, .89, position)
-    paint += ([85, 37, 46]-paint)*seam[..., None]
-    sparkle = np.exp(-((across+3)/4.7)**2-((lip+2.64)/.82)**2)
-    gloss = sparkle*roll*(.87 if design.her else .32)
-    paint += ([255, 246, 236]-paint)*gloss[..., None]
+    flush = np.exp(-((lip+1.55)/2.85)**2)*roll
+    petal = np.array([245., 143, 137] if design.her else [222., 146, 134])
+    paint += (petal-paint)*flush[..., None]*(.62 if design.her else .21)
+    seam = np.exp(-(lip/(.52+.24*position))**2)*smooth(1.055, .92, position)
+    paint += ([87, 44, 47]-paint)*(seam*(.66+.34*position))[..., None]
+    sparkle = np.exp(-((across-3)/3.18)**2-((lip+3.53)/.98)**2)
+    gloss = sparkle*roll
+    paint += ([255, 251, 247]-paint)*gloss[..., None]
     return gloss
 
 
@@ -133,11 +164,10 @@ def bake(who):
     def wash(center, level, wide, tall):
         return np.exp(-((distance-center)/wide)**2-((height-level)/tall)**2)
 
-    skin = np.array([248., 224, 214] if design.her else [243., 218, 209])
+    skin = np.array([255., 234, 222] if design.her else [252., 226, 216])
     paint = np.tile(skin, (1024, 1024, 1))
-    powder(design, across, height, paint, wash)
-    gloss = lacquer(design, across, height, paint)
-    gloss += .69*wash(3.0, design.nose+3, 1.7, 1.2)
+    gloss = powder(design, across, height, paint, wash)
+    gloss += lacquer(design, across, height, paint)
     warm = np.array([232., 201, 192])
     shade = np.array([201., 162, 160])
     field = thresholds(design, row, col)
@@ -146,7 +176,6 @@ def bake(who):
     data[648:, 656:] = [65, 186, 32]
     cartilage(paint, skin)
     neck(paint, data, design, skin)
-    paint[670:, :416] = insert(design)
     data[656:, :416] = [240, 255, 96]
     tiles = ['1b1219' if design.her else '241b23', '39252c' if design.her else '322635',
              '965759' if design.her else '895752', 'deaaa3',
@@ -160,7 +189,10 @@ def bake(who):
     ratio = shade/warm if design.her else np.array([.78, .77, .81])
     ramp = smooth(.425, .56, np.linspace(0, 1, 608))[:, None]
     paint[989:1024, 416:] = 255*(ratio+(1-ratio)*ramp)
-    image(paint).save(RAW/f'{who}.png')
+    atlas = image(paint).resize((2048, 2048), Image.Resampling.BICUBIC)
+    decals(atlas, design)
+    atlas.save(RAW/f'{who}.png')
+    atlas.resize((1024, 1024), Image.Resampling.LANCZOS).save(RAW/f'{who}_lod1.png')
     image(data).save(f'public/characters/{who}/face_sdf.webp', lossless=True, method=6)
     print(who, 'R at left/center/right', data[380, [242, 512, 782], 0].astype(int))
 

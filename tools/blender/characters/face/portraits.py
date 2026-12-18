@@ -55,7 +55,7 @@ def create(who, low):
     guide = json.loads((PUBLIC/who/'skeleton.json').read_text())
     level = guide['faceGuide']['eyeLine']
     rig = armature(guide)
-    material, texture = base_material(SOURCE.name+'/'+who)
+    material, texture = base_material(SOURCE.name+'/'+who+('_lod1' if low else ''))
     detail = material.copy()
     detail.name = 'eye_over'
     rest = WinterFace(who, low)
@@ -70,7 +70,7 @@ def create(who, low):
     mask = eyes.data.attributes.new('_FRINGE_INK', 'FLOAT', 'POINT')
     for index, uv in enumerate(rest.overlay.uv):
         mask.data[index].value = float(index in rest.fringe_ink)
-        glint.data[index].value = float(uv == (452, 784))
+        glint.data[index].value = float(abs(uv[0]-452) < 28 and abs(uv[1]-784) < 38)
     return level, [face, eyes], material, texture
 
 
