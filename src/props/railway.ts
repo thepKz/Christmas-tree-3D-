@@ -184,7 +184,7 @@ export function railway(ctx: Ctx, material: THREE.Material, asset?: THREE.Group)
   const wheelSet = imported ? null : new THREE.InstancedMesh(wheels(tier), material, 14);
   let rods: THREE.Mesh | undefined;
   if (wheelSet) {
-    wheelSet.frustumCulled = false;
+    wheelSet.boundingSphere = new THREE.Sphere(new THREE.Vector3(), radius + .45);
     group.add(wheelSet);
     const linkage = new Batch(tier);
     for (const side of [-1,1]) linkage.box([.303,.012,.01],[0,0,side*.082],brass,.003);
@@ -198,7 +198,8 @@ export function railway(ctx: Ctx, material: THREE.Material, asset?: THREE.Group)
     const batch = new THREE.BatchedMesh(parts.length,
       parts.reduce((total, mesh) => total + mesh.geometry.attributes.position.count, 0),
       parts.reduce((total, mesh) => total + mesh.geometry.index!.count, 0), material);
-    batch.sortObjects = batch.frustumCulled = false;
+    batch.sortObjects = batch.perObjectFrustumCulled = false;
+    batch.boundingSphere = new THREE.Sphere(new THREE.Vector3(), radius + .55);
     const slots = parts.map(part => {
       part.visible = false;
       return batch.addInstance(batch.addGeometry(part.geometry));

@@ -38,7 +38,7 @@ function combine(sources: Facade[]) {
     sources.reduce((total, mesh) => total + mesh.geometry.index!.count, 0), material,
   );
   batch.frustumCulled = batch.sortObjects = false;
-  const matrix = new THREE.Matrix4();
+  const matrix = new THREE.Matrix4(), previous = new THREE.Matrix4();
   const entries = sources.map(mesh => {
     const geometry = batch.addGeometry(mesh.geometry);
     const ids = Array.from({ length: mesh.instanceMatrix.count }, () => batch.addInstance(geometry));
@@ -53,20 +53,25 @@ function combine(sources: Facade[]) {
     for (const mesh of sources) mesh.layers.enable(0);
   });
   return () => {
+    let visible = 0;
     for (const entry of entries) {
       const { mesh, ids } = entry;
       const count = mesh.visible ? mesh.count : 0;
+      visible += count;
       if (entry.count === count && entry.version === mesh.instanceMatrix.version) continue;
+      const oldCount = entry.count < 0 ? ids.length : entry.count;
+      for (let index = Math.min(oldCount,count); index < Math.max(oldCount,count); index++) {
+        batch.setVisibleAt(ids[index], index < count);
+      }
       entry.count = count;
       entry.version = mesh.instanceMatrix.version;
-      for (let index = 0; index < ids.length; index++) {
-        batch.setVisibleAt(ids[index], index < count);
-        if (index < count) {
-          mesh.getMatrixAt(index, matrix);
-          batch.setMatrixAt(ids[index], matrix);
-        }
+      for (let index = 0; index < count; index++) {
+        mesh.getMatrixAt(index, matrix);
+        batch.getMatrixAt(ids[index], previous);
+        if (!matrix.equals(previous)) batch.setMatrixAt(ids[index], matrix);
       }
     }
+    batch.visible = visible > 0;
   };
 }
 

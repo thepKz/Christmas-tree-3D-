@@ -41,6 +41,19 @@ test('facades: shared atlas preserves the lamp glass, bench, plain railing and t
   const matrix = new THREE.Matrix4();
   batch.getMatrixAt(0,matrix);
   assert.ok(matrix.equals(position));
+  let writes = 0;
+  const update = batch.setMatrixAt.bind(batch);
+  batch.setMatrixAt = (id, value) => { writes++; return update(id, value); };
+  lamp.instanceMatrix.needsUpdate = true;
+  sync[0]();
+  assert.equal(writes,0);
+  for (const mesh of [lamp,bench,plain]) mesh.visible = false;
+  sync[0]();
+  assert.equal(batch.visible,false);
+  for (const mesh of [lamp,bench,plain]) mesh.visible = true;
+  sync[0]();
+  assert.equal(batch.visible,true);
+  assert.equal(writes,0);
   lamp.count = 0;
   sync[0]();
   assert.equal(batch.getVisibleAt(0),false);
@@ -50,6 +63,7 @@ test('facades: shared atlas preserves the lamp glass, bench, plain railing and t
   sync[0]();
   batch.getMatrixAt(0,matrix);
   assert.ok(matrix.equals(position) && batch.getVisibleAt(0));
+  assert.equal(writes,1);
   lamp.material.dispose();
   assert.equal(batch.parent,null);
   for (const original of [lamp,bench,plain]) assert.ok(original.layers.isEnabled(0));

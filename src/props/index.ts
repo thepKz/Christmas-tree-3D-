@@ -19,6 +19,13 @@ export async function createProps(ctx: Ctx): Promise<SceneModule> {
   const express = railway(ctx,finish,train);
   const sky = midnight(ctx,sleigh);
   object.add(route.group,express.group,sky.sleigh,lights.mesh);
+  let instanced: THREE.MeshStandardMaterial | undefined;
+  object.traverse(mesh => {
+    if (!(mesh instanceof THREE.InstancedMesh) || mesh.material !== finish) return;
+    instanced ??= finish.clone();
+    instanced.onBeforeCompile = finish.onBeforeCompile;
+    mesh.material = instanced;
+  });
   function update(dt: number) {
     lights.mesh.count = 0;
     route.update(lights);

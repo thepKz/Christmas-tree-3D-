@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Ctx, SceneModule, BusEvents } from '../types';
 import { plazaLink, preloadFetch } from '../render/plazaLink.ts';
+import { PoseGroup, shareSkinPalettes } from '../render/skinPalettes.ts';
 import type { Partner } from '../net/sync';
 import { animate, type Gait } from './animation';
 import { follow } from './camera';
@@ -17,7 +18,7 @@ import type { Character, ClipSlots, Rig } from './rig';
 export type { Character, ClipSlots } from './rig';
 
 function actor(ctx: Ctx, name: Character, fabricsShared: ReturnType<typeof fabrics>, signal: AbortSignal) {
-  const body = new THREE.Group();
+  const body = new PoseGroup();
   body.name = name;
   const clips: ClipSlots = {};
   body.userData.clips = clips;
@@ -33,6 +34,7 @@ function actor(ctx: Ctx, name: Character, fabricsShared: ReturnType<typeof fabri
   body.add(shadow);
   let current: Rig, eyeLine = 1.45;
   function mount(rig: Rig) {
+    body.held = false;
     current = rig;
     const eye = rig.root.getObjectByName('leftEye');
     if (eye) eyeLine = eye.getWorldPosition(new THREE.Vector3()).y;
@@ -45,8 +47,8 @@ function actor(ctx: Ctx, name: Character, fabricsShared: ReturnType<typeof fabri
   const cancel = () => request.abort();
   signal.addEventListener('abort',cancel,{once:true});
   const packed = plazaLink();
-  const timer = setTimeout(cancel, packed ? 90000 : 12000);
   const custom = hasVrm(name);
+  const timer = setTimeout(cancel, packed ? 90000 : custom && ctx.quality.tier === 0 ? 30000 : 12000);
   if (!custom && packed) {
     preloadFetch(ctx.base+'characters/'+name+'/'+name+'_lod1.glb', 'low');
   }
@@ -59,6 +61,7 @@ function actor(ctx: Ctx, name: Character, fabricsShared: ReturnType<typeof fabri
   }).then(rig => {
     if (!rig) return;
     if (request.signal.aborted) { rig.dispose(); return; }
+    if (custom && ctx.quality.tier === 0 && 'version' in rig) shareSkinPalettes(rig.root,body);
     if (!rig.baked) tuneMToon(rig.root,name);
     const replacement = mount(rig);
     body.remove(original.root);
@@ -123,7 +126,11 @@ export async function createCharacter(ctx: Ctx): Promise<SceneModule> {
     if (!player.velocity.lengthSq() && !velocity.x && !velocity.y && !velocity.z &&
         position.distanceToSquared(other) < .0001) motion.spawn(0,7,other);
   },{signal:controller.signal});
+  let idleDebt = 0;
+  let idleActor: THREE.Group | undefined;
   function respawn() {
+    idleDebt = 0;
+    idleActor = undefined;
     motion.spawn(0,7,partner);
     companion.spawn(camera.aspect < .85 ? .69 : .94,6.04);
     player.yaw = Math.PI;
@@ -183,11 +190,15 @@ export async function createCharacter(ctx: Ctx): Promise<SceneModule> {
     if (moving || !step.grounded) wavingUntil = 0;
     player.emote = gait.emote = ctx.uniforms.uTime.value < wavingUntil ? 'wave' : null;
     const lead = actors[player.character], other = actors[player.character === 'her' ? 'him' : 'her'];
+    lead.body.held = other.body.held = false;
     const distance = orbit.update(dt,position,player.yaw,moving || !step.grounded || command.jump,lead.eyeLine,director.active());
     director.stage(dt,player.character,distance,orbit.interrupted());
     lead.body.visible = distance > .33;
     lead.body.position.copy(position);
     lead.body.rotation.y = player.yaw;
+    const range = camera.position.distanceToSquared(other.body.position);
+    const distantIdle = ctx.quality.tier === 0 && !partner && !gait.emote && !director.active() && camera.fov >= 56 &&
+      other.body.visible && idleActor === other.body && range > 3.6**2;
     const separation = plaza.distanceToSquared(position);
     other.body.visible = separation > .39 && plaza.distanceToSquared(camera.position) > .42;
     other.body.position.copy(plaza);
@@ -198,7 +209,15 @@ export async function createCharacter(ctx: Ctx): Promise<SceneModule> {
     other.body.rotation.y = Math.atan2(attention.x-plaza.x,attention.z-plaza.z);
     player.anim = lead.update(dt,gait,separation < 10 ? plaza : tree,true);
     idle.emote = gait.emote && separation < 18 ? 'wave' : null;
-    if (other.body.visible) other.update(dt,idle,attention,false);
+    const interval = range > 10**2 ? 1/8 : range > 6**2 ? 1/12 : 1/16;
+    if (distantIdle && other.body.visible && idleDebt + dt < interval) {
+      other.body.held = true;
+      idleDebt += dt;
+    } else {
+      if (other.body.visible) other.update(dt + (idleActor === other.body ? idleDebt : 0),idle,attention,false);
+      idleActor = other.body;
+      idleDebt = 0;
+    }
   }
   return { name:'character',object,update,dispose() {
     visible(false);

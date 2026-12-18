@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { refineMobileTier } from '../../src/render/mobileTier.ts';
+import { hairDetail, refineMobileTier } from '../../src/render/mobileTier.ts';
+
+test('PF10: the cheap hair path fades back to full detail for a portrait', () => {
+  assert.equal(hairDetail(0,59.5),0);
+  assert.equal(hairDetail(0,51),.5);
+  assert.equal(hairDetail(0,43),1);
+  for (const tier of [1,2]) assert.equal(hairDetail(tier,59.5),1);
+});
 
 test('PF5: ignore warmup and single stalls; choose the cheaper tier before allocating the scene', () => {
   for (const [samples, tier] of [[[12, .5, 1.9, .4], 1], [[.3, 1.5, .7, 1.8], 0], [[8, 0, 0], 1], [[1, 2, 3], 0]]) {

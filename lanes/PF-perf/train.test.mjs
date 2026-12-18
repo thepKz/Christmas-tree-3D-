@@ -43,6 +43,12 @@ test('PF5: mobile carriages, linkage, wheels and whistle targets match the unbat
         if (!multi) { assert(part.visible); continue; }
         const pose = new THREE.Matrix4();
         batch.getMatrixAt(index, pose);
+        const points = part.geometry.attributes.position;
+        const point = new THREE.Vector3();
+        for (let vertex = 0; vertex < points.count; vertex++) {
+          point.fromBufferAttribute(points,vertex).applyMatrix4(pose);
+          assert(batch.boundingSphere.containsPoint(point));
+        }
         pose.premultiply(group.matrixWorld);
         assert(pose.elements.every((value, slot) => Math.abs(value - part.matrixWorld.elements[slot]) < 1e-6));
       }

@@ -6,7 +6,7 @@ import {
 } from 'postprocessing';
 import type { Ctx, Tier } from '../types';
 import { facadeBatches } from './facades';
-import { refineMobileTier } from './mobileTier';
+import { hairDetail, refineMobileTier } from './mobileTier';
 import { plazaLink } from './plazaLink.ts';
 
 export interface Post { render(dt: number): void; setSize(w: number, h: number): void; }
@@ -108,6 +108,7 @@ export function createPost(ctx: Ctx): Post {
   const { renderer, scene, camera, quality } = ctx;
   const query = new URLSearchParams(globalThis.location?.search);
   refineMobileTier(quality, query);
+  const { uHairDetail } = Object.assign(ctx.uniforms, { uHairDetail: { value: 1 } });
   const desktop = quality.tier === 2;
   const legacy = query.get('look') === '0';
   const composer = new EffectComposer(renderer, { frameBufferType: THREE.HalfFloatType });
@@ -142,7 +143,7 @@ export function createPost(ctx: Ctx): Post {
     if (!compact) bloom.mipmapBlurPass.setSize(extraction.width, extraction.height);
   };
   sizeBlur();
-  if (plazaLink() && typeof globalThis.window?.addEventListener === 'function') {
+  if ((quality.tier === 0 || plazaLink()) && typeof globalThis.window?.addEventListener === 'function') {
     const compileForComposer = (event: Event) => {
       const { done, total } = (event as CustomEvent).detail;
       if (done !== total) return;
@@ -157,6 +158,7 @@ export function createPost(ctx: Ctx): Post {
   ctx.bus.addEventListener('plaza:detail', () => { batches = undefined; }, { once:true });
   return {
     render(dt) {
+      uHairDetail.value = ctx.player?.active ? hairDetail(quality.tier, camera.fov) : 1;
       if (!batches && !scene.getObjectByName('village')?.userData.preview) {
         clipVillage(scene);
         batches = renderer.extensions.has('WEBGL_multi_draw') ? facadeBatches(scene) : [];

@@ -4,7 +4,7 @@ import { layout } from '../village/layout';
 import type { Moment } from './visit';
 import { snowPath, type Spot } from './path';
 
-export function footprints(ctx: Ctx, root: HTMLElement) {
+export function footprints(ctx: Ctx, root: HTMLElement, signal: AbortSignal) {
   const { camera, world, quality } = ctx;
   const attic = layout(quality.tier).find(site => site.kind === 'house_06' && site.center.lengthSq() < 24 ** 2);
   const doorstep = attic && new Vector3(0, 0, attic.depth / 2 + 1.1).applyMatrix4(attic.matrix);
@@ -21,6 +21,7 @@ export function footprints(ctx: Ctx, root: HTMLElement) {
   const lastView = camera.matrixWorld.clone();
   const lastProjection = camera.projectionMatrix.clone();
   let width = 0, height = 0;
+  window.addEventListener('resize', () => { width = 0; }, { signal });
   const center = new Vector3(), across = new Vector3(), heel = new Vector3();
   let count = 0, colliders = -1;
   let previous: Moment | null = null;
@@ -87,12 +88,13 @@ export function footprints(ctx: Ctx, root: HTMLElement) {
     }
     const feet = player.position;
     if (origin.distanceToSquared(feet) > .58 ** 2) plant(feet, goal);
-    else if (lastView.equals(camera.matrixWorld) && lastProjection.equals(camera.projectionMatrix) &&
-      width === innerWidth && height === innerHeight) return;
+    else if (width && lastView.equals(camera.matrixWorld) && lastProjection.equals(camera.projectionMatrix)) return;
     lastView.copy(camera.matrixWorld);
     lastProjection.copy(camera.projectionMatrix);
-    width = innerWidth;
-    height = innerHeight;
+    if (!width) {
+      width = innerWidth;
+      height = innerHeight;
+    }
     if (layer.hidden !== !count) layer.hidden = !count;
     if (!count) return;
     const halfWidth = width / 2, halfHeight = height / 2;
