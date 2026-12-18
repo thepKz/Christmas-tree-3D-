@@ -1,4 +1,4 @@
-import { Box3, Color, Group, LoadingManager, MathUtils, Mesh, Vector3, Vector4 } from 'three';
+import { Box3, Color, Group, LoadingManager, MathUtils, Mesh, NoColorSpace, SRGBColorSpace, Vector3, Vector4 } from 'three';
 import type { ShaderMaterial, SkinnedMesh, Texture } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { Ctx } from '../../types';
@@ -15,6 +15,8 @@ type Toon = ShaderMaterial & {
   isMToonMaterial?: boolean; isOutline: boolean; outlineWidthFactor: number;
   ignoreVertexColor: boolean; outlineWidthMode: string;
   map: Texture | null; shadeMultiplyTexture: Texture | null;
+  normalMap: Texture | null; shadingShiftTexture: Texture | null;
+  outlineWidthMultiplyTexture: Texture | null; uvAnimationMaskTexture: Texture | null;
   shadeColorFactor: Color; parametricRimColorFactor: Color;
 };
 export type Mood = 'neutral' | 'happy' | 'surprised' | 'shy';
@@ -28,10 +30,39 @@ export interface VrmRig extends Rig {
   blink(): void;
 }
 
-function finish(material: Toon, name: string) {
+function tuneVroidMaterial(material: Toon, face: boolean) {
+  if (material.map) material.map.colorSpace = SRGBColorSpace;
+  if (material.shadeMultiplyTexture) material.shadeMultiplyTexture.colorSpace = SRGBColorSpace;
+  for (const texture of [material.normalMap, material.shadingShiftTexture, material.outlineWidthMultiplyTexture, material.uvAnimationMaskTexture]) {
+    if (texture) texture.colorSpace = NoColorSpace;
+  }
+  const balance = (source: string) => `(${source} + vec3(1.52, .61, -.14) * max(0., ${source}.b - ${source}.r))`;
+  material.fragmentShader = material.fragmentShader
+    .replace('directionalLight = directionalLights[ i ];', `$&
+      directionalLight.color = ${balance('directionalLight.color')};`)
+    .replaceAll('irradiance * BRDF_Lambert( material.diffuseColor )', `${balance('irradiance')} * BRDF_Lambert( material.diffuseColor )`)
+    .replace('col += rimMix * rim;', `$&
+      float diffuseLuma = dot(col, vec3(.2126, .7152, .0722));
+      col /= 1. + 1.34 * max(0., diffuseLuma - .46);`);
+  material.parametricRimColorFactor.setRGB(.012, .009, .014);
+  if (face) {
+    material.shadeColorFactor.multiply(new Color(.95, 1.03, 1.02));
+  } else {
+    material.shadeColorFactor.multiply(new Color(1.17, 1.18, 1.04));
+    material.fragmentShader = material.fragmentShader.replace('col += totalEmissiveRadiance;', `
+      float glint = smoothstep(.055, .31, totalEmissiveRadiance.r);
+      col += totalEmissiveRadiance * vec3(.13, .345, 1.75) * glint;`);
+  }
+}
+
+function finish(material: Toon, name: string, nodeName: string) {
   if (material.vertexColors && material.userData.useVertexTint === true) {
     material.ignoreVertexColor = false;
     material.fragmentShader = material.fragmentShader.replaceAll('*= vColor;', '*= vColor.rgb;');
+  }
+  if ((nodeName === 'Face' && /^N\d+_.*_FACE\b/.test(name)) || (nodeName === 'Body' && /^N\d+_.*_SKIN\b/.test(name))) {
+    tuneVroidMaterial(material, nodeName === 'Face');
+    return 0;
   }
   if (/eye|brow|lash|iris|pupil|mouth|teeth|lip|瞳|眉|口/i.test(name)) return 0;
   const hair = /hair|bang|fringe|髪/i.test(name);
@@ -56,7 +87,7 @@ function surface(scene: Group, ctx?: Scene) {
     const { geometry, material } = mesh;
     function count(pass: Toon, vertices: number) {
       if (!pass?.visible) return;
-      if (pass.isMToonMaterial) materials.set(pass, pass.name || mesh.name);
+      if (pass.isMToonMaterial) materials.set(pass, mesh.name);
       if (pass.isOutline) { outlines++; extra += vertices / 3; }
       else { calls++; triangles += vertices / 3; }
     }
@@ -67,9 +98,9 @@ function surface(scene: Group, ctx?: Scene) {
   const tier = ctx?.quality.tier ?? 2;
   const ink = tier > 0 && calls + outlines <= 5 && triangles + extra <= 24998;
   const bronze = new Color('#ebaa68').multiplyScalar(.26);
-  const passes = Array.from(materials, ([material, name]) => {
+  const passes = Array.from(materials, ([material, nodeName]) => {
     if (material.isOutline) material.visible = ink;
-    const warmth = finish(material, name);
+    const warmth = finish(material, material.name || nodeName, nodeName);
     return { material, warmth, rim: material.parametricRimColorFactor.clone(), width: material.outlineWidthFactor };
   });
   const eye = new Vector3();
@@ -96,7 +127,7 @@ function expressionDriver(vrm: Vrm, input: Vector4) {
   const names = Object.keys(manager?.expressionMap ?? {});
   function find(...choices: string[]) {
     for (const choice of choices) {
-      const name = names.find(key => key.toLowerCase() === choice);
+      const name = names.find(key => key.toLowerCase() === choice.toLowerCase());
       if (name) return name;
     }
   }
@@ -117,8 +148,9 @@ function expressionDriver(vrm: Vrm, input: Vector4) {
       manual = Math.max(0, manual - dt);
       const closed = Math.max(input.z, 1 - MathUtils.smoothstep(Math.abs(manual - .13), .04, .13));
       for (const lid of lids) if (lid) manager?.setValue(lid, closed);
-      if (smile) manager?.setValue(smile, mood === 'happy' ? 1 : mood === 'shy' ? .32 : input.w);
-      if (surprised) manager?.setValue(surprised, mood === 'surprised' ? (surprised === 'aa' ? .62 : 1) : 0);
+      const joy = mood === 'neutral' ? MathUtils.smoothstep(input.w, .54, .94) : Number(mood === 'happy');
+      if (smile) manager?.setValue(smile, joy);
+      if (surprised) manager?.setValue(surprised, mood === 'surprised' ? (surprised.toLowerCase() === 'aa' ? .62 : 1) : 0);
       if (shy) manager?.setValue(shy, mood === 'shy' ? .9 : 0);
     },
   };

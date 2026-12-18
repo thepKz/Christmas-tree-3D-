@@ -277,6 +277,88 @@ test('VRM 1: both S7 roles, K wave and Q interaction poses reach the actual skin
   }
 });
 
+for (const who of ['her', 'him']) {
+  const source = new URL(`../../public/characters/vrm/${who}.vrm`, import.meta.url);
+  test(`VRoid ${who}: atlas after K tuning, expressions, moving hair and hem`, { skip: !existsSync(source) }, async () => {
+    const ctx = context(1);
+    const rig = await parseVrm(array(await readFile(source)), who, ctx);
+    const studio = stage(ctx);
+    studio.mount(rig);
+    const face = rig.root.getObjectByName('Face');
+    const pass = mesh => [mesh.material].flat().find(material => material.isMToonMaterial && !material.isOutline);
+    const body = pass(rig.root.getObjectByName('Body'));
+    for (const surface of [body, pass(face)]) {
+      assert.equal(surface.map.colorSpace, 'srgb');
+      assert.equal(surface.shadeMultiplyTexture.colorSpace, 'srgb');
+      assert.notEqual(surface.map.source, surface.shadeMultiplyTexture.source);
+      assert.equal(surface.normalMap.colorSpace, '');
+      assert.equal(surface.outlineWidthMultiplyTexture.colorSpace, '');
+      assert.match(surface.fragmentShader, /directionalLight\.color\.b - directionalLight\.color\.r/);
+      assert.match(surface.fragmentShader, /irradiance\.b - irradiance\.r/);
+      assert.match(surface.fragmentShader, /diffuseLuma/);
+    }
+    assert.match(body.fragmentShader, /glint = smoothstep/);
+    assert.doesNotMatch(pass(face).fragmentShader, /glint = smoothstep/);
+    const weight = key => face.morphTargetInfluences[face.morphTargetDictionary[key]];
+    const tick = () => {
+      ctx.uniforms.uTime.value += step;
+      const state = studio.update(step);
+      studio.object.updateMatrixWorld(true);
+      return state;
+    };
+    let idle = 0;
+    for (let frame = 0; frame < 180; frame++) {
+      tick();
+      idle = Math.max(idle, rig.expression.w);
+      assert.equal(weight('Fcl_ALL_Joy'), 0);
+      assert.equal(weight('Fcl_MTH_A'), 0);
+    }
+    assert.ok(idle >= .53);
+    assert.ok(body.parametricRimColorFactor.r < .02);
+    for (const [mood, key] of [['happy', 'Joy'], ['surprised', 'Surprised'], ['shy', 'Fun']]) {
+      rig.mood = mood;
+      tick();
+      assert.ok(weight('Fcl_ALL_' + key) > .85);
+      if (mood !== 'happy') assert.equal(weight('Fcl_ALL_Joy'), 0);
+    }
+    rig.mood = 'neutral';
+    rig.blink();
+    for (let frame = 0; frame < 4; frame++) tick();
+    assert.ok(weight('Fcl_EYE_Close') > .95);
+    assert.equal(weight('Fcl_ALL_Fun'), 0);
+    const joints = [...rig.root.vrm.springBoneManager.joints];
+    const hair = joints.filter(joint => joint.bone.name.startsWith('J_Sec_Hair'));
+    assert.ok(joints.length <= (who === 'her' ? 61 : 84) && hair.length > 0);
+    const previous = hair.map(joint => joint.bone.quaternion.clone());
+    const hem = body.uniforms.hemSwing?.value;
+    if (who === 'him') {
+      assert.ok(hem);
+      assert.match(body.vertexShader, /transformed.z \+= mix\(hemSwing/);
+    }
+    const states = new Set();
+    for (const speed of [1.6, 4.3, 0]) {
+      studio.speed(speed);
+      if (!speed) studio.jump();
+      let maxAngle = 0, swing = 0;
+      const start = hem?.clone();
+      for (let frame = 0; frame < 60; frame++) {
+        states.add(tick());
+        if (hem) swing = Math.max(swing, hem.distanceTo(start));
+        for (const [index, { bone }] of hair.entries()) {
+          maxAngle = Math.max(maxAngle, bone.quaternion.angleTo(previous[index]));
+          previous[index].copy(bone.quaternion);
+        }
+      }
+      assert.ok(maxAngle > .001 && maxAngle < .42);
+      if (hem) assert.ok(swing > .001 && swing < .11);
+      console.log(who, speed || 'jump', joints.length, 'joints, max rad/frame', maxAngle.toFixed(4), 'hem mm', (1000 * swing).toFixed(2));
+    }
+    assert.ok(['walk', 'run', 'start', 'air', 'land'].every(state => states.has(state)));
+    assert.deepEqual(totals(rig.root), { calls: 2, triangles: who === 'her' ? 19584 : 17460 });
+    studio.dispose();
+  });
+}
+
 for (const name of ['fleur', 'vulpek']) {
   const source = new URL(`fixtures/${name}.vrm`, import.meta.url);
   test(`optional coordinator VRM 0.x: ${name}`, { skip: !existsSync(source) }, async testCase => {
