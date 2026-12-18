@@ -1,3 +1,4 @@
+import { walkOverview } from '../render/mobileTier.ts';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Ctx, SceneModule } from '../types';
@@ -156,8 +157,8 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
   let lastSwing = -Infinity;
   function update() {
     const now = uTime.value;
-    if (tier === 0 && ctx.player?.active && now >= lastSwing && now - lastSwing < 1/15 &&
-      ctx.camera.position.lengthSq() > 12**2 && ctx.player.position.lengthSq() > 8**2) return;
+    if (walkOverview(ctx) && now >= lastSwing && now - lastSwing < 1/12 &&
+      ctx.camera.position.lengthSq() > 9**2 && ctx.player && ctx.player.position.lengthSq() > 6**2) return;
     lastSwing = now;
     frame.rotation.y = reduced?.matches ? 0 : 0.52 * Math.sin(now * 0.18);
     frame.updateMatrix();

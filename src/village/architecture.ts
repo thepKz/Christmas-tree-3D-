@@ -1,3 +1,4 @@
+import { walkOverview } from '../render/mobileTier.ts';
 import { plaza, mounts } from '../render/plaza.ts';
 import * as THREE from 'three';
 import { loadGLB } from '../core/gltf';
@@ -147,7 +148,7 @@ export function buildings(ctx: Ctx, group: THREE.Group, sites: Site[], maps: Pai
     const full = detailed ? batch(detailed.geometry,detailed.material,'glb') : batch(craft(copies[0],false),close,'craft');
     const home = kind.startsWith('house') || kind === 'cabin';
     const proxy = detailed && kind.startsWith('house')
-      ? batch(distantHouse(detailed.geometry),facade(maps,true,detailed.surface,detailed.glass),'glb-lod')
+      ? batch(distantHouse(detailed.geometry),tier === 0 ? detailed.material : facade(maps,true,detailed.surface,detailed.glass),'glb-lod')
       : home || (detailed && ['lamp_post','bench','church','fence'].includes(kind))
       ? batch(craft(copies[0],true),home ? distant : close,'lod') : full;
     const houseReach = tier === 1 && detailed && kind.startsWith('house') ? 40 : 44.6;
@@ -160,13 +161,16 @@ export function buildings(ctx: Ctx, group: THREE.Group, sites: Site[], maps: Pai
     }
   }
   const cutoff = [45,58,68][tier];
-  let lastBudget = -1;
+  let lastBudget = -1, lastCompact = false;
   const last = new THREE.Vector3(Infinity,0,0);
   const projection = new THREE.Matrix4(), previous = new THREE.Matrix4();
   const frustum = new THREE.Frustum(), orientation = new THREE.Quaternion();
   function refresh(available: number, camera = ctx.camera) {
     const eye = camera.position;
-    if (lastBudget===available && last.distanceToSquared(eye)<.16 && Math.abs(camera.quaternion.dot(orientation))>.99995 && previous.equals(camera.projectionMatrix)) return;
+    const compact = walkOverview(ctx,camera);
+    if (lastBudget===available && lastCompact===compact && last.distanceToSquared(eye)<.16 &&
+        Math.abs(camera.quaternion.dot(orientation))>.99995 && previous.equals(camera.projectionMatrix)) return;
+    lastCompact = compact;
     lastBudget = available;
     last.copy(eye);
     orientation.copy(camera.quaternion);
@@ -195,7 +199,8 @@ export function buildings(ctx: Ctx, group: THREE.Group, sites: Site[], maps: Pai
     for (const { site, distance, full, proxy, reach } of entries) {
       if (distance >= cutoff) continue;
       const cost = triangles(full) - triangles(proxy);
-      const mesh = distance < reach && cost <= available ? full : proxy;
+      const range = !compact ? reach : site.kind === 'church' ? 23 : site.kind.startsWith('house') ? 15 : 11;
+      const mesh = distance < range && cost <= available ? full : proxy;
       if (mesh === full) available -= cost;
       mesh.setMatrixAt(mesh.count++,site.matrix);
     }

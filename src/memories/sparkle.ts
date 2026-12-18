@@ -1,3 +1,4 @@
+import { walkOverview } from '../render/mobileTier.ts';
 import * as THREE from 'three';
 import type { Ctx, Tier } from '../types';
 import type { makePrints } from './prints';
@@ -44,6 +45,7 @@ export function createSparkle(ctx: Ctx, prints: Awaited<ReturnType<typeof makePr
     sweep.value = reduced ? 0 : THREE.MathUtils.damp(sweep.value, Math.min(1, speed * 1.8) * (.52 + .24 * quality.tier), 9, dt);
     sprite.visible = false;
     if (!enabled || reduced || uniforms.uReveal.value < .8) return;
+    if (walkOverview(ctx) && hover < 0 && eye.lengthSq() > 8**2) return;
     let best = Infinity;
     let index = -1;
     for (let candidate = 0; candidate < frames.length; candidate++) {

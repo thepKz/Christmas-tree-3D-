@@ -69,6 +69,26 @@ test('facades: shared atlas preserves the lamp glass, bench, plain railing and t
   for (const original of [lamp,bench,plain]) assert.ok(original.layers.isEnabled(0));
 });
 
+test('PF11: shared alpine textures across GLBs, only with compatible sampler and orientation', () => {
+  const { scene, uniforms, surface, add } = fixture();
+  surface.map.name = 'alpine';
+  surface.normalMap.name = 'alpine_normal';
+  const make = () => ({ map: surface.map.clone(), normalMap: surface.normalMap.clone() });
+  const market = make(), changed = make(), flipped = make();
+  changed.map.wrapS = THREE.RepeatWrapping;
+  flipped.normalMap.flipY = !surface.normalMap.flipY;
+  const houses = add(finish.atlas, facade(uniforms,false,surface));
+  const stall = add(finish.atlas, facade(uniforms,false,market));
+  const other = add(finish.atlas, facade(uniforms,false,changed));
+  const inverted = add(finish.atlas, facade(uniforms,false,flipped));
+  assert.equal(facadeBatches(scene).length,0);
+  const sync = facadeBatches(scene,true);
+  assert.equal(sync.length,1);
+  sync[0]();
+  assert(!houses.layers.isEnabled(0) && !stall.layers.isEnabled(0));
+  assert(other.layers.isEnabled(0) && inverted.layers.isEnabled(0));
+});
+
 test('facades: never substitute sampled maps, near/far variants or unrelated uniforms', () => {
   const { scene, uniforms, surface, add } = fixture();
   const glass = new THREE.Texture();

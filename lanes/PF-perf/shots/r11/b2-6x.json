@@ -1,0 +1,433 @@
+{
+  "rate": 6,
+  "chromium": "158.0.8127.18",
+  "errors": [],
+  "spots": {
+    "walk": {
+      "summary": {
+        "frames": 971,
+        "ms": 35668,
+        "p50": 35,
+        "p95": 50.4,
+        "medianFps": 28.57,
+        "fps": 27.22,
+        "over50": 49,
+        "worst": 126.9,
+        "calls": [
+          39,
+          59
+        ],
+        "triangles": [
+          145630,
+          258504
+        ],
+        "gpuMs": 5.576
+      },
+      "report": {
+        "fps": 26.1,
+        "p50": 36.1,
+        "p95": 48.9,
+        "worst": 957.2,
+        "hitches50ms": 74,
+        "calls": 40,
+        "triangles": 119624,
+        "textures": 120,
+        "geometries": 95,
+        "tier": 0,
+        "scale": 0.8,
+        "dpr": 1,
+        "gpuMs": 0.64,
+        "cpu": {
+          "count": 220,
+          "updateMs": {
+            "environment": 0.2641,
+            "village": 0.9336,
+            "sky": 0.1109,
+            "tree": 0.0141,
+            "props": 0.5455,
+            "ornaments": 0.3582,
+            "lights": 0.0136,
+            "memories": 0.1986,
+            "particles": 0.0218,
+            "mobile": 0.0091,
+            "story": 0.1236,
+            "character": 1.455,
+            "wardrobe": 0.1309,
+            "santa": 0.8941,
+            "vfx": 0.1282,
+            "net": null,
+            "social": 0.8623,
+            "sound": 0.2195,
+            "walk-hud": 0.0241
+          },
+          "totalMs": 6.3073,
+          "p95Ms": 9.2,
+          "renderMs": 19.7414
+        }
+      },
+      "from": {
+        "feet": [
+          0,
+          0,
+          7
+        ],
+        "camera": [
+          -4.331800260818596e-16,
+          1.511386773948577,
+          10.53718334448313
+        ],
+        "fov": 59.5,
+        "actors": [
+          "her",
+          "him"
+        ]
+      },
+      "to": {
+        "feet": [
+          -0.32002701813897017,
+          0,
+          6.889306926238361
+        ],
+        "camera": [
+          -0.5560896438229012,
+          1.511386773948577,
+          10.418604370382745
+        ],
+        "fov": 59.5,
+        "actors": [
+          "her",
+          "him"
+        ]
+      },
+      "reached": [
+        [
+          67,
+          5.34,
+          5.69
+        ],
+        [
+          143,
+          7.68,
+          0.29
+        ],
+        [
+          222,
+          5.62,
+          -5.2
+        ],
+        [
+          302,
+          0.27,
+          -7.49
+        ],
+        [
+          381,
+          -5.15,
+          -5.63
+        ],
+        [
+          457,
+          -8.8,
+          -1.25
+        ],
+        [
+          535,
+          -9.95,
+          4.69
+        ],
+        [
+          588,
+          -10.37,
+          8.67
+        ],
+        [
+          634,
+          -11.86,
+          11.72
+        ],
+        [
+          668,
+          -11.99,
+          14.27
+        ],
+        [
+          703,
+          -14.38,
+          14.66
+        ],
+        [
+          735,
+          -14.76,
+          12.33
+        ],
+        [
+          808,
+          -9.84,
+          9.72
+        ],
+        [
+          834,
+          -9.58,
+          8.01
+        ],
+        [
+          881,
+          -7.32,
+          6.75
+        ],
+        [
+          919,
+          -4.32,
+          5.62
+        ],
+        [
+          971,
+          -0.32,
+          6.89
+        ]
+      ]
+    },
+    "tree": {
+      "summary": {
+        "frames": 220,
+        "ms": 7926,
+        "p50": 30.6,
+        "p95": 63.9,
+        "medianFps": 32.68,
+        "fps": 27.76,
+        "over50": 16,
+        "worst": 85.7,
+        "calls": [
+          59,
+          61
+        ],
+        "triangles": [
+          258504,
+          258522
+        ],
+        "gpuMs": 5.726
+      },
+      "report": {
+        "fps": 30,
+        "p50": 30.8,
+        "p95": 63.9,
+        "worst": 957.2,
+        "hitches50ms": 94,
+        "calls": 59,
+        "triangles": 258504,
+        "textures": 120,
+        "geometries": 95,
+        "tier": 0,
+        "scale": 0.8,
+        "dpr": 1,
+        "gpuMs": 0.69,
+        "cpu": {
+          "count": 220,
+          "updateMs": {
+            "environment": 0.3109,
+            "village": 0.5518,
+            "sky": 0.1109,
+            "tree": 0.0232,
+            "props": 0.5859,
+            "ornaments": 0.2359,
+            "lights": 0.0136,
+            "memories": 0.2045,
+            "particles": 0.0268,
+            "mobile": 0.0064,
+            "story": 0.0932,
+            "character": 1.0086,
+            "wardrobe": 0.1227,
+            "santa": 0.4323,
+            "vfx": 0.0441,
+            "net": null,
+            "social": 0.7418,
+            "sound": 0.1632,
+            "walk-hud": 0.0132
+          },
+          "totalMs": 4.6891,
+          "p95Ms": 7.4,
+          "renderMs": 19.2282
+        }
+      },
+      "from": {
+        "feet": [
+          0,
+          0,
+          7
+        ],
+        "camera": [
+          -4.331800260818596e-16,
+          1.511386773948577,
+          10.53718334448313
+        ],
+        "fov": 59.5,
+        "actors": [
+          "her",
+          "him"
+        ]
+      },
+      "to": {
+        "feet": [
+          0,
+          0,
+          7
+        ],
+        "camera": [
+          -4.331800260818596e-16,
+          1.511386773948577,
+          10.53718334448313
+        ],
+        "fov": 59.5,
+        "actors": [
+          "her",
+          "him"
+        ]
+      },
+      "reached": []
+    },
+    "close": {
+      "summary": {
+        "frames": 220,
+        "ms": 7362,
+        "p50": 30.9,
+        "p95": 40.4,
+        "medianFps": 32.36,
+        "fps": 29.88,
+        "over50": 0,
+        "worst": 44.9,
+        "calls": [
+          37,
+          38
+        ],
+        "triangles": [
+          104354,
+          106162
+        ],
+        "gpuMs": 0.361
+      },
+      "report": {
+        "fps": 29.7,
+        "p50": 30.9,
+        "p95": 40.4,
+        "worst": 957.2,
+        "hitches50ms": 99,
+        "calls": 37,
+        "triangles": 104354,
+        "textures": 120,
+        "geometries": 97,
+        "tier": 0,
+        "scale": 0.8,
+        "dpr": 1,
+        "gpuMs": 0.2,
+        "cpu": {
+          "count": 220,
+          "updateMs": {
+            "environment": 0.2786,
+            "village": 0.4436,
+            "sky": 0.09,
+            "tree": 0.0164,
+            "props": 0.5491,
+            "ornaments": 0.7023,
+            "lights": 0.0168,
+            "memories": 0.2973,
+            "particles": 0.02,
+            "mobile": 0.0032,
+            "story": 0.1082,
+            "character": 1.0523,
+            "wardrobe": 0.1145,
+            "santa": 0.4295,
+            "vfx": 0.0532,
+            "net": null,
+            "social": 0.5741,
+            "sound": 0.1495,
+            "walk-hud": 0.0109
+          },
+          "totalMs": 4.9095,
+          "p95Ms": 6.4,
+          "renderMs": 20.8245
+        }
+      },
+      "from": {
+        "feet": [
+          0,
+          0,
+          7
+        ],
+        "camera": [
+          5.833946022673521e-12,
+          1.4150678268138928,
+          6.179998357687076
+        ],
+        "fov": 43,
+        "actors": [
+          "her",
+          "him"
+        ]
+      },
+      "to": {
+        "feet": [
+          0,
+          0,
+          7
+        ],
+        "camera": [
+          2.0084207437310052e-16,
+          1.415067826677812,
+          6.180000002805158
+        ],
+        "fov": 43,
+        "actors": [
+          "her",
+          "him"
+        ]
+      },
+      "reached": []
+    }
+  },
+  "device": {
+    "bodies": [
+      {
+        "name": "her",
+        "meshes": [
+          {
+            "name": "Face",
+            "triangles": 7510
+          },
+          {
+            "name": "Body",
+            "triangles": 12074
+          }
+        ],
+        "palettes": 1
+      },
+      {
+        "name": "him",
+        "meshes": [
+          {
+            "name": "Face",
+            "triangles": 7012
+          },
+          {
+            "name": "Body",
+            "triangles": 10448
+          }
+        ],
+        "palettes": 1
+      }
+    ],
+    "files": [
+      "/characters/vrm/her.vrm",
+      "/characters/vrm/him.vrm"
+    ],
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "tier": 0,
+    "width": 667,
+    "height": 375,
+    "buffer": [
+      667,
+      375
+    ],
+    "shadows": false
+  },
+  "complete": true
+}

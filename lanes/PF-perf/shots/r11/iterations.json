@@ -1,0 +1,332 @@
+{
+  "walk6x": {
+    "batch": {
+      "frames": 938,
+      "ms": 35816,
+      "p50": 36.1,
+      "p95": 56.3,
+      "medianFps": 27.7,
+      "fps": 26.19,
+      "over50": 92,
+      "worst": 162.6,
+      "calls": [
+        65,
+        73
+      ],
+      "triangles": [
+        297771,
+        323150
+      ],
+      "gpuMs": 13.183
+    },
+    "lod": {
+      "frames": 984,
+      "ms": 35309,
+      "p50": 34.5,
+      "p95": 50.4,
+      "medianFps": 28.99,
+      "fps": 27.87,
+      "over50": 50,
+      "worst": 107.6,
+      "calls": [
+        52,
+        71
+      ],
+      "triangles": [
+        153673,
+        294074
+      ],
+      "gpuMs": 12.196
+    },
+    "sharp": {
+      "frames": 1017,
+      "ms": 35182,
+      "p50": 32.8,
+      "p95": 48.9,
+      "medianFps": 30.49,
+      "fps": 28.91,
+      "over50": 37,
+      "worst": 97.5,
+      "calls": [
+        52,
+        71
+      ],
+      "triangles": [
+        153673,
+        310482
+      ],
+      "gpuMs": 12.119
+    },
+    "lean": {
+      "frames": 920,
+      "ms": 36308,
+      "p50": 37.1,
+      "p95": 62.4,
+      "medianFps": 26.95,
+      "fps": 25.34,
+      "over50": 102,
+      "worst": 166.2,
+      "calls": [
+        42,
+        71
+      ],
+      "triangles": [
+        153766,
+        310121
+      ],
+      "gpuMs": 9.611
+    },
+    "stagger": {
+      "frames": 935,
+      "ms": 35755,
+      "p50": 36.3,
+      "p95": 56.6,
+      "medianFps": 27.55,
+      "fps": 26.15,
+      "over50": 88,
+      "worst": 117.8,
+      "calls": [
+        42,
+        71
+      ],
+      "triangles": [
+        152063,
+        310125
+      ],
+      "gpuMs": 9.828
+    },
+    "trim": {
+      "frames": 1006,
+      "ms": 35516,
+      "p50": 30.9,
+      "p95": 51.6,
+      "medianFps": 32.36,
+      "fps": 28.33,
+      "over50": 57,
+      "worst": 125.2,
+      "calls": [
+        40,
+        71
+      ],
+      "triangles": [
+        151100,
+        306832
+      ],
+      "gpuMs": 9.298
+    },
+    "reach": {
+      "frames": 955,
+      "ms": 35984,
+      "p50": 35.4,
+      "p95": 59,
+      "medianFps": 28.25,
+      "fps": 26.54,
+      "over50": 100,
+      "worst": 104.5,
+      "calls": [
+        40,
+        58
+      ],
+      "triangles": [
+        153301,
+        197426
+      ],
+      "gpuMs": 9.246
+    },
+    "hero": {
+      "frames": 1038,
+      "ms": 35073,
+      "p50": 30.2,
+      "p95": 46,
+      "medianFps": 33.11,
+      "fps": 29.6,
+      "over50": 21,
+      "worst": 97.5,
+      "calls": [
+        40,
+        58
+      ],
+      "triangles": [
+        153311,
+        224738
+      ],
+      "gpuMs": 10.53
+    },
+    "repeat": {
+      "frames": 1015,
+      "ms": 35289,
+      "p50": 32.3,
+      "p95": 49.7,
+      "medianFps": 30.96,
+      "fps": 28.76,
+      "over50": 50,
+      "worst": 105.8,
+      "calls": [
+        40,
+        58
+      ],
+      "triangles": [
+        153299,
+        224736
+      ],
+      "gpuMs": 8.984
+    },
+    "fine": {
+      "frames": 1014,
+      "ms": 35284,
+      "p50": 32.2,
+      "p95": 49.4,
+      "medianFps": 31.06,
+      "fps": 28.74,
+      "over50": 49,
+      "worst": 107.9,
+      "calls": [
+        40,
+        70
+      ],
+      "triangles": [
+        153311,
+        293218
+      ],
+      "gpuMs": 8.451
+    },
+    "stride": {
+      "frames": 978,
+      "ms": 35769,
+      "p50": 34.4,
+      "p95": 53.9,
+      "medianFps": 29.07,
+      "fps": 27.34,
+      "over50": 71,
+      "worst": 151.3,
+      "calls": [
+        40,
+        68
+      ],
+      "triangles": [
+        153355,
+        285558
+      ],
+      "gpuMs": 8.453
+    },
+    "strideRepeat": {
+      "frames": 1001,
+      "ms": 35499,
+      "p50": 32.6,
+      "p95": 51.5,
+      "medianFps": 30.67,
+      "fps": 28.2,
+      "over50": 68,
+      "worst": 109.7,
+      "calls": [
+        40,
+        70
+      ],
+      "triangles": [
+        153312,
+        303080
+      ],
+      "gpuMs": 8.722
+    },
+    "finish": {
+      "frames": 1003,
+      "ms": 35863,
+      "p50": 32.5,
+      "p95": 54,
+      "medianFps": 30.77,
+      "fps": 27.97,
+      "over50": 76,
+      "worst": 126.5,
+      "calls": [
+        39,
+        59
+      ],
+      "triangles": [
+        145682,
+        258504
+      ],
+      "gpuMs": 8.447
+    },
+    "finishRepeat": {
+      "frames": 978,
+      "ms": 35744,
+      "p50": 34,
+      "p95": 57.7,
+      "medianFps": 29.41,
+      "fps": 27.36,
+      "over50": 84,
+      "worst": 109.7,
+      "calls": [
+        39,
+        59
+      ],
+      "triangles": [
+        145712,
+        258504
+      ],
+      "gpuMs": 8.123
+    }
+  },
+  "traceBefore": {
+    "lab": "dom",
+    "html": 126,
+    "marketGuide": 937,
+    "frames": 935,
+    "meanMs": 6.593,
+    "marketHits": 88,
+    "top": [
+      [
+        "1964:125180",
+        60
+      ],
+      [
+        "1964:133562",
+        14
+      ],
+      [
+        "1:5592",
+        8
+      ],
+      [
+        "1:5572",
+        8
+      ]
+    ]
+  },
+  "traceAfter": {
+    "lab": "dom2",
+    "html": 66,
+    "marketGuide": 0,
+    "frames": 882,
+    "meanMs": 5.126,
+    "marketHits": 32,
+    "top": [
+      [
+        "1964:133598",
+        14
+      ],
+      [
+        "1:5592",
+        8
+      ],
+      [
+        "1:5572",
+        8
+      ],
+      [
+        "1:5773",
+        7
+      ]
+    ]
+  },
+  "hostABBA": [
+    "pf11a1 assets-src/PF-perf/r11/base start 2026-12-18T17:46:02 CPU: 32%",
+    "pf11a1 assets-src/PF-perf/r11/base end 2026-12-18T17:47:36 CPU: 21%",
+    "pf11b1 dist start 2026-12-18T17:47:37 CPU: 24%",
+    "pf11b1 dist end 2026-12-18T17:49:05 CPU: 19%",
+    "pf11b2 dist start 2026-12-18T17:49:06 CPU: 15%",
+    "pf11b2 dist end 2026-12-18T17:50:32 CPU: 37%",
+    "pf11a2 assets-src/PF-perf/r11/base start 2026-12-18T17:50:33 CPU: 19%",
+    "pf11a2 assets-src/PF-perf/r11/base end 2026-12-18T17:52:01 CPU: 7%"
+  ]
+}

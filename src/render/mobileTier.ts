@@ -1,5 +1,9 @@
-import type { Quality, Tier } from '../types';
+import type { Ctx, Quality, Tier } from '../types';
 import { plazaLink } from './plazaLink.ts';
+
+export function walkOverview(ctx: Ctx, camera = ctx.camera) {
+  return ctx.quality.tier === 0 && !!ctx.player?.active && camera.fov >= 49;
+}
 
 export function hairDetail(tier: Tier, fov: number) {
   return tier === 0 ? Math.max(0, Math.min(1, (56 - fov) / 10)) : 1;

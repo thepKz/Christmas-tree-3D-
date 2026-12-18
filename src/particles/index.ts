@@ -1,3 +1,4 @@
+import { walkOverview } from '../render/mobileTier.ts';
 import * as THREE from 'three';
 import type { Ctx, SceneModule } from '../types';
 import { createSnow } from './snow';
@@ -48,8 +49,11 @@ export async function createParticles(ctx: Ctx): Promise<SceneModule> {
       uniforms.uAtmosphere.value = state.memory ? 0 : state.letter ? 0.2 : 1 - 0.95 * focus;
       powder.update();
       group.visible = !state.memory || powder.points.visible;
+      const wide = walkOverview(ctx);
       flurry.visible = ice.visible = !state.memory;
-      dust.visible = ctx.uniforms.uReveal.value > 0 && !state.letter && !state.memory;
+      flurry.geometry.setDrawRange(0,wide ? 900 : Infinity);
+      ice.geometry.instanceCount = wide ? 36 : ice.geometry.attributes.aOrigin.count;
+      dust.visible = !wide && ctx.uniforms.uReveal.value > 0 && !state.letter && !state.memory;
       trail.update();
     },
     dispose() {

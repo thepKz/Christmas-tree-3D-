@@ -1,3 +1,4 @@
+import { walkOverview } from '../render/mobileTier.ts';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { Ctx } from '../types';
@@ -276,11 +277,14 @@ export async function visit(ctx: Ctx) {
   let lastHerd = last;
   function update() {
     const now = ctx.uniforms.uTime.value;
+    wagon.userData.parked = start < 0 && !journey && !pending && giving < 0 && greeted < 0;
     const elapsed = start < 0 ? -1 : now-start;
-    const far = ctx.camera.position.distanceToSquared(station) > 15**2;
+    const far = ctx.camera.position.distanceToSquared(station) > (tier === 0 ? 8 : 15)**2;
     const delta = now-last;
-    if (start < 0 && far && delta < idleInterval && !journey && !pending && giving < 0 && greeted < 0 &&
-        !sparkle.trail.value && (!ctx.player?.active || ctx.player.position.distanceToSquared(station) > 13**2)) return;
+    const quiet = walkOverview(ctx);
+    if (start < 0 && !journey) shadow.visible = !quiet || !wagon.userData.parked || ctx.camera.position.distanceToSquared(home) < 12**2;
+    if (wagon.userData.parked && far && delta < idleInterval && (quiet || !sparkle.trail.value) &&
+        (!ctx.player?.active || ctx.player.position.distanceToSquared(station) > (quiet ? 4 : 13)**2)) return;
     last = now;
     if (elapsed >= duration) {
       if (giving >= 0) {
@@ -314,7 +318,7 @@ export async function visit(ctx: Ctx) {
     }
     if (journey) lastHerd = now;
     else if (tier !== 0 || start >= 0 || !ctx.player?.active || now-lastHerd >= idleInterval ||
-      ctx.camera.position.distanceToSquared(home) < 9**2 || ctx.player.position.distanceToSquared(home) < 7**2) {
+      ctx.camera.position.distanceToSquared(home) < 6**2 || ctx.player.position.distanceToSquared(home) < 4**2) {
       team.draw(now-lastHerd,now,start < 0 ? -1 : elapsed);
       lastHerd = now;
     }

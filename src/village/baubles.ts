@@ -92,13 +92,14 @@ export function baubles(ctx: Ctx) {
     const range = feet?.lengthSq() ?? Infinity;
     if (!feet || !Number.isFinite(range) || range>32**2 || Math.abs(feet.y)>2) {
       prompt();
-      guide.hidden = true;
+      if (!guide.hidden) guide.hidden = true;
       return;
     }
     const distance = feet.distanceToSquared(marketFir);
     if (state.hung===complete) {
       prompt();
-      guide.hidden = distance>100 || uTime.value-state.finished>4;
+      const hidden = distance>100 || uTime.value-state.finished>4;
+      if (guide.hidden !== hidden) guide.hidden = hidden;
       if (!guide.hidden && guide.className!=='market-guide won') {
         guide.className = 'market-guide won';
         guide.setAttribute('role','status');
@@ -120,7 +121,8 @@ export function baubles(ctx: Ctx) {
     else if (atTree && !guiding) prompt('Tìm châu');
     else prompt(close ? 'Nhặt châu' : undefined);
     const returnToMarket = carrying && (distance<nearest || next<0);
-    guide.hidden = (!guiding && !state.picked) || (atTree && carrying) || close;
+    const hidden = (!guiding && !state.picked) || (atTree && carrying) || close;
+    if (guide.hidden !== hidden) guide.hidden = hidden;
     if (guide.hidden) return;
     const goal = returnToMarket ? marketFir : plaza[next];
     const metres = Math.round(Math.sqrt(returnToMarket ? distance : nearest));

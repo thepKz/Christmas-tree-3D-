@@ -102,7 +102,8 @@ export function footprints(ctx: Ctx, root: HTMLElement, signal: AbortSignal) {
       const { decal } = step;
       center.copy(step.center).project(camera);
       const hide = index >= count || center.z > 1 || center.z < -1 || Math.abs(center.x) > 1 || Math.abs(center.y) > 1;
-      if (decal.hidden !== hide) decal.hidden = hide;
+      const visibility = hide ? 'hidden' : '';
+      if (decal.style.visibility !== visibility) decal.style.visibility = visibility;
       if (hide) continue;
       across.copy(step.right).project(camera).sub(center);
       heel.copy(step.heel).project(camera).sub(center);

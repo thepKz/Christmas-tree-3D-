@@ -60,7 +60,9 @@ export function printBatches(group: THREE.Group, frames: Print[]) {
     const pack = frames.slice(start, start + 8);
     const metal = pack.map(print => print.hardware);
     const cards = pack.flatMap(print => print.card ? [print.card] : []);
-    batches.add(combine(metal), combine(pack.map(print => print.photo), 'emissiveMap'));
+    const hardware = combine(metal);
+    if (group.name === 'memories') hardware.name = 'tree/photo-hardware';
+    batches.add(hardware, combine(pack.map(print => print.photo), 'emissiveMap'));
     if (cards.length) batches.add(combine(cards, 'map'));
   }
   group.add(batches);

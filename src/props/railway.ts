@@ -195,18 +195,30 @@ export function railway(ctx: Ctx, material: THREE.Material, asset?: THREE.Group)
   if (rods && ctx.renderer.extensions.has('WEBGL_multi_draw')) {
     const linkage = rods;
     const parts = [rails, ...cars, linkage];
-    const batch = new THREE.BatchedMesh(parts.length,
-      parts.reduce((total, mesh) => total + mesh.geometry.attributes.position.count, 0),
-      parts.reduce((total, mesh) => total + mesh.geometry.index!.count, 0), material);
+    const axles = tier === 0 ? wheelSet : null;
+    const shapes = axles ? [...parts, axles] : parts;
+    const batch = new THREE.BatchedMesh(parts.length + (axles?.count ?? 0),
+      shapes.reduce((total, mesh) => total + mesh.geometry.attributes.position.count, 0),
+      shapes.reduce((total, mesh) => total + mesh.geometry.index!.count, 0), material);
     batch.sortObjects = batch.perObjectFrustumCulled = false;
     batch.boundingSphere = new THREE.Sphere(new THREE.Vector3(), radius + .55);
     const slots = parts.map(part => {
       part.visible = false;
       return batch.addInstance(batch.addGeometry(part.geometry));
     });
+    const wheels: number[] = [];
+    if (axles) {
+      const geometry = batch.addGeometry(axles.geometry);
+      for (let index = 0; index < axles.count; index++) wheels.push(batch.addInstance(geometry));
+      axles.visible = false;
+    }
     group.add(batch);
     const transform = new THREE.Matrix4();
     syncTrain = () => {
+      if (axles) for (let index = 0; index < wheels.length; index++) {
+        axles.getMatrixAt(index,transform);
+        batch.setMatrixAt(wheels[index],transform);
+      }
       for (let index = 0; index < cars.length; index++) batch.setMatrixAt(slots[index+1],cars[index].matrix);
       linkage.updateMatrix();
       batch.setMatrixAt(slots[parts.length-1],transform.multiplyMatrices(cars[0].matrix,linkage.matrix));

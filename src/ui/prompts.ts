@@ -26,7 +26,13 @@ const blockers = [
 ].join(',');
 
 export function isWalkInputBlocked() {
-  return !!document.querySelector(blockers);
+  if (!document.getElementsByClassName || !document.documentElement?.matches) return !!document.querySelector(blockers);
+  if (document.documentElement.matches(blockers)) return true;
+  for (const dialog of document.getElementsByTagName('dialog')) if (dialog.open) return true;
+  for (const name of ['walk-controls','village-curtain','qs-together','qs']) {
+    for (const node of document.getElementsByClassName(name)) if (node.matches(blockers)) return true;
+  }
+  return false;
 }
 
 export function mountPrompts(ctx: Ctx, signal: AbortSignal) {

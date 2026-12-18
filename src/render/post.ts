@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { clipVillage } from './ranges';
+import { distantSquare } from './distance';
 import {
   BlendFunction, BloomEffect, Effect, EffectAttribute, EffectComposer, EffectPass,
   RenderPass, SMAAEffect, ToneMappingEffect, ToneMappingMode,
@@ -154,6 +155,7 @@ export function createPost(ctx: Ctx): Post {
     window.addEventListener('boot-progress', compileForComposer);
     window.addEventListener('scene-ready', () => window.removeEventListener('boot-progress', compileForComposer), { once:true });
   }
+  const distant = quality.tier === 0 ? distantSquare(ctx) : undefined;
   let batches: ReturnType<typeof facadeBatches> | undefined;
   ctx.bus.addEventListener('plaza:detail', () => { batches = undefined; }, { once:true });
   return {
@@ -161,10 +163,11 @@ export function createPost(ctx: Ctx): Post {
       uHairDetail.value = ctx.player?.active ? hairDetail(quality.tier, camera.fov) : 1;
       if (!batches && !scene.getObjectByName('village')?.userData.preview) {
         clipVillage(scene);
-        batches = renderer.extensions.has('WEBGL_multi_draw') ? facadeBatches(scene) : [];
+        batches = renderer.extensions.has('WEBGL_multi_draw') ? facadeBatches(scene, quality.tier === 0) : [];
       }
       if (batches) for (const sync of batches) sync();
-      composer.render(dt);
+      if (distant) distant(() => composer.render(dt));
+      else composer.render(dt);
     },
     setSize(width, height) {
       composer.setSize(width, height, false);
