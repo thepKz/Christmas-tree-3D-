@@ -1,5 +1,9 @@
-import type { Quality } from '../types';
+import type { Quality, Tier } from '../types';
 import { plazaLink } from './plazaLink.ts';
+
+export function hairDetail(tier: Tier, fov: number) {
+  return tier === 0 ? Math.max(0, Math.min(1, (56 - fov) / 10)) : 1;
+}
 
 function sampleMotion() {
   const start = performance.now();

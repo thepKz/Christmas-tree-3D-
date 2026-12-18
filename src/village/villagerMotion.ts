@@ -90,7 +90,8 @@ export function place(actor: Neighbour, time: number, player?: THREE.Vector3) {
   feet.set(east,0,south);
   actor.wave = actor.look = 0;
   if (player) {
-    const dx = player.x-east, dz = player.z-south, range = Math.hypot(dx,dz,player.y-groundHeight(east,south));
+    const dx = player.x-east, dz = player.z-south;
+    const range = dx*dx+dz*dz < 3.45**2 ? Math.hypot(dx,dz,player.y-groundHeight(east,south)) : Infinity;
     actor.wave = (1-smoothstep(range,1.95,3.45))*(.93+.07*sin(4*time+actor.phase));
     if (part==='warming') actor.wave = 0;
     actor.look = actor.wave*clamp(atan2(dx*cos(yaw)-dz*sin(yaw),dz*cos(yaw)+dx*sin(yaw)),-1.04,1.04);

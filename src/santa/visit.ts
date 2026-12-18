@@ -67,7 +67,7 @@ export async function visit(ctx: Ctx) {
   const team = reindeer(animals,stalls);
   const santa = performer(visitor.scene,visitor.animations);
   const glove = santa.root.getObjectByName('rightHand')!;
-  const { material, eclipse } = atelier(ctx,atlas,team.poses);
+  const { material, skinned, instanced, eclipse } = atelier(ctx,atlas,team.poses);
   const geometries = new Set<THREE.BufferGeometry>();
   const originals = new Set<THREE.Material>();
   for (const model of [visitor.scene,team.herd,coach.scene,parcel.scene]) {
@@ -75,7 +75,7 @@ export async function visit(ctx: Ctx) {
       if (!(mesh instanceof THREE.Mesh)) return;
       geometries.add(mesh.geometry);
       originals.add(mesh.material);
-      mesh.material = material;
+      mesh.material = mesh instanceof THREE.SkinnedMesh ? skinned : mesh instanceof THREE.InstancedMesh ? instanced : material;
     });
   }
   originals.forEach(original => original.dispose());
@@ -273,6 +273,7 @@ export async function visit(ctx: Ctx) {
       santa.play(age < 2 ? 'Wave' : age < 3.5 ? 'Laugh' : 'Idle',delta);
     }
   }
+  let lastHerd = last;
   function update() {
     const now = ctx.uniforms.uTime.value;
     const elapsed = start < 0 ? -1 : now-start;
@@ -311,7 +312,12 @@ export async function visit(ctx: Ctx) {
       sparkle.points.position.copy(takeoff).applyQuaternion(wagon.quaternion).add(wagon.position);
       sparkle.points.quaternion.copy(wagon.quaternion);
     }
-    if (!journey) team.draw(delta,now,start < 0 ? -1 : elapsed);
+    if (journey) lastHerd = now;
+    else if (tier !== 0 || start >= 0 || !ctx.player?.active || now-lastHerd >= idleInterval ||
+      ctx.camera.position.distanceToSquared(home) < 9**2 || ctx.player.position.distanceToSquared(home) < 7**2) {
+      team.draw(now-lastHerd,now,start < 0 ? -1 : elapsed);
+      lastHerd = now;
+    }
   }
   park();
   team.draw(0,last,-1);
@@ -330,6 +336,8 @@ export async function visit(ctx: Ctx) {
       }
       geometries.forEach(geometry => geometry.dispose());
       material.dispose();
+      skinned.dispose();
+      instanced.dispose();
       atlas.dispose();
       object.removeFromParent();
     },

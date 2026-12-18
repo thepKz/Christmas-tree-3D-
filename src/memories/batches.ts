@@ -39,7 +39,17 @@ function combine(parts: Part[], channel?: 'map' | 'emissiveMap') {
       'diffuseColor *= printAt(vMapUv);');
   };
   const batch = new THREE.Mesh(geometry, material);
-  batch.frustumCulled = false;
+  const bounds = new THREE.Sphere();
+  for (const part of parts) {
+    const frame = part.parent!;
+    const shape = part.geometry;
+    if (!shape.boundingSphere) shape.computeBoundingSphere();
+    const sphere = shape.boundingSphere!;
+    const scale = Math.max(frame.scale.x, frame.scale.y, frame.scale.z);
+    const reach = (sphere.center.length() + sphere.radius) * scale;
+    bounds.union(new THREE.Sphere(frame.position, reach + .25));
+  }
+  geometry.boundingSphere = bounds;
   return batch;
 }
 

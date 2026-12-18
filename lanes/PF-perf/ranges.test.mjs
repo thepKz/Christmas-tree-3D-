@@ -31,6 +31,33 @@ test('camera changes restore the original index ranges, including rotating penda
   assert.deepEqual(render(0), original);
 });
 
+test('PF10: only the changed suffix of a visible index buffer is uploaded', () => {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry());
+  const { index } = mesh.geometry;
+  const original = [...index.array];
+  const camera = new THREE.OrthographicCamera(-1,1,1,-1,.01,10);
+  const section = (end, east) => ({ end, bounds:new THREE.Sphere(new THREE.Vector3(east,0,-1),.1) });
+  clipSections(mesh,[section(12,0),section(24,-.98),section(36,.95)]);
+  const move = east => {
+    camera.position.x = east;
+    camera.updateMatrixWorld();
+    mesh.onBeforeRender(null,null,camera);
+  };
+  move(.4);
+  assert.deepEqual(index.updateRanges,[{ start:12,count:12 }]);
+  assert.deepEqual([...index.array.slice(0,24)],[...original.slice(0,12),...original.slice(24)]);
+  index.clearUpdateRanges();
+  move(-.4);
+  assert.deepEqual([...index.array.slice(0,24)],original.slice(0,24));
+  move(0);
+  assert.deepEqual(index.updateRanges,[{ start:12,count:24 }]);
+  assert.deepEqual([...index.array],original);
+  index.clearUpdateRanges();
+  move(-.4);
+  assert.equal(mesh.geometry.drawRange.count,24);
+  assert.deepEqual(index.updateRanges,[]);
+});
+
 test('plaza only clips static surfaces, leaving animated and unrelated meshes unchanged', () => {
   const scene = new THREE.Scene(), village = new THREE.Group();
   village.name = 'village';

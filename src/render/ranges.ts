@@ -17,24 +17,24 @@ export function clipSections(mesh: THREE.Mesh, sections: Section[]) {
     if (view.equals(previous)) return;
     previous.copy(view);
     frustum.setFromProjectionMatrix(view);
-    let changed = false;
+    let firstChange = -1, count = 0;
     for (const range of ranges) {
       const { bounds } = range;
       const visible = (!range.enabled || range.enabled()) &&
         (bounds instanceof THREE.Box3 ? frustum.intersectsBox(bounds) : frustum.intersectsSphere(bounds));
-      if (visible !== range.visible) changed = true;
+      if (visible !== range.visible && firstChange < 0) firstChange = count;
       range.visible = visible;
+      if (visible) {
+        if (firstChange >= 0) index.array.set(range.indices, count);
+        count += range.indices.length;
+      }
     }
-    if (!changed) return;
-    let count = 0;
-    for (const range of ranges) if (range.visible) {
-      index.array.set(range.indices, count);
-      count += range.indices.length;
-    }
+    if (firstChange < 0) return;
     geometry.setDrawRange(0, count);
-    if (count) {
+    if (count > firstChange) {
+      for (const range of index.updateRanges) firstChange = Math.min(firstChange,range.start);
       index.clearUpdateRanges();
-      index.addUpdateRange(0, count);
+      index.addUpdateRange(firstChange, count - firstChange);
       index.needsUpdate = true;
     }
   };

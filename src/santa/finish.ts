@@ -5,7 +5,7 @@ export function atelier(ctx: Ctx, atlas: THREE.Texture, poses: THREE.DataTexture
   atlas.colorSpace = THREE.SRGBColorSpace;
   atlas.flipY = false;
   const eclipse = { value: 0 };
-  const material = new THREE.ShaderMaterial({
+  const finish = () => new THREE.ShaderMaterial({
     vertexColors: true,
     uniforms: { ...ctx.uniforms, eclipse, atlas: { value: atlas }, poses: { value: poses } },
     defines: { DETAIL: ctx.quality.tier },
@@ -96,7 +96,7 @@ export function atelier(ctx: Ctx, atlas: THREE.Texture, poses: THREE.DataTexture
         #include <colorspace_fragment>
       }`,
   });
-  return { material, eclipse };
+  return { material:finish(), skinned:finish(), instanced:finish(), eclipse };
 }
 
 export function glints(ctx: Ctx, station: THREE.Vector3) {

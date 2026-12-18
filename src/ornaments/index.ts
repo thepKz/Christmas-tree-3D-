@@ -153,8 +153,12 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
   const unlisten = listen(ctx, chimes);
   const mount = new THREE.Matrix4(), swing = new THREE.Matrix4();
   const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
+  let lastSwing = -Infinity;
   function update() {
     const now = uTime.value;
+    if (tier === 0 && ctx.player?.active && now >= lastSwing && now - lastSwing < 1/15 &&
+      ctx.camera.position.lengthSq() > 12**2 && ctx.player.position.lengthSq() > 8**2) return;
+    lastSwing = now;
     frame.rotation.y = reduced?.matches ? 0 : 0.52 * Math.sin(now * 0.18);
     frame.updateMatrix();
     frame.matrix.toArray(poses, starRow * 16);

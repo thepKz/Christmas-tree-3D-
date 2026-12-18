@@ -86,6 +86,8 @@ export function people(ctx: Ctx, maps: Paints, sites: Site[], shapes: Map<string
   const receiver = castList.find(actor=>actor.part==='catcher')!;
   const capacity = tier===0 ? 6 : castList.length;
   const {palette,pose} = choreography(capacity);
+  const occupants: Neighbour[] = [];
+  const sampled = new Float64Array(capacity);
   const cloth = villagerToon(maps,palette);
   const near = new THREE.InstancedMesh(high,cloth,capacity);
   const far = new THREE.InstancedMesh(low,cloth,capacity);
@@ -93,7 +95,7 @@ export function people(ctx: Ctx, maps: Paints, sites: Site[], shapes: Map<string
   const hello = tier>0 ? greeting(ctx) : undefined;
   const contact = shadows(capacity+2,hello);
   contact.renderOrder = 2;
-  const snowman = new THREE.Mesh(snow,cloth);
+  const snowman = new THREE.Mesh(snow,villagerToon(maps,palette));
   snowman.name = 'village/snowfriend';
   snowman.position.copy(snowbank);
   snowman.rotation.y = -.51;
@@ -142,11 +144,18 @@ export function people(ctx: Ctx, maps: Paints, sites: Site[], shapes: Map<string
       candidates[slot] = actor;
     }
     for (const batch of batches) batch.count = 0;
+    let changed = false;
     for (let row=0;row<Math.min(capacity,visible);row++) {
       const actor = candidates[row];
       const cheer = actor.part==='vendor' && celebration>=0 && celebration<3
         ? Math.min(1,celebration*5,(3-celebration)*3) : 0;
-      pose(actor,row,time,receiver,cheer);
+      if (tier || !player || actor.distance < 9 || actor.wave || cheer || occupants[row] !== actor ||
+          time < sampled[row] || time - sampled[row] >= 1/12) {
+        pose(actor,row,time,receiver,cheer);
+        occupants[row] = actor;
+        sampled[row] = time;
+        changed = true;
+      }
       const detailed = (actor.part==='rider' ? closeSled : actor.distance<detail) && row<limit;
       record(detailed ? near : far,actor,row);
       if (actor.part==='skater') record(mirror,actor,row);
@@ -161,7 +170,7 @@ export function people(ctx: Ctx, maps: Paints, sites: Site[], shapes: Map<string
     snowman.visible = camera.position.distanceTo(snowbank)<reach && frustum.intersectsSphere(bounds);
     if (snowman.visible) contact.setMatrixAt(contact.count++,snowman.matrix);
     hello?.update(candidates,Math.min(capacity,visible),camera,contact);
-    if (near.count+far.count) palette.needsUpdate = true;
+    if (changed) palette.needsUpdate = true;
     let cost = snowman.visible ? triangles(snowman) : 0;
     for (const batch of batches) {
       batch.visible = batch.count>0;

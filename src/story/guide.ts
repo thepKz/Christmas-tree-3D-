@@ -38,7 +38,7 @@ export function guide(ctx: Ctx, root: HTMLElement, visit: ReturnType<typeof visi
   const route = shell.querySelector<HTMLButtonElement>('.gs-route')!;
   const title = shell.querySelector('h2')!;
   const nodes = shell.querySelectorAll('g');
-  const tracks = footprints(ctx, root);
+  const tracks = footprints(ctx, root, signal);
   const trail = journey(ctx, visit, signal, redraw);
   const compact = matchMedia('(max-height: 430px), (max-width: 960px) and (any-pointer: coarse)');
   const menu = () => document.querySelector<HTMLButtonElement>('.winter-menu');
