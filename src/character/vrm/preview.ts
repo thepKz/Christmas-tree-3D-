@@ -1,5 +1,5 @@
 import type { Ctx, SceneModule } from '../../types';
-import { parseVrm, type Mood, type VrmRig } from './index';
+import { fitsVrmBudget, parseVrm, type Mood, type VrmRig } from './index';
 import { stage } from './stage';
 import './preview.css';
 
@@ -65,7 +65,7 @@ export async function createVrmPreview(ctx: Ctx): Promise<SceneModule> {
       studio.mount(rig);
       invite.hidden = true;
       tools.hidden = opener.hidden = false;
-      const warning = rig.calls > 5 || rig.triangles > 24998 ? 'Cần giảm tải. ' : '';
+      const warning = !fitsVrmBudget(rig) ? 'Cần giảm tải. ' : '';
       message.textContent = `${warning}VRM ${rig.version} / ${rig.triangles.toLocaleString('vi-VN')} tam giác / ${rig.calls} lượt vẽ`;
       speed.focus({ preventScroll: true });
     } catch {
