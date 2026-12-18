@@ -104,6 +104,8 @@ def assemble(model,rig,material):
         mesh.materials.append(material)
         uv = mesh.uv_layers.new(name='Winter')
         for index,(across,down) in enumerate(part.loops):
+            if part.surface[0][0]==HAIR:
+                across,down = .01+.48*across,.51+.48*down
             uv.data[index].uv = across,1-down
         for poly in mesh.polygons:
             poly.use_smooth = True
@@ -124,7 +126,8 @@ def assemble(model,rig,material):
             normal = local(part.hair_normals[index]) if part.hair_normals else vertex.normal.copy()
             ambient = ao(vertex.co,normal)
             exposure.append(max(.84,ambient) if kind==HAIR else ambient)
-            color.data[index].color = tuple(channel*exposure[-1] for channel in part.tint[index])+(1.,)
+            preview = (.022,.019,.035) if kind==HAIR else part.tint[index]
+            color.data[index].color = tuple(channel*exposure[-1] for channel in preview)+(1.,)
             normals.append(hair_normal(vertex,model.guide['eyeLine']-1.451,normal) if kind==HAIR else normal)
             finish.data[index].vector = (.63 if kind==GOLD else 0,.39 if kind==GEM else 0,.18 if kind==HAIR else 1.)
             if kind==HAIR:
@@ -161,7 +164,8 @@ def assemble(model,rig,material):
                     attributes['_OUTLINE'].append(rel(mesh.attributes['Outline'].data[index].vector))
                     attributes['_SURFACE'].append(part.surface[index])
                     attributes['_AO'].append(exposure[index])
-                    attributes['COLOR_0'].append([value*exposure[index] for value in part.tint[index]])
+                    attributes['COLOR_0'].append(part.tint[index] if part.surface[index][0]==HAIR else
+                                                 [value*exposure[index] for value in part.tint[index]])
                     attributes['TEXCOORD_0'].append(coord)
                     attributes['JOINTS_0'].append([joints.index(joint) for joint,weight in weights])
                     attributes['WEIGHTS_0'].append([weight for joint,weight in weights])

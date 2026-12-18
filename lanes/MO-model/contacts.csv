@@ -1,64 +1,64 @@
 stage,who,lod,costume,pose,pairs,contacts,details
-before,her,0,base,Arms,64,258,waves/train:258
-before,her,0,base,Squat,64,268,waves/train:268
-before,her,0,base,Sit_Idle,64,230,waves/train:230
-before,her,0,base,Hug,64,248,waves/train:248
-before,her,0,base,Kiss,64,510,sleeveR/waves:26 waves/coat:222 waves/scarf:34 waves/train:228
+before,her,0,base,Arms,64,236,waves/scarf:6 waves/train:230
+before,her,0,base,Squat,64,255,waves/scarf:39 waves/train:216
+before,her,0,base,Sit_Idle,64,208,waves/train:208
+before,her,0,base,Hug,64,212,waves/train:212
+before,her,0,base,Kiss,64,391,sleeveR/waves:4 waves/coat:142 waves/scarf:67 waves/train:178
 before,her,0,lantern,Arms,69,0,
-before,her,0,lantern,Squat,69,56,pendant/coat:56
+before,her,0,lantern,Squat,69,60,waves/scarf:4 pendant/coat:56
 before,her,0,lantern,Sit_Idle,69,284,cuffL/coat:14 sleeveL/coat:22 cuffR/coat:9 sleeveR/coat:18 pendant/coat:169 lamp/legL:25 lamp/legR:27
 before,her,0,lantern,Hug,69,0,
-before,her,0,lantern,Kiss,69,362,handR/coat:50 cuffR/coat:43 sleeveR/coat:45 sleeveR/waves:14 waves/coat:210
+before,her,0,lantern,Kiss,69,308,handR/coat:50 cuffR/coat:43 sleeveR/coat:45 waves/coat:160 waves/scarf:10
 before,her,0,snow,Arms,58,0,
-before,her,0,snow,Squat,58,24,coat/legL:12 coat/legR:12
+before,her,0,snow,Squat,58,28,waves/scarf:4 coat/legL:12 coat/legR:12
 before,her,0,snow,Sit_Idle,58,151,cuffL/coat:29 sleeveL/coat:7 cuffR/coat:6 coat/legL:55 coat/legR:54
 before,her,0,snow,Hug,58,0,
-before,her,0,snow,Kiss,58,237,handR/coat:13 sleeveR/waves:14 waves/coat:210
+before,her,0,snow,Kiss,58,183,handR/coat:13 waves/coat:160 waves/scarf:10
 before,her,0,star,Arms,62,0,
-before,her,0,star,Squat,62,245,cape/legL:3 cape/bootL:121 cape/bootR:121
+before,her,0,star,Squat,62,249,waves/scarf:4 cape/legL:3 cape/bootL:121 cape/bootR:121
 before,her,0,star,Sit_Idle,62,250,cape/legL:35 cape/legR:35 cape/bootL:90 cape/bootR:90
 before,her,0,star,Hug,62,0,
-before,her,0,star,Kiss,62,316,handR/coat:78 sleeveR/waves:14 waves/coat:210 cape/sleeveR:14
-before,her,0,winter,Arms,64,208,waves/train:208
-before,her,0,winter,Squat,64,210,waves/train:210
-before,her,0,winter,Sit_Idle,64,198,waves/train:198
-before,her,0,winter,Hug,64,192,waves/train:192
-before,her,0,winter,Kiss,64,435,sleeveR/waves:22 waves/coat:214 waves/scarf:28 waves/train:171
-before,her,0,wool,Arms,58,41,locks/train:41
-before,her,0,wool,Squat,58,0,
+before,her,0,star,Kiss,62,262,handR/coat:78 waves/coat:160 waves/scarf:10 cape/sleeveR:14
+before,her,0,winter,Arms,64,166,waves/train:166
+before,her,0,winter,Squat,64,185,waves/scarf:33 waves/train:152
+before,her,0,winter,Sit_Idle,64,160,waves/train:160
+before,her,0,winter,Hug,64,159,waves/train:159
+before,her,0,winter,Kiss,64,305,sleeveR/waves:2 waves/coat:114 waves/scarf:59 waves/train:130
+before,her,0,wool,Arms,58,8,waves/scarf:8
+before,her,0,wool,Squat,58,41,waves/coat:4 waves/scarf:37
 before,her,0,wool,Sit_Idle,58,0,
 before,her,0,wool,Hug,58,0,
-before,her,0,wool,Kiss,58,283,sleeveR/waves:22 waves/coat:231 waves/scarf:30
-before,her,1,base,Arms,64,130,waves/train:130
-before,her,1,base,Squat,64,111,waves/train:111
-before,her,1,base,Sit_Idle,64,120,waves/train:120
-before,her,1,base,Hug,64,121,waves/train:121
-before,her,1,base,Kiss,64,272,sleeveR/waves:19 waves/coat:122 waves/scarf:26 waves/train:105
+before,her,0,wool,Kiss,58,242,sleeveR/waves:2 waves/coat:174 waves/scarf:66
+before,her,1,base,Arms,64,110,waves/train:110
+before,her,1,base,Squat,64,115,waves/scarf:24 waves/train:91
+before,her,1,base,Sit_Idle,64,90,waves/train:90
+before,her,1,base,Hug,64,91,waves/train:91
+before,her,1,base,Kiss,64,212,sleeveR/waves:2 waves/coat:82 waves/scarf:49 waves/train:79
 before,her,1,lantern,Arms,69,0,
 before,her,1,lantern,Squat,69,56,pendant/coat:56
 before,her,1,lantern,Sit_Idle,69,283,cuffL/coat:14 sleeveL/coat:22 cuffR/coat:9 sleeveR/coat:18 pendant/coat:169 lamp/legL:25 lamp/legR:26
 before,her,1,lantern,Hug,69,0,
-before,her,1,lantern,Kiss,69,283,handR/coat:42 cuffR/coat:43 sleeveR/coat:45 sleeveR/waves:9 waves/coat:144
+before,her,1,lantern,Kiss,69,234,handR/coat:42 cuffR/coat:43 sleeveR/coat:45 waves/coat:96 waves/scarf:8
 before,her,1,snow,Arms,58,0,
 before,her,1,snow,Squat,58,16,coat/legL:8 coat/legR:8
 before,her,1,snow,Sit_Idle,58,134,cuffL/coat:29 sleeveL/coat:7 cuffR/coat:6 coat/legL:46 coat/legR:46
 before,her,1,snow,Hug,58,0,
-before,her,1,snow,Kiss,58,167,handR/coat:14 sleeveR/waves:9 waves/coat:144
+before,her,1,snow,Kiss,58,118,handR/coat:14 waves/coat:96 waves/scarf:8
 before,her,1,star,Arms,62,0,
 before,her,1,star,Squat,62,219,cape/legL:3 cape/bootL:109 cape/bootR:107
 before,her,1,star,Sit_Idle,62,188,cape/legL:27 cape/legR:25 cape/bootL:68 cape/bootR:68
 before,her,1,star,Hug,62,0,
-before,her,1,star,Kiss,62,234,handR/coat:67 sleeveR/waves:9 waves/coat:144 cape/sleeveR:14
-before,her,1,winter,Arms,64,130,waves/train:130
-before,her,1,winter,Squat,64,111,waves/train:111
-before,her,1,winter,Sit_Idle,64,120,waves/train:120
-before,her,1,winter,Hug,64,121,waves/train:121
-before,her,1,winter,Kiss,64,284,sleeveR/waves:19 waves/coat:134 waves/scarf:26 waves/train:105
-before,her,1,wool,Arms,58,31,locks/train:31
-before,her,1,wool,Squat,58,0,
+before,her,1,star,Kiss,62,185,handR/coat:67 waves/coat:96 waves/scarf:8 cape/sleeveR:14
+before,her,1,winter,Arms,64,110,waves/train:110
+before,her,1,winter,Squat,64,115,waves/scarf:24 waves/train:91
+before,her,1,winter,Sit_Idle,64,90,waves/train:90
+before,her,1,winter,Hug,64,91,waves/train:91
+before,her,1,winter,Kiss,64,212,sleeveR/waves:2 waves/coat:82 waves/scarf:49 waves/train:79
+before,her,1,wool,Arms,58,0,
+before,her,1,wool,Squat,58,30,waves/coat:4 waves/scarf:26
 before,her,1,wool,Sit_Idle,58,0,
 before,her,1,wool,Hug,58,0,
-before,her,1,wool,Kiss,58,198,sleeveR/waves:19 waves/coat:148 waves/scarf:31
+before,her,1,wool,Kiss,58,151,sleeveR/waves:2 waves/coat:108 waves/scarf:41
 after,her,0,base,Arms,64,0,
 after,her,0,base,Squat,64,0,
 after,her,0,base,Sit_Idle,64,0,

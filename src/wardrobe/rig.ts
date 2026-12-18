@@ -29,50 +29,6 @@ export function inspect({root,bones}: Fitting) {
 
 export type Model = ReturnType<typeof inspect>;
 
-const combedSilk = `
-  vec2 alongX = dFdx(texCoord), alongY = dFdy(texCoord);
-  float orientation = sign(alongX.x*alongY.y-alongY.x*alongX.y);
-  vec3 travel = (dFdy(positionView)*alongX.x-dFdx(positionView)*alongY.x)*orientation;
-  float lengthSquared = dot(travel,travel);
-  vec3 fibreDir = travel*inversesqrt(max(1.e-18,lengthSquared));
-  vec3 down = mat3(viewMatrix)*vec3(0.,-1.,0.);
-  vec3 comb = down-normalDir*dot(down,normalDir);
-  vec3 strand = normalize(comb+fibreDir*mix(.55,.14,female));
-  float progress = clamp((texCoord.y-.509)*2.08,0.,1.);
-  float fibre = clamp(paint.g-.44,-.32,.42);
-  float offset = fibre*.105;
-  vec3 primary = normalize(strand+normalDir*(.085+offset));
-  vec3 secondary = normalize(strand+normalDir*(-.145+offset));
-  float first = dot(primary,halfway), second = dot(secondary,halfway);
-  float cool = pow(max(0.,1.-first*first),mix(58.,48.,female));
-  float echo = pow(max(0.,1.-second*second),mix(22.,14.,female));
-  float arc = rest.y-eyeLevel-mix(.064,.045,female)+.85*rest.x*rest.x+.011*eyeView.y;
-  arc += (1.-female)*(.004*(progress-.5)+.065*(tint.g-.03)+.031*rest.x*headLight.x);
-  float spread = mix(.010+.004*play+.012*fibre,.025+.03*fibre,female);
-  float ring = 1.-smoothstep(.002,spread,abs(arc+.009*fibre));
-  float gloss = (.32+.68*smoothstep(-.28,.45,shade))*(.38+.62*smoothstep(.0,.22,progress));
-  gloss *= (.68+fibre)*(.08+.92*ring)*step(1.e-18,lengthSquared);
-  if (female < .5) {
-    float graphite = dot(tint,vec3(.25,.6,.15))*(.37+.63*tone.g)*(.49+paint.g*1.05)*(.82+.34*progress);
-    result = vec3(.24,.23,.38)*(graphite+.004);
-    result += gloss*(vec3(.082,.097,.19)*cool+vec3(.051,.031,.115)*echo);
-    result += (.009+.026*ring)*vec3(.48,.39,1.)*ring*(.7+fibre);
-  } else {
-    result = tint*(.37+.63*tone)*(.49+paint*1.05)*(.82+.34*progress);
-    result += gloss*(vec3(.15,.174,.21)*cool+vec3(.083,.05,.116)*echo);
-    result += (.012+.043*ring)*vec3(.58,.6,.89)*ring*(.7+fibre);
-  }
-`;
-
-function tuckTemple(vertex: string) {
-  return vertex.replace('float minimumLift =', `
-    if (kind == 1 && pen < .3 && position.y > eyeLevel && position.z > .09) transformed.xz -= vec2(.003,.008);
-    float profilePart = max(sidePart,.84*smoothstep(.81,.995,abs(eyeView.x))*smoothstep(-.45,-.08,eyeView.z));
-    float minimumLift =`)
-    .replace('.6*sidePart','.6*profilePart')
-    .replace('profile = sidePart*(1.-smoothstep(.033,.062,height))','profile = profilePart*(1.-smoothstep(.013,.073,height))');
-}
-
 function remaining(body: THREE.SkinnedMesh, item: Item, head: Look['head']) {
   const geometry = body.geometry;
   const original = geometry.index!;
@@ -151,21 +107,6 @@ function suit(ctx: Ctx, model: Model, who: Character, item: Item, look: Look, un
   const changed = model.meshes.filter(mesh => mesh.geometry === base);
   for (const mesh of changed) {
     mesh.geometry = partial;
-    const silk = mesh.material;
-    if (silk instanceof THREE.ShaderMaterial && silk.defines.GLB && silk.uniforms.albedo) {
-      const source = silk.fragmentShader;
-      const vertex = silk.vertexShader;
-      const start = 'void main() {';
-      if (who==='her') silk.vertexShader = tuckTemple(vertex);
-      silk.fragmentShader = silk.defines.INK
-        ? source.replace(start, start+' if (kind == 4) discard;')
-        : source.replace(start, start+' if (kind == 4 && texture2D(albedo,texCoord,-.55).a < .44) discard;')
-          .replace('result = blackSilk(halfway,shade,paint,tone);',combedSilk)
-          .replace('float fresnel = grazing', 'if (kind == 4) grazing *= mix(.085,.44,female); float fresnel = grazing')
-          .replace('halo*roll*(.12+.63*play)', 'mix(vec3(.35,.31,.75)*dot(halo,vec3(.3,.55,.15)),halo,female)*roll*(.12+.63*play)');
-      silk.needsUpdate = true;
-      undo.push(() => { silk.fragmentShader = source; silk.vertexShader = vertex; silk.needsUpdate = true; });
-    }
   }
   const eyes = model.meshes.find(mesh=>mesh.name==='eye_over')?.material;
   if (eyes instanceof THREE.ShaderMaterial && eyes.defines.WINTER_FACE && eyes.defines.OVERLAY) {

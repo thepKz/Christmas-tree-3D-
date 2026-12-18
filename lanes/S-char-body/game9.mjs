@@ -5,21 +5,23 @@ import { resolve, sep } from 'node:path';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const browser = await chromium.launch({ executablePath: process.env.QA_CHROME });
-const root = resolve('dist');
+const root = resolve(process.argv.includes('r15') && process.argv.includes('before') ? 'assets-src/S-char-body/r15/dist-before' : 'dist');
 const origin = 'http://127.0.0.1:5190';
+const round15 = process.argv.includes('r15');
 const round10 = process.argv.includes('r10');
 const round11 = process.argv.includes('r11');
 const round14 = process.argv.includes('r14');
 const round13 = round14 || process.argv.includes('r13');
-const round12 = round13 || process.argv.includes('r12');
-const round = round14 ? 'r14' : round13 ? 'r13' : round12 ? 'r12' : round11 ? 'r11' : round10 ? 'r10' : 'r9';
-const tier = round14 ? Number(process.env.QA_TIER ?? 1) : 1;
+const round12 = round15 || round13 || process.argv.includes('r12');
+const round = round15 ? 'r15' : round14 ? 'r14' : round13 ? 'r13' : round12 ? 'r12' : round11 ? 'r11' : round10 ? 'r10' : 'r9';
+const tier = round15 || round14 ? Number(process.env.QA_TIER ?? 1) : 1;
 assert([0,1,2].includes(tier));
-const output = `assets-src/S-char-body/${round}/${tier!==1?'tier'+tier:process.argv.includes('before')?'before':'game'}`;
+const output = `assets-src/S-char-body/${round}/${process.argv.includes('before')?'before':tier!==1?'tier'+tier:'game'}`;
 mkdirSync(output,{recursive:true});
 try {
-  const page = await browser.newPage({viewport:{width:667,height:375}, isMobile:true,
-    hasTouch:true, deviceScaleFactor:2, locale:'vi-VN', serviceWorkers:'block'});
+  const page = await browser.newPage({viewport:{width:667,height:375}, isMobile:!round15,
+    hasTouch:!round15, deviceScaleFactor:round15?1:2, locale:'vi-VN', serviceWorkers:'block'});
+  const press = button => round15 ? button.click() : button.tap();
   await page.route('**/*', route => {
     const url = new URL(route.request().url());
     if (url.origin !== origin) return route.abort();
@@ -33,21 +35,24 @@ try {
   await page.goto(origin+'/?debug=perf'+(round11 || round12?'&tier='+tier:''),{waitUntil:'domcontentloaded'});
   await page.locator('html[data-ready="1"]').waitFor({timeout:90000});
   if (await page.locator('[data-j]').isVisible()) await page.keyboard.press('Control+Shift+d');
-  await page.locator('.gs-envelope').tap();
+  await press(page.locator('.gs-envelope'));
   await page.locator('.gift-story[data-phase="explore"]').waitFor({state:'attached'});
   const skip = page.locator('.gs-mobile[open] [data-act="skip"]');
-  if (await skip.count()) await skip.tap();
-  await page.locator('.gs-walk').tap();
+  if (await skip.count()) await press(skip);
+  await press(page.locator('.gs-walk'));
   await page.waitForFunction(()=>__ctx.player?.active);
   console.log(browser.version(),await page.evaluate(()=>[innerWidth,innerHeight,__ctx.quality.tier]));
   if (round14) assert.equal(await page.evaluate(()=>__ctx.quality.tier),tier);
   async function menuTap(selector) {
     const button = page.locator(selector);
     const menu = page.locator('.winter-menu[aria-expanded=false]');
-    if (!await button.isVisible() && await menu.isVisible()) await menu.tap();
-    await button.tap();
+    if (!await button.isVisible() && await menu.isVisible()) await press(menu);
+    await press(button);
   }
-  if (round12) {
+  if (round15) {
+    const { capture } = await import('./capture15.mjs');
+    await capture(page,output,menuTap,tier);
+  } else if (round12) {
     const { sequences } = await import('./sequences12.mjs');
     await sequences(page,output,menuTap);
   } else if (round11) {
