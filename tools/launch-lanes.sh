@@ -26,13 +26,23 @@ for LANE in "$@"; do
   else
   PROMPT="You are lane ${LANE} of a team building a premium 3D Christmas gift web page. Read lanes/coord.md, then lanes/${LANE}/BRIEF.md, then the research files it lists. Then do the whole job end to end without asking questions: implement, generate textures with astra-local as described, run typecheck and vite build, write lanes/${LANE}/result.md with real evidence, and commit on your branch. Quality bar: hyper-detailed, photoreal, cinematic; the user rejected plain primitives."
   fi
-  (cd "$WT" && codex exec --skip-git-repo-check -s danger-full-access \
+  PROMPT="$PROMPT In codex exec a reply without a tool call ends the run: never send progress-only messages; your only text-only reply is the final summary after the commit."
+  DONE="lanes/$LANE/result${R}.md"; [ "$R" = 1 ] && DONE="lanes/$LANE/result.md"
+  (cd "$WT" && : > "$ROOT/logs/$LANE.log"; code=1
+   for attempt in 1 2 3 4 5 6; do
+    if [ "$attempt" -gt 1 ]; then
+      git log --name-only --format= main..HEAD 2>/dev/null | grep -qx "$DONE" && break
+      echo "=== RETRY $attempt (previous run ended before $DONE was committed)" >> "$ROOT/logs/$LANE.log"
+      P2="$PROMPT CONTINUE: a previous run of this round ended early. Your earlier uncommitted work is in the worktree: keep it, check git status, and continue until $DONE is written and committed."
+    else P2="$PROMPT"; fi
+    codex exec --skip-git-repo-check -s danger-full-access \
     -c 'model_providers.egg.name="astra-egg"' \
     -c "model_providers.egg.base_url=\"$EGG_URL\"" \
     -c 'model_providers.egg.wire_api="responses"' \
     -c "model_providers.egg.http_headers.Authorization=\"Bearer $EGG_KEY\"" \
     -c 'model_provider="egg"' -c 'model_reasoning_effort="ultra"' \
-    -m gpt-6.3-astra "$PROMPT" > "$ROOT/logs/$LANE.log" 2>&1; echo "EXIT $?" >> "$ROOT/logs/$LANE.log") &
+    -m gpt-6.3-astra "$P2" >> "$ROOT/logs/$LANE.log" 2>&1; code=$?
+   done; echo "EXIT $code" >> "$ROOT/logs/$LANE.log") &
   echo "started $LANE -> $WT ($BR)"
 done
 wait
