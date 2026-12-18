@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { walkOverview } from './mobileTier.ts';
+import { PoseGroup } from './skinPalettes.ts';
 import type { Ctx } from '../types';
 
 const layer = 29;
@@ -116,13 +117,30 @@ export function distantSquare(ctx: Ctx) {
   let fir: ReturnType<typeof relief> | undefined, coach: ReturnType<typeof relief> | undefined;
   let pine: THREE.Object3D | null | undefined, santa: THREE.Object3D | undefined, wagon: THREE.Object3D | undefined;
   const detail: THREE.Object3D[] = [], sky: THREE.Object3D[] = [], hidden: THREE.Object3D[] = [];
+  const view = new THREE.Vector3(), lastEye = new THREE.Vector3(Infinity,0,0);
+  const ink: THREE.Material[] = [];
+  let cast: THREE.Object3D | undefined;
+  function omitDistantInk() {
+    cast ??= scene.getObjectByName('character');
+    if (!cast) return;
+    for (const actor of cast.children) {
+      if (!(actor instanceof PoseGroup) || !actor.visible) continue;
+      if (actor.getWorldPosition(view).distanceToSquared(camera.position) < 3.2**2) continue;
+      for (const mesh of actor.skins) {
+        if (!Array.isArray(mesh.material)) continue;
+        for (const pass of mesh.material) if (pass.visible && 'isOutline' in pass && pass.isOutline) {
+          pass.visible = false;
+          ink.push(pass);
+        }
+      }
+    }
+  }
   function hide(nodes: THREE.Object3D[]) {
     for (const node of nodes) if (node.layers.isEnabled(0)) {
       node.layers.disable(0);
       hidden.push(node);
     }
   }
-  const view = new THREE.Vector3(), lastEye = new THREE.Vector3(Infinity,0,0);
   let movedAt = 0;
   let touchedUntil = 0;
   const touch = () => { touchedUntil = ctx.uniforms.uTime.value + 3; };
@@ -180,7 +198,12 @@ export function distantSquare(ctx: Ctx) {
         ((inspecting ? 12 : 9)*reach)**2) coach.show(hide);
     if (overview && camera.getWorldDirection(view).y < .16 && camera.position.y < 4) hide(sky);
     if (fir.proxy.visible && overview) hide(detail);
-    try { render(); } finally {
+    try {
+      if (!inspecting) omitDistantInk();
+      render();
+    } finally {
+      for (const pass of ink) pass.visible = true;
+      ink.length = 0;
       fir.proxy.visible = false;
       if (coach) coach.proxy.visible = false;
       for (const node of hidden) node.layers.enable(0);

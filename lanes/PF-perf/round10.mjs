@@ -160,6 +160,7 @@ async function run(browser, url, rate) {
       const files = performance.getEntriesByType('resource').filter(item => item.name.endsWith('.vrm'))
         .map(item => new URL(item.name).pathname);
       return { bodies, files, gpu:gl.getParameter(ext?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER), tier:quality.tier,
+        nativeDpr:devicePixelRatio, dpr:renderer.getPixelRatio(), scale:quality.scale,
         width:innerWidth, height:innerHeight, buffer:[canvas.width, canvas.height], shadows:renderer.shadowMap.enabled };
     });
     console.log(rate, data.device);
@@ -168,7 +169,9 @@ async function run(browser, url, rate) {
     for (const who of ['her','him']) {
       assert(data.device.files.some(path => path.endsWith('/'+who+'.vrm')));
       const body = data.device.bodies.find(actor => actor.name === who);
-      assert.equal(body.meshes.reduce((sum,mesh) => sum + mesh.triangles,0),who === 'her' ? 19584 : 17460);
+      const knit = body.meshes.find(mesh => mesh.name === 'WinterKnit');
+      assert.equal(knit?.triangles,who === 'her' ? 1377 : 640);
+      assert.equal(body.meshes.reduce((sum,mesh) => sum + mesh.triangles,0) - knit.triangles,who === 'her' ? 19584 : 17460);
     }
     if (process.env.PF_TRACE) {
       const { traceWalk } = await import('./trace12.mjs');

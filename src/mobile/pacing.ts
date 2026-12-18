@@ -1,10 +1,12 @@
 import type { Quality, Tier } from '../types';
+import { detailPhone } from '../render/mobileTier.ts';
 
 const powerKey = 'gift:fps';
 
 export function renderLimits(tier: Tier, width: number, height: number, dpr: number) {
-  const pixels = [450_000, 800_000, 1_150_000][tier];
-  const ceiling = Math.min(1, Math.sqrt(pixels / Math.max(1, width * height)) / dpr);
+  const phone = tier < 2 && Math.min(width, height) <= 600;
+  const pixels = phone && tier === 1 && dpr >= 2 ? 2_000_000 : [450_000, 800_000, 1_150_000][tier];
+  const ceiling = Math.max(phone ? .75 : 0, Math.min(1, Math.sqrt(pixels / Math.max(1, width * height)) / dpr));
   return { ceiling, floor: Math.min(ceiling, [0.8, 0.75, 0.8][tier]) };
 }
 
@@ -21,6 +23,7 @@ export function frameGate() {
 }
 
 function thermalTier(initial: Tier) {
+  const minimum = detailPhone() ? 1 : 0;
   const debug = new URLSearchParams(window.location?.search).get('debug') === 'perf';
   const graceMs = 8000, spikeMs = 100, burstMs = 4000;
   let last = -1, resumeAt = 0, resources = 0;
@@ -63,7 +66,7 @@ function thermalTier(initial: Tier) {
     if (elapsed < 1000) return tier;
     const mean = cost / frames;
     const weight = mean >= 1000 / 30 ? 2 : 1;
-    pressure = mean > 22 && tier > 0 ? pressure + elapsed * weight : 0;
+    pressure = mean > 22 && tier > minimum ? pressure + elapsed * weight : 0;
     recovery = mean < 18.5 && tier < initial ? recovery + elapsed : 0;
     const down = pressure >= 10_000;
     const up = recovery >= 30_000;
