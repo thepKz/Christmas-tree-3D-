@@ -1,7 +1,7 @@
 import { type Color, MathUtils, SkinnedMesh, Vector2, type Group, type Object3D, type ShaderMaterial } from 'three';
 import { lightStudio } from './studioLight';
 
-type StudioSpring = { bone: Object3D; settings: { dragForce: number } };
+type StudioSpring = { bone: Object3D; settings: { dragForce: number; stiffness: number } };
 export type Springs = { reset(): void; joints: Iterable<StudioSpring>; deleteJoint(joint: StudioSpring): void };
 
 function coatSwing(pass: ShaderMaterial, left: Object3D, right: Object3D) {
@@ -88,6 +88,10 @@ export function fitStudio(scene: Group, manager: Springs) {
   for (const joint of manager.joints) {
     if (joint.bone === left || joint.bone === right) joint.settings.dragForce = .46;
     else if (!active.has(joint.bone)) manager.deleteJoint(joint);
+    else if (hoodie && /^J_Sec_Hair\d+_(07|09|10|11)$/.test(joint.bone.name)) {
+      joint.settings.stiffness = .61;
+      joint.settings.dragForce = .48;
+    }
   }
   const dye: Color | undefined = pass.uniforms.garmentDye?.value;
   return { coat, dye, swing: coat ? coatSwing(pass, left, right) : undefined, clearance: coat ? .112 : .15 };

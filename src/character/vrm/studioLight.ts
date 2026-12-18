@@ -1,5 +1,5 @@
 import { Color, type Matrix4, type ShaderMaterial } from 'three';
-import { hairLight, lightFace, relight } from './anime';
+import { hairLight, hairRegion, lightFace, relight } from './anime';
 import { toonRamps } from './animeMaps';
 
 const coatFolds = `
@@ -37,11 +37,24 @@ const hoodieFolds = `
       }`;
 
 export function lightStudio(face: ShaderMaterial, body: ShaderMaterial, coat: boolean, frame: Matrix4) {
-  const hair = coat ? 'uv.y < .25 && (uv.x < .125 || (uv.x < .25 && uv.y > .125))'
-    : 'uv.x > .5 && (uv.y < .25 || (uv.x < .75 && uv.y < .5))';
+  const hair = hairRegion(coat);
   const ramps = toonRamps();
   lightFace(face, frame, ramps, coat);
 
+  body.vertexShader = 'uniform mat4 portraitFrame;\n' + body.vertexShader;
+  if (!coat) {
+    body.vertexShader = body.vertexShader.replace('#include <skinning_vertex>', `$&
+      if (uv.x > .5 && uv.x < .75 && uv.y < .5 && position.y < 1.45 && position.z < -.04) {
+        vec3 axis = modelMatrix[2].xyz;
+        float lean = dot(portraitFrame[3].xyz - modelMatrix[3].xyz, axis) / dot(axis, axis);
+        float stride = smoothstep(-.016, .042, lean);
+        float tail = 1. - smoothstep(mix(1.19, 1.31, stride), 1.45, position.y);
+        float shoulder = smoothstep(.055, .172, abs(transformed.x));
+        float clearance = .126 + .026 * stride + (.034 + .076 * stride) * shoulder;
+        transformed.x *= 1. - .19 * tail * shoulder;
+        transformed.z -= tail * max(0., transformed.z + clearance);
+      }`);
+  }
   body.uniforms.garmentDye = { value: new Color(0) };
   body.fragmentShader = `
     uniform vec3 garmentDye;

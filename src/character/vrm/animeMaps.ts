@@ -10,13 +10,14 @@ export function toonRamps() {
   const rows = [
     [195, 117, 113, .42, .056],
     [133, 87, 131, .47, .045],
-    [73, 59, 123, .52, .068],
+    [48, 40, 94, .43, .066],
   ];
   const pixels = new Uint8Array(64 * rows.length * 4);
   rows.forEach(([red, green, blue, threshold, width], row) => {
     for (let column = 0; column < 64; column++) {
       const light = column / 63;
-      const lit = MathUtils.smoothstep(light, threshold - width, threshold + width);
+      const diffuse = MathUtils.smoothstep(light, threshold - width, threshold + width);
+      const lit = row === 2 ? .37 * diffuse + .63 * MathUtils.smoothstep(light, .735, .832) : diffuse;
       const intensity = .83 + light * .17;
       const offset = (row * 64 + column) * 4;
       pixels[offset] = intensity * MathUtils.lerp(red, 255, lit);

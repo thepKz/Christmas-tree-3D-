@@ -22,6 +22,21 @@ test('portrait masks: opposite cheeks, clear lips, distinct fringes and coloured
   }
 });
 
+test('hair has three planes and a blue-violet shadow, separate from the cloth ramp', () => {
+  const { data, width } = toonRamps().image;
+  const sample = (column, row = 2) => data.slice((row * width + column) * 4, (row * width + column) * 4 + 3);
+  const dark = sample(19), mid = sample(37), light = sample(58);
+  assert.ok(dark[2] > dark[0] && dark[0] > dark[1]);
+  for (const channel of [0, 1, 2]) {
+    assert.ok(dark[channel] + 40 < mid[channel]);
+    assert.ok(mid[channel] + 60 < light[channel]);
+    assert.ok(sample(37, 1)[channel] > mid[channel]);
+  }
+  for (let column = 1; column < width; column++) {
+    assert.ok(sample(column).every((value, channel) => value >= sample(column - 1)[channel]));
+  }
+});
+
 test('portrait SDF keeps frontal light, a clear lower eyelid and a single side-lit edge', () => {
   const { data, width, height } = portraitMap(false).image;
   const threshold = (column, row) => data[(row * width + column) * 2] / 255;
@@ -62,6 +77,17 @@ for (const who of ['her', 'him']) {
       assert.equal(face.uniforms.portraitFrame.value, head.matrixWorld);
       assert.equal(face.uniforms.celRamp.value, cloth.uniforms.celRamp.value);
       assert.equal(bodyInk.uniforms.portraitFrame.value, head.matrixWorld);
+      assert.equal(cloth.uniforms.portraitFrame.value, head.matrixWorld);
+      assert.match(cloth.fragmentShader, /!gl_FrontFacing/);
+      for (const pass of [cloth, bodyInk]) {
+        const vertex = pass.vertexShader;
+        assert.equal(vertex.match(/uniform mat4 portraitFrame;/g)?.length, 1);
+        assert.equal(vertex.includes('transformed.z -= tail'), who === 'her');
+        if (who === 'her') {
+          assert.ok(vertex.indexOf('#include <skinning_vertex>') < vertex.indexOf('transformed.z -= tail'));
+          assert.ok(vertex.indexOf('transformed.z -= tail') < vertex.indexOf('#include <project_vertex>'));
+        }
+      }
       assert.match(jaw.vertexShader, /gl_Position.xy \+= inkStep/);
       assert.match(jaw.fragmentShader, /discard;/);
       if (who === 'him') assert.equal(bodyInk.uniforms.hemSwing, cloth.uniforms.hemSwing);
