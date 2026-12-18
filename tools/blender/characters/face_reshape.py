@@ -1,4 +1,6 @@
-"""Coordinator pass (Opus, 18/12): pull the head shape toward the painted anime targets
+"""Coordinator pass. Chin, eye line and mouth are locked by faceGuide in skeleton.json and the T11
+landmark test, so this pass only narrows his upper cheeks, refines the bridge and slims the back of the skull.
+ (Opus, 18/12): pull the head shape toward the painted anime targets
 (lanes/T-char-face/target/*.webp). Runs on the built face objects before export and moves
 the basis and every shape key by the same smooth delta, so morphs, weights, UVs and paint stay valid.
 All heights are offsets from the eye line, in metres."""
@@ -8,14 +10,14 @@ from mathutils import Vector
 PARAMS = {
     # him: V jaw, narrower lower cheeks, defined bridge, bigger eyes, wider neck
     'him': dict(chin=-.116, mouth=-.078, tip=-.046, bridge_top=-.001, brow=.024, cheek_top=-.021,
-                jaw_taper=.03, chin_fwd=.002, chin_down=.003, nose_w=.009, bridge_fwd=.004, tip_fwd=.002,
-                eye_x=.041, eye_r=.032, eye_sx=1.10, eye_sz=1.14, jaw_lift=.004, cheek=.06, neck=.18,
-                lower_k=.90, upper_cheek=.10, back=.10),
+                jaw_taper=0., chin_fwd=0., chin_down=0., nose_w=.009, bridge_fwd=0., tip_fwd=0.,
+                eye_x=.041, eye_r=.032, eye_sx=1.0, eye_sz=1.0, jaw_lift=0., cheek=0., neck=0.,
+                lower_k=1., upper_cheek=0., back=.10),
     # her: softer V, bigger eyes, small refined bridge
     'her': dict(chin=-.112, mouth=-.077, tip=-.046, bridge_top=-.002, brow=.024, cheek_top=-.020,
-                jaw_taper=.02, chin_fwd=.002, chin_down=.002, nose_w=.008, bridge_fwd=.003, tip_fwd=.002,
-                eye_x=.041, eye_r=.034, eye_sx=1.08, eye_sz=1.12, jaw_lift=.003, cheek=.05, neck=0.,
-                lower_k=.88, upper_cheek=.03, back=.10),
+                jaw_taper=0., chin_fwd=0., chin_down=0., nose_w=.008, bridge_fwd=.003, tip_fwd=.002,
+                eye_x=.041, eye_r=.034, eye_sx=1.0, eye_sz=1.0, jaw_lift=0., cheek=.05, neck=0.,
+                lower_k=1., upper_cheek=.03, back=.10),
 }
 
 
