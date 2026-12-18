@@ -62,12 +62,13 @@ export function lightFace(face: ShaderMaterial, frame: Matrix4, ramps: Texture, 
       float soft = clamp(2. * max(footprint.x, .6 * footprint.y), .003, .055);
       float sweep = min(angle, .51) * (1. - smoothstep(.72, 1., angle));
       float shade = smoothstep(threshold - soft, threshold + soft, sweep);
-      vec2 projected = local.xy + sun.xy * clamp(.123 - local.z, .003, .024);
+      vec2 projected = local.xy + sun.xy * clamp((.128 - local.z) / max(.4, sun.z), .008, .019);
       vec2 fringeUV = (vec2(.096, .14) + vec2(projected.x, -projected.y)) / vec2(.192, .144);
-      float fringe = texture2D(portraitMap, fringeUV).g * smoothstep(.04, .55, sun.z);
-      float shadow = max(shade, .32 * fringe * (1. - smoothstep(.218, .25, uv.y)));
+      float fringe = texture2D(portraitMap, fringeUV).g * smoothstep(-.17, .54, sun.z);
+      float shadow = max(shade, .86 * fringe * (1. - smoothstep(.231, .264, uv.y)));
       vec3 base = material.diffuseColor * warmth * vec3(.93, .735, .69);
       col = base * mix(vec3(1.), vec3(.92, .64, .61), shadow);
+      col *= 1. - vec3(.038, .095, .082) * max(0., shadow - shade);
       col += .32 * bounce * rimLight * smoothstep(.11, .155, side);
       vec2 cheek = (vec2(side, uv.y) - vec2(.08, .333)) / vec2(.052, .026);
       float blush = exp(-dot(cheek, cheek)) * ${coat ? '.5' : '.92'};
@@ -95,26 +96,50 @@ export function lightFace(face: ShaderMaterial, frame: Matrix4, ramps: Texture, 
     }`);
 }
 
+export function hairRegion(coat: boolean) {
+  return coat ? 'uv.y < .25 && (uv.x < .125 || (uv.x < .25 && uv.y > .125))'
+    : 'uv.x > .5 && (uv.y < .25 || (uv.x < .75 && uv.y < .5))';
+}
+
 export function hairLight(coat: boolean) {
   return `
-    float moonRim = smoothstep(.27, .95, edge) * smoothstep(-.2, .65, dot(normal, moonDir));
-    vec3 silk = ramp(facing, 5./6.);
-    vec3 fibre = axes[1] - normal * dot(axes[1], normal);
-    vec3 halfWay = normalize(viewDir + key);
-    float along = dot(fibre, halfWay);
-    float flow = uv.x * ${coat ? '920.' : '580.'} + sin(uv.y * 39. + 28. * uv.x);
-    float detail = 1. - smoothstep(.004, .014, footprint.x);
-    float wisps = sin(flow) * detail;
-    float lock = sin(flow * .27) * (1. - smoothstep(.011, .026, footprint.x));
-    float crossing = local.y + .052 * abs(local.x) + .003 * lock + .0014 * wisps;
-    crossing += .022 * along - .019 * dot(viewDir, axes[1]);
-    float band = abs(crossing - ${coat ? '.137' : '.11'});
-    float sheen = (1. - smoothstep(.001, .0085, band)) * (.56 + .3 * lock + .14 * wisps);
-    sheen += .13 * (1. - smoothstep(.004, .024, band));
-    float streaks = .12 + .88 * smoothstep(-.44, .8, facing);
-    vec3 gloss = mix(vec3(.143, .19, .34), vec3(.29, .17, .29), lamp);
-    col = col * .58 + vec3(.016, .015, .037) * silk * (1. + .24 * wisps + .3 * lock);
-    col += gloss * sheen * streaks;
-    col += vec3(.084, .14, .31) * moonRim + bounce * .59 * rimLight;
+    float fall = smoothstep(${coat ? '-.12, .073' : '.01, .29'}, -local.y);
+    vec3 dome = vec3(local.x, max(0., local.y - .07), local.z + ${coat ? '.012' : '.081'} * fall);
+    vec3 mass = axes * normalize(dome);
+    float plane = mix(dot(mass, normalize(studioKey)), facing, .34 - .09 * fall);
+    float root = smoothstep(${coat ? '.176, .228' : '.108, .142'}, local.y);
+    float fibre = smoothstep(.007, .081, material.diffuseColor.b);
+    float detail = 1. - smoothstep(.004, .018, footprint.x);
+    float lock = sin(uv.x * ${coat ? '274.' : '152.'} + uv.y * 13.) * detail;
+    vec3 tone = ramp(plane - .54 * root - .16 * fall + .058 * lock, 5./6.);
+    col = tone * vec3(.031, .033, .059) * warmth * (.68 + .54 * fibre + .16 * lock);
+    col += .28 * min(material.diffuseColor, vec3(.055, .061, .107));
+    col += mix(vec3(.009, .006, .019), vec3(.021, .007, .014), lamp) * fall;
+
+    float front = dot(mass, viewDir);
+    vec3 tangent = axes[1] - mass * dot(axes[1], mass);
+    float shift = dot(tangent, normalize(viewDir + key));
+    float phase = local.x * ${coat ? '67.' : '93.'} + local.z * 43. + 1.7 * lock;
+    float brush = sin(phase);
+    float arc = ${coat ? '.119' : '.088'} + .028 * front - .014 * shift + .003 * lock;
+    float stroke = local.y - arc + .002 * brush;
+    float feather = clamp(.0016 * vViewPosition.z, .0016, .009);
+    float width = .003 + .003 * brush + .002 * fibre;
+    float band = 1. - smoothstep(width - feather, width + feather, abs(stroke));
+    float glint = smoothstep(-.39, .29, brush + .46 * lock);
+    float echo = 1. - smoothstep(.0005, .002 + feather, abs(stroke + .011 + .004 * lock));
+    float silk = band * (.15 + .53 * glint + .2 * fibre) + .19 * echo * glint * detail;
+    silk += (.06 + .18 * glint) * (1. - smoothstep(.004, .028, abs(stroke)));
+    vec3 sheen = mix(${coat ? 'vec3(.13, .162, .231)' : 'vec3(.147, .158, .322)'}, vec3(.21, .146, .211), lamp);
+    col += sheen * silk * (.24 + .76 * smoothstep(-.31, .78, plane));
+    ${coat ? '' : `
+    float wave = local.y + .18 + .034 * lock - .07 * front;
+    col += mix(vec3(.009, .011, .025), vec3(.024, .011, .018), lamp)
+      * (1. - smoothstep(.0, .109, abs(wave))) * smoothstep(-.34, .68, plane);`}
+    float fresnel = 1. - min(1., abs(front));
+    float moonRim = smoothstep(-.4, .55, dot(mass, moonDir));
+    float rim = smoothstep(-.25, .68, dot(mass, kicker));
+    col += (vec3(.084, .137, .26) * moonRim + .48 * bounce * rim) * fresnel * fresnel * mix(.16, 1., edge);
+    if (!gl_FrontFacing) col *= vec3(.65, .64, .72);
   `;
 }

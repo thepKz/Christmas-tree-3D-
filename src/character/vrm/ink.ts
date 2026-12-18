@@ -1,19 +1,24 @@
 import { MathUtils, Vector2, type Group, type Object3D, type ShaderMaterial, type WebGLRenderer } from 'three';
+import { hairRegion } from './anime';
 
-function hull(pass: ShaderMaterial, step: Vector2, jaw: boolean) {
+function hull(pass: ShaderMaterial, step: Vector2, hair?: string) {
+  const jaw = !hair;
   const jawLine = 'uv.y + .062 * smoothstep(.06, .135, abs(uv.x - .25))';
   const width = jaw ? `float(uv.x < .5 && uv.y < .5) * smoothstep(.403, .425, ${jawLine})` : '1.';
   pass.uniforms.inkStep = { value: step };
-  pass.vertexShader = 'uniform vec2 inkStep;\n' + (jaw ? '' : 'uniform mat4 portraitFrame;\n') + pass.vertexShader.replace(
+  pass.vertexShader = 'uniform vec2 inkStep;\n' + pass.vertexShader.replace(
     /#ifdef OUTLINE\s+float worldNormalLength[^]*?(?=#include <worldpos_vertex>)/, `
     vec3 outward = normalize(normalMatrix * objectNormal);
     vec2 axis = outward.xy - mvPosition.xy * (outward.z / mvPosition.z);
     float width = ${width};
     ${jaw ? '' : `
-    mat4 head = viewMatrix * portraitFrame;
-    vec3 local = (mvPosition.xyz - head[3].xyz) * mat3(head);
-    float eyes = 1. - smoothstep(.068, .095, length(local.xy - vec2(0., .062)));
-    width -= eyes * smoothstep(.025, .065, local.z);`}
+    if (${hair}) {
+      mat4 head = viewMatrix * portraitFrame;
+      vec3 local = (mvPosition.xyz - head[3].xyz) * mat3(head);
+      float eyes = 1. - smoothstep(.068, .095, length(local.xy - vec2(0., .062)));
+      width *= .88 * (1. - eyes * smoothstep(.025, .065, local.z));
+      gl_Position.z -= projectionMatrix[3].z * .24 / (gl_Position.w + .24);
+    }`}
     gl_Position.xy += inkStep * gl_Position.w * width * axis / max(.48, length(axis));
     gl_Position.z += min(.00014, .00012 / max(.16, gl_Position.w));
   `);
@@ -32,13 +37,11 @@ function hasWing(joint: Object3D) {
 export function studioInk(scene: Group, renderer: WebGLRenderer, tier: number,
   face: ShaderMaterial, body: ShaderMaterial, cloth: ShaderMaterial) {
   const pixels = new Vector2();
-  if (cloth.uniforms.hemSwing) {
-    body.vertexShader = cloth.vertexShader;
-    body.uniforms.hemSwing = cloth.uniforms.hemSwing;
-  }
+  body.vertexShader = cloth.vertexShader;
+  if (cloth.uniforms.hemSwing) body.uniforms.hemSwing = cloth.uniforms.hemSwing;
   body.uniforms.portraitFrame = cloth.uniforms.portraitFrame;
-  hull(face, pixels, true);
-  hull(body, pixels, false);
+  hull(face, pixels);
+  hull(body, pixels, hairRegion(!!cloth.uniforms.hemSwing));
   const sockets: Object3D[] = [];
   scene.parent?.traverse(node => {
     if (/(?:^|_)(?:UpperChest|Chest|Spine)$/i.test(node.name)) sockets.push(node);
