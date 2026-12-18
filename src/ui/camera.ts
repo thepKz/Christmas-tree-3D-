@@ -91,7 +91,7 @@ function session(ctx: Ctx, exit: () => void) {
   dialog.oncancel = exit;
   ctx.bus.addEventListener('mode:change', exit, { signal });
   ctx.canvas.addEventListener('webglcontextlost', exit, { signal });
-  document.body.append(dialog);
+  document.body.prepend(dialog);
   dialog.showModal();
   return {
     close() {

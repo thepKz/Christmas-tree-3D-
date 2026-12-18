@@ -26,6 +26,7 @@ async function measure(points) {
   const pointer = (element, type, clientX, clientY) => element.dispatchEvent(new PointerEvent('pointer' + type,
     { pointerId:element === zone ? 8 : 9, pointerType:'touch', clientX, clientY, button:0, bubbles:true }));
   const from = snapshot();
+  const trace = window.pfTrace;
   let last = 0, previous = -1;
   gl.getQueryParameter = function (handle, param) {
     const result = query.call(this, handle, param);
@@ -34,6 +35,7 @@ async function measure(points) {
   };
   renderer.info.reset = function () {
     const now = performance.now();
+    trace?.begin(now);
     if (last) {
       times.push(now - last);
       calls.push(renderer.info.render.calls);
@@ -168,7 +170,19 @@ async function run(browser, url, rate) {
       const body = data.device.bodies.find(actor => actor.name === who);
       assert.equal(body.meshes.reduce((sum,mesh) => sum + mesh.triangles,0),who === 'her' ? 19584 : 17460);
     }
+    if (process.env.PF_TRACE) {
+      const { traceWalk } = await import('./trace12.mjs');
+      await traceWalk(browser, page, prefix, () => record('walk',route));
+      assert.deepEqual(data.errors,[]);
+      data.complete = true;
+      return;
+    }
     await record('walk',route);
+    if (process.env.PF_WALK_ONLY) {
+      assert.deepEqual(data.errors,[]);
+      data.complete = true;
+      return;
+    }
     await reset();
     await page.keyboard.down('ShiftLeft');
     await page.waitForTimeout(1800);

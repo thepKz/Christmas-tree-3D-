@@ -763,8 +763,8 @@ body:has(.qs:is(.qs-lock, .qs-dialog):not([hidden])) .gs-back { display: none; }
   font: 500 .75rem/1.5 var(--sans);
 }
 .walk-switch:has(.gs-ribbon) { padding: 0; }
-.walk-switch:has(.gs-ribbon) button { width: 46px; height: 46px; }
-.walk-switch:has(.gs-ribbon) button::before { inset: 0; }
+.walk-switch button:has(.gs-ribbon) { width: 46px; height: 46px; }
+.walk-switch button:has(.gs-ribbon)::before { inset: 0; }
 .walk-switch .gs-ribbon {
   top: calc(100% + 6px);
   max-width: 69px;

@@ -1,7 +1,29 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Bone, Group, Matrix4, Skeleton, SkinnedMesh, Vector3 } from 'three';
+import { Bone, Group, Matrix4, Mesh, Skeleton, SkinnedMesh, Vector3 } from 'three';
 import { PoseGroup, shareSkinPalettes } from '../../src/render/skinPalettes.ts';
+
+test('PF12: joint-only branches still animate and rejoin projection if an accessory is attached', () => {
+  const actor = new PoseGroup(), rig = new Group(), mesh = new SkinnedMesh();
+  const bones = Array.from({length:12}, () => new Bone());
+  for (let index=1;index<bones.length;index++) bones[index-1].add(bones[index]);
+  actor.add(rig);
+  rig.add(bones[0],mesh);
+  mesh.bind(new Skeleton(bones),new Matrix4());
+  shareSkinPalettes(rig,actor);
+  bones[3].position.y = 2;
+  actor.updateMatrixWorld(true);
+  mesh.skeleton.update();
+  assert.equal(mesh.skeleton.boneMatrices[11*16+13],2);
+  assert.equal(bones[0].visible,false);
+  const accessory = new Mesh();
+  bones[9].add(accessory);
+  const projected = [];
+  rig.traverseVisible(node => projected.push(node));
+  assert.ok(projected.includes(accessory));
+  shareSkinPalettes(rig,new PoseGroup());
+  assert.equal(bones[0].visible,true);
+});
 
 test('PF10: a held companion reuses matrices but updates after culling, motion or a parent change', () => {
   const scene = new Group(), actor = new PoseGroup(), hip = new Bone(), mesh = new SkinnedMesh();

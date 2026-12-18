@@ -4,12 +4,31 @@ import { fileURLToPath } from 'node:url';
 import { brotliCompressSync } from 'node:zlib';
 import { ImageLoader, Texture, TextureLoader } from 'three';
 import { phonePlaza, plaza as buildPlaza } from './plaza.mjs';
-import { afterOpening, mounts, openPlaza, plaza, textures } from '../../src/render/plaza.ts';
+import { afterOpening, mounts, openPlaza, plaza, textures, warmAtlas } from '../../src/render/plaza.ts';
 import { refineMobileTier } from '../../src/render/mobileTier.ts';
 import { plazaLink, preloadFetch } from '../../src/render/plazaLink.ts';
 
 const ctx = () => ({ base:'./', quality:{ tier:0, isMobile:true }, bus:new EventTarget() });
 const phase = value => new CustomEvent('story:phase', { detail:{ phase:value } });
+
+test('PF12: warm only a live tier-zero atlas once its image decodes', async () => {
+  const uploaded = [];
+  const scene = { ...ctx(), renderer:{ initTexture(map) { uploaded.push(map); } } };
+  const image = { decode:async () => {} };
+  const map = new Texture(image);
+  await warmAtlas(scene,map);
+  assert.deepEqual(uploaded,[map]);
+  const replaced = warmAtlas(scene,map);
+  map.image = { ...image };
+  await replaced;
+  const disposed = warmAtlas(scene,map);
+  map.dispose();
+  await disposed;
+  await warmAtlas(scene,new Texture({ decode:async () => { throw Error('decode'); } }));
+  await warmAtlas(scene,new Texture({}));
+  for (const tier of [1,2]) await warmAtlas({ ...scene,quality:{tier} },new Texture(image));
+  assert.equal(uploaded.length,1);
+});
 
 function phone(context) {
   globalThis.document = { querySelector:() => ({ href:'pack' }), getElementById:() => ({}) };
@@ -135,7 +154,8 @@ test('PF6: small texture first, then one in-place upgrade; disposed textures sta
   const requests = [];
   context.mock.method(ImageLoader.prototype, 'loadAsync', async url => { requests.push(url); return 'full'; });
   await openPlaza(scene);
-  const loader = textures(scene).setPath('./textures/tree/');
+  const upgraded = [];
+  const loader = textures(scene, map => upgraded.push(map)).setPath('./textures/tree/');
   const fir = loader.load('fir.webp');
   const discarded = loader.load('fir.webp');
   discarded.dispose();
@@ -146,6 +166,7 @@ test('PF6: small texture first, then one in-place upgrade; disposed textures sta
   await done;
   assert.deepEqual(requests, ['./textures/tree/fir.webp']);
   assert.equal(fir.image, 'full');
+  assert.deepEqual(upgraded,[fir]);
   assert.equal(discarded.image, 'preview');
   assert.equal(loader.load('fir.webp').image, 'fir.webp');
   assert.equal(textures(scene).constructor, TextureLoader);

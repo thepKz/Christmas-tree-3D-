@@ -72,7 +72,7 @@ export function afterOpening(ctx: Ctx, task: () => void) {
   ctx.bus.addEventListener('story:phase', phase);
 }
 
-export function textures(ctx: Ctx) {
+export function textures(ctx: Ctx, onUpgrade?: (map: Texture) => void) {
   const pack = packs.get(ctx);
   if (!pack || upgrading.has(ctx)) return new TextureLoader();
   const first = new TextureLoader();
@@ -83,7 +83,7 @@ export function textures(ctx: Ctx) {
       const image = pack?.images[path.slice(ctx.base.length)];
       if (!image || upgrading.has(ctx)) return super.load(url, onLoad, onProgress, onError);
       const texture = first.load(image, onLoad, onProgress, onError);
-      upgrade(ctx, texture, path);
+      upgrade(ctx, texture, path, onUpgrade);
       return texture;
     }
   }
@@ -92,7 +92,25 @@ export function textures(ctx: Ctx) {
 
 const queues = new WeakMap<Ctx, Array<() => Promise<void>>>();
 const upgrading = new WeakSet<Ctx>();
-function upgrade(ctx: Ctx, texture: Texture, path: string) {
+
+export async function warmAtlas(ctx: Ctx, texture: Texture) {
+  if (ctx.quality.tier !== 0 || !ctx.renderer?.initTexture) return;
+  const image = texture.image as HTMLImageElement;
+  if (!image?.decode) return;
+  let disposed = false;
+  const cancel = () => { disposed = true; };
+  texture.addEventListener('dispose', cancel);
+  try {
+    await image.decode();
+    if (!disposed && texture.image === image) ctx.renderer.initTexture(texture);
+  } catch {
+    return;
+  } finally {
+    texture.removeEventListener('dispose', cancel);
+  }
+}
+
+function upgrade(ctx: Ctx, texture: Texture, path: string, onUpgrade?: (map: Texture) => void) {
   let jobs = queues.get(ctx);
   if (!jobs) {
     const queue: Array<() => Promise<void>> = [];
@@ -124,6 +142,7 @@ function upgrade(ctx: Ctx, texture: Texture, path: string) {
         texture.image = canvas;
       } else texture.image = image;
       texture.needsUpdate = true;
+      onUpgrade?.(texture);
     }
   });
 }

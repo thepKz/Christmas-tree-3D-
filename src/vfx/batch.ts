@@ -1,4 +1,4 @@
-import { textures as plazaTextures } from '../render/plaza.ts';
+import { textures as plazaTextures, warmAtlas } from '../render/plaza.ts';
 import * as THREE from 'three';
 import type { Ctx } from '../types';
 import { shape, vertexShader, fragmentShader } from './shaders';
@@ -18,7 +18,12 @@ export function batch(ctx: Ctx) {
   }
   geometry.instanceCount = 0;
   const ready = { value: false };
-  const atlas = plazaTextures(ctx).load(`${ctx.base}textures/vfx/frost.webp`, () => { ready.value = true; });
+  let disposed = false;
+  const warm = (map: THREE.Texture) => { if (!disposed && map) void warmAtlas(ctx, map); };
+  const atlas = plazaTextures(ctx, warm).load(`${ctx.base}textures/vfx/frost.webp`, map => {
+    ready.value = true;
+    warm(map);
+  });
   atlas.colorSpace = THREE.SRGBColorSpace;
   const material = new THREE.ShaderMaterial({
     uniforms: { ...ctx.uniforms, atlas: { value: atlas }, ready }, defines: shape,
@@ -76,6 +81,7 @@ export function batch(ctx: Ctx) {
     mesh.visible = false;
   }
   return { emit, update, clear, mesh, dispose() {
+    disposed = true;
     clear();
     mesh.removeFromParent();
     geometry.dispose(); material.dispose(); atlas.dispose();

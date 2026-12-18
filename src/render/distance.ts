@@ -19,12 +19,14 @@ function relief(ctx: Ctx, owner: THREE.Object3D, parts: THREE.Object3D[], center
   geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), Math.hypot(width,height)/2);
   const pixels = { value:0 }, stride = { value:1 };
   const paint = new THREE.ShaderMaterial({
-    uniforms:{ image:{ value:atlas.texture }, distances:{ value:atlas.depthTexture }, pixels, stride },
+    uniforms:{ image:{ value:atlas.texture }, distances:{ value:atlas.depthTexture }, pixels, stride,
+      extent:{ value:new THREE.Vector3(width,height,width) } },
     vertexShader:`
       uniform highp sampler2D distances;
       uniform sampler2D image;
       uniform float pixels;
       uniform int stride;
+      uniform vec3 extent;
       varying vec3 tint;
       void main() {
         ivec2 size = textureSize(distances,0);
@@ -37,7 +39,7 @@ function relief(ctx: Ctx, owner: THREE.Object3D, parts: THREE.Object3D[], center
         if (depth >= 1.) { gl_Position = vec4(2.,2.,2.,1.); gl_PointSize = 1.; return; }
         vec2 sampleUV = (vec2(texel)+.5)/vec2(size)*vec2(4.,1.);
         vec2 local = fract(sampleUV) - .5;
-        vec3 point = vec3(local.x,local.y,.5-depth)*vec3(${width}.,${height}.,${width}.);
+        vec3 point = vec3(local.x,local.y,.5-depth)*extent;
         if (side == 1) point.xz = vec2(point.z,-point.x);
         if (side == 2) point.xz *= -1.;
         if (side == 3) point.xz = vec2(-point.z,point.x);
@@ -73,6 +75,7 @@ function relief(ctx: Ctx, owner: THREE.Object3D, parts: THREE.Object3D[], center
       atlas.scissor.copy(atlas.viewport);
       atlas.scissorTest = true;
       renderer.setRenderTarget(atlas);
+      if (side === 0) renderer.compile(proxy,ctx.camera,scene);
       renderer.clear();
       renderer.render(scene,camera);
       side++;

@@ -18,9 +18,15 @@ function fixture() {
   santa.add(sled);
   scene.add(fir,santa);
   camera.position.set(0,1.5,14);
-  const targets = [], initial = {};
+  const targets = [], programs = [], initial = {};
   let current = initial;
   const renderer = {
+    compile(object,eye,world) {
+      assert.equal(world,scene);
+      assert.equal(eye,camera);
+      assert.notEqual(current,initial);
+      programs.push(object.material);
+    },
     setRenderTarget(target) {current = target;}, getRenderTarget() {return current;}, clear() {},
     render(world,eye) {
       assert(!world.matrixWorldAutoUpdate);
@@ -39,8 +45,23 @@ function fixture() {
     assert.deepEqual([trunk.layers.mask,deer.layers.mask],masks);
     return active;
   };
-  return {ctx,draw,shown,targets,trunk,deer,fir,santa,sled};
+  return {ctx,draw,shown,targets,programs,trunk,deer,fir,santa,sled};
 }
+
+test('PF12: reliefs precompile once per atlas with identical source, keeping their own scale and depth', () => {
+  const {ctx,shown,programs} = fixture();
+  for (let pass=0;pass<12;pass++) shown();
+  assert.equal(programs.length,2);
+  const [tree,sled] = programs;
+  assert.equal(tree.vertexShader,sled.vertexShader);
+  assert.equal(tree.fragmentShader,sled.fragmentShader);
+  assert.notEqual(tree.uniforms.distances.value,sled.uniforms.distances.value);
+  assert.deepEqual(tree.uniforms.extent.value.toArray(),[7,10,7]);
+  assert.deepEqual(sled.uniforms.extent.value.toArray(),[9,3,9]);
+  ctx.canvas.dispatchEvent(new Event('webglcontextrestored'));
+  shown();
+  assert.equal(programs.length,3);
+});
 
 test('PF11: one capture per frame, original meshes on approach, touch, zoom, takeoff and return to story', () => {
   const {ctx,draw,shown,targets,trunk,deer,sled} = fixture();

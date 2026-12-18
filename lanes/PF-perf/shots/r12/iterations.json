@@ -1,0 +1,2816 @@
+{
+  "profile": {
+    "summary": {
+      "frames": 965,
+      "ms": 35797,
+      "p50": 34.8,
+      "p95": 54.1,
+      "medianFps": 28.74,
+      "fps": 26.96,
+      "over50": 61,
+      "worst": 148.5,
+      "calls": [
+        39,
+        59
+      ],
+      "triangles": [
+        145616,
+        258492
+      ],
+      "gpuMs": 9.302
+    },
+    "trace": {
+      "traceSha256": "56bde2c2b017a9bcaa97ca1f8f8c4c2e194df573b1e73715bf13adf5916bc277",
+      "pid": 15220,
+      "tid": 22260,
+      "sync": 25670.40000000596,
+      "timestamp": 113188740711,
+      "frames": 965,
+      "long": 61,
+      "counts": {
+        "draw": 16,
+        "rig": 4,
+        "program": 2,
+        "texture": 1,
+        "DOM": 35,
+        "update": 2,
+        "GC": 1
+      },
+      "stats": {
+        "actors": {
+          "count": 965,
+          "mean": 3.642,
+          "p50": 3.4,
+          "p95": 5.4,
+          "max": 12.8
+        },
+        "bones": {
+          "count": 965,
+          "mean": 0.94,
+          "p50": 0.8,
+          "p95": 1.7,
+          "max": 4.3
+        },
+        "world": {
+          "count": 965,
+          "mean": 4.84,
+          "p50": 4.6,
+          "p95": 6.9,
+          "max": 26.3
+        },
+        "main": {
+          "count": 965,
+          "mean": 17.251,
+          "p50": 16.4,
+          "p95": 23.2,
+          "max": 108.1
+        },
+        "texture": {
+          "count": 829,
+          "mean": 0.368,
+          "p50": 0.2,
+          "p95": 0.7,
+          "max": 71.6
+        },
+        "compile": {
+          "count": 10,
+          "mean": 0.08,
+          "p50": 0,
+          "p95": 0,
+          "max": 36.2
+        },
+        "capture": {
+          "count": 0,
+          "mean": 0,
+          "p50": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "audio": {
+          "count": 212,
+          "mean": 0.089,
+          "p50": 0,
+          "p95": 0.6,
+          "max": 1.7
+        },
+        "update": {
+          "count": 965,
+          "mean": 6.227,
+          "p50": 5.9,
+          "p95": 9.4,
+          "max": 47.9
+        },
+        "render": {
+          "count": 965,
+          "mean": 18.643,
+          "p50": 17.8,
+          "p95": 25.3,
+          "max": 110.8
+        },
+        "UpdateLayoutTree": {
+          "count": 964,
+          "mean": 4.007,
+          "p50": 3.025,
+          "p95": 5.884,
+          "max": 40.475
+        },
+        "Layout": {
+          "count": 39,
+          "mean": 0.065,
+          "p50": 0,
+          "p95": 0,
+          "max": 5.807
+        },
+        "MinorGC": {
+          "count": 21,
+          "mean": 0.068,
+          "p50": 0,
+          "p95": 0,
+          "max": 4.004
+        },
+        "MajorGC": {
+          "count": 1,
+          "mean": 0.02,
+          "p50": 0,
+          "p95": 0,
+          "max": 19.025
+        },
+        "Paint": {
+          "count": 947,
+          "mean": 0.896,
+          "p50": 0.817,
+          "p95": 1.601,
+          "max": 2.531
+        },
+        "Layerize": {
+          "count": 965,
+          "mean": 0.984,
+          "p50": 0.999,
+          "p95": 1.441,
+          "max": 2.893
+        },
+        "PrePaint": {
+          "count": 965,
+          "mean": 0.491,
+          "p50": 0.414,
+          "p95": 0.815,
+          "max": 1.306
+        },
+        "FireAnimationFrame": {
+          "count": 965,
+          "mean": 28.132,
+          "p50": 26.542,
+          "p95": 37.389,
+          "max": 133.026
+        }
+      },
+      "selectors": {},
+      "nodes": [
+        [
+          "",
+          30,
+          20,
+          0
+        ],
+        [
+          "village",
+          45,
+          22,
+          0
+        ],
+        [
+          "",
+          11,
+          6,
+          0
+        ],
+        [
+          "",
+          9,
+          8,
+          0
+        ],
+        [
+          "Đêm Giáng sinh",
+          18,
+          11,
+          0
+        ],
+        [
+          "",
+          67,
+          6,
+          0
+        ],
+        [
+          "",
+          10,
+          8,
+          0
+        ],
+        [
+          "memories",
+          54,
+          11,
+          0
+        ],
+        [
+          "",
+          7,
+          3,
+          0
+        ],
+        [
+          "",
+          1,
+          1,
+          0
+        ],
+        [
+          "",
+          1,
+          1,
+          0
+        ],
+        [
+          "character",
+          548,
+          520,
+          261
+        ],
+        [
+          "wardrobe",
+          3,
+          1,
+          0
+        ],
+        [
+          "santa",
+          35,
+          33,
+          21
+        ],
+        [
+          "vfx",
+          1,
+          0,
+          0
+        ],
+        [
+          "net",
+          1,
+          1,
+          0
+        ],
+        [
+          "Chuyện hai ta",
+          5,
+          1,
+          0
+        ],
+        [
+          "",
+          1,
+          1,
+          0
+        ],
+        [
+          "",
+          1,
+          1,
+          0
+        ],
+        [
+          "Snow globe",
+          1,
+          0,
+          0
+        ],
+        [
+          "Snow globe",
+          1,
+          0,
+          0
+        ]
+      ]
+    }
+  },
+  "style": {
+    "summary": {
+      "frames": 925,
+      "ms": 36142,
+      "p50": 37,
+      "p95": 59.2,
+      "medianFps": 27.03,
+      "fps": 25.59,
+      "over50": 76,
+      "worst": 124.8,
+      "calls": [
+        39,
+        59
+      ],
+      "triangles": [
+        145644,
+        258504
+      ],
+      "gpuMs": 11.418
+    },
+    "trace": {
+      "traceSha256": "fa1a2fec8138973cd9c5b397db882873068a157c60712550e94c112142ab0822",
+      "pid": 54832,
+      "tid": 43384,
+      "sync": 23978,
+      "timestamp": 113251397092,
+      "frames": 925,
+      "long": 76,
+      "counts": {
+        "draw": 32,
+        "program": 2,
+        "texture": 1,
+        "DOM": 32,
+        "rig": 2,
+        "update": 2,
+        "GC": 2,
+        "mixed": 3
+      },
+      "stats": {
+        "actors": {
+          "count": 925,
+          "mean": 3.712,
+          "p50": 3.5,
+          "p95": 5.9,
+          "max": 22.8
+        },
+        "bones": {
+          "count": 925,
+          "mean": 0.914,
+          "p50": 0.8,
+          "p95": 1.6,
+          "max": 4.3
+        },
+        "world": {
+          "count": 925,
+          "mean": 5.006,
+          "p50": 4.8,
+          "p95": 7.4,
+          "max": 24.4
+        },
+        "main": {
+          "count": 925,
+          "mean": 17.317,
+          "p50": 16.6,
+          "p95": 23.4,
+          "max": 85.3
+        },
+        "texture": {
+          "count": 785,
+          "mean": 0.37,
+          "p50": 0.3,
+          "p95": 0.7,
+          "max": 63.5
+        },
+        "compile": {
+          "count": 10,
+          "mean": 0.074,
+          "p50": 0,
+          "p95": 0,
+          "max": 34
+        },
+        "capture": {
+          "count": 0,
+          "mean": 0,
+          "p50": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "audio": {
+          "count": 202,
+          "mean": 0.091,
+          "p50": 0,
+          "p95": 0.5,
+          "max": 1.8
+        },
+        "update": {
+          "count": 925,
+          "mean": 6.492,
+          "p50": 6.1,
+          "p95": 9.8,
+          "max": 44.6
+        },
+        "render": {
+          "count": 925,
+          "mean": 18.665,
+          "p50": 18,
+          "p95": 25.6,
+          "max": 87
+        },
+        "UpdateLayoutTree": {
+          "count": 924,
+          "mean": 4.647,
+          "p50": 3.472,
+          "p95": 7.445,
+          "max": 38.182
+        },
+        "Layout": {
+          "count": 39,
+          "mean": 0.067,
+          "p50": 0,
+          "p95": 0,
+          "max": 4.25
+        },
+        "MinorGC": {
+          "count": 20,
+          "mean": 0.067,
+          "p50": 0,
+          "p95": 0,
+          "max": 4.49
+        },
+        "MajorGC": {
+          "count": 2,
+          "mean": 0.044,
+          "p50": 0,
+          "p95": 0,
+          "max": 22.504
+        },
+        "Paint": {
+          "count": 906,
+          "mean": 0.96,
+          "p50": 0.847,
+          "p95": 1.665,
+          "max": 5.148
+        },
+        "Layerize": {
+          "count": 925,
+          "mean": 1.03,
+          "p50": 1.008,
+          "p95": 1.628,
+          "max": 2.424
+        },
+        "PrePaint": {
+          "count": 925,
+          "mean": 0.522,
+          "p50": 0.425,
+          "p95": 0.828,
+          "max": 2.075
+        },
+        "FireAnimationFrame": {
+          "count": 925,
+          "mean": 29.109,
+          "p50": 28.059,
+          "p95": 38.245,
+          "max": 105.907
+        }
+      },
+      "selectors": {
+        ".walk-stick:not(.is-active) i": 1,
+        ".walk-stick:not(.is-active) span": 1,
+        "body:has(.winter-settings[open]) > :not(#scene, dialog)": 89,
+        "body:has(.winter-camera[open]) > :not(#scene, dialog)": 89,
+        ":root .qs .qs-together[data-suggestion=\"hug\"] + .qs-arc [data-action=\"hug\"]": 1,
+        ":root .qs .qs-together[data-suggestion=\"sit\"] + .qs-arc [data-action=\"sit\"]": 1,
+        ".qs-together[data-suggestion=\"sit\"] + .qs-arc": 1
+      },
+      "nodes": [
+        [
+          "",
+          30,
+          20,
+          0
+        ],
+        [
+          "village",
+          45,
+          22,
+          0
+        ],
+        [
+          "",
+          11,
+          6,
+          0
+        ],
+        [
+          "",
+          9,
+          8,
+          0
+        ],
+        [
+          "Đêm Giáng sinh",
+          18,
+          11,
+          0
+        ],
+        [
+          "",
+          67,
+          6,
+          0
+        ],
+        [
+          "",
+          10,
+          8,
+          0
+        ],
+        [
+          "memories",
+          54,
+          11,
+          0
+        ],
+        [
+          "",
+          7,
+          3,
+          0
+        ],
+        [
+          "",
+          1,
+          1,
+          0
+        ],
+        [
+          "",
+          1,
+          1,
+          0
+        ],
+        [
+          "character",
+          548,
+          520,
+          261
+        ],
+        [
+          "wardrobe",
+          3,
+          1,
+          0
+        ],
+        [
+          "santa",
+          35,
+          33,
+          21
+        ],
+        [
+          "vfx",
+          1,
+          0,
+          0
+        ],
+        [
+          "net",
+          1,
+          1,
+          0
+        ],
+        [
+          "Chuyện hai ta",
+          5,
+          1,
+          0
+        ],
+        [
+          "",
+          1,
+          1,
+          0
+        ],
+        [
+          "",
+          1,
+          1,
+          0
+        ],
+        [
+          "Snow globe",
+          1,
+          0,
+          0
+        ],
+        [
+          "Snow globe",
+          1,
+          0,
+          0
+        ]
+      ]
+    }
+  },
+  "hud": {
+    "summary": {
+      "frames": 978,
+      "ms": 35583,
+      "p50": 34.3,
+      "p95": 52,
+      "medianFps": 29.15,
+      "fps": 27.49,
+      "over50": 56,
+      "worst": 177.2,
+      "calls": [
+        39,
+        59
+      ],
+      "triangles": [
+        145676,
+        258504
+      ],
+      "gpuMs": 8.499
+    },
+    "trace": {
+      "traceSha256": "4e9f2bc895e76ce37e092e152c428614e89d4f103e86be3c370947d9d2f4f185",
+      "pid": 29040,
+      "tid": 24412,
+      "sync": 23869.20000000298,
+      "timestamp": 113608209412,
+      "frames": 978,
+      "long": 56,
+      "counts": {
+        "draw": 15,
+        "program": 1,
+        "texture": 2,
+        "DOM": 28,
+        "mixed": 6,
+        "rig": 2,
+        "update": 2
+      },
+      "stats": {
+        "actors": {
+          "count": 978,
+          "mean": 3.568,
+          "p50": 3.4,
+          "p95": 5.3,
+          "max": 21.4
+        },
+        "bones": {
+          "count": 978,
+          "mean": 0.865,
+          "p50": 0.8,
+          "p95": 1.5,
+          "max": 2.3
+        },
+        "world": {
+          "count": 978,
+          "mean": 4.766,
+          "p50": 4.6,
+          "p95": 6.8,
+          "max": 23.2
+        },
+        "main": {
+          "count": 978,
+          "mean": 16.153,
+          "p50": 15.5,
+          "p95": 21.2,
+          "max": 150.2
+        },
+        "texture": {
+          "count": 811,
+          "mean": 0.391,
+          "p50": 0.2,
+          "p95": 0.6,
+          "max": 70.6
+        },
+        "compile": {
+          "count": 10,
+          "mean": 0.092,
+          "p50": 0,
+          "p95": 0,
+          "max": 44
+        },
+        "capture": {
+          "count": 0,
+          "mean": 0,
+          "p50": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "audio": {
+          "count": 210,
+          "mean": 0.08,
+          "p50": 0,
+          "p95": 0.5,
+          "max": 1.2
+        },
+        "update": {
+          "count": 978,
+          "mean": 5.975,
+          "p50": 5.6,
+          "p95": 9.4,
+          "max": 48.4
+        },
+        "render": {
+          "count": 978,
+          "mean": 17.293,
+          "p50": 16.7,
+          "p95": 22.6,
+          "max": 151.9
+        },
+        "UpdateLayoutTree": {
+          "count": 977,
+          "mean": 4.046,
+          "p50": 3.223,
+          "p95": 7.183,
+          "max": 33.284
+        },
+        "Layout": {
+          "count": 35,
+          "mean": 0.062,
+          "p50": 0,
+          "p95": 0,
+          "max": 5.09
+        },
+        "MinorGC": {
+          "count": 22,
+          "mean": 0.065,
+          "p50": 0,
+          "p95": 0,
+          "max": 4.372
+        },
+        "MajorGC": {
+          "count": 0,
+          "mean": 0,
+          "p50": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "Paint": {
+          "count": 964,
+          "mean": 0.902,
+          "p50": 0.812,
+          "p95": 1.646,
+          "max": 4.574
+        },
+        "Layerize": {
+          "count": 978,
+          "mean": 0.973,
+          "p50": 0.993,
+          "p95": 1.486,
+          "max": 2.259
+        },
+        "PrePaint": {
+          "count": 978,
+          "mean": 0.498,
+          "p50": 0.413,
+          "p95": 0.984,
+          "max": 1.626
+        },
+        "FireAnimationFrame": {
+          "count": 978,
+          "mean": 26.988,
+          "p50": 25.739,
+          "p95": 35.967,
+          "max": 168.434
+        }
+      },
+      "selectors": {
+        ".walk-stick:not(.is-active) i": 1,
+        ".walk-stick:not(.is-active) span": 1,
+        "body:has(.qs-photo:not([hidden])) :is(#ui, .net-presence, .walk-controls, .gs-expand, .gs-sound)": 60,
+        "body:has(.qs-ride) :is(.walk-actions, .walk-keys, .walk-top-left, .gs-guide, .gs-nameplate, .gs-tracks)": 210,
+        ".gift-story:has(.gs-explore[inert]) :is(.gs-guide, .gs-whisper, .gs-tracks)": 90,
+        "body:has(.walk-controls:is([hidden], [inert]), .qs-lock, .qs-dialog, dialog[open]) :is(.gs-guide, .gs-whisper, .gs-tracks)": 90,
+        ".walk-switch:has(.gs-ribbon) button::before": 696,
+        ".walk-switch:has(.gs-ribbon) button": 696,
+        "html[data-walking] .qs-dialog:has(.qs-log:not([hidden])) .qs-bar button:first-child": 696,
+        ":root:has(#plaza-pack) .gs-intro::after": 30,
+        ":root:has(#plaza-pack) .gs-intro::before": 30,
+        ":is(.gs-intro[aria-busy=\"true\"], :root:has(#plaza-pack) .gs-intro)": 30,
+        ".winter-camera:has(.cam-date[aria-pressed=\"false\"]) .cam-date svg path": 450,
+        ".gs-invite:has(.gs-send) > h1": 60,
+        ".gs-invite:has(.gs-send) h1": 60,
+        "html[data-mobile]:has([data-mobile-chat]:not([hidden]):focus-within) :is(.gs-explore, .walk-controls, .gs-sound)": 60,
+        "body:has(.noel-talk[open], .wardrobe[open], .gs-mobile[open][data-view=\"rotate\"]) :is(.walk-controls, .qs, .gs-expand, .gs-nameplate, .gs-explore, .gs-back, .gift-story .gs-sound)": 150,
+        "body:has(.qs:not([hidden])) .gs-explore": 30,
+        "body:has(.noel-pocket:not([hidden])) .gs-guide[data-radial]": 30,
+        "body:has(dialog[open], .qs:is(.qs-lock, .qs-dialog, .qs-photo):not([hidden]), .qs-together[aria-expanded=\"true\"], .walk-controls:is([hidden], [inert]), .village-curtain:not([hidden])) .market-guide": 30,
+        "body:has(.noel dialog[open]) :is(.walk-controls, .qs, .winter-prompt, .winter-name)": 90,
+        "html[data-walking] body:has(.qs-dialog:not([hidden])) :is(.walk-controls, .gift-story .gs-sound)": 30,
+        "body:has(.qs-lock:not([hidden])) .walk-controls": 30,
+        ".walk-controls:has(.wardrobe-stamina:not([hidden])) .gs-nameplate": 60,
+        "body:has(.noel-talk[open]) :is(.qs-bar, .gs-nameplate)": 90,
+        ":is(body:has(.market-guide.won:not([hidden])) .gs-nameplate, body:has(.winter-prompt[data-kind=\"market\"]):has(.qs-toast:not(:empty)) .gs-nameplate)": 60,
+        ".walk-controls:has(.wardrobe-stamina) .gs-nameplate": 60,
+        "body:has(.qs:not(.qs-dialog) .qs-stack:not([hidden], [data-gs-occluded]):not(:empty)) .gs-nameplate": 60,
+        "body:has(.qs-dialog:not([hidden])) :is(.walk-actions, .walk-stick, .walk-keys, .walk-zone)": 120,
+        "body:has(.qs-together[aria-expanded=\"true\"]) :is(.walk-actions, .walk-keys)": 60,
+        "body:has(.winter-prompt:not([hidden])) .walk-keys": 30,
+        "body:has(dialog[open], .qs-lock, .qs-dialog, .qs-together[aria-expanded=\"true\"]) .winter-hint": 30,
+        "body:has(.winter-prompt[data-kind=\"market\"]) .winter-hint[data-step=\"jump\"]": 30,
+        "body:has(.winter-prompt:not([hidden])) .winter-hint[data-step=\"trail\"]": 30,
+        "body:has(#gs-map:not([hidden])) .qs-stack": 60,
+        "html[data-keyboard] .qs:has(input:focus) > :is(.qs-bar, .qs-stack)": 90,
+        "body:has(.qs:not(.qs-lock, [hidden])) .qs-detail:has(.qs-stop)": 30,
+        "body:has(.qs-lock:not([hidden]), .qs-dialog:not([hidden]), dialog[open]:not(.noel-talk)) .noel:not(:has(.noel-ride[open]))": 30,
+        ":root .qs .qs-together[data-suggestion=\"hug\"] + .qs-arc [data-action=\"hug\"]": 4,
+        ":root .qs .qs-together[data-suggestion=\"sit\"] + .qs-arc [data-action=\"sit\"]": 4,
+        ".qs-together[data-suggestion=\"sit\"] + .qs-arc": 4
+      },
+      "nodes": [
+        [
+          "",
+          30,
+          20,
+          0
+        ],
+        [
+          "village",
+          45,
+          22,
+          0
+        ],
+        [
+          "",
+          11,
+          6,
+          0
+        ],
+        [
+          "",
+          9,
+          8,
+          0
+        ],
+        [
+          "Đêm Giáng sinh",
+          18,
+          11,
+          0
+        ],
+        [
+          "",
+          67,
+          6,
+          0
+        ],
+        [
+          "",
+          10,
+          8,
+          0
+        ],
+        [
+          "memories",
+          54,
+          11,
+          0
+        ],
+        [
+          "",
+          7,
+          3,
+          0
+        ],
+        [
+          "",
+          1,
+          1,
+          0
+        ],
+        [
+          "",
+          1,
+          1,
+          0
+        ],
+        [
+          "character",
+          548,
+          520,
+          261
+        ],
+        [
+          "wardrobe",
+          3,
+          1,
+          0
+        ],
+        [
+          "santa",
+          35,
+          33,
+          21
+        ],
+        [
+          "vfx",
+          1,
+          0,
+          0
+        ],
+        [
+          "net",
+          1,
+          1,
+          0
+        ],
+        [
+          "Chuyện hai ta",
+          5,
+          1,
+          0
+        ],
+        [
+          "",
+          1,
+          1,
+          0
+        ],
+        [
+          "",
+          1,
+          1,
+          0
+        ],
+        [
+          "Snow globe",
+          1,
+          0,
+          0
+        ],
+        [
+          "Snow globe",
+          1,
+          0,
+          0
+        ]
+      ]
+    },
+    "firstDraw": [
+      {
+        "frame": 4,
+        "ms": 21.5,
+        "method": "getProgramInfoLog",
+        "id": 589,
+        "material": ""
+      },
+      {
+        "frame": 4,
+        "ms": 25.69999998807907,
+        "method": "draw",
+        "id": 589,
+        "mesh": "Snow globe",
+        "material": "",
+        "vertex": "\n      uniform highp sampler2D distances;\n      uniform sampler2D image;\n      uniform flo"
+      },
+      {
+        "frame": 4,
+        "ms": 22.299999997019768,
+        "method": "getProgramInfoLog",
+        "id": 607,
+        "material": ""
+      },
+      {
+        "frame": 4,
+        "ms": 25.899999991059303,
+        "method": "draw",
+        "id": 607,
+        "mesh": "Snow globe",
+        "material": "",
+        "vertex": "\n      uniform highp sampler2D distances;\n      uniform sampler2D image;\n      uniform flo"
+      },
+      {
+        "frame": 8,
+        "ms": 56.70000000298023,
+        "method": "texSubImage2D",
+        "id": 562,
+        "material": "",
+        "width": 6408,
+        "height": 5121
+      },
+      {
+        "frame": 8,
+        "ms": 60.400000005960464,
+        "method": "draw",
+        "id": 562,
+        "mesh": "vfx",
+        "material": "",
+        "vertex": "\n  varying vec2 local;\n  varying vec4 light;\n  varying float age, phase, shapeId;\n\n  attri"
+      },
+      {
+        "frame": 521,
+        "ms": 69.90000000596046,
+        "method": "texSubImage2D",
+        "id": 543,
+        "material": "",
+        "width": 6408,
+        "height": 5121
+      },
+      {
+        "frame": 521,
+        "ms": 85,
+        "method": "draw",
+        "id": 543,
+        "mesh": "",
+        "material": ""
+      },
+      {
+        "frame": 521,
+        "ms": 13.600000008940697,
+        "method": "getProgramInfoLog",
+        "id": 545,
+        "material": ""
+      },
+      {
+        "frame": 521,
+        "ms": 16.400000005960464,
+        "method": "draw",
+        "id": 545,
+        "mesh": "",
+        "material": ""
+      },
+      {
+        "frame": 521,
+        "ms": 16.900000005960464,
+        "method": "getProgramInfoLog",
+        "id": 546,
+        "material": ""
+      },
+      {
+        "frame": 521,
+        "ms": 19.299999997019768,
+        "method": "draw",
+        "id": 546,
+        "mesh": "",
+        "material": ""
+      }
+    ]
+  },
+  "hud2": {
+    "summary": {
+      "frames": 937,
+      "ms": 35542,
+      "p50": 36.4,
+      "p95": 52.2,
+      "medianFps": 27.47,
+      "fps": 26.36,
+      "over50": 57,
+      "worst": 98.2,
+      "calls": [
+        39,
+        59
+      ],
+      "triangles": [
+        145780,
+        258504
+      ],
+      "gpuMs": 10.341
+    },
+    "trace": {
+      "traceSha256": "e0f953ce30d5cc2ac471a38ed79e5a6fe17edab71459d3e96905c57e833c3170",
+      "pid": 22132,
+      "tid": 32776,
+      "sync": 25667.90000000596,
+      "timestamp": 113747636030,
+      "frames": 937,
+      "long": 57,
+      "counts": {
+        "draw": 20,
+        "program": 2,
+        "DOM": 32,
+        "update": 2,
+        "GC": 1
+      },
+      "stats": {
+        "actors": {
+          "count": 937,
+          "mean": 3.593,
+          "p50": 3.4,
+          "p95": 5.5,
+          "max": 10.1
+        },
+        "bones": {
+          "count": 937,
+          "mean": 0.886,
+          "p50": 0.8,
+          "p95": 1.5,
+          "max": 4.9
+        },
+        "world": {
+          "count": 937,
+          "mean": 4.801,
+          "p50": 4.6,
+          "p95": 7.1,
+          "max": 23.8
+        },
+        "main": {
+          "count": 937,
+          "mean": 17.33,
+          "p50": 16.9,
+          "p95": 23.8,
+          "max": 73.7
+        },
+        "texture": {
+          "count": 800,
+          "mean": 0.287,
+          "p50": 0.2,
+          "p95": 0.7,
+          "max": 1.2
+        },
+        "compile": {
+          "count": 10,
+          "mean": 0.072,
+          "p50": 0,
+          "p95": 0,
+          "max": 32.1
+        },
+        "capture": {
+          "count": 0,
+          "mean": 0,
+          "p50": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "audio": {
+          "count": 212,
+          "mean": 0.089,
+          "p50": 0,
+          "p95": 0.6,
+          "max": 1.5
+        },
+        "update": {
+          "count": 937,
+          "mean": 6.22,
+          "p50": 5.9,
+          "p95": 9.6,
+          "max": 46.6
+        },
+        "render": {
+          "count": 937,
+          "mean": 18.786,
+          "p50": 18.3,
+          "p95": 25.6,
+          "max": 75.7
+        },
+        "UpdateLayoutTree": {
+          "count": 936,
+          "mean": 4.077,
+          "p50": 3.245,
+          "p95": 6.873,
+          "max": 29.666
+        },
+        "Layout": {
+          "count": 38,
+          "mean": 0.071,
+          "p50": 0,
+          "p95": 0,
+          "max": 7.015
+        },
+        "MinorGC": {
+          "count": 33,
+          "mean": 0.093,
+          "p50": 0,
+          "p95": 0,
+          "max": 3.662
+        },
+        "MajorGC": {
+          "count": 1,
+          "mean": 0.02,
+          "p50": 0,
+          "p95": 0,
+          "max": 18.829
+        },
+        "Paint": {
+          "count": 923,
+          "mean": 0.912,
+          "p50": 0.816,
+          "p95": 1.625,
+          "max": 3.7
+        },
+        "Layerize": {
+          "count": 937,
+          "mean": 1.009,
+          "p50": 1.002,
+          "p95": 1.497,
+          "max": 2.834
+        },
+        "PrePaint": {
+          "count": 937,
+          "mean": 0.497,
+          "p50": 0.415,
+          "p95": 0.836,
+          "max": 2.02
+        },
+        "FireAnimationFrame": {
+          "count": 937,
+          "mean": 28.728,
+          "p50": 27.904,
+          "p95": 38.064,
+          "max": 90.456
+        }
+      },
+      "selectors": {
+        ".walk-stick:not(.is-active) i": 1,
+        ".walk-stick:not(.is-active) span": 1,
+        "body:has(.qs-photo:not([hidden])) :is(#ui, .net-presence, .walk-controls, .gs-expand, .gs-sound)": 136,
+        "body:has(.walk-controls:is([hidden], [inert]), .qs-lock, .qs-dialog, dialog[open]) :is(.gs-guide, .gs-whisper, .gs-tracks)": 102,
+        ".gift-story:has(.gs-explore[inert]) :is(.gs-guide, .gs-whisper, .gs-tracks)": 102,
+        "body:has(.qs-ride) :is(.walk-actions, .walk-keys, .walk-top-left, .gs-guide, .gs-nameplate, .gs-tracks)": 238,
+        "html[data-walking] body:has(.qs-dialog:not([hidden])) :is(.walk-controls, .gift-story .gs-sound)": 68,
+        "body:has(.noel-talk[open], .wardrobe[open], .gs-mobile[open][data-view=\"rotate\"]) :is(.walk-controls, .qs, .gs-expand, .gs-nameplate, .gs-explore, .gs-back, .gift-story .gs-sound)": 272,
+        "html[data-mobile]:has([data-mobile-chat]:not([hidden]):focus-within) :is(.gs-explore, .walk-controls, .gs-sound)": 102,
+        ":root:has(#plaza-pack) .gs-intro::before": 34,
+        ":root:has(#plaza-pack) .gs-intro::after": 34,
+        ":is(.gs-intro[aria-busy=\"true\"], :root:has(#plaza-pack) .gs-intro)": 34,
+        ".gs-invite:has(.gs-send) h1": 68,
+        ".gs-invite:has(.gs-send) > h1": 68,
+        ":root:has(#plaza-pack) .gift-story .gs-envelope": 34,
+        ".gs-invite:has(.gs-send) .gs-envelope": 34,
+        ":root:has(#plaza-pack) .gs-start": 34,
+        "body:has(.gs-expand:not([hidden]), .net-presence) .gs-back": 34,
+        ".gift-story:has(.gs-explore[inert]) .gs-back": 34,
+        "body:has(.qs:is(.qs-lock, .qs-dialog):not([hidden])) .gs-back": 34,
+        "body:has(.qs:not([hidden])) .gs-explore": 34,
+        "body:has(.noel-pocket:not([hidden])) .gs-guide[data-radial]": 34,
+        "body:has(dialog[open], .qs:is(.qs-lock, .qs-dialog, .qs-photo):not([hidden]), .qs-together[aria-expanded=\"true\"], .walk-controls:is([hidden], [inert]), .village-curtain:not([hidden])) .market-guide": 34,
+        "body:has(.qs-dialog:not([hidden]), .qs-photo:not([hidden])) .gs-expand": 34,
+        "body:has(.qs-lock:not([hidden])) .walk-controls": 34,
+        "body:has(.noel dialog[open]) :is(.walk-controls, .qs, .winter-prompt, .winter-name)": 136,
+        "body:has(.noel-talk[open]) :is(.qs-bar, .gs-nameplate)": 102,
+        ".walk-controls:has(.wardrobe-stamina:not([hidden])) .gs-nameplate": 68,
+        "body:has(.qs:not(.qs-dialog) .qs-stack:not([hidden], [data-gs-occluded]):not(:empty)) .gs-nameplate": 68,
+        ":is(body:has(.market-guide.won:not([hidden])) .gs-nameplate, body:has(.winter-prompt[data-kind=\"market\"]):has(.qs-toast:not(:empty)) .gs-nameplate)": 68,
+        ".walk-controls:has(.wardrobe-stamina) .gs-nameplate": 68,
+        "body:has(.qs-dialog:not([hidden])) :is(.walk-actions, .walk-stick, .walk-keys, .walk-zone)": 136,
+        "body:has(.qs-together[aria-expanded=\"true\"]) :is(.walk-actions, .walk-keys)": 68,
+        "body:has(.winter-prompt:not([hidden])) .walk-keys": 34,
+        "body:has(.winter-prompt[data-kind=\"market\"]) .winter-hint[data-step=\"jump\"]": 34,
+        "body:has(dialog[open], .qs-lock, .qs-dialog, .qs-together[aria-expanded=\"true\"]) .winter-hint": 34,
+        "body:has(.winter-prompt:not([hidden])) .winter-hint[data-step=\"trail\"]": 34,
+        "html[data-keyboard] .qs:has(input:focus) > :is(.qs-bar, .qs-stack)": 102,
+        "body:has(#gs-map:not([hidden])) .qs-stack": 68,
+        "html[data-walking] .qs-dialog:has(.qs-log:not([hidden])) .qs-bar .qs-icon:first-child": 204,
+        "body:has(.qs:not(.qs-lock, [hidden])) .qs-detail:has(.qs-stop)": 34,
+        "body:has(.qs-lock:not([hidden]), .qs-dialog:not([hidden]), dialog[open]:not(.noel-talk)) .noel:not(:has(.noel-ride[open]))": 34,
+        ":root .qs .qs-together[data-suggestion=\"sit\"] + .qs-arc [data-action=\"sit\"]": 4,
+        ".qs-together[data-suggestion=\"sit\"] + .qs-arc": 4,
+        ":root .qs .qs-together[data-suggestion=\"hug\"] + .qs-arc [data-action=\"hug\"]": 4,
+        "body:has(.winter-prompt[data-kind=\"photo\"]) .gift-story .gs-photo": 2
+      },
+      "nodes": [
+        [
+          "",
+          30,
+          20,
+          0
+        ],
+        [
+          "village",
+          45,
+          22,
+          0
+        ],
+        [
+          "",
+          11,
+          6,
+          0
+        ],
+        [
+          "",
+          9,
+          8,
+          0
+        ],
+        [
+          "Đêm Giáng sinh",
+          18,
+          11,
+          0
+        ],
+        [
+          "",
+          67,
+          6,
+          0
+        ],
+        [
+          "",
+          10,
+          8,
+          0
+        ],
+        [
+          "memories",
+          54,
+          11,
+          0
+        ],
+        [
+          "",
+          7,
+          3,
+          0
+        ],
+        [
+          "",
+          1,
+          1,
+          0
+        ],
+        [
+          "",
+          1,
+          1,
+          0
+        ],
+        [
+          "character",
+          548,
+          520,
+          261
+        ],
+        [
+          "wardrobe",
+          3,
+          1,
+          0
+        ],
+        [
+          "santa",
+          35,
+          33,
+          21
+        ],
+        [
+          "vfx",
+          1,
+          0,
+          0
+        ],
+        [
+          "net",
+          1,
+          1,
+          0
+        ],
+        [
+          "Chuyện hai ta",
+          5,
+          1,
+          0
+        ],
+        [
+          "",
+          1,
+          1,
+          0
+        ],
+        [
+          "",
+          1,
+          1,
+          0
+        ],
+        [
+          "Snow globe",
+          1,
+          0,
+          0
+        ],
+        [
+          "Snow globe",
+          1,
+          0,
+          0
+        ]
+      ]
+    },
+    "firstDraw": []
+  },
+  "warm": {
+    "summary": {
+      "frames": 965,
+      "ms": 35520,
+      "p50": 35.2,
+      "p95": 49.6,
+      "medianFps": 28.41,
+      "fps": 27.17,
+      "over50": 45,
+      "worst": 145.5,
+      "calls": [
+        39,
+        59
+      ],
+      "triangles": [
+        145724,
+        258504
+      ],
+      "gpuMs": 10.057
+    },
+    "trace": {
+      "traceSha256": "7c2c12d0e4acc2f1ccb921a61d6e7f585f82bb05e8e482360b7512216cd2b01d",
+      "pid": 30268,
+      "tid": 54184,
+      "sync": 25909.39999999106,
+      "timestamp": 113897881557,
+      "frames": 965,
+      "long": 45,
+      "counts": {
+        "draw": 13,
+        "DOM": 19,
+        "texture": 2,
+        "rig": 6,
+        "mixed": 2,
+        "update": 2,
+        "GC": 1
+      },
+      "stats": {
+        "actors": {
+          "count": 965,
+          "mean": 3.804,
+          "p50": 3.6,
+          "p95": 5.6,
+          "max": 28.7
+        },
+        "bones": {
+          "count": 965,
+          "mean": 0.88,
+          "p50": 0.8,
+          "p95": 1.4,
+          "max": 5
+        },
+        "world": {
+          "count": 965,
+          "mean": 5.041,
+          "p50": 4.8,
+          "p95": 7.2,
+          "max": 30.3
+        },
+        "main": {
+          "count": 965,
+          "mean": 16.579,
+          "p50": 15.8,
+          "p95": 22.6,
+          "max": 129
+        },
+        "texture": {
+          "count": 814,
+          "mean": 0.413,
+          "p50": 0.2,
+          "p95": 0.7,
+          "max": 64.9
+        },
+        "compile": {
+          "count": 10,
+          "mean": 0.038,
+          "p50": 0,
+          "p95": 0,
+          "max": 30.2
+        },
+        "capture": {
+          "count": 0,
+          "mean": 0,
+          "p50": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "audio": {
+          "count": 215,
+          "mean": 0.082,
+          "p50": 0,
+          "p95": 0.5,
+          "max": 1.3
+        },
+        "update": {
+          "count": 965,
+          "mean": 5.877,
+          "p50": 5.5,
+          "p95": 9.7,
+          "max": 49.6
+        },
+        "render": {
+          "count": 965,
+          "mean": 17.744,
+          "p50": 17,
+          "p95": 24.1,
+          "max": 129.6
+        },
+        "UpdateLayoutTree": {
+          "count": 964,
+          "mean": 3.839,
+          "p50": 3.252,
+          "p95": 6.62,
+          "max": 30.104
+        },
+        "Layout": {
+          "count": 38,
+          "mean": 0.062,
+          "p50": 0,
+          "p95": 0,
+          "max": 5.687
+        },
+        "MinorGC": {
+          "count": 22,
+          "mean": 0.068,
+          "p50": 0,
+          "p95": 0,
+          "max": 4.001
+        },
+        "MajorGC": {
+          "count": 1,
+          "mean": 0.022,
+          "p50": 0,
+          "p95": 0,
+          "max": 20.754
+        },
+        "Paint": {
+          "count": 946,
+          "mean": 0.918,
+          "p50": 0.816,
+          "p95": 1.668,
+          "max": 3.235
+        },
+        "Layerize": {
+          "count": 965,
+          "mean": 1,
+          "p50": 0.996,
+          "p95": 1.525,
+          "max": 2.461
+        },
+        "PrePaint": {
+          "count": 965,
+          "mean": 0.508,
+          "p50": 0.416,
+          "p95": 0.896,
+          "max": 1.627
+        },
+        "FireAnimationFrame": {
+          "count": 965,
+          "mean": 27.405,
+          "p50": 25.797,
+          "p95": 36.592,
+          "max": 137.382
+        }
+      },
+      "selectors": {
+        ".walk-stick:not(.is-active) i": 1,
+        ".walk-stick:not(.is-active) span": 1,
+        "body:has(.qs-photo:not([hidden])) :is(#ui, .net-presence, .walk-controls, .gs-expand, .gs-sound)": 80,
+        ".gift-story:has(.gs-explore[inert]) :is(.gs-guide, .gs-whisper, .gs-tracks)": 60,
+        "body:has(.walk-controls:is([hidden], [inert]), .qs-lock, .qs-dialog, dialog[open]) :is(.gs-guide, .gs-whisper, .gs-tracks)": 60,
+        "body:has(.qs-ride) :is(.walk-actions, .walk-keys, .walk-top-left, .gs-guide, .gs-nameplate, .gs-tracks)": 140,
+        "html[data-mobile]:has([data-mobile-chat]:not([hidden]):focus-within) :is(.gs-explore, .walk-controls, .gs-sound)": 60,
+        "html[data-walking] body:has(.qs-dialog:not([hidden])) :is(.walk-controls, .gift-story .gs-sound)": 40,
+        "body:has(.noel-talk[open], .wardrobe[open], .gs-mobile[open][data-view=\"rotate\"]) :is(.walk-controls, .qs, .gs-expand, .gs-nameplate, .gs-explore, .gs-back, .gift-story .gs-sound)": 160,
+        ":root:has(#plaza-pack) .gs-intro::before": 20,
+        ":is(.gs-intro[aria-busy=\"true\"], :root:has(#plaza-pack) .gs-intro)": 20,
+        ":root:has(#plaza-pack) .gs-intro::after": 20,
+        ".gs-invite:has(.gs-send) > h1": 40,
+        ".gs-invite:has(.gs-send) h1": 40,
+        ".gs-invite:has(.gs-send) .gs-envelope": 20,
+        ":root:has(#plaza-pack) .gift-story .gs-envelope": 20,
+        ":root:has(#plaza-pack) .gs-start": 20,
+        "body:has(.gs-expand:not([hidden]), .net-presence) .gs-back": 20,
+        "body:has(.qs:is(.qs-lock, .qs-dialog):not([hidden])) .gs-back": 20,
+        ".gift-story:has(.gs-explore[inert]) .gs-back": 20,
+        "body:has(.qs:not([hidden])) .gs-explore": 20,
+        "body:has(.noel-pocket:not([hidden])) .gs-guide[data-radial]": 20,
+        "body:has(dialog[open], .qs:is(.qs-lock, .qs-dialog, .qs-photo):not([hidden]), .qs-together[aria-expanded=\"true\"], .walk-controls:is([hidden], [inert]), .village-curtain:not([hidden])) .market-guide": 20,
+        "body:has(.qs-dialog:not([hidden]), .qs-photo:not([hidden])) .gs-expand": 20,
+        "body:has(.qs-lock:not([hidden])) .walk-controls": 20,
+        "body:has(.noel dialog[open]) :is(.walk-controls, .qs, .winter-prompt, .winter-name)": 80,
+        "body:has(.qs:not(.qs-dialog) .qs-stack:not([hidden], [data-gs-occluded]):not(:empty)) .gs-nameplate": 40,
+        ":is(body:has(.market-guide.won:not([hidden])) .gs-nameplate, body:has(.winter-prompt[data-kind=\"market\"]):has(.qs-toast:not(:empty)) .gs-nameplate)": 40,
+        "body:has(.noel-talk[open]) :is(.qs-bar, .gs-nameplate)": 60,
+        ".walk-controls:has(.wardrobe-stamina) .gs-nameplate": 40,
+        ".walk-controls:has(.wardrobe-stamina:not([hidden])) .gs-nameplate": 40,
+        "body:has(.qs-dialog:not([hidden])) :is(.walk-actions, .walk-stick, .walk-keys, .walk-zone)": 80,
+        "body:has(.qs-together[aria-expanded=\"true\"]) :is(.walk-actions, .walk-keys)": 40,
+        "body:has(.winter-prompt:not([hidden])) .walk-keys": 20,
+        "body:has(dialog[open], .qs-lock, .qs-dialog, .qs-together[aria-expanded=\"true\"]) .winter-hint": 20,
+        "body:has(.winter-prompt:not([hidden])) .winter-hint[data-step=\"trail\"]": 20,
+        "body:has(.winter-prompt[data-kind=\"market\"]) .winter-hint[data-step=\"jump\"]": 20,
+        "html[data-keyboard] .qs:has(input:focus) > :is(.qs-bar, .qs-stack)": 60,
+        "body:has(#gs-map:not([hidden])) .qs-stack": 40,
+        "html[data-walking] .qs-dialog:has(.qs-log:not([hidden])) .qs-bar .qs-icon:first-child": 120,
+        "body:has(.qs:not(.qs-lock, [hidden])) .qs-detail:has(.qs-stop)": 20,
+        "body:has(.qs-lock:not([hidden]), .qs-dialog:not([hidden]), dialog[open]:not(.noel-talk)) .noel:not(:has(.noel-ride[open]))": 20,
+        ":root .qs .qs-together[data-suggestion=\"hug\"] + .qs-arc [data-action=\"hug\"]": 4,
+        ":root .qs .qs-together[data-suggestion=\"sit\"] + .qs-arc [data-action=\"sit\"]": 4,
+        ".qs-together[data-suggestion=\"sit\"] + .qs-arc": 4,
+        "body:has(.winter-prompt[data-kind=\"photo\"]) .gift-story .gs-photo": 2
+      },
+      "nodes": [
+        [
+          "",
+          30,
+          20,
+          0
+        ],
+        [
+          "village",
+          45,
+          22,
+          0
+        ],
+        [
+          "",
+          11,
+          6,
+          0
+        ],
+        [
+          "",
+          9,
+          8,
+          0
+        ],
+        [
+          "Đêm Giáng sinh",
+          18,
+          11,
+          0
+        ],
+        [
+          "",
+          67,
+          6,
+          0
+        ],
+        [
+          "",
+          10,
+          8,
+          0
+        ],
+        [
+          "memories",
+          54,
+          11,
+          0
+        ],
+        [
+          "",
+          7,
+          3,
+          0
+        ],
+        [
+          "",
+          1,
+          1,
+          0
+        ],
+        [
+          "",
+          1,
+          1,
+          0
+        ],
+        [
+          "character",
+          548,
+          520,
+          261
+        ],
+        [
+          "wardrobe",
+          3,
+          1,
+          0
+        ],
+        [
+          "santa",
+          35,
+          33,
+          21
+        ],
+        [
+          "vfx",
+          1,
+          0,
+          0
+        ],
+        [
+          "net",
+          1,
+          1,
+          0
+        ],
+        [
+          "Chuyện hai ta",
+          5,
+          1,
+          0
+        ],
+        [
+          "",
+          1,
+          1,
+          0
+        ],
+        [
+          "",
+          1,
+          1,
+          0
+        ],
+        [
+          "Snow globe",
+          1,
+          0,
+          0
+        ],
+        [
+          "Snow globe",
+          1,
+          0,
+          0
+        ]
+      ]
+    },
+    "firstDraw": [
+      {
+        "frame": 7,
+        "ms": 57.3999999910593,
+        "method": "texSubImage2D",
+        "id": 562,
+        "material": "",
+        "file": "/textures/vfx/frost.webp"
+      },
+      {
+        "frame": 7,
+        "ms": 62.29999999701977,
+        "method": "draw",
+        "id": 562,
+        "mesh": "vfx",
+        "parent": "",
+        "material": "",
+        "vertex": "\n  varying vec2 local;\n  varying vec4 light;\n  varying float age, phase, shapeId;\n\n  attri"
+      },
+      {
+        "frame": 545,
+        "ms": 64.29999999701977,
+        "method": "texSubImage2D",
+        "id": 543,
+        "material": "",
+        "file": "/textures/memories/nocturne.webp"
+      },
+      {
+        "frame": 545,
+        "ms": 75.8999999910593,
+        "method": "draw",
+        "id": 543,
+        "mesh": "",
+        "parent": "market-keepsakes",
+        "material": ""
+      },
+      {
+        "frame": 545,
+        "ms": 10.099999994039536,
+        "method": "getProgramInfoLog",
+        "id": 545,
+        "material": ""
+      },
+      {
+        "frame": 545,
+        "ms": 12.599999994039536,
+        "method": "draw",
+        "id": 545,
+        "mesh": "",
+        "parent": "",
+        "material": ""
+      },
+      {
+        "frame": 545,
+        "ms": 12.299999997019768,
+        "method": "getProgramInfoLog",
+        "id": 546,
+        "material": ""
+      },
+      {
+        "frame": 545,
+        "ms": 15.800000011920929,
+        "method": "draw",
+        "id": 546,
+        "mesh": "",
+        "parent": "",
+        "material": ""
+      }
+    ]
+  },
+  "untraced": {
+    "summary": {
+      "frames": 1013,
+      "ms": 35072,
+      "p50": 33.4,
+      "p95": 41.2,
+      "medianFps": 29.94,
+      "fps": 28.88,
+      "over50": 12,
+      "worst": 112.8,
+      "calls": [
+        39,
+        59
+      ],
+      "triangles": [
+        145638,
+        258504
+      ],
+      "gpuMs": 8.332
+    }
+  },
+  "textures": {
+    "summary": {
+      "frames": 885,
+      "ms": 35539,
+      "p50": 39.2,
+      "p95": 51.3,
+      "medianFps": 25.51,
+      "fps": 24.9,
+      "over50": 56,
+      "worst": 145.1,
+      "calls": [
+        39,
+        59
+      ],
+      "triangles": [
+        145760,
+        258492
+      ],
+      "gpuMs": 9.786
+    },
+    "trace": {
+      "traceSha256": "ff7dbc7af793bd0d6d177fdf80b5520cfa0067d3dbc16036e52214547bd2e66a",
+      "pid": 48084,
+      "tid": 26764,
+      "sync": 27336.79999999702,
+      "timestamp": 114123610149,
+      "frames": 885,
+      "long": 56,
+      "counts": {
+        "draw": 27,
+        "rig": 3,
+        "DOM": 17,
+        "texture": 1,
+        "update": 3,
+        "program": 1,
+        "GC": 1,
+        "mixed": 3
+      },
+      "stats": {
+        "actors": {
+          "count": 885,
+          "mean": 3.976,
+          "p50": 3.8,
+          "p95": 5.7,
+          "max": 14.8
+        },
+        "bones": {
+          "count": 885,
+          "mean": 0.963,
+          "p50": 0.9,
+          "p95": 1.6,
+          "max": 4.8
+        },
+        "world": {
+          "count": 885,
+          "mean": 5.391,
+          "p50": 5.2,
+          "p95": 7.3,
+          "max": 16.3
+        },
+        "main": {
+          "count": 885,
+          "mean": 18.888,
+          "p50": 18.4,
+          "p95": 24.2,
+          "max": 102.1
+        },
+        "texture": {
+          "count": 793,
+          "mean": 0.42,
+          "p50": 0.3,
+          "p95": 0.8,
+          "max": 64.9
+        },
+        "compile": {
+          "count": 9,
+          "mean": 0.045,
+          "p50": 0,
+          "p95": 0,
+          "max": 34
+        },
+        "capture": {
+          "count": 0,
+          "mean": 0,
+          "p50": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "audio": {
+          "count": 213,
+          "mean": 0.104,
+          "p50": 0,
+          "p95": 0.6,
+          "max": 2.1
+        },
+        "update": {
+          "count": 885,
+          "mean": 6.839,
+          "p50": 6.5,
+          "p95": 10.3,
+          "max": 48.5
+        },
+        "render": {
+          "count": 885,
+          "mean": 20.295,
+          "p50": 19.8,
+          "p95": 26,
+          "max": 104.4
+        },
+        "UpdateLayoutTree": {
+          "count": 884,
+          "mean": 3.874,
+          "p50": 3.442,
+          "p95": 5.984,
+          "max": 24.319
+        },
+        "Layout": {
+          "count": 37,
+          "mean": 0.074,
+          "p50": 0,
+          "p95": 0,
+          "max": 6.283
+        },
+        "MinorGC": {
+          "count": 20,
+          "mean": 0.07,
+          "p50": 0,
+          "p95": 0,
+          "max": 4.227
+        },
+        "MajorGC": {
+          "count": 1,
+          "mean": 0.035,
+          "p50": 0,
+          "p95": 0,
+          "max": 31.154
+        },
+        "Paint": {
+          "count": 868,
+          "mean": 1.02,
+          "p50": 0.99,
+          "p95": 1.827,
+          "max": 3.031
+        },
+        "Layerize": {
+          "count": 885,
+          "mean": 1.116,
+          "p50": 1.025,
+          "p95": 1.649,
+          "max": 2.749
+        },
+        "PrePaint": {
+          "count": 885,
+          "mean": 0.536,
+          "p50": 0.431,
+          "p95": 1.002,
+          "max": 1.682
+        },
+        "FireAnimationFrame": {
+          "count": 885,
+          "mean": 30.807,
+          "p50": 30.204,
+          "p95": 39.353,
+          "max": 127.173
+        }
+      },
+      "selectors": {},
+      "nodes": [
+        [
+          "",
+          30,
+          20,
+          0
+        ],
+        [
+          "village",
+          45,
+          22,
+          0
+        ],
+        [
+          "",
+          11,
+          6,
+          0
+        ],
+        [
+          "",
+          9,
+          8,
+          0
+        ],
+        [
+          "Đêm Giáng sinh",
+          18,
+          11,
+          0
+        ],
+        [
+          "",
+          67,
+          6,
+          0
+        ],
+        [
+          "",
+          10,
+          8,
+          0
+        ],
+        [
+          "memories",
+          54,
+          11,
+          0
+        ],
+        [
+          "",
+          7,
+          3,
+          0
+        ],
+        [
+          "",
+          1,
+          1,
+          0
+        ],
+        [
+          "",
+          1,
+          1,
+          0
+        ],
+        [
+          "character",
+          548,
+          520,
+          261
+        ],
+        [
+          "wardrobe",
+          3,
+          1,
+          0
+        ],
+        [
+          "santa",
+          35,
+          33,
+          21
+        ],
+        [
+          "vfx",
+          1,
+          0,
+          0
+        ],
+        [
+          "net",
+          1,
+          1,
+          0
+        ],
+        [
+          "Chuyện hai ta",
+          5,
+          1,
+          0
+        ],
+        [
+          "",
+          1,
+          1,
+          0
+        ],
+        [
+          "",
+          1,
+          1,
+          0
+        ],
+        [
+          "Snow globe",
+          1,
+          0,
+          0
+        ],
+        [
+          "Snow globe",
+          1,
+          0,
+          0
+        ]
+      ]
+    },
+    "firstDraw": [
+      {
+        "frame": 7,
+        "ms": 64.40000000596046,
+        "method": "texSubImage2D",
+        "id": 562,
+        "material": "",
+        "file": "/textures/vfx/frost.webp"
+      },
+      {
+        "frame": 7,
+        "ms": 68.59999999403954,
+        "method": "draw",
+        "id": 562,
+        "mesh": "vfx",
+        "parent": "",
+        "material": "",
+        "vertex": "\n  varying vec2 local;\n  varying vec4 light;\n  varying float age, phase, shapeId;\n\n  attri"
+      },
+      {
+        "frame": 55,
+        "ms": 8.400000005960464,
+        "method": "draw",
+        "id": 42,
+        "mesh": "winter_cedar",
+        "parent": "cabin",
+        "material": "winter_cedar"
+      },
+      {
+        "frame": 486,
+        "ms": 11.5,
+        "method": "draw",
+        "id": 543,
+        "mesh": "",
+        "parent": "market-keepsakes",
+        "material": ""
+      },
+      {
+        "frame": 486,
+        "ms": 11.199999988079071,
+        "method": "getProgramInfoLog",
+        "id": 545,
+        "material": ""
+      },
+      {
+        "frame": 486,
+        "ms": 13.899999991059303,
+        "method": "draw",
+        "id": 545,
+        "mesh": "",
+        "parent": "",
+        "material": ""
+      },
+      {
+        "frame": 486,
+        "ms": 16.200000002980232,
+        "method": "getProgramInfoLog",
+        "id": 546,
+        "material": ""
+      },
+      {
+        "frame": 486,
+        "ms": 18.700000002980232,
+        "method": "draw",
+        "id": 546,
+        "mesh": "",
+        "parent": "",
+        "material": ""
+      }
+    ]
+  },
+  "rig": {
+    "summary": {
+      "frames": 943,
+      "ms": 35395,
+      "p50": 36.8,
+      "p95": 48.9,
+      "medianFps": 27.17,
+      "fps": 26.64,
+      "over50": 42,
+      "worst": 100.5,
+      "calls": [
+        39,
+        59
+      ],
+      "triangles": [
+        145780,
+        258492
+      ],
+      "gpuMs": 8.566
+    },
+    "trace": {
+      "traceSha256": "d7eebf2f79bff53c39cd943b603dc5788391fd5063e5659974531c5f319b50e3",
+      "pid": 63452,
+      "tid": 33768,
+      "sync": 24962.89999999106,
+      "timestamp": 114235755812,
+      "frames": 943,
+      "long": 42,
+      "counts": {
+        "draw": 21,
+        "DOM": 15,
+        "update": 2,
+        "program": 1,
+        "rig": 3
+      },
+      "stats": {
+        "actors": {
+          "count": 943,
+          "mean": 3.755,
+          "p50": 3.6,
+          "p95": 5.5,
+          "max": 14.3
+        },
+        "bones": {
+          "count": 943,
+          "mean": 0.842,
+          "p50": 0.8,
+          "p95": 1.4,
+          "max": 2.6
+        },
+        "world": {
+          "count": 943,
+          "mean": 4.965,
+          "p50": 4.7,
+          "p95": 7.1,
+          "max": 16.2
+        },
+        "main": {
+          "count": 943,
+          "mean": 17.369,
+          "p50": 16.9,
+          "p95": 23.5,
+          "max": 66.1
+        },
+        "texture": {
+          "count": 808,
+          "mean": 0.3,
+          "p50": 0.3,
+          "p95": 0.7,
+          "max": 1.4
+        },
+        "compile": {
+          "count": 10,
+          "mean": 0.037,
+          "p50": 0,
+          "p95": 0,
+          "max": 28.6
+        },
+        "capture": {
+          "count": 0,
+          "mean": 0,
+          "p50": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "audio": {
+          "count": 201,
+          "mean": 0.094,
+          "p50": 0,
+          "p95": 0.6,
+          "max": 1.9
+        },
+        "update": {
+          "count": 943,
+          "mean": 6.3,
+          "p50": 6,
+          "p95": 9.4,
+          "max": 56.8
+        },
+        "render": {
+          "count": 943,
+          "mean": 18.668,
+          "p50": 18.2,
+          "p95": 25.3,
+          "max": 66.9
+        },
+        "UpdateLayoutTree": {
+          "count": 942,
+          "mean": 3.781,
+          "p50": 3.408,
+          "p95": 6.076,
+          "max": 22.461
+        },
+        "Layout": {
+          "count": 34,
+          "mean": 0.063,
+          "p50": 0,
+          "p95": 0,
+          "max": 7.586
+        },
+        "MinorGC": {
+          "count": 21,
+          "mean": 0.068,
+          "p50": 0,
+          "p95": 0,
+          "max": 4.46
+        },
+        "MajorGC": {
+          "count": 0,
+          "mean": 0,
+          "p50": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "Paint": {
+          "count": 930,
+          "mean": 0.971,
+          "p50": 0.849,
+          "p95": 1.629,
+          "max": 3.408
+        },
+        "Layerize": {
+          "count": 943,
+          "mean": 1.055,
+          "p50": 1.01,
+          "p95": 1.622,
+          "max": 3.189
+        },
+        "PrePaint": {
+          "count": 943,
+          "mean": 0.532,
+          "p50": 0.423,
+          "p95": 1.005,
+          "max": 1.407
+        },
+        "FireAnimationFrame": {
+          "count": 943,
+          "mean": 28.503,
+          "p50": 27.703,
+          "p95": 37.525,
+          "max": 77.378
+        }
+      },
+      "selectors": {},
+      "nodes": [
+        [
+          "",
+          30,
+          20,
+          0
+        ],
+        [
+          "village",
+          45,
+          22,
+          0
+        ],
+        [
+          "",
+          11,
+          6,
+          0
+        ],
+        [
+          "",
+          9,
+          8,
+          0
+        ],
+        [
+          "Đêm Giáng sinh",
+          18,
+          11,
+          0
+        ],
+        [
+          "",
+          67,
+          6,
+          0
+        ],
+        [
+          "",
+          10,
+          8,
+          0
+        ],
+        [
+          "memories",
+          54,
+          11,
+          0
+        ],
+        [
+          "",
+          7,
+          3,
+          0
+        ],
+        [
+          "",
+          1,
+          1,
+          0
+        ],
+        [
+          "",
+          1,
+          1,
+          0
+        ],
+        [
+          "character",
+          548,
+          520,
+          261
+        ],
+        [
+          "wardrobe",
+          3,
+          1,
+          0
+        ],
+        [
+          "santa",
+          35,
+          33,
+          21
+        ],
+        [
+          "vfx",
+          1,
+          0,
+          0
+        ],
+        [
+          "net",
+          1,
+          1,
+          0
+        ],
+        [
+          "Chuyện hai ta",
+          5,
+          1,
+          0
+        ],
+        [
+          "",
+          1,
+          1,
+          0
+        ],
+        [
+          "",
+          1,
+          1,
+          0
+        ],
+        [
+          "Snow globe",
+          1,
+          0,
+          0
+        ],
+        [
+          "Snow globe",
+          1,
+          0,
+          0
+        ]
+      ]
+    },
+    "firstDraw": [
+      {
+        "frame": 535,
+        "ms": 10.299999997019768,
+        "method": "draw",
+        "id": 543,
+        "mesh": "",
+        "parent": "market-keepsakes",
+        "material": ""
+      },
+      {
+        "frame": 535,
+        "ms": 10.200000002980232,
+        "method": "getProgramInfoLog",
+        "id": 545,
+        "material": ""
+      },
+      {
+        "frame": 535,
+        "ms": 13.299999997019768,
+        "method": "draw",
+        "id": 545,
+        "mesh": "",
+        "parent": "",
+        "material": ""
+      },
+      {
+        "frame": 535,
+        "ms": 12.5,
+        "method": "getProgramInfoLog",
+        "id": 546,
+        "material": ""
+      },
+      {
+        "frame": 535,
+        "ms": 16.200000002980232,
+        "method": "draw",
+        "id": 546,
+        "mesh": "",
+        "parent": "",
+        "material": ""
+      }
+    ]
+  },
+  "finalTrace": {
+    "summary": {
+      "frames": 912,
+      "ms": 35451,
+      "p50": 37.6,
+      "p95": 52.9,
+      "medianFps": 26.6,
+      "fps": 25.73,
+      "over50": 64,
+      "worst": 89.5,
+      "calls": [
+        39,
+        59
+      ],
+      "triangles": [
+        145554,
+        258492
+      ],
+      "gpuMs": 5.917
+    },
+    "trace": {
+      "traceSha256": "19c300a630bd49ab1cdb855fc639d20e3a5c6adacd18dc6dd21bc703833c28ed",
+      "pid": 29864,
+      "tid": 28736,
+      "sync": 27284.19999998808,
+      "timestamp": 114819104603,
+      "frames": 912,
+      "long": 64,
+      "counts": {
+        "draw": 34,
+        "DOM": 16,
+        "mixed": 3,
+        "update": 3,
+        "rig": 6,
+        "program": 1,
+        "GC": 1
+      },
+      "stats": {
+        "actors": {
+          "count": 912,
+          "mean": 3.933,
+          "p50": 3.8,
+          "p95": 5.9,
+          "max": 13.5
+        },
+        "bones": {
+          "count": 912,
+          "mean": 1.021,
+          "p50": 1,
+          "p95": 1.7,
+          "max": 5.7
+        },
+        "world": {
+          "count": 912,
+          "mean": 5.282,
+          "p50": 5.1,
+          "p95": 7.7,
+          "max": 15.4
+        },
+        "main": {
+          "count": 912,
+          "mean": 17.738,
+          "p50": 17.4,
+          "p95": 24.4,
+          "max": 69.6
+        },
+        "texture": {
+          "count": 803,
+          "mean": 0.337,
+          "p50": 0.3,
+          "p95": 0.8,
+          "max": 1.4
+        },
+        "compile": {
+          "count": 10,
+          "mean": 0.041,
+          "p50": 0,
+          "p95": 0,
+          "max": 30.7
+        },
+        "capture": {
+          "count": 0,
+          "mean": 0,
+          "p50": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "audio": {
+          "count": 210,
+          "mean": 0.089,
+          "p50": 0,
+          "p95": 0.5,
+          "max": 1.2
+        },
+        "update": {
+          "count": 912,
+          "mean": 6.965,
+          "p50": 6.6,
+          "p95": 10.7,
+          "max": 52.5
+        },
+        "render": {
+          "count": 912,
+          "mean": 19.069,
+          "p50": 18.7,
+          "p95": 26.1,
+          "max": 70.4
+        },
+        "UpdateLayoutTree": {
+          "count": 912,
+          "mean": 3.789,
+          "p50": 3.313,
+          "p95": 6.21,
+          "max": 25.676
+        },
+        "Layout": {
+          "count": 35,
+          "mean": 0.068,
+          "p50": 0,
+          "p95": 0,
+          "max": 8.107
+        },
+        "MinorGC": {
+          "count": 19,
+          "mean": 0.071,
+          "p50": 0,
+          "p95": 0,
+          "max": 4.716
+        },
+        "MajorGC": {
+          "count": 2,
+          "mean": 0.037,
+          "p50": 0,
+          "p95": 0,
+          "max": 27.574
+        },
+        "Paint": {
+          "count": 902,
+          "mean": 1.021,
+          "p50": 0.99,
+          "p95": 1.808,
+          "max": 4.364
+        },
+        "Layerize": {
+          "count": 912,
+          "mean": 1.059,
+          "p50": 1.015,
+          "p95": 1.65,
+          "max": 3.115
+        },
+        "PrePaint": {
+          "count": 912,
+          "mean": 0.55,
+          "p50": 0.428,
+          "p95": 1.003,
+          "max": 15.17
+        },
+        "FireAnimationFrame": {
+          "count": 912,
+          "mean": 29.614,
+          "p50": 28.988,
+          "p95": 39.842,
+          "max": 80.517
+        }
+      },
+      "selectors": {},
+      "nodes": [
+        [
+          "",
+          30,
+          20,
+          0
+        ],
+        [
+          "village",
+          45,
+          22,
+          0
+        ],
+        [
+          "",
+          11,
+          7,
+          0
+        ],
+        [
+          "",
+          9,
+          8,
+          0
+        ],
+        [
+          "Đêm Giáng sinh",
+          18,
+          11,
+          0
+        ],
+        [
+          "",
+          67,
+          6,
+          0
+        ],
+        [
+          "",
+          10,
+          8,
+          0
+        ],
+        [
+          "memories",
+          54,
+          11,
+          0
+        ],
+        [
+          "",
+          7,
+          3,
+          0
+        ],
+        [
+          "",
+          1,
+          1,
+          0
+        ],
+        [
+          "",
+          1,
+          1,
+          0
+        ],
+        [
+          "character",
+          548,
+          163,
+          261
+        ],
+        [
+          "wardrobe",
+          3,
+          1,
+          0
+        ],
+        [
+          "santa",
+          35,
+          33,
+          21
+        ],
+        [
+          "vfx",
+          1,
+          0,
+          0
+        ],
+        [
+          "net",
+          1,
+          1,
+          0
+        ],
+        [
+          "Chuyện hai ta",
+          5,
+          1,
+          0
+        ],
+        [
+          "",
+          1,
+          1,
+          0
+        ],
+        [
+          "",
+          1,
+          1,
+          0
+        ],
+        [
+          "Snow globe",
+          1,
+          0,
+          0
+        ],
+        [
+          "Snow globe",
+          1,
+          0,
+          0
+        ]
+      ]
+    },
+    "firstDraw": []
+  }
+}

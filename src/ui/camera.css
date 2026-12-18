@@ -1,4 +1,4 @@
-body:has(.winter-camera[open]) > :not(#scene, dialog) { visibility: hidden !important; }
+body > .winter-camera[open] ~ :not(#scene, dialog) { visibility: hidden !important; }
 .winter-tools .winter-shoot::before { display: none; }
 .winter-tools .winter-shoot svg { width: 21px; height: 21px; color: var(--foil); }
 .winter-camera {
@@ -109,7 +109,7 @@ body:has(.winter-camera[open]) > :not(#scene, dialog) { visibility: hidden !impo
 .cam-save svg { width: 27px; height: 27px; color: var(--foil); }
 .winter-camera .cam-date { top: var(--hud-top); right: var(--hud-right); align-items: center; padding-inline: 12px; }
 .cam-status:empty { visibility: hidden; }
-.winter-camera:has(.cam-date[aria-pressed=false]) .cam-date svg path { stroke-dasharray: 62 30; }
+.winter-camera .cam-date[aria-pressed=false] svg path { stroke-dasharray: 62 30; }
 .cam-exit { top: var(--hud-top); left: var(--hud-left); }
 .cam-poses, .cam-status { left: 50%; translate: -50% 0; }
 .cam-poses { bottom: var(--hud-bottom); }

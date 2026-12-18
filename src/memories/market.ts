@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Ctx } from '../types';
+import { warmAtlas } from '../render/plaza.ts';
 import { layout } from '../village/layout';
 import { printBatches } from './batches';
 import { Atelier } from './frame';
@@ -78,6 +79,7 @@ export function marketWall(ctx: Ctx, album: Awaited<ReturnType<typeof makePrints
     cloth.material.color.setScalar(1.4);
     cloth.material.map = map;
     cloth.material.needsUpdate = true;
+    void warmAtlas(ctx, map);
   });
   const targets = photos.map(({ frame, index, size }, slot) => {
     const row = Math.floor(slot / 3);
