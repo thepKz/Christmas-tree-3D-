@@ -44,6 +44,12 @@ export function relight(pass: ShaderMaterial, frame: Matrix4, ramps: Texture, sh
 }
 
 export function lightFace(face: ShaderMaterial, frame: Matrix4, ramps: Texture, coat: boolean) {
+  const brow = 'uv.x > .5 && uv.y > .12 && uv.y < .24';
+  face.vertexShader = face.vertexShader.replace('#include <begin_vertex>', `$&
+    if (${brow}) {
+      float arch = smoothstep(.0, .1, abs(abs(uv.x - .75) - .112));
+      transformed.y += .058 * (uv.y - .19) - ${coat ? '.004' : '.011'} - .005 * arch;
+    }`);
   face.uniforms.portraitMap = { value: portraitMap(coat) };
   face.fragmentShader = 'uniform sampler2D portraitMap;\n' + face.fragmentShader;
   relight(face, frame, ramps, `
@@ -53,36 +59,38 @@ export function lightFace(face: ShaderMaterial, frame: Matrix4, ramps: Texture, 
       float angle = acos(clamp(sun.z / max(.001, length(sun.xz)), -1., 1.)) / PI;
       vec2 lookup = vec2(sun.x < 0. ? uv.x : .5 - uv.x, uv.y);
       float threshold = texture2D(portraitMap, 2. * lookup).r;
-      float soft = .017 + min(.07, footprint.x * 1.85);
-      float shade = smoothstep(threshold - soft, threshold + soft, angle);
-      float jaw = smoothstep(.392, .44, uv.y + .23 * side);
+      float soft = clamp(2. * max(footprint.x, .6 * footprint.y), .003, .055);
+      float sweep = min(angle, .51) * (1. - smoothstep(.72, 1., angle));
+      float shade = smoothstep(threshold - soft, threshold + soft, sweep);
       vec2 projected = local.xy + sun.xy * clamp(.123 - local.z, .003, .024);
       vec2 fringeUV = (vec2(.096, .14) + vec2(projected.x, -projected.y)) / vec2(.192, .144);
-      float fringe = texture2D(portraitMap, fringeUV).g * smoothstep(-.04, .55, sun.z);
-      float shadow = max(max(shade, jaw), .87 * fringe);
-      vec3 base = mix(material.diffuseColor * warmth * vec3(.96, .88, .84), col, .43);
-      col = base * mix(vec3(1.), ramp(-.6, 1./6.), .88 * shadow);
-      col += .45 * bounce * rimLight;
-      ${coat ? `float roots = (1. - smoothstep(.165, .202, uv.y)) * (1. - smoothstep(.07, .12, side));
-      col *= mix(vec3(1.), vec3(.006, .009, .023), roots);` : ''}
-      vec2 cheek = vec2((side - .082) / .057, (uv.y - .323) / .033);
-      float blush = exp(-dot(cheek, cheek)) * ${coat ? '.51' : '.95'};
-      col *= vec3(1.) + vec3(.17, -.34, -.18) * blush;
-      vec2 nose = (lookup - vec2(.255, .336)) / vec2(.008, .0041);
-      float noseShadow = (1. - smoothstep(.52, 1.3, length(nose))) * smoothstep(.02, .25, angle);
-      col *= 1. - vec3(.18, .42, .43) * noseShadow;
-      vec2 tip = (lookup - vec2(.247, .328)) / vec2(.0055, .0038);
-      col += vec3(.27, .18, .13) * exp(-dot(tip, tip)) * (1. - shade);
+      float fringe = texture2D(portraitMap, fringeUV).g * smoothstep(.04, .55, sun.z);
+      float shadow = max(shade, .32 * fringe * (1. - smoothstep(.218, .25, uv.y)));
+      vec3 base = material.diffuseColor * warmth * vec3(.93, .735, .69);
+      col = base * mix(vec3(1.), vec3(.92, .64, .61), shadow);
+      col += .32 * bounce * rimLight * smoothstep(.11, .155, side);
+      vec2 cheek = (vec2(side, uv.y) - vec2(.08, .333)) / vec2(.052, .026);
+      float blush = exp(-dot(cheek, cheek)) * ${coat ? '.5' : '.92'};
+      col *= vec3(1.) + vec3(.16, -.27, -.12) * blush;
+      vec2 nose = (lookup - vec2(.255, .335)) / vec2(.0063, .0026);
+      nose.x += .6 * nose.y;
+      float noseShadow = (1. - smoothstep(.64, 1.23, length(nose))) * smoothstep(.04, .23, sweep);
+      col *= 1. - vec3(.08, .43, .42) * noseShadow;
+      vec2 tip = (uv - vec2(.25, .329)) / vec2(.0048, .0033);
+      col += vec3(.26, .17, .115) * exp(-dot(tip, tip));
       float lips = 1. - smoothstep(.0, .03, length(vec2(side, 2. * (uv.y - .379))));
       col *= 1. - vec3(.14, .46, .39) * lips;
+    } else if (${brow}) {
+      col = vec3(.018, .012, .027) + material.diffuseColor.g * vec3(.32, .26, .33);
     } else if (uv.x < .5 && uv.y > .75) {
       vec2 iris = vec2(mod(uv.x, .25) - .125, uv.y - .875);
       float pixel = min(.06, max(footprint.x, footprint.y));
       float pin = length(iris + vec2(.021, .017));
-      float catchlight = 1. - smoothstep(.004, .012 + .54 * pixel, pin);
+      float catchlight = 1. - smoothstep(.005 + .29 * pixel, .011 + .62 * pixel, pin);
       vec3 glass = vec3(.064, .087, .158) * smoothstep(.003, .062, iris.y);
       col = min(vec3(.87), material.diffuseColor * 1.19 + glass);
-      col = max(col, vec3(1.2, 1.16, 1.13) * catchlight * (1. - .58 * smoothstep(.009, .045, pixel)));
+      col = max(col, vec3(1.34, 1.29, 1.22) * catchlight * (1. + .21 * smoothstep(.009, .03, pixel)));
+      col += vec3(.12, .105, .094) * (1. - smoothstep(.006, .023, pin));
       col += vec3(.72, .63, .49) * (1. - smoothstep(.001, .008, length(iris - vec2(.028, .025))));
     }`);
 }
