@@ -1,0 +1,57 @@
+import { MathUtils, Vector2, type Group, type Object3D, type ShaderMaterial, type WebGLRenderer } from 'three';
+
+function hull(pass: ShaderMaterial, step: Vector2, jaw: boolean) {
+  pass.uniforms.inkStep = { value: step };
+  pass.vertexShader = 'uniform vec2 inkStep;\n' + pass.vertexShader.replace(
+    /#ifdef OUTLINE\s+float worldNormalLength[^]*?(?=#include <worldpos_vertex>)/, `
+    vec3 outward = normalize(normalMatrix * objectNormal);
+    vec2 axis = outward.xy - mvPosition.xy * (outward.z / mvPosition.z);
+    float width = ${jaw ? 'float(uv.x < .5 && uv.y < .5) * smoothstep(.32, .401, uv.y + .29 * abs(uv.x - .25))' : '1.'};
+    gl_Position.xy += inkStep * gl_Position.w * width * axis / max(.48, length(axis));
+    gl_Position.z += min(.00014, .00012 / max(.16, gl_Position.w));
+  `);
+  pass.fragmentShader = pass.fragmentShader.replace(/#include <alphatest_fragment>[^]*?(?=  postCorrection\(\);\s*}\s*$)/, `
+    #include <alphatest_fragment>
+    ${jaw ? 'if (uv.x > .5 || uv.y > .5 || uv.y + .29 * abs(uv.x - .25) < .32 || (abs(uv.x - .25) < .071 && uv.y < .405)) discard;' : ''}
+    vec3 ink = vec3(.009, .003, .011) + diffuseColor.rgb * vec3(.135, .065, .089);
+    gl_FragColor = vec4(ink, diffuseColor.a);
+  `);
+}
+
+function hasWing(joint: Object3D) {
+  return joint.children.some(node => node.visible && node.name.startsWith('wardrobe:'));
+}
+
+export function studioInk(scene: Group, renderer: WebGLRenderer, tier: number,
+  face: ShaderMaterial, body: ShaderMaterial, cloth: ShaderMaterial) {
+  const pixels = new Vector2();
+  if (cloth.uniforms.hemSwing) {
+    body.vertexShader = cloth.vertexShader;
+    body.uniforms.hemSwing = cloth.uniforms.hemSwing;
+  }
+  hull(face, pixels, true);
+  hull(body, pixels, false);
+  const sockets: Object3D[] = [];
+  scene.parent?.traverse(node => {
+    if (/(?:^|_)(?:UpperChest|Chest|Spine)$/i.test(node.name)) sockets.push(node);
+  });
+  function fit() {
+    face.visible = body.visible && !sockets.some(hasWing);
+  }
+  for (const socket of sockets) {
+    socket.addEventListener('childadded', fit);
+    socket.addEventListener('childremoved', fit);
+  }
+  return (distance: number) => {
+    const visible = tier > 0 || distance < 8;
+    if (visible !== body.visible) {
+      body.visible = visible;
+      fit();
+    }
+    if (!body.visible) return;
+    renderer.getDrawingBufferSize(pixels);
+    const close = 1 - MathUtils.smoothstep(distance, .9, 6.5);
+    const width = (.72 + 1.09 * close) * MathUtils.clamp(pixels.y / 820, .78, 1.75);
+    pixels.set(2 * width / Math.max(1, pixels.x), 2 * width / Math.max(1, pixels.y));
+  };
+}

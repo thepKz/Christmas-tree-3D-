@@ -80,9 +80,9 @@ function actor(ctx: Ctx, name: Character, fabricsShared: ReturnType<typeof fabri
     if (hasVrm(name)) {
       return new Promise<void>(first => {
         void deliver(ctx.base,name,signal,async bytes => {
-          const {parseVrm} = await import('./vrm');
+          const {parseVrm, fitsVrmBudget} = await import('./vrm');
           const rig = await parseVrm(bytes,name,ctx,signal);
-          if (rig.calls <= 5 && rig.triangles <= 24998) return rig;
+          if (fitsVrmBudget(rig)) return rig;
           rig.dispose();
           return null;
         },first).then(replace);

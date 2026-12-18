@@ -72,7 +72,10 @@ export function fitStudio(scene: Group, manager: Springs) {
   const face = scene.getObjectByName('Face');
   if (face instanceof SkinnedMesh && face.geometry.attributes.position.count === (coat ? 3989 : 4305)) {
     const portrait = Array.isArray(face.material) ? face.material[0] : face.material;
-    if (portrait?.isMToonMaterial && /^N\d+_.*_FACE\b/.test(portrait.name)) lightStudio(portrait, pass, coat);
+    const head = scene.getObjectByName('J_Bip_C_Head');
+    if (head && portrait?.isMToonMaterial && /^N\d+_.*_FACE\b/.test(portrait.name)) {
+      lightStudio(portrait, pass, coat, head.matrixWorld);
+    }
   }
   fitLayers(body, coat);
   const active = new Set<Object3D>();

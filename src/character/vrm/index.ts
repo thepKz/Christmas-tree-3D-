@@ -4,9 +4,10 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { Ctx } from '../../types';
 import type { Bones, Character, Rig } from '../rig';
 import { VrmBody } from './body';
+import { studioInk } from './ink';
 import type { Avatar } from '../vendor/three-vrm-3.6.1/lib/three-vrm.module.min.js';
 
-type Scene = Pick<Ctx, 'base' | 'quality' | 'camera' | 'uniforms'>;
+type Scene = Pick<Ctx, 'base' | 'quality' | 'camera' | 'uniforms'> & Partial<Pick<Ctx, 'renderer'>>;
 type Vrm = Avatar & {
   lookAt?: { autoUpdate: boolean; yaw: number; pitch: number };
   expressionManager?: { expressionMap: Record<string, unknown>; setValue(name: string, value: number): void };
@@ -79,15 +80,31 @@ function finish(material: Toon, name: string, nodeName: string) {
   return skin ? .32 : hair ? 1 : .72;
 }
 
+function withinLimit(calls: number, triangles: number, portrait: boolean) {
+  const withGroundShadow = triangles + 2;
+  return calls + 1 <= 6 && withGroundShadow <= (portrait ? 46000 : 25000);
+}
+
+export function fitsVrmBudget(rig: VrmRig) {
+  const portrait = rig.root instanceof VrmBody && !!rig.root.winterWear;
+  return withinLimit(rig.calls, rig.triangles, portrait);
+}
+
 function surface(scene: Group, ctx?: Scene) {
   const materials = new Map<Toon, string>();
   let calls = 0, triangles = 0, outlines = 0, extra = 0;
+  let faceInk: Toon | undefined, bodyInk: Toon | undefined, cloth: Toon | undefined;
   scene.traverseVisible(mesh => {
     if (!(mesh instanceof Mesh)) return;
     const { geometry, material } = mesh;
     function count(pass: Toon, vertices: number) {
       if (!pass?.visible) return;
-      if (pass.isMToonMaterial) materials.set(pass, mesh.name);
+      if (pass.isMToonMaterial) {
+        materials.set(pass, mesh.name);
+        if (pass.isOutline && mesh.name === 'Face') faceInk = pass;
+        if (pass.isOutline && mesh.name === 'Body') bodyInk = pass;
+        if (pass.uniforms.garmentDye) cloth = pass;
+      }
       if (pass.isOutline) { outlines++; extra += vertices / 3; }
       else { calls++; triangles += vertices / 3; }
     }
@@ -96,7 +113,9 @@ function surface(scene: Group, ctx?: Scene) {
     } else count(material, geometry.index?.count ?? geometry.attributes.position.count);
   });
   const tier = ctx?.quality.tier ?? 2;
-  const ink = tier > 0 && calls + outlines <= 5 && triangles + extra <= 24998;
+  const draw = ctx?.renderer && faceInk && bodyInk && cloth && withinLimit(calls + outlines, triangles + extra, true)
+    ? studioInk(scene, ctx.renderer, tier, faceInk, bodyInk, cloth) : undefined;
+  const ink = !!draw || (tier > 0 && withinLimit(calls + outlines, triangles + extra, false));
   const bronze = new Color('#ebaa68').multiplyScalar(.26);
   const passes = Array.from(materials, ([material, nodeName]) => {
     if (material.isOutline) material.visible = ink;
@@ -109,6 +128,7 @@ function surface(scene: Group, ctx?: Scene) {
     light(bones: Bones) {
       const reveal = ctx?.uniforms.uReveal.value ?? 1;
       const distance = ctx ? bones.head.getWorldPosition(eye).distanceTo(ctx.camera.position) : 3;
+      if (draw) return draw(distance);
       const fade = (1 - MathUtils.smoothstep(distance, 3.6, 9)) * (tier === 1 ? .72 : .88);
       const framing = distance * Math.tan(MathUtils.degToRad(ctx?.camera.fov ?? 42) * .5);
       for (const { material, rim, width, warmth } of passes) {
@@ -203,6 +223,7 @@ export async function parseVrm(buffer: ArrayBuffer, who: Character, ctx?: Scene,
     root.updateMatrixWorld(true);
     root.dress(ctx?.base ?? './', ctx?.quality.tier ?? 2);
     const { calls, triangles, light } = surface(model.scene, ctx);
+    if (ctx?.renderer) light(bones);
     if (!calls) throw new Error('Không tìm thấy hình thể.');
     const expression = new Vector4(0, 0, 0, 0);
     const face = expressionDriver(vrm, expression);
@@ -234,7 +255,7 @@ export async function loadVrmCharacter(who: Character, ctx?: Scene, signal?: Abo
     if (type && /^(text\/|application\/(?:xhtml\+xml|json|xml)$)/.test(type)) return fallback('phản hồi không phải tệp nhị phân');
     const rig = await parseVrm(await response.arrayBuffer(), who, ctx, signal);
     if (signal?.aborted) { rig.dispose(); signal.throwIfAborted(); }
-    if (rig.calls <= 5 && rig.triangles <= 24998) return rig;
+    if (fitsVrmBudget(rig)) return rig;
     rig.dispose();
     return fallback('vượt ngân sách nhân vật, kiểm tra trong ?vrm');
   } catch {
