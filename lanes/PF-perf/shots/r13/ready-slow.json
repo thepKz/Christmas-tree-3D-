@@ -1,0 +1,426 @@
+{
+  "label": "ready",
+  "mode": "slow",
+  "viewport": {
+    "width": 844,
+    "height": 390
+  },
+  "requests": [
+    {
+      "path": "/characters/vrm/her.vrm",
+      "priority": "High"
+    },
+    {
+      "path": "/characters/vrm/her.vrm",
+      "status": 200,
+      "sw": false
+    },
+    {
+      "path": "/characters/vrm/him.vrm",
+      "priority": "High"
+    },
+    {
+      "path": "/characters/vrm/him.vrm",
+      "status": 200,
+      "sw": true
+    },
+    {
+      "path": "/models/santa/sleigh_lod1.glb",
+      "priority": "High"
+    },
+    {
+      "path": "/characters/vrm/her.vrm",
+      "priority": "High"
+    },
+    {
+      "path": "/characters/vrm/her.vrm",
+      "status": 200,
+      "sw": true
+    },
+    {
+      "path": "/characters/vrm/him.vrm",
+      "priority": "High"
+    },
+    {
+      "path": "/characters/vrm/him.vrm",
+      "status": 200,
+      "sw": true
+    },
+    {
+      "path": "/models/santa/sleigh_lod1.glb",
+      "priority": "High"
+    }
+  ],
+  "errors": [],
+  "warnings": [
+    "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+    "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+  ],
+  "chromium": "158.0.8127.18",
+  "profile": {
+    "offline": false,
+    "latency": 400,
+    "downloadThroughput": 50000,
+    "uploadThroughput": 50000,
+    "connectionType": "cellular3g"
+  },
+  "cold": {
+    "ms": 99565,
+    "marks": {
+      "envelope": 4120,
+      "ready": 28854,
+      "walk": 32156,
+      "her": {
+        "ms": 94541,
+        "previous": [
+          0,
+          0,
+          7
+        ],
+        "position": [
+          0,
+          0,
+          7
+        ],
+        "motion": "idle"
+      },
+      "him": {
+        "ms": 96163,
+        "previous": [
+          -0.9799999999999999,
+          0,
+          6.24
+        ],
+        "position": [
+          -0.9799999999999999,
+          0,
+          6.24
+        ],
+        "motion": "idle"
+      }
+    },
+    "files": [
+      {
+        "url": "/characters/vrm/her.vrm",
+        "start": 27343,
+        "end": 94312,
+        "transfer": 1606152,
+        "size": 1605852,
+        "worker": false
+      },
+      {
+        "url": "/wardrobe/her-winter.glb",
+        "start": 32162,
+        "end": 51911,
+        "transfer": 144104,
+        "size": 143804,
+        "worker": false
+      },
+      {
+        "url": "/wardrobe/him-winter.glb",
+        "start": 32163,
+        "end": 52941,
+        "transfer": 151448,
+        "size": 151148,
+        "worker": false
+      },
+      {
+        "url": "/characters/vrm/him.vrm",
+        "start": 94538,
+        "end": 96041,
+        "transfer": 0,
+        "size": 1307524,
+        "worker": true
+      },
+      {
+        "url": "/models/gifts.glb",
+        "start": 96152,
+        "end": 96471,
+        "transfer": 0,
+        "size": 427964,
+        "worker": true
+      },
+      {
+        "url": "/models/village/houses.glb",
+        "start": 96153,
+        "end": 96493,
+        "transfer": 0,
+        "size": 889068,
+        "worker": true
+      },
+      {
+        "url": "/models/village/church.glb",
+        "start": 96153,
+        "end": 96471,
+        "transfer": 0,
+        "size": 193508,
+        "worker": true
+      },
+      {
+        "url": "/models/village/market.glb",
+        "start": 96153,
+        "end": 96479,
+        "transfer": 0,
+        "size": 325708,
+        "worker": true
+      },
+      {
+        "url": "/models/village/plaza.glb",
+        "start": 96153,
+        "end": 96493,
+        "transfer": 0,
+        "size": 374020,
+        "worker": true
+      },
+      {
+        "url": "/textures/village/villagers.glb",
+        "start": 96153,
+        "end": 96479,
+        "transfer": 0,
+        "size": 445280,
+        "worker": true
+      },
+      {
+        "url": "/models/pine.glb",
+        "start": 96469,
+        "end": 97870,
+        "transfer": 0,
+        "size": 220552,
+        "worker": true
+      },
+      {
+        "url": "/models/santa/santa_lod1.glb",
+        "start": 96474,
+        "end": 98207,
+        "transfer": 0,
+        "size": 643888,
+        "worker": true
+      },
+      {
+        "url": "/models/santa/deer_lod1.glb",
+        "start": 96474,
+        "end": 98177,
+        "transfer": 0,
+        "size": 320204,
+        "worker": true
+      },
+      {
+        "url": "/models/santa/sleigh_lod1.glb",
+        "start": 96474,
+        "end": 98185,
+        "transfer": 0,
+        "size": 347644,
+        "worker": true
+      },
+      {
+        "url": "/models/santa/present.glb",
+        "start": 96475,
+        "end": 96723,
+        "transfer": 0,
+        "size": 24016,
+        "worker": true
+      },
+      {
+        "url": "/models/cabin.glb",
+        "start": 96591,
+        "end": 98186,
+        "transfer": 0,
+        "size": 362824,
+        "worker": true
+      }
+    ],
+    "position": [
+      0,
+      0,
+      7
+    ],
+    "heads": [
+      "her",
+      "him"
+    ],
+    "calls": 41,
+    "triangles": 146064,
+    "tier": 0,
+    "lost": false,
+    "time": 70.40620000000334
+  },
+  "cache": {
+    "controlled": true,
+    "files": [
+      {
+        "key": "giang-sinh:/:03b9dc916be259f67edd",
+        "path": "/characters/vrm/her.vrm",
+        "bytes": 1605852
+      },
+      {
+        "key": "giang-sinh:/:03b9dc916be259f67edd",
+        "path": "/characters/vrm/him.vrm",
+        "bytes": 1307524
+      }
+    ]
+  },
+  "reload": {
+    "ms": 5187,
+    "marks": {
+      "envelope": 711,
+      "ready": 1703,
+      "walk": 2109,
+      "her": {
+        "ms": 2667,
+        "previous": [
+          0,
+          0,
+          7
+        ],
+        "position": [
+          0,
+          0,
+          7
+        ],
+        "motion": "idle"
+      },
+      "him": {
+        "ms": 3062,
+        "previous": [
+          -0.9799999999999999,
+          0,
+          6.24
+        ],
+        "position": [
+          -0.9799999999999999,
+          0,
+          6.24
+        ],
+        "motion": "idle"
+      }
+    },
+    "files": [
+      {
+        "url": "/characters/vrm/her.vrm",
+        "start": 1332,
+        "end": 1969,
+        "transfer": 0,
+        "size": 1605852,
+        "worker": true
+      },
+      {
+        "url": "/wardrobe/her-winter.glb",
+        "start": 2113,
+        "end": 2118,
+        "transfer": 0,
+        "size": 143804,
+        "worker": true
+      },
+      {
+        "url": "/wardrobe/him-winter.glb",
+        "start": 2113,
+        "end": 2118,
+        "transfer": 0,
+        "size": 151148,
+        "worker": true
+      },
+      {
+        "url": "/characters/vrm/him.vrm",
+        "start": 2666,
+        "end": 2945,
+        "transfer": 0,
+        "size": 1307524,
+        "worker": true
+      },
+      {
+        "url": "/models/santa/santa_lod1.glb",
+        "start": 3444,
+        "end": 3471,
+        "transfer": 0,
+        "size": 643888,
+        "worker": true
+      },
+      {
+        "url": "/models/santa/deer_lod1.glb",
+        "start": 3444,
+        "end": 3476,
+        "transfer": 0,
+        "size": 320204,
+        "worker": true
+      },
+      {
+        "url": "/models/santa/sleigh_lod1.glb",
+        "start": 3444,
+        "end": 3476,
+        "transfer": 0,
+        "size": 347644,
+        "worker": true
+      },
+      {
+        "url": "/models/santa/present.glb",
+        "start": 3444,
+        "end": 3476,
+        "transfer": 0,
+        "size": 24016,
+        "worker": true
+      },
+      {
+        "url": "/models/gifts.glb",
+        "start": 3643,
+        "end": 3669,
+        "transfer": 0,
+        "size": 427964,
+        "worker": true
+      },
+      {
+        "url": "/models/village/houses.glb",
+        "start": 3644,
+        "end": 3679,
+        "transfer": 0,
+        "size": 889068,
+        "worker": true
+      },
+      {
+        "url": "/models/village/church.glb",
+        "start": 3644,
+        "end": 3680,
+        "transfer": 0,
+        "size": 193508,
+        "worker": true
+      },
+      {
+        "url": "/models/village/market.glb",
+        "start": 3644,
+        "end": 3680,
+        "transfer": 0,
+        "size": 325708,
+        "worker": true
+      },
+      {
+        "url": "/models/village/plaza.glb",
+        "start": 3644,
+        "end": 3680,
+        "transfer": 0,
+        "size": 374020,
+        "worker": true
+      },
+      {
+        "url": "/textures/village/villagers.glb",
+        "start": 3644,
+        "end": 3680,
+        "transfer": 0,
+        "size": 445280,
+        "worker": true
+      }
+    ],
+    "position": [
+      0,
+      0,
+      7
+    ],
+    "heads": [
+      "her",
+      "him"
+    ],
+    "calls": 68,
+    "triangles": 224666,
+    "tier": 0,
+    "lost": false,
+    "time": 3.4555
+  }
+}

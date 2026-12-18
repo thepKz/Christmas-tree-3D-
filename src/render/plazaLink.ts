@@ -1,3 +1,12 @@
+let firstPair: Promise<void> | undefined;
+
+export function prioritizePair(loading: Promise<void>) {
+  firstPair = loading;
+  void loading.then(() => { if (firstPair === loading) firstPair = undefined; });
+}
+
+export function beforeExtras() { return firstPair; }
+
 export function plazaLink() {
   const link = globalThis.document?.querySelector?.<HTMLLinkElement>('#plaza-pack');
   return link?.href ? link : undefined;

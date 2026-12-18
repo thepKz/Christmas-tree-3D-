@@ -1,4 +1,5 @@
 import { Group } from 'three';
+import { beforeExtras } from '../render/plazaLink.ts';
 import type { BusEvents, Ctx, SceneModule } from '../types';
 import type { visit } from './visit';
 
@@ -18,6 +19,8 @@ export async function createSanta(ctx: Ctx): Promise<SceneModule> {
     if (company || loading || disposed) return;
     loading = true;
     try {
+      await beforeExtras();
+      if (disposed) return;
       const { visit } = await import('./visit');
       if (disposed) return;
       const loaded = await visit(ctx);

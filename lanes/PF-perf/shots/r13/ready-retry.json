@@ -1,0 +1,286 @@
+{
+  "label": "ready",
+  "mode": "retry",
+  "viewport": {
+    "width": 844,
+    "height": 390
+  },
+  "requests": [
+    {
+      "path": "/characters/vrm/her.vrm",
+      "priority": "High"
+    },
+    {
+      "path": "/characters/vrm/him.vrm",
+      "priority": "High"
+    },
+    {
+      "path": "/characters/vrm/him.vrm",
+      "status": 200,
+      "sw": false
+    },
+    {
+      "path": "/characters/vrm/her.vrm",
+      "priority": "High"
+    },
+    {
+      "path": "/characters/vrm/her.vrm",
+      "status": 503,
+      "sw": false
+    },
+    {
+      "path": "/models/santa/sleigh_lod1.glb",
+      "priority": "High"
+    },
+    {
+      "path": "/characters/vrm/her.vrm",
+      "priority": "High"
+    },
+    {
+      "path": "/characters/vrm/her.vrm",
+      "status": 200,
+      "sw": true
+    }
+  ],
+  "errors": [
+    "Failed to load resource: net::ERR_FAILED",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "warnings": [
+    "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+  ],
+  "chromium": "158.0.8127.18",
+  "cold": {
+    "ms": 12122,
+    "marks": {
+      "envelope": 492,
+      "ready": 3667,
+      "him": {
+        "ms": 3715,
+        "previous": [
+          0,
+          0,
+          0
+        ],
+        "position": [
+          0,
+          0,
+          0
+        ]
+      },
+      "walk": 6968,
+      "her": {
+        "ms": 9129,
+        "previous": [
+          0.22885742384911256,
+          0,
+          7
+        ],
+        "position": [
+          0.28305092492025913,
+          0,
+          7
+        ],
+        "motion": "walk"
+      }
+    },
+    "files": [
+      {
+        "url": "/models/pine.glb",
+        "start": 1000,
+        "end": 1007,
+        "transfer": 220852,
+        "size": 220552,
+        "worker": false
+      },
+      {
+        "url": "/models/cabin.glb",
+        "start": 1001,
+        "end": 1010,
+        "transfer": 363124,
+        "size": 362824,
+        "worker": false
+      },
+      {
+        "url": "/models/gifts.glb",
+        "start": 1001,
+        "end": 1012,
+        "transfer": 428264,
+        "size": 427964,
+        "worker": false
+      },
+      {
+        "url": "/models/village/houses.glb",
+        "start": 1486,
+        "end": 1502,
+        "transfer": 889368,
+        "size": 889068,
+        "worker": false
+      },
+      {
+        "url": "/models/village/church.glb",
+        "start": 1486,
+        "end": 1495,
+        "transfer": 193808,
+        "size": 193508,
+        "worker": false
+      },
+      {
+        "url": "/models/village/market.glb",
+        "start": 1486,
+        "end": 1497,
+        "transfer": 326008,
+        "size": 325708,
+        "worker": false
+      },
+      {
+        "url": "/models/village/plaza.glb",
+        "start": 1486,
+        "end": 1497,
+        "transfer": 374320,
+        "size": 374020,
+        "worker": false
+      },
+      {
+        "url": "/textures/village/villagers.glb",
+        "start": 1487,
+        "end": 1499,
+        "transfer": 445580,
+        "size": 445280,
+        "worker": false
+      },
+      {
+        "url": "/models/train.glb",
+        "start": 1795,
+        "end": 1800,
+        "transfer": 283132,
+        "size": 282832,
+        "worker": false
+      },
+      {
+        "url": "/models/snowman.glb",
+        "start": 1795,
+        "end": 1801,
+        "transfer": 290728,
+        "size": 290428,
+        "worker": false
+      },
+      {
+        "url": "/models/lantern_star.glb",
+        "start": 1795,
+        "end": 1805,
+        "transfer": 171660,
+        "size": 171360,
+        "worker": false
+      },
+      {
+        "url": "/models/grotto.glb",
+        "start": 1795,
+        "end": 1806,
+        "transfer": 350464,
+        "size": 350164,
+        "worker": false
+      },
+      {
+        "url": "/characters/vrm/her.vrm",
+        "start": 2495,
+        "end": 2727,
+        "transfer": 0,
+        "size": 0,
+        "worker": false
+      },
+      {
+        "url": "/characters/vrm/him.vrm",
+        "start": 2865,
+        "end": 2970,
+        "transfer": 1307824,
+        "size": 1307524,
+        "worker": false
+      },
+      {
+        "url": "/characters/vrm/her.vrm",
+        "start": 6484,
+        "end": 6487,
+        "transfer": 300,
+        "size": 0,
+        "worker": false
+      },
+      {
+        "url": "/models/santa/santa_lod1.glb",
+        "start": 6971,
+        "end": 6974,
+        "transfer": 0,
+        "size": 643888,
+        "worker": true
+      },
+      {
+        "url": "/models/santa/deer_lod1.glb",
+        "start": 6971,
+        "end": 6975,
+        "transfer": 0,
+        "size": 320204,
+        "worker": true
+      },
+      {
+        "url": "/models/santa/sleigh_lod1.glb",
+        "start": 6971,
+        "end": 6976,
+        "transfer": 0,
+        "size": 347644,
+        "worker": true
+      },
+      {
+        "url": "/models/santa/present.glb",
+        "start": 6971,
+        "end": 6976,
+        "transfer": 0,
+        "size": 24016,
+        "worker": true
+      },
+      {
+        "url": "/wardrobe/her-winter.glb",
+        "start": 6977,
+        "end": 8564,
+        "transfer": 0,
+        "size": 143804,
+        "worker": true
+      },
+      {
+        "url": "/wardrobe/mist.glb",
+        "start": 6977,
+        "end": 6988,
+        "transfer": 0,
+        "size": 20384,
+        "worker": true
+      },
+      {
+        "url": "/characters/vrm/her.vrm",
+        "start": 8556,
+        "end": 8900,
+        "transfer": 0,
+        "size": 1605852,
+        "worker": true
+      }
+    ],
+    "position": [
+      0.8542607934462306,
+      0,
+      7
+    ],
+    "heads": [
+      "her",
+      "him"
+    ],
+    "calls": 77,
+    "triangles": 456958,
+    "tier": 1,
+    "lost": false,
+    "time": 8.395900000005962
+  },
+  "fit": {
+    "colors": [
+      "7cf6ed"
+    ],
+    "knit": true
+  }
+}

@@ -1,7 +1,9 @@
 import { walkOverview } from '../render/mobileTier.ts';
 import * as THREE from 'three';
 import type { Ctx, SceneModule, BusEvents } from '../types';
-import { plazaLink, preloadFetch } from '../render/plazaLink.ts';
+import { plazaLink, preloadFetch, prioritizePair } from '../render/plazaLink.ts';
+import { deliver } from './delivery.ts';
+import { dissolve } from './dissolve.ts';
 import { PoseGroup, shareSkinPalettes } from '../render/skinPalettes.ts';
 import type { Partner } from '../net/sync';
 import { animate, type Gait } from './animation';
@@ -34,47 +36,75 @@ function actor(ctx: Ctx, name: Character, fabricsShared: ReturnType<typeof fabri
   shadow.rotation.x = -Math.PI/2;
   body.add(shadow);
   let current: Rig, eyeLine = 1.45;
-  function mount(rig: Rig) {
+  function mount(rig: Rig, previous?: ReturnType<typeof animate>) {
     body.held = false;
     current = rig;
     const eye = rig.root.getObjectByName('leftEye');
     if (eye) eyeLine = eye.getWorldPosition(new THREE.Vector3()).y;
     body.add(rig.root);
-    return animate(ctx,body,rig,clips,name === 'her' ? 0 : 1.81);
+    return animate(ctx,body,rig,clips,name === 'her' ? 0 : 1.81,previous?.snapshot());
   }
-  const original = fallback(ctx.quality.tier,name,fabricsShared);
-  let animator = mount(original);
-  const request = new AbortController();
-  const cancel = () => request.abort();
-  signal.addEventListener('abort',cancel,{once:true});
-  const packed = plazaLink();
-  const custom = hasVrm(name);
-  const timer = setTimeout(cancel, packed ? 90000 : custom && ctx.quality.tier === 0 ? 30000 : 12000);
-  if (!custom && packed) {
-    preloadFetch(ctx.base+'characters/'+name+'/'+name+'_lod1.glb', 'low');
+  let animator = mount(fallback(ctx.quality.tier,name,fabricsShared));
+  let transition: { fade:ReturnType<typeof dissolve>; outgoing:typeof animator } | undefined;
+  function finish() {
+    transition?.fade.dispose();
+    transition?.outgoing.dispose();
+    transition = undefined;
   }
-  const preferred = custom
-    ? import('./vrm').then(module => module.loadVrmCharacter(name,ctx,request.signal)).catch(() => null)
-    : Promise.resolve(null);
-  void preferred.then(rig => {
-    if (rig || request.signal.aborted) return rig;
-    return import('./avatar').then(module => module.avatar(ctx.base,name,request.signal,fabricsShared));
-  }).then(rig => {
+  function replace(rig?: Rig | null) {
     if (!rig) return;
-    if (request.signal.aborted) { rig.dispose(); return; }
-    if (custom && ctx.quality.tier === 0 && 'version' in rig) shareSkinPalettes(rig.root,body);
+    if (signal.aborted) { rig.dispose(); return; }
+    if ('version' in rig && document.documentElement.dataset.ready !== '1') {
+      const discard = () => rig.dispose();
+      signal.addEventListener('abort',discard,{once:true});
+      window.addEventListener('scene-ready',() => {
+        signal.removeEventListener('abort',discard);
+        replace(rig);
+      },{once:true,signal});
+      return;
+    }
+    if (ctx.quality.tier === 0 && 'version' in rig) shareSkinPalettes(rig.root,body);
     if (!rig.baked) tuneMToon(rig.root,name);
-    const replacement = mount(rig);
-    body.remove(original.root);
-    animator.dispose();
-    animator = replacement;
-  }).catch(() => {
-    if (!request.signal.aborted) console.warn(`Không tải được ${name}.vrm, dùng nhân vật có sẵn.`);
-  }).finally(() => {
-    clearTimeout(timer);
-    signal.removeEventListener('abort',cancel);
-  });
-  return { body, get bones() { return current.bones; }, get eyeLine() { return eyeLine; },
+    if ('version' in rig && ctx.player?.active && body.visible && !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      rig.bones.head.rotation.copy(current.bones.head.rotation);
+      if (current.expression) rig.expression?.copy(current.expression);
+      transition = {fade:dissolve(current.root,rig.root),outgoing:animator};
+    } else {
+      body.remove(current.root);
+      animator.dispose();
+    }
+    animator = mount(rig,animator);
+  }
+  function load() {
+    if (signal.aborted) return Promise.resolve();
+    if (hasVrm(name)) {
+      return new Promise<void>(first => {
+        void deliver(ctx.base,name,signal,async bytes => {
+          const {parseVrm} = await import('./vrm');
+          const rig = await parseVrm(bytes,name,ctx,signal);
+          if (rig.calls <= 5 && rig.triangles <= 24998) return rig;
+          rig.dispose();
+          return null;
+        },first).then(replace);
+      });
+    }
+    const request = new AbortController();
+    const cancel = () => request.abort();
+    signal.addEventListener('abort',cancel,{once:true});
+    const packed = plazaLink();
+    const timer = setTimeout(cancel, packed ? 90000 : 12000);
+    if (packed) preloadFetch(ctx.base+'characters/'+name+'/'+name+'_lod1.glb', 'low');
+    void import('./avatar').then(module => module.avatar(ctx.base,name,request.signal,fabricsShared))
+      .then(rig => request.signal.aborted ? rig?.dispose() : replace(rig))
+      .catch(() => {
+        if (!request.signal.aborted) console.warn(`Không tải được ${name}.vrm, dùng nhân vật có sẵn.`);
+      }).finally(() => {
+        clearTimeout(timer);
+        signal.removeEventListener('abort',cancel);
+      });
+    return Promise.resolve();
+  }
+  return { body, load, finish, get bones() { return current.bones; }, get eyeLine() { return eyeLine; },
     relight(weight: number) {
       if (current.parting) current.parting.value = weight;
       if (current.baked) current.update(0);
@@ -85,9 +115,13 @@ function actor(ctx: Ctx, name: Character, fabricsShared: ReturnType<typeof fabri
       const altitude = position.y - ctx.world.floorAt(position.x,position.z,position.y-.34,.1);
       shadow.position.y = .014 - altitude;
       shadow.material.uniforms.opacity.value = .54 / (1 + Math.max(0,altitude));
+      if (transition) {
+        if (transition.fade.tick(dt)) finish();
+        else transition.outgoing.update(dt,gait,target,false);
+      }
       return animator.update(dt,gait,target,audible);
     },
-    dispose() { animator.dispose(); shadow.geometry.dispose(); shadow.material.dispose(); },
+    dispose() { finish(); animator.dispose(); shadow.geometry.dispose(); shadow.material.dispose(); },
   };
 }
 
@@ -114,6 +148,10 @@ export async function createCharacter(ctx: Ctx): Promise<SceneModule> {
   const director = moments(ctx,object,actors,controller.signal);
   const player = { position, active:false, character:'her' as Character, yaw:Math.PI, velocity:motion.velocity,
     anim:'idle', emote:null as Gait['emote'] };
+  const partnerName = player.character === 'her' ? 'him' : 'her';
+  let second: Promise<void> | undefined;
+  const loadPartner = () => second ??= actors[partnerName].load();
+  prioritizePair(actors[player.character].load().then(loadPartner));
   const gait: Gait = { speed:0, vertical:0, turn:0, grounded:true, emote:null };
   const idle: Gait = { ...gait };
   const saved = { position:new THREE.Vector3(), quaternion:new THREE.Quaternion(), zoom:1, fov:40 };
@@ -144,7 +182,10 @@ export async function createCharacter(ctx: Ctx): Promise<SceneModule> {
     orbit.reset();
     orbit.update(0,position,player.yaw,false);
   }
-  const input = controls(ctx.canvas,orbit,choice => { player.character = choice; },respawn,
+  const input = controls(ctx.canvas,orbit,choice => {
+    player.character = choice;
+    if (choice === partnerName) void loadPartner();
+  },respawn,
     () => { wavingUntil = ctx.uniforms.uTime.value + 1.72; }, ctx.config.herName);
   function visible(active: boolean) {
     if (active === player.active) return;
@@ -161,6 +202,8 @@ export async function createCharacter(ctx: Ctx): Promise<SceneModule> {
       respawn();
       ctx.player = player;
     } else {
+      actors.her.finish();
+      actors.him.finish();
       director.reset();
       partner = undefined;
       camera.position.copy(saved.position);

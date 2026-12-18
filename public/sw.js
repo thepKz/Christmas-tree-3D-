@@ -8,6 +8,7 @@ const index = absolute('index.html');
 const configPath = 'gift/config.json';
 const resource = /^(?:(assets|models|textures|sound|characters|wardrobe|gift|icons|ui)\/|manifest\.webmanifest$)/;
 const saveData = () => self.navigator?.connection?.saveData === true;
+const avatar = /^characters\/vrm\/(her|him)\.vrm$/;
 
 function relative(url) {
   if (url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)) return null;
@@ -42,7 +43,8 @@ async function precache() {
   if (!paths.length) throw new Error('assets');
   await cache.addAll([...new Set(paths)].map(url => new Request(url, { signal: AbortSignal.timeout(30000) })));
   await cache.put(index, page);
-  if (release && !saveData()) await warm(release.paths);
+  const defer = !self.registration.active && new URL(self.location.href).searchParams.get('warm') === 'page';
+  if (release && !saveData() && !defer) await warm(release.paths);
 }
 
 let warming;
@@ -77,6 +79,17 @@ self.addEventListener('activate', event => {
   })());
 });
 self.addEventListener('message', event => {
+  if (event.data?.type === 'vrm') {
+    const { who, bytes } = event.data;
+    if ((who !== 'her' && who !== 'him') || !(bytes instanceof ArrayBuffer) || bytes.byteLength < 24) return;
+    const header = new DataView(bytes);
+    if (header.getUint32(0,true) !== 0x46546c67 || header.getUint32(4,true) !== 2 || header.getUint32(8,true) !== bytes.byteLength) return;
+    const key = absolute(`characters/vrm/${who}.vrm`);
+    event.waitUntil(caches.open(name).then(cache => store(cache,key,new Response(bytes,{
+      headers:{'Content-Type':'application/octet-stream','Content-Length':String(bytes.byteLength)},
+    }))));
+    return;
+  }
   if (event.data?.type !== 'warm' || !Array.isArray(event.data.paths) || saveData()) return;
   warming ??= warm(release?.paths ?? event.data.paths).finally(() => { warming = undefined; });
   event.waitUntil(warming);
@@ -105,7 +118,7 @@ async function respond(event, path, page) {
   const key = page ? index : request.url;
   const range = request.headers.get('Range');
   if (!fresh) {
-    const saved = await cache?.match(key);
+    const saved = avatar.test(path) && request.cache === 'reload' ? undefined : await cache?.match(key);
     if (request.method === 'HEAD') {
       return saved ? new Response(null, { status: saved.status, headers: saved.headers }) : fetch(request);
     }
