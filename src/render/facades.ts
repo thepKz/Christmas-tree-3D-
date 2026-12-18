@@ -11,7 +11,16 @@ function samples(mesh: Facade, kind: number) {
   return false;
 }
 
-function matches(left: THREE.ShaderMaterial, mesh: Facade) {
+const sharedMaps = new Map([['atlas','alpine'], ['glass','light'], ['relief','alpine_normal']]);
+
+function sameMap(key: string, left: unknown, right: unknown) {
+  return left instanceof THREE.Texture && right instanceof THREE.Texture && left.name === sharedMaps.get(key) &&
+    right.name === left.name && left.colorSpace === right.colorSpace && left.flipY === right.flipY &&
+    left.wrapS === right.wrapS && left.wrapT === right.wrapT && left.minFilter === right.minFilter &&
+    left.magFilter === right.magFilter && left.matrix.equals(right.matrix);
+}
+
+function matches(left: THREE.ShaderMaterial, mesh: Facade, mobile: boolean) {
   const right = mesh.material;
   if (left.vertexShader !== right.vertexShader || left.fragmentShader !== right.fragmentShader) return false;
   const plain = !right.uniforms.atlas?.value && !samples(mesh, atlasFinish);
@@ -19,7 +28,8 @@ function matches(left: THREE.ShaderMaterial, mesh: Facade) {
   if (plain && !right.defines.RELIEF) delete defines.RELIEF;
   if (JSON.stringify(defines) !== JSON.stringify(right.defines)) return false;
   return Object.entries(left.uniforms).every(([key, uniform]) => {
-    if (uniform.value === right.uniforms[key]?.value) return true;
+    const value = right.uniforms[key]?.value;
+    if (uniform.value === value || (mobile && sameMap(key, uniform.value, value))) return true;
     if (key === 'atlas' || key === 'relief') return plain;
     return key === 'glass' && !right.uniforms.glass?.value && !samples(mesh, glassFinish);
   });
@@ -75,7 +85,7 @@ function combine(sources: Facade[]) {
   };
 }
 
-export function facadeBatches(scene: THREE.Scene) {
+export function facadeBatches(scene: THREE.Scene, mobile = false) {
   const candidates: Facade[] = [];
   const sets: Facade[][] = [];
   for (const mesh of scene.getObjectByName('village')?.children ?? []) {
@@ -88,7 +98,7 @@ export function facadeBatches(scene: THREE.Scene) {
     Number(!!uniforms.atlas?.value) + Number(!!uniforms.glass?.value) + Number(!!uniforms.relief?.value);
   candidates.sort((first, second) => coverage(second) - coverage(first));
   for (const mesh of candidates) {
-    const set = sets.find(group => matches(group[0].material, mesh));
+    const set = sets.find(group => matches(group[0].material, mesh, mobile));
     if (set) set.push(mesh);
     else sets.push([mesh]);
   }

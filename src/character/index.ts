@@ -1,3 +1,4 @@
+import { walkOverview } from '../render/mobileTier.ts';
 import * as THREE from 'three';
 import type { Ctx, SceneModule, BusEvents } from '../types';
 import { plazaLink, preloadFetch } from '../render/plazaLink.ts';
@@ -126,6 +127,10 @@ export async function createCharacter(ctx: Ctx): Promise<SceneModule> {
     if (!player.velocity.lengthSq() && !velocity.x && !velocity.y && !velocity.z &&
         position.distanceToSquared(other) < .0001) motion.spawn(0,7,other);
   },{signal:controller.signal});
+  let paired = false;
+  ctx.bus.addEventListener('social:pair', event => {
+    paired = !!(event as CustomEvent).detail?.active;
+  },{signal:controller.signal});
   let idleDebt = 0;
   let idleActor: THREE.Group | undefined;
   function respawn() {
@@ -190,6 +195,7 @@ export async function createCharacter(ctx: Ctx): Promise<SceneModule> {
     if (moving || !step.grounded) wavingUntil = 0;
     player.emote = gait.emote = ctx.uniforms.uTime.value < wavingUntil ? 'wave' : null;
     const lead = actors[player.character], other = actors[player.character === 'her' ? 'him' : 'her'];
+    const wasHeld = lead.body.held;
     lead.body.held = other.body.held = false;
     const distance = orbit.update(dt,position,player.yaw,moving || !step.grounded || command.jump,lead.eyeLine,director.active());
     director.stage(dt,player.character,distance,orbit.interrupted());
@@ -197,8 +203,8 @@ export async function createCharacter(ctx: Ctx): Promise<SceneModule> {
     lead.body.position.copy(position);
     lead.body.rotation.y = player.yaw;
     const range = camera.position.distanceToSquared(other.body.position);
-    const distantIdle = ctx.quality.tier === 0 && !partner && !gait.emote && !director.active() && camera.fov >= 56 &&
-      other.body.visible && idleActor === other.body && range > 3.6**2;
+    const distantIdle = walkOverview(ctx) && !partner && !paired && !gait.emote && !director.active() &&
+      other.body.visible && idleActor === other.body && range > (moving ? 1.9 : 2.2)**2;
     const separation = plaza.distanceToSquared(position);
     other.body.visible = separation > .39 && plaza.distanceToSquared(camera.position) > .42;
     other.body.position.copy(plaza);
@@ -209,11 +215,14 @@ export async function createCharacter(ctx: Ctx): Promise<SceneModule> {
     other.body.rotation.y = Math.atan2(attention.x-plaza.x,attention.z-plaza.z);
     player.anim = lead.update(dt,gait,separation < 10 ? plaza : tree,true);
     idle.emote = gait.emote && separation < 18 ? 'wave' : null;
-    const interval = range > 10**2 ? 1/8 : range > 6**2 ? 1/12 : 1/16;
+    const interval = range > 8**2 ? 1/8 : range > 4**2 ? 1/11 : 1/14;
     if (distantIdle && other.body.visible && idleDebt + dt < interval) {
       other.body.held = true;
       idleDebt += dt;
     } else {
+      lead.body.held = distantIdle && !!lead.body.rig && !!other.body.rig && other.body.visible && !wasHeld &&
+        distance >= (moving ? 2 : 2.3) && step.grounded &&
+        (player.anim === 'idle' || player.anim === 'walk' || player.anim === 'run');
       if (other.body.visible) other.update(dt + (idleActor === other.body ? idleDebt : 0),idle,attention,false);
       idleActor = other.body;
       idleDebt = 0;

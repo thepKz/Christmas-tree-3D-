@@ -1,3 +1,4 @@
+import { walkOverview } from '../render/mobileTier.ts';
 import { plaza } from '../render/plaza.ts';
 import * as THREE from 'three';
 import type { Ctx } from '../types';
@@ -127,6 +128,7 @@ export function people(ctx: Ctx, maps: Paints, sites: Site[], shapes: Map<string
     const time = maps.uTime.value;
     camera.updateMatrixWorld();
     frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+    const wide = walkOverview(ctx,camera);
     let visible = 0, closeSled = false;
     for (const actor of castList) {
       place(actor,time,player);
@@ -149,8 +151,9 @@ export function people(ctx: Ctx, maps: Paints, sites: Site[], shapes: Map<string
       const actor = candidates[row];
       const cheer = actor.part==='vendor' && celebration>=0 && celebration<3
         ? Math.min(1,celebration*5,(3-celebration)*3) : 0;
-      if (tier || !player || actor.distance < 9 || actor.wave || cheer || occupants[row] !== actor ||
-          time < sampled[row] || time - sampled[row] >= 1/12) {
+      const interval = actor.distance > 14 ? 1/8 : 1/12;
+      if (tier || !player || actor.distance < 7 || actor.wave || cheer || occupants[row] !== actor ||
+          time < sampled[row] || time - sampled[row] >= interval) {
         pose(actor,row,time,receiver,cheer);
         occupants[row] = actor;
         sampled[row] = time;
@@ -159,6 +162,7 @@ export function people(ctx: Ctx, maps: Paints, sites: Site[], shapes: Map<string
       const detailed = (actor.part==='rider' ? closeSled : actor.distance<detail) && row<limit;
       record(detailed ? near : far,actor,row);
       if (actor.part==='skater') record(mirror,actor,row);
+      if (wide && actor.distance > 10) continue;
       if (actor.part==='rider') {
         runner.makeScale(1.45,.41,2.64);
         runner.setPosition(0,.011,-actor.route*.235);
@@ -168,7 +172,9 @@ export function people(ctx: Ctx, maps: Paints, sites: Site[], shapes: Map<string
     bounds.center.copy(snowbank).y += .54;
     bounds.radius = .81;
     snowman.visible = camera.position.distanceTo(snowbank)<reach && frustum.intersectsSphere(bounds);
-    if (snowman.visible) contact.setMatrixAt(contact.count++,snowman.matrix);
+    if (snowman.visible && (!wide || camera.position.distanceToSquared(snowbank)<10**2)) {
+      contact.setMatrixAt(contact.count++,snowman.matrix);
+    }
     hello?.update(candidates,Math.min(capacity,visible),camera,contact);
     if (changed) palette.needsUpdate = true;
     let cost = snowman.visible ? triangles(snowman) : 0;

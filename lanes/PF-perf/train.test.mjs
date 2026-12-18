@@ -54,7 +54,15 @@ test('PF5: mobile carriages, linkage, wheels and whistle targets match the unbat
       }
       let calls = 0;
       group.traverseVisible(child => { if (child.isMesh) calls++; });
-      assert.equal(calls, multi ? 2 : 6);
+      assert.equal(calls, multi ? 1 : 6);
+      const wheels = group.children.find(child => child.isInstancedMesh);
+      assert.equal(wheels.count,14);
+      if (multi) for (let index = 0; index < wheels.count; index++) {
+        const pose = new THREE.Matrix4(), original = new THREE.Matrix4();
+        batch.getMatrixAt(parts.length + index,pose);
+        wheels.getMatrixAt(index,original);
+        assert(pose.equals(original));
+      }
     }
     dispose();
     disposeMeshes(group);
