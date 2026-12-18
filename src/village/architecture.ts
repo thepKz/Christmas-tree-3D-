@@ -1,4 +1,4 @@
-import { walkOverview } from '../render/mobileTier.ts';
+import { streetView } from '../render/mobileTier.ts';
 import { plaza, mounts } from '../render/plaza.ts';
 import * as THREE from 'three';
 import { loadGLB } from '../core/gltf';
@@ -125,7 +125,7 @@ export function buildings(ctx: Ctx, group: THREE.Group, sites: Site[], maps: Pai
   const { tier } = ctx.quality;
   const pack = plaza(ctx);
   const anchors = new Map<string, Anchors>();
-  const batches: THREE.InstancedMesh[] = [];
+  const batches = new Map<THREE.InstancedMesh,Site[]>();
   const close = facade(maps), distant = facade(maps,true);
   const kinds = new Set(sites.map(site => site.kind));
   const entries: {site: Site; full: THREE.InstancedMesh; proxy: THREE.InstancedMesh; reach: number; distance: number; bounds: THREE.Sphere}[] = [];
@@ -142,7 +142,7 @@ export function buildings(ctx: Ctx, group: THREE.Group, sites: Site[], maps: Pai
       mesh.name = `${kind}/${suffix}`;
       mesh.count = 0;
       group.add(mesh);
-      batches.push(mesh);
+      batches.set(mesh,[]);
       return mesh;
     };
     const full = detailed ? batch(detailed.geometry,detailed.material,'glb') : batch(craft(copies[0],false),close,'craft');
@@ -167,7 +167,7 @@ export function buildings(ctx: Ctx, group: THREE.Group, sites: Site[], maps: Pai
   const frustum = new THREE.Frustum(), orientation = new THREE.Quaternion();
   function refresh(available: number, camera = ctx.camera) {
     const eye = camera.position;
-    const compact = walkOverview(ctx,camera);
+    const compact = streetView(ctx,camera);
     if (lastBudget===available && lastCompact===compact && last.distanceToSquared(eye)<.16 &&
         Math.abs(camera.quaternion.dot(orientation))>.99995 && previous.equals(camera.projectionMatrix)) return;
     lastCompact = compact;
@@ -177,7 +177,7 @@ export function buildings(ctx: Ctx, group: THREE.Group, sites: Site[], maps: Pai
     previous.copy(camera.projectionMatrix);
     camera.updateMatrixWorld();
     frustum.setFromProjectionMatrix(projection.multiplyMatrices(previous,camera.matrixWorldInverse));
-    for (const mesh of batches) mesh.count = 0;
+    for (const mesh of batches.keys()) mesh.count = 0;
     for (const entry of entries) {
       entry.distance = frustum.intersectsSphere(entry.bounds) ? eye.distanceTo(entry.site.center) : Infinity;
     }
@@ -202,14 +202,21 @@ export function buildings(ctx: Ctx, group: THREE.Group, sites: Site[], maps: Pai
       const range = !compact ? reach : site.kind === 'church' ? 23 : site.kind.startsWith('house') ? 15 : 11;
       const mesh = distance < range && cost <= available ? full : proxy;
       if (mesh === full) available -= cost;
-      mesh.setMatrixAt(mesh.count++,site.matrix);
+      const previousSites = batches.get(mesh)!;
+      const slot = mesh.count++;
+      if (previousSites[slot] === site) continue;
+      previousSites[slot] = site;
+      mesh.setMatrixAt(slot,site.matrix);
+      mesh.boundingSphere = null;
     }
-    for (const mesh of batches) {
+    for (const [mesh,placed] of batches) {
       mesh.visible = mesh.count > 0;
-      if (mesh.visible) {
-        mesh.instanceMatrix.needsUpdate = true;
+      const changed = mesh.boundingSphere === null;
+      if (mesh.visible && (changed || mesh.count !== placed.length)) {
+        if (changed) mesh.instanceMatrix.needsUpdate = true;
         mesh.computeBoundingSphere();
       }
+      placed.length = mesh.count;
     }
   }
   return { anchors, refresh };

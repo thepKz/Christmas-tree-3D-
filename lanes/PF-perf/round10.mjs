@@ -8,7 +8,8 @@ const [label, outDir = 'dist', ...rates] = process.argv.slice(2);
 assert.match(label, /^[\w-]+$/);
 const directory = 'assets-src/PF-perf/r10/' + label;
 mkdirSync(directory, { recursive:true });
-const viewport = { width:667, height:375 };
+const iphone = !!process.env.PF_IPHONE;
+const viewport = iphone ? { width:844, height:390 } : { width:667, height:375 };
 const route = [
   [5.7,5.6], [7.8,0], [5.5,-5.5], [0,-7.6], [-5.5,-5.5], [-9,-1], [-10,5],
   [-10.5,9], [-12,12], [-12,14.6], [-14.7,14.7], [-14.8,12], [-9.6,9.6], [-9.55,7.7], [-7,6.7], [-4,5.5], [0,7],
@@ -98,7 +99,8 @@ function summarize({ times, calls, triangles, gpu }) {
 async function run(browser, url, rate) {
   assert([1,4,6].includes(rate));
   const context = await browser.newContext({ viewport, screen:viewport, hasTouch:true, isMobile:true,
-    deviceScaleFactor:2, locale:'vi-VN', serviceWorkers:'block' });
+    deviceScaleFactor:iphone ? 3 : 2, locale:'vi-VN', serviceWorkers:'block',
+    userAgent:iphone ? 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.6 Mobile/15E148 Safari/604.1' : undefined });
   const page = await context.newPage();
   page.setDefaultTimeout(90000);
   const cdp = await context.newCDPSession(page);
@@ -135,7 +137,7 @@ async function run(browser, url, rate) {
   try {
     await cdp.send('Emulation.setCPUThrottlingRate', { rate });
     await page.addInitScript(() => Object.defineProperty(navigator,'clipboard',{value:undefined}));
-    await page.goto(url+'?debug=perf',{ waitUntil:'domcontentloaded' });
+    await page.goto(url+'?debug=perf'+(process.env.PF_TIER1 ? '&tier=1' : ''),{ waitUntil:'domcontentloaded' });
     await page.locator('[data-j]').waitFor();
     await page.keyboard.press('Control+Shift+d');
     for (const selector of ['.gs-envelope','.gs-mobile[open] [data-act=skip]','.gs-walk']) await page.locator(selector).tap();
@@ -164,8 +166,9 @@ async function run(browser, url, rate) {
         width:innerWidth, height:innerHeight, buffer:[canvas.width, canvas.height], shadows:renderer.shadowMap.enabled };
     });
     console.log(rate, data.device);
-    assert.equal(data.device.width,667);
-    assert.equal(data.device.height,375);
+    assert.equal(data.device.width,viewport.width);
+    assert.equal(data.device.height,viewport.height);
+    if (iphone || process.env.PF_TIER1) assert.equal(data.device.tier,1);
     for (const who of ['her','him']) {
       assert(data.device.files.some(path => path.endsWith('/'+who+'.vrm')));
       const body = data.device.bodies.find(actor => actor.name === who);

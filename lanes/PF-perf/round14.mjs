@@ -16,13 +16,26 @@ const phones = [
   ['low', 'Mozilla/5.0 (Linux; Android 11; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Mobile Safari/537.36', 4],
 ];
 
-function observe() {
+function observe(breakdown) {
   const { renderer, scene, camera, quality, canvas } = window.__ctx;
   const gl = renderer.getContext();
   const render = renderer.render;
+  const draws = [];
+  if (breakdown) {
+    const submit = renderer.renderBufferDirect;
+    renderer.renderBufferDirect = function (eye, world, geometry, material, mesh, group) {
+      const { calls, triangles } = renderer.info.render;
+      submit.call(this,eye,world,geometry,material,mesh,group);
+      const path = [];
+      for (let part = mesh; part; part = part.parent) if (part.name) path.unshift(part.name);
+      draws.push([path.join('/') || material.name || mesh.type, renderer.info.render.calls - calls,
+        renderer.info.render.triangles - triangles, material.isOutline || false]);
+    };
+  }
   window.framing = null;
   renderer.render = function (root, eye) {
     if (root === scene && eye === camera) {
+      draws.length = 0;
       const pose = window.framing;
       if (pose) {
         camera.position.fromArray(pose.eye);
@@ -41,7 +54,7 @@ function observe() {
         tier:quality.tier, scale:quality.scale, dpr:renderer.getPixelRatio(),
         canvas:[canvas.width,canvas.height], buffer:[gl.drawingBufferWidth,gl.drawingBufferHeight],
         color:[target?.width,target?.height], proxies:proxies.length, visible:proxies.filter(child => child.visible).length,
-        camera:camera.position.toArray(), fov:camera.fov, outlines,
+        camera:camera.position.toArray(), fov:camera.fov, outlines, draws:breakdown ? draws : undefined,
       };
     }
     return render.call(renderer, root, eye);
@@ -110,7 +123,7 @@ async function run(browser, url, [name, userAgent, cores]) {
         scene.getObjectByName('character').children.filter(actor => actor.getObjectByName('J_Bip_C_Head')).length === 2;
     });
     await page.waitForTimeout(3600);
-    await page.evaluate(observe);
+    await page.evaluate(observe,!!process.env.PF_DRAWS);
     await shoot('walk');
     await page.evaluate(() => __ctx.canvas.dispatchEvent(new WheelEvent('wheel',{ deltaY:-120 })));
     await page.waitForTimeout(1900);

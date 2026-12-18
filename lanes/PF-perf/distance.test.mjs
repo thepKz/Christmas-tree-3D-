@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { distantSquare } from '../../src/render/distance.ts';
 import { PoseGroup } from '../../src/render/skinPalettes.ts';
 
-function fixture() {
+function fixture(tier = 0) {
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(59.5,16/9,.1,100);
   const canvas = new EventTarget(), bus = new EventTarget();
   canvas.height = 375;
@@ -35,7 +35,7 @@ function fixture() {
       targets.push(current);
     },
   };
-  const ctx = {scene,camera,renderer,canvas,bus,quality:{tier:0},player:{active:true},uniforms:{uReveal:{value:1},uTime:{value:4}}};
+  const ctx = {scene,camera,renderer,canvas,bus,quality:{tier},player:{active:true},uniforms:{uReveal:{value:1},uTime:{value:4}}};
   const draw = distantSquare(ctx);
   const shown = () => {
     const masks = [trunk.layers.mask,deer.layers.mask];
@@ -48,6 +48,50 @@ function fixture() {
   };
   return {ctx,draw,shown,targets,programs,trunk,deer,fir,santa,sled};
 }
+
+test('PF15: tier 1 always uses live geometry and restores ink and scenery after a tight turn', () => {
+  const {ctx,draw,shown,targets,programs,trunk,deer} = fixture(1);
+  const cast = new THREE.Group(), actor = new PoseGroup();
+  cast.name = 'character';
+  cast.add(actor);
+  const ink = Object.assign(new THREE.MeshBasicMaterial(),{isOutline:true});
+  actor.skins.push(new THREE.SkinnedMesh(undefined,[ink]));
+  const flecks = new THREE.Points();
+  flecks.name = 'Diamond dust';
+  ctx.scene.add(cast,flecks);
+  ctx.camera.position.z = 21;
+  ctx.camera.fov = 43;
+  ctx.camera.updateProjectionMatrix();
+  ctx.player.anim = 'walk';
+  for (let frame=0;frame<10;frame++) {
+    const active = shown();
+    assert(active.includes(trunk) && active.includes(deer) && !active.includes(flecks));
+    draw(() => assert.equal(ink.visible,false));
+    assert(ink.visible && flecks.layers.isEnabled(0));
+  }
+  actor.position.z = 20;
+  draw(() => assert(ink.visible));
+  actor.position.z = 0;
+  ctx.player.anim = 'idle';
+  draw(() => assert(ink.visible && flecks.layers.isEnabled(0)));
+  ctx.camera.fov = 59.5;
+  ctx.player.active = false;
+  draw(() => assert(ink.visible && flecks.layers.isEnabled(0)));
+  assert(!ctx.scene.getObjectByName('Snow globe'));
+  assert.equal(targets.length+programs.length,0);
+});
+
+test('PF15: resume distant relief on the first stride, before the follow camera moves', () => {
+  const {ctx,shown,trunk} = fixture();
+  ctx.camera.position.z = 11;
+  for (let pass=0;pass<8;pass++) shown();
+  ctx.uniforms.uTime.value += 1;
+  assert(shown().includes(trunk));
+  ctx.player.anim = 'walk';
+  assert(!shown().includes(trunk));
+  ctx.camera.position.z = 6;
+  assert(shown().includes(trunk));
+});
 
 test('PF14: trim only distant ink during movement, restore on errors, stop, approach and portrait', () => {
   const {ctx,draw} = fixture();

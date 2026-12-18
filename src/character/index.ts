@@ -63,7 +63,7 @@ function actor(ctx: Ctx, name: Character, fabricsShared: ReturnType<typeof fabri
       },{once:true,signal});
       return;
     }
-    if (ctx.quality.tier === 0 && 'version' in rig) shareSkinPalettes(rig.root,body);
+    if (ctx.quality.tier < 2 && 'version' in rig) shareSkinPalettes(rig.root,body);
     if (!rig.baked) tuneMToon(rig.root,name);
     if ('version' in rig && ctx.player?.active && body.visible && !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
       rig.bones.head.rotation.copy(current.bones.head.rotation);
@@ -259,13 +259,15 @@ export async function createCharacter(ctx: Ctx): Promise<SceneModule> {
     player.anim = lead.update(dt,gait,separation < 10 ? plaza : tree,true);
     idle.emote = gait.emote && separation < 18 ? 'wave' : null;
     const interval = range > 8**2 ? 1/8 : range > 4**2 ? 1/11 : 1/14;
-    if (distantIdle && other.body.visible && idleDebt + dt < interval) {
+    const stagger = distantIdle && !!lead.body.rig && !!other.body.rig && other.body.visible &&
+      distance >= (moving ? 1.8 : 2.3) && step.grounded &&
+      (player.anim === 'idle' || player.anim === 'walk' || player.anim === 'run');
+    const due = idleDebt + dt >= interval;
+    lead.body.held = stagger && !wasHeld && (moving || due);
+    if (distantIdle && other.body.visible && (!due || (stagger && wasHeld))) {
       other.body.held = true;
       idleDebt += dt;
     } else {
-      lead.body.held = distantIdle && !!lead.body.rig && !!other.body.rig && other.body.visible && !wasHeld &&
-        distance >= (moving ? 2 : 2.3) && step.grounded &&
-        (player.anim === 'idle' || player.anim === 'walk' || player.anim === 'run');
       if (other.body.visible) other.update(dt + (idleActor === other.body ? idleDebt : 0),idle,attention,false);
       idleActor = other.body;
       idleDebt = 0;

@@ -31,6 +31,21 @@ test('camera changes restore the original index ranges, including rotating penda
   assert.deepEqual(render(0), original);
 });
 
+test('PF15: stopping without moving the camera restores details at the same projection', () => {
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry());
+  const camera = new THREE.PerspectiveCamera(55,1,.1,100);
+  const original = [...mesh.geometry.index.array];
+  let inspecting = false;
+  const bounds = new THREE.Sphere(new THREE.Vector3(0,0,-2),1);
+  clipSections(mesh,[{end:3,bounds,enabled:()=>inspecting},{end:6,bounds}]);
+  mesh.onBeforeRender(null,null,camera);
+  assert.equal(mesh.geometry.drawRange.count,3);
+  inspecting = true;
+  mesh.onBeforeRender(null,null,camera);
+  assert.equal(mesh.geometry.drawRange.count,6);
+  assert.deepEqual([...mesh.geometry.index.array],original);
+});
+
 test('PF10: only the changed suffix of a visible index buffer is uploaded', () => {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry());
   const { index } = mesh.geometry;
@@ -67,6 +82,9 @@ test('plaza only clips static surfaces, leaving animated and unrelated meshes un
   const unknown = road.clone();
   unknown.geometry = road.geometry.clone();
   unknown.name = 'new-prop';
+  const banks = new THREE.Mesh(road.geometry.clone(),road.material);
+  banks.name = 'snow/drifts';
+  road.add(banks);
   const actors = new THREE.InstancedMesh(road.geometry, road.material, 3);
   const pond = new THREE.InstancedMesh(road.geometry, new THREE.ShaderMaterial({ defines: { MIRROR: 1 },
     uniforms: { pond: { value: new THREE.Vector4(30,0,6,4) } } }), 2);
@@ -77,6 +95,8 @@ test('plaza only clips static surfaces, leaving animated and unrelated meshes un
   camera.position.z = 5;
   camera.updateMatrixWorld();
   road.onBeforeRender(null, null, camera);
+  banks.onBeforeRender(null,null,camera);
+  assert(banks.geometry.drawRange.count > 0 && banks.geometry.drawRange.count < banks.geometry.index.count);
   assert(road.geometry.drawRange.count > 0 && road.geometry.drawRange.count < road.geometry.index.count);
   assert.equal(unknown.onBeforeRender, THREE.Object3D.prototype.onBeforeRender);
   assert.equal(unknown.geometry.drawRange.count, Infinity);

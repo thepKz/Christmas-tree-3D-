@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { walkOverview } from './mobileTier.ts';
+import { streetView, striding } from './mobileTier.ts';
 import { PoseGroup } from './skinPalettes.ts';
 import type { Ctx } from '../types';
 
@@ -114,6 +114,7 @@ function relief(ctx: Ctx, owner: THREE.Object3D, parts: THREE.Object3D[], center
 
 export function distantSquare(ctx: Ctx) {
   const { scene, camera } = ctx;
+  const useRelief = ctx.quality.tier === 0;
   let fir: ReturnType<typeof relief> | undefined, coach: ReturnType<typeof relief> | undefined;
   let pine: THREE.Object3D | null | undefined, santa: THREE.Object3D | undefined, wagon: THREE.Object3D | undefined;
   const detail: THREE.Object3D[] = [], sky: THREE.Object3D[] = [], hidden: THREE.Object3D[] = [];
@@ -146,7 +147,9 @@ export function distantSquare(ctx: Ctx) {
   const touch = () => { touchedUntil = ctx.uniforms.uTime.value + 3; };
   function gather(tree: THREE.Object3D) {
     const lowSky = new Set(['Scintillation','Mây và khói','chimneys/steam','Woodsmoke']);
-    const fine = new Set(['Moon shafts and ground mist','Diamond dust','Dappled snow under the tree']);
+    if (useRelief) for (const name of ['Cánh cú đêm','Bụi vàng']) lowSky.add(name);
+    const fine = new Set(['Moon shafts and ground mist','Diamond dust','Dappled snow under the tree','Braided cord']);
+    if (useRelief) fine.add('halo');
     const extras = new Set(['mercury','keepsakes','satin','Braided cord','letterpress','tree/photo-hardware']);
     const parts = tree.children.filter(part => part.name !== 'Snow-laden tips');
     const streets = scene.getObjectByName('snow/streets');
@@ -158,20 +161,21 @@ export function distantSquare(ctx: Ctx) {
       if (node.material.name === 'Windblown powder' && streets) detail.push(node);
       if (node.name === 'Hơi tuyết và ánh nến') detail.push(node);
     });
+    if (!useRelief) return;
     ctx.bus.addEventListener('tree:touch',touch);
     tree.addEventListener('removed',() => ctx.bus.removeEventListener('tree:touch',touch));
     return relief(ctx,tree,parts,new THREE.Vector3(0,4.6,0),7,10,44);
   }
   return (render: () => void) => {
     if (!ctx.player?.active || ctx.uniforms.uReveal.value < .99 || camera.position.y >= 5) return render();
-    const overview = walkOverview(ctx);
+    const overview = streetView(ctx);
     if (pine === undefined) {
       pine = scene.getObjectByName('Snow-laden tips')?.parent ?? null;
+      if (pine) fir = gather(pine);
       santa = scene.getObjectByName('santa');
     }
     if (!pine?.parent || !pine.visible) return render();
-    fir ??= gather(pine);
-    if (!coach && santa?.visible && santa.children.length) {
+    if (useRelief && !coach && santa?.visible && santa.children.length) {
       wagon ??= santa.getObjectByName('Xe trượt tuyết');
       if (wagon?.userData.parked) {
         wagon.updateWorldMatrix(true,false);
@@ -184,7 +188,7 @@ export function distantSquare(ctx: Ctx) {
       }
     }
     const parked = santa?.visible && wagon?.userData.parked && wagon.visible && wagon.parent?.visible;
-    const reach = Math.max(1, .55 * camera.projectionMatrix.elements[5]);
+    const reach = overview ? 1 : Math.max(1, .55 * camera.projectionMatrix.elements[5]);
     const radius = Math.hypot(camera.position.x,camera.position.z);
     const now = ctx.uniforms.uTime.value;
     if (lastEye.distanceToSquared(camera.position) > .025**2) {
@@ -192,24 +196,25 @@ export function distantSquare(ctx: Ctx) {
       movedAt = now;
     }
     const calm = now >= touchedUntil;
-    const inspecting = !overview || now - movedAt > .42;
-    if (calm && fir.ready() && radius > (inspecting ? 13 : 8.6)*reach) fir.show(hide);
+    const inspecting = !overview || (now - movedAt > .42 && !striding(ctx));
+    if (calm && fir?.ready() && radius > (inspecting ? 13 : 7.5)*reach) fir.show(hide);
     if (parked && coach?.ready() && camera.position.distanceToSquared(coach.proxy.position) >
-        ((inspecting ? 12 : 9)*reach)**2) coach.show(hide);
+        ((inspecting ? 12 : 7)*reach)**2) coach.show(hide);
     if (overview && camera.getWorldDirection(view).y < .16 && camera.position.y < 4) hide(sky);
-    if (fir.proxy.visible && overview) hide(detail);
+    if (overview && (fir?.proxy.visible || radius > 15)) hide(detail);
+    if (useRelief && !inspecting && coach?.proxy.visible && wagon) hide(wagon.children);
     try {
-      if (!inspecting) omitDistantInk();
+      if (useRelief ? !inspecting : overview) omitDistantInk();
       render();
     } finally {
       for (const pass of ink) pass.visible = true;
       ink.length = 0;
-      fir.proxy.visible = false;
+      if (fir) fir.proxy.visible = false;
       if (coach) coach.proxy.visible = false;
       for (const node of hidden) node.layers.enable(0);
       hidden.length = 0;
     }
-    if (calm && !fir.ready()) fir.capture();
+    if (calm && fir && !fir.ready()) fir.capture();
     else if (parked && coach && !coach.ready()) coach.capture();
   };
 }

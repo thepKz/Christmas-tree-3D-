@@ -1,4 +1,4 @@
-import { walkOverview } from '../render/mobileTier.ts';
+import { striding, walkOverview } from '../render/mobileTier.ts';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { Ctx } from '../types';
@@ -65,6 +65,7 @@ export async function visit(ctx: Ctx) {
   const host = spot(-1.58,-.13), station = worldPoint(host);
   const facing = Math.atan2(-station.x,-station.z)-heading-2*Math.PI;
   const stalls = [spot(-.62,2.33),spot(.62,2.77),spot(-.62,4.45),spot(.62,4.89)];
+  const herdCenter = worldPoint(spot(0,3.6));
   const team = reindeer(animals,stalls);
   const santa = performer(visitor.scene,visitor.animations);
   const glove = santa.root.getObjectByName('rightHand')!;
@@ -283,7 +284,8 @@ export async function visit(ctx: Ctx) {
     const delta = now-last;
     const quiet = walkOverview(ctx);
     if (start < 0 && !journey) shadow.visible = !quiet || !wagon.userData.parked || ctx.camera.position.distanceToSquared(home) < 12**2;
-    if (wagon.userData.parked && far && delta < idleInterval && (quiet || !sparkle.trail.value) &&
+    const interval = quiet && far ? .25 : idleInterval;
+    if (wagon.userData.parked && far && delta < interval && (quiet || !sparkle.trail.value) &&
         (!ctx.player?.active || ctx.player.position.distanceToSquared(station) > (quiet ? 4 : 13)**2)) return;
     last = now;
     if (elapsed >= duration) {
@@ -316,9 +318,11 @@ export async function visit(ctx: Ctx) {
       sparkle.points.position.copy(takeoff).applyQuaternion(wagon.quaternion).add(wagon.position);
       sparkle.points.quaternion.copy(wagon.quaternion);
     }
+    const passing = quiet && striding(ctx) && wagon.userData.parked &&
+      ctx.camera.position.distanceToSquared(herdCenter) > 5**2;
     if (journey) lastHerd = now;
-    else if (tier !== 0 || start >= 0 || !ctx.player?.active || now-lastHerd >= idleInterval ||
-      ctx.camera.position.distanceToSquared(home) < 6**2 || ctx.player.position.distanceToSquared(home) < 4**2) {
+    else if (tier !== 0 || start >= 0 || !ctx.player?.active || now-lastHerd >= (passing ? 1/8 : idleInterval) ||
+      (!passing && (ctx.camera.position.distanceToSquared(home) < 6**2 || ctx.player.position.distanceToSquared(home) < 4**2))) {
       team.draw(now-lastHerd,now,start < 0 ? -1 : elapsed);
       lastHerd = now;
     }
