@@ -119,14 +119,14 @@ export async function sequences(page,output,menuTap) {
       } finally { Object.defineProperty(wind,'value',descriptor); }
       return {images,log,tier:quality.tier,silk,layers,masked:body.material.fragmentShader.includes('.a < .44'),
         body:body.geometry.index.count/3,outfit:scene.getObjectByName('wardrobe:'+role+'-winter').geometry.index.count/3};
-    },{role:who,portrait:output.includes('/r14/') || output.includes('/r15/')});
+    },{role:who,portrait:/[/]r1[456][/]/.test(output)});
     const {images,...summary} = result;
     for(const [name,image] of Object.entries(images)) writeFileSync(output+'/'+who+'-'+name+'.png',Buffer.from(image,'base64'));
     writeFileSync(output+'/'+who+'.json',JSON.stringify(summary,null,2));
     const turn = summary.log.filter(row=>row.label.startsWith('turn'));
     console.log(who,summary.tier,summary.body,summary.outfit,summary.masked,summary.log.map(row=>row.state).join(' '),
       'turn',Math.abs(turn[2].yaw-turn[0].yaw)*180/Math.PI);
-    assert.equal(summary.masked,!output.includes('/r15/'));
+    assert.equal(summary.masked,!/[/]r1[56][/]/.test(output));
     assert(summary.log.every(row=>row.tier===summary.tier));
     if (output.endsWith('/r13/game') || output.endsWith('/r14/game')) {
       assert(summary.silk);

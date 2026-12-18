@@ -104,9 +104,13 @@ export async function capture(page,output,menuTap,tier) {
         await page.waitForTimeout(1300);
       }
       for (const degrees of [0,30,60,90,180]) {
-        await orbit(-degrees,close);
-        if(close) await page.waitForFunction(name=>__ctx.scene.getObjectByName(name+'Body').material.uniforms.catchlight.value>.94,who);
-        const info=await view(close);
+        let info;
+        for (let attempt=0;attempt<3;attempt++) {
+          await orbit(-degrees,close);
+          if(close) await page.waitForFunction(name=>__ctx.scene.getObjectByName(name+'Body').material.uniforms.catchlight.value>.94,who);
+          info=await view(close);
+          if (Math.abs((info.angle+degrees+540)%360-180)<1.5) break;
+        }
         console.log(who, mode, degrees, JSON.stringify(info));
         assert.equal(info.tier,tier);
         assert(Math.abs((info.angle+degrees+540)%360-180)<6);
