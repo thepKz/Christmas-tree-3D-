@@ -43,7 +43,7 @@ def transfer(obj, rest):
             jaw = max(0., min(1., (-height-68)/28))
             relief = plane*max(0., min(1., (64-abs(across))/24, (62-height)/26))
             focus = max(0., min(1., (42-abs(across))/17, (height+83)/15))
-            normal = normal.lerp(proxy, (1-.22*jaw)*(1-(.46+.4*focus)*relief)).normalized()
+            normal = normal.lerp(proxy, (1-.12*jaw)*(1-(.07+.035*focus)*relief)).normalized()
         normals.append(normal)
     mesh.color_attributes.active_color = colours
     mesh.normals_split_custom_set_from_vertices(normals)
@@ -55,7 +55,7 @@ def create(who, low):
     guide = json.loads((PUBLIC/who/'skeleton.json').read_text())
     level = guide['faceGuide']['eyeLine']
     rig = armature(guide)
-    material, texture = base_material(SOURCE.name+'/'+who)
+    material, texture = base_material(SOURCE.name+'/'+who+('_lod1' if low else ''))
     detail = material.copy()
     detail.name = 'eye_over'
     rest = WinterFace(who, low)
@@ -70,7 +70,7 @@ def create(who, low):
     mask = eyes.data.attributes.new('_FRINGE_INK', 'FLOAT', 'POINT')
     for index, uv in enumerate(rest.overlay.uv):
         mask.data[index].value = float(index in rest.fringe_ink)
-        glint.data[index].value = float(uv == (452, 784))
+        glint.data[index].value = float(abs(uv[0]-452) < 28 and abs(uv[1]-784) < 38)
     return level, [face, eyes], material, texture
 
 

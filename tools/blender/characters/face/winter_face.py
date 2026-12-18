@@ -14,28 +14,26 @@ class Design:
     def __init__(self, who):
         self.her = who == 'her'
         self.width = 241*(.73 if self.her else .74)
-        self.eye = 145-241*(.565 if self.her else .535)
-        self.span = 39.8 if self.her else 38.4
-        self.aperture = 16.1 if self.her else 12.35
-        self.center = 39.1 if self.her else 39.4
-        self.tilt = tan(radians(5.8 if self.her else 2.8))*self.span/2
-        self.iris_width = 19.9 if self.her else 17.6
-        self.iris_height = self.iris_width*.99
-        self.nose = -31 if self.her else -28
-        self.mouth = -60 if self.her else -58
-        self.lip_span = 47 if self.her else 50
-        self.lower_lip = 10.1 if self.her else 8.4
+        self.eye = .8 if self.her else 9.4
+        self.span = 51.2 if self.her else 51.6
+        self.aperture = 19.8 if self.her else 11.8
+        self.center = 43.8 if self.her else 43.2
+        self.tilt = tan(radians(4.5 if self.her else 3.3))*self.span/2
+        self.iris_width = 28.2 if self.her else 25.1
+        self.iris_height = 1.06*self.iris_width
+        self.nose = -38 if self.her else -33
+        self.mouth = -59 if self.her else -54
+        self.lip_span = 37.6 if self.her else 45.6
+        self.lower_lip = 4.7 if self.her else 4.1
+        self.rest_curl = 2.1 if self.her else 1.35
 
     def arch(self, position, direction):
-        """Shared by the mesh and its unwarped iris projection. Position runs from duct to temple."""
         curve = 1-position**2
         if direction > 0:
-            if not self.her:
-                return curve**.61*(.48+.015*position)
-            return curve**.73*(.56+.055*position)
-        if not self.her:
-            return curve**.91*(-.52+.12*position)
-        return curve**.79*(-.44+.10*position)
+            if self.her:
+                return curve**.98*(.50-.127*position)
+            return curve**1.24*(.40-.169*position)
+        return curve**.79*(-.50-.067*position) if self.her else curve**.89*(-.60-.22*position)
 
 
 class WinterFace(Portrait, Design):
@@ -45,11 +43,12 @@ class WinterFace(Portrait, Design):
         self.head, self.overlay = Part(), Part()
         self.fringe_ink = set()
         poses = {
-            'rest': (self.lip_span/2, .30, 1.25 if self.her else .1, 0),
-            'smile': (26, 2.1, 7.6, .85), 'laugh': (26.5, 18, 5.65, 1.45),
-            'pout': (14, 2.45, -1.1, .55), 'A': (17, 18, 1, 0),
-            'I': (23, 5.8, 1.2, 0), 'shy': (20, .48, 3.3, .8),
-            'sad': (19, 1.2, -3.4, 0), 'U': (11, 7, 0, .5),
+            'rest': (self.lip_span/2, .016, self.rest_curl, 0),
+            'smile': (23, .016, 4.95, .34), 'laugh': (24, 14, 5.2, .65),
+            'pout': (12, 1.65, -1.1, .55), 'A': (15, 15, 1, 0),
+            'I': (22, 5.2, 1.2, 0), 'shy': (17, .016, 3.3, .6),
+            'sad': (17, .36, -3.4, 0), 'U': (10, 7, 0, .5),
+            'O': (10, 15, 0, 0), 'surprised': (8.4, 10.5, 0, .32),
         }
         self.half_lip, self.opening, self.curl, self.raise_lip = poses.get(key, MOUTH.get(key, poses['rest']))
         self.lower = max(0, self.opening-3)*.20
@@ -82,7 +81,7 @@ class WinterFace(Portrait, Design):
                 width = east*(12.8 if self.her else 14)+3*level*size+3.7*tragus
                 reach = offset+2.1*tragus+1.75*soft((level+.72)/.24)
                 across = self.width/2+(.47*width+.88*reach)+(.45 if self.her else -2.2)
-                height = self.eye-(22 if self.her else 27)+north*(19.36 if self.her else 22.44)
+                height = (-13.165 if self.her else -11.8)+north*(19.36 if self.her else 22.44)
                 depth = (13 if self.her else 36)-.88*width+.47*reach
                 uv = 924+47*east, 696-38*north
                 ring.append(self.head.point((self.side*across, height, depth), uv, ink=.45))
@@ -97,26 +96,26 @@ class WinterFace(Portrait, Design):
         """The chin turns under the jaw, with the nadir at the rig's chin landmark."""
         self.chin = {
             -96: (-98.4, 80), -95: (-99.6, 84), -94: (-100, 88), -93: (-99.7, 91),
-            -91: (-98.4, 95), -90: (-97.3, 97), -88: (-94.8, 100), -86: (-91.6, 102.4),
-            -84: (-87.8, 104), -80: (-80, 105.4),
+            -91: (-98.4, 95), -90: (-97, 97.2), -88: (-94.3, 100), -86: (-91.2, 102),
         }
+        bottom, top = self.mouth-14, self.mouth+13
         if self.low:
-            angles = [0, .074, .16, .30, .48, .68, .89, 1.125, 1.35]
-            levels = [-96, -94, -90, -86, -80, -69, -58, -47, -40, -36, -32, -29, -24,
-                      -15, 12, 39, 76, 112, 136, 145]
-            inside, outside, lip, rear = 2, 6, 4, 3
+            angles = [0, .074, .153, .30, .49, .68, .92, 1.16, 1.35]
+            levels = [-96, -94, -91, -88, -86, bottom, self.mouth, top, self.nose, -24,
+                      -6, 5, 23, 40, 76, 112, 136, 145]
+            inside, outside, lip, rear = 1, 7, 5, 3
         else:
-            angles = [0, .044, .088, .143, .21, .30, .43, .56, .713, .86, 1.03, 1.21, 1.39]
-            levels = [-96, -95, -94, -93, -91, -88, -84, -80, -71, -58, -46, -40,
-                      -37, -35, -33, -31, -29, -27, -24, -20, -15, -6, 6, 12, 22, 30, 39,
-                      54, 76, 103, 126, 139, 145]
-            inside, outside, lip, rear = 3, 9, 6, 4
+            angles = [0, .044, .088, .14, .21, .30, .43, .56, .713, .92, 1.06, 1.21, 1.39]
+            levels = [-96, -95, -94, -93, -91, -90, -88, -86, -80, bottom,
+                      self.mouth-7, self.mouth, self.mouth+7, top, self.nose-4, self.nose,
+                      self.nose+4, -24, -16, -6, 5, 14, 23, 32, 40, 54, 76, 103, 126, 145]
+            inside, outside, lip, rear = 2, 11, 7, 4
         count = len(angles)
         angles.extend(pi/2+pi/2*unit for unit in steps(rear))
         self.ring_size = 2*(len(angles)-1)
-        self.chin_rows = levels[:levels.index(-80)+1]
-        patches = [(-lip, lip, -80, -58, -40), (inside, outside, -15, 12, 39),
-                   (-outside, -inside, -15, 12, 39)]
+        self.chin_rows = levels[:levels.index(-86)+1]
+        patches = [(-lip, lip, bottom, self.mouth, top), (inside, outside, -24, 5, 40),
+                   (-outside, -inside, -24, 5, 40)]
         return angles, count, levels, patches
 
     def dimensions(self, height):
@@ -124,40 +123,37 @@ class WinterFace(Portrait, Design):
             dome = sqrt(max(.003, 1-((height-45)/100)**2))
             return (self.width/2-.8)*dome, 0, 110*dome, -111*dome
         jaw = max(0, -height-5)/91
-        width = self.width/2-(45 if self.her else 41)*jaw**(1.65 if self.her else 1.84)
-        width -= .0004*max(0, height)**2
-        front = 110-2*soft((height-self.eye)/16)-13*jaw**4
-        front += 2.3*soft((height-self.mouth)/16)-2*soft((height+74)/6)+2.5*soft((height+85)/8)
+        temple = soft((height+11)/33)
+        width = self.width/2-(5.6 if self.her else 8)*temple-.0004*max(0, height)**2
+        width -= (48 if self.her else 53)*jaw**(1.68 if self.her else 1.85)
+        front = 110-2*soft((height-self.eye)/22)-10*jaw**4
+        front -= 2.65*soft((height-self.mouth+8)/4.5)+1.15*soft((height-self.mouth-7)/4)
+        front -= 2.25*soft((height-self.mouth+12)/22)
         return width, 27*jaw**2, front, -111+62*jaw**1.7
 
     def surface(self, across, height):
         width, center, front, _ = self.dimensions(height)
-        plane = center+(front-center)*max(0, 1-(across/width)**2)**.41
+        plane = center+(front-center)*max(0, 1-(across/width)**2)**.35
         east = abs(across)
         ridge = height-self.nose
         root = height-self.eye
-        base = max(0, min(1, (ridge+9.7)/12))
-        bridge = max(0, 13.2-.30*ridge)*soft(across/(10.6+.09*max(0, ridge)))
-        bridge *= base**2*(3-2*base)
-        tip = 4.55*soft(across/9.9)*soft((ridge-1.2)/8.2)
-        ala = 6.6*soft((east-11)/5.6)*soft((ridge+4)/4.5)
-        septum = 3.3*soft(across/4.3)*soft((ridge+6.6)/3.2)
-        nose = (bridge+tip+ala+septum)*(1 if self.her else 1.17)
-        brow = (3.3 if self.her else 7.1)*soft((east-26)/27)*soft((root-16)/10)
-        orbit = soft((east-self.center)/21)*(-3.6*soft(root/11)+(2.5 if self.her else 1.5)*soft((root+10)/3.6))
-        lift = {'smile': 2.4, 'shy': 1.4, 'laugh': 3.6}.get(self.key, 0)
-        cheek = soft((east-49)/23)*((3.7+lift)*soft((root+21+lift)/17)-2.6*soft((root+50)/15))
-        groove = (1.15*soft((east-4.7)/2.7)-.81*soft(across/2.8))*soft((ridge+15)/6)
-        return plane+nose+brow+orbit+cheek+groove
+        base = max(0, min(1, (ridge+10)/10))
+        bridge = max(0, 13.25-.285*ridge-.000078*max(0, ridge)**3)*soft(across/(8.7+.15*max(0, ridge)))
+        tip = 3.6*soft(across/4.6)*soft(ridge/4.55)
+        nose = (bridge+tip)*base**2*(3-2*base)*(1 if self.her else 1.11)
+        brow = (1.2 if self.her else 2)*soft((east-31)/27)*soft((root-18)/12)
+        orbit = (-4.2+.0018*(east-self.center)**2)*soft(root/18)*soft((east-self.center)/39)
+        lift = {'smile': 1.7, 'shy': 1.1, 'laugh': 2.6}.get(self.key, 0)
+        cheek = (4.6+lift)*soft((east-47)/24)*soft((root+24+lift)/15)
+        return plane+nose+brow+orbit+cheek
 
     def cranium(self):
         super().cranium()
         ring = self.ring_size
         self.neck_start = len(self.head.points)-3*ring
         for index, (across, height, depth) in enumerate(self.head.points[:self.neck_start]):
-            if depth > 80 and 18 < abs(across) < 47 and height > -79:
-                weight = soft((abs(across)-29)/10)*soft((height+61)/16)
-                across += (6 if across > 0 else -6)*weight
+            if depth > 78 and abs(across) > 9 and abs(height-self.mouth) < 15:
+                weight = soft((abs(across)-25)/14)*soft((height-self.mouth)/11)
                 height += max(0, self.curl+self.raise_lip-1)*weight
                 depth = self.surface(across, height)
             course = index//ring
@@ -166,8 +162,8 @@ class WinterFace(Portrait, Design):
                 level, reach = self.chin[row]
                 width, center, front, _ = self.dimensions(row)
                 forward = max(0, (depth-center)/(front-center))
-                radius = 25 if self.her else 21
-                lift = (sqrt(across**2+radius**2)-radius)*(.88 if self.her else .76)
+                radius = 11 if self.her else 9
+                lift = (sqrt(across**2+radius**2)-radius)*(.92 if self.her else .93)
                 weight = min(1, (-row-80)/12)
                 height += forward**.75*(level-row)+.64*weight*forward*lift
                 depth += (reach-front)*forward**1.35
@@ -175,12 +171,12 @@ class WinterFace(Portrait, Design):
             outline = .68 if height < -25 else .59
             if index < ring:
                 outline *= min(1, max(0, (depth-45)/25))
-            if depth > 63 and -73 <= height <= self.eye+20:
+            if depth > 63 and -84 <= height <= self.eye+20:
                 outline *= max(0, min(1, (abs(across)-12)/24))
             self.head.ink[index] = outline
         self.fair_jaw()
         self.neck_end = len(self.head.points)
-        taper = (.80, .78, .91) if self.her else (.98, .98, 1.04)
+        taper = (.71, .69, .87) if self.her else (.81, .81, .94)
         for index in range(self.neck_start, self.neck_end):
             course = (index-self.neck_start)//ring
             across, height, depth = self.head.points[index]
@@ -232,7 +228,7 @@ class WinterFace(Portrait, Design):
         wave = max(0, 1-position**2)**(.54 if round_lip else .8)
         height = self.mouth+self.raise_lip+self.curl*position**2
         height += self.opening*(.32 if direction > 0 else -.68)*wave
-        cupid = (.87 if self.her else .51)*soft((abs(position)-.32)/.21)-.27*soft(position/.19)
+        cupid = (.17 if self.her else .09)*soft((abs(position)-.32)/.21)-.07*soft(position/.19)
         height += cupid*(1-.25*self.lower*wave)
         if self.key == 'shy':
             height += .65*sin(position*pi*1.6)
@@ -252,19 +248,25 @@ class WinterFace(Portrait, Design):
                 direction = 1 if upper else -1
                 across, height = self.lip(position, direction)
                 roll = abs(sin(angle))
-                width = 5.3+2.1*soft((abs(position)-.32)/.24) if upper else self.lower_lip*(1-.1*self.lower)
-                width *= (1 if self.her else .73)*roll**1.35
+                width = 2.7+.4*soft((abs(position)-.32)/.24) if upper else self.lower_lip*(1-.1*self.lower)
+                width *= (1 if self.her else .79)*roll**.86
                 if band >= 0:
-                    across += 2.3*position*band
+                    across += .34*position*band
+                    if index in (0, len(border)//2):
+                        inner = position*cos(tau/len(border))
+                        adjacent = (self.lip(inner, 1)[1]+self.lip(inner, -1)[1])/2
+                        height += (height-adjacent)*.34*band/(self.half_lip*(1-abs(inner)))
+                    else:
+                        height += self.curl*((across/self.half_lip)**2-position**2)
                     height += direction*width*band
-                    thrust = 2.4 if self.key in ('U', 'O', 'pout') else 0
-                    fullness = 3.95 if self.her else 3.05
-                    volume = ((3.45 if upper else fullness)+thrust)*(1 if self.her else .77)
+                    thrust = 1.7 if self.key in ('U', 'O', 'pout') else 0
+                    fullness = 1.54 if self.her else 1.2
+                    volume = ((1.89 if upper else fullness)+thrust)*(1 if self.her else .77)
                     depth = volume*(1-.85*band**2+.47*sin(pi*band))*roll-.86*position**4
                 else:
                     across += 4*position
                     height += 4*sin(angle)
-                    depth = -10
+                    depth = -8
                 weight = 0 if upper else .22*roll
                 point = across, height, self.surface(across, height)+depth
                 ring.append(self.head.point(point, (512, 500), {'jaw': weight, 'head': 1-weight}))
@@ -289,10 +291,10 @@ class WinterFace(Portrait, Design):
         if self.blink:
             wave = (1-position**2)**.76
             happy = self.key in ('wink', 'laugh')
-            height = edge-(3.2 if happy else 1.6)+wave*((6 if happy else -.23*self.aperture)+.14*direction)
+            height = edge-(2 if happy else .7)+wave*((7 if happy else (5.45 if self.her else -.15*self.aperture))+.14*direction)
         else:
             arc = self.arch(position, direction)*self.aperture
-            arc *= {'shy': .79, 'sad': .91, 'surprised': 1.42, 'angry': .74, 'pout': .87}.get(self.key, 1.)
+            arc *= {'shy': .79, 'sad': .91, 'surprised': 1.33 if self.her else 1.65, 'angry': .74, 'pout': .87}.get(self.key, 1.)
             edge += {'angry': 4.7, 'sad': -2.9, 'smile': .4, 'pout': 1.8}.get(self.key, 0)*position
             height = edge+arc+{'smile': 1.1, 'shy': -2, 'pout': -.8}.get(self.key, 0)
         return self.side*(self.center+position*self.span/2), height
@@ -312,7 +314,7 @@ class WinterFace(Portrait, Design):
             taper = sin(angle)**2
             east += self.side*position*2.5
             level -= 3.6-rise
-            ridge = self.surface(east, level)+(.72 if self.her else .32)+rise
+            ridge = self.surface(east, level)+(.35 if self.her else .2)+rise
             self.head.points[vertex] = mix(across, east, taper), mix(height, level, taper), mix(depth, ridge, taper)
 
     def insert(self):
@@ -329,8 +331,8 @@ class WinterFace(Portrait, Design):
             for unit in steps(rows):
                 height = mix(lower, upper, unit)
                 curve = (1-position**2)*sin(pi*unit)
-                depth = self.surface(across, height)-.58+1.07*curve
-                move = min(.82, 1.24*curve) if not self.blink else 0
+                depth = self.surface(across, height)-.05+.60*curve
+                move = min(.72, 1.12*curve) if not self.blink else 0
                 uv = 208+position*190, 834-(unit-.5)*284
                 stripe.append(eye.point((across, height, depth), uv, {joint: move, 'head': 1-move}))
             if column:
@@ -342,8 +344,8 @@ class WinterFace(Portrait, Design):
         back = eye.point((self.center*self.side, self.eye, 80), colour(0))
         for index, vertex in enumerate(rim):
             eye.face([rim[index-1], vertex, back], 0)
-        for offset, rise, radius, shade in [(-.173, .676, .096 if self.her else .087, 4), (.192, .24, .047, 5)]:
-            position = offset*2*self.iris_width/self.span*self.side
+        for offset, rise, radius, shade in [(-.158, .66, .091 if self.her else .069, 4), (.147, .53, .035, 5)]:
+            position = offset*2*self.iris_width/self.span*self.side-.056
             across, upper = self.lid(position, 1)
             _, lower = self.lid(position, -1)
             height = mix(lower, upper, rise)
@@ -354,18 +356,33 @@ class WinterFace(Portrait, Design):
             facets = (6 if self.low else 10) if shade == 4 else (4 if self.low else 6)
             for unit in steps(facets)[:-1]:
                 east, north = cos(unit*tau), sin(unit*tau)
-                wide, tall = (1, .94) if shade == 4 else (1.62, .56)
+                wide, tall = (1, .94) if shade == 4 else (1.13, .87)
                 point = across+east*wide*size, height+size*(tall*north+.17*east), depth-.4*self.side*east*size
-                ring.append(eye.point(point, colour(shade), {joint: move, 'head': 1-move}))
-            eye.face(ring)
+                center, row = colour(shade)
+                uv = center+east*21, row-north*28
+                ring.append(eye.point(point, uv, {joint: move, 'head': 1-move}))
+            center = eye.point((across, height, depth+.06), colour(shade), {joint: move, 'head': 1-move})
+            for index, vertex in enumerate(ring):
+                eye.face([ring[index-1], vertex, center])
             tip = eye.point((across, height, depth-.34), colour(shade), {joint: move, 'head': 1-move})
             for index in range(len(ring)):
                 eye.face([ring[index-1], ring[index], tip])
 
-    def line_ink(self, samples, shade):
-        start = len(self.overlay.points)
-        self.overlay.stroke(samples, shade, pointed=len(samples) > 4)
-        self.fringe_ink.update(range(start, len(self.overlay.points)))
+    def line_ink(self, samples, shade, fringe=True):
+        """Wrap a painted strip over the bevel. Keep the underside closed in profile."""
+        part = self.overlay
+        start, corner = len(part.points), len(part.corners)
+        part.stroke(samples, shade, pointed=True)
+        if fringe:
+            self.fringe_ink.update(range(start, len(part.points)))
+        center, row = colour(shade)
+        columns = len(samples)-1
+        for band in range(1, columns):
+            across = center+44*(band/columns-.5)
+            first = start+3*(band-1)+int(band > 1)
+            for edge, offset in enumerate((26, -26, 0)):
+                part.uv[first+edge] = across, row+offset
+        part.corners[corner:] = [part.uv[index] for polygon in part.faces[-3*columns:] for index in polygon]
 
     def lines(self):
         side, key = self.side, self.key
@@ -373,42 +390,47 @@ class WinterFace(Portrait, Design):
         for unit in steps(9 if self.low else 19):
             position = -cos(pi*unit)
             across, height = self.lid(position, 1)
-            thickness = .08+sin(pi*unit)**.69*(1.96 if self.her else 1.47)*(1+.64*position)
-            height += .54*thickness
+            thickness = .08+sin(pi*unit)**.57*(2.8 if self.her else 2.14)*(1+.52*position)
+            height += (.08 if self.blink else .59)*thickness
             upper.append((across, height, self.surface(across, height)+.98, side*position*.42, thickness))
-            if .14 <= unit <= .86:
-                fold = height+(4.4 if self.her else 2.25)+1.4*sin(pi*unit)
-                width = .075+(.8 if self.her else .61)*sin(pi*unit)**1.5
+            if .10 <= unit <= .90:
+                fold = height+(4.18 if self.her else 3.24)+1.9*sin(pi*unit)
+                width = .075+(.68 if self.her else .56)*sin(pi*unit)**1.5
                 crease.append((across, fold, self.surface(across, fold)+.94, 0, width))
         self.line_ink(upper, 0)
-        self.overlay.stroke(crease, 2, pointed=True)
+        self.line_ink(crease, 2, fringe=False)
         for unit in steps(4 if self.low else 7):
             start = -.69 if self.her else -.78
             position = start+(1-start)*sin(unit*pi/2)
             across, height = self.lid(position, -1)
             if not self.her and not self.blink:
                 height -= .21*sin(pi*unit)
-            lower.append((across, height, self.surface(across, height)+1, side*position*.16, .06+.48*sin(pi*unit)))
-        self.overlay.stroke(lower, 1, pointed=True)
-        wings = ([(.18, 2.4, 3.8), (.39, 3.5, 4.3), (.57, 4.5, 4.1), (.71, 5.6, 3.9),
-                  (.82, 6.4, 3.6), (.92, 6.9, 3.4)] if self.her else [(.86, 5.8, 1.25)])
+            lower.append((across, height, self.surface(across, height)+1, side*position*.16, .08+.65*sin(pi*unit)))
+        self.line_ink(lower, 2, fringe=False)
+        wings = ([(.13, 3, 5.2), (.33, 4, 5.6), (.51, 5, 5.1), (.66, 7, 4.5),
+                  (.69, 8.2, 4.5), (.77, 10.2, 2.67)] if self.her else [(.69, 12, 1.24)])
         for start, length, rise in wings[-2:] if self.low else wings:
             across, height = self.lid(start, 1)
             samples = []
             for unit in steps(2 if self.low else 3):
                 east, level = across+side*length*unit, height+rise*unit**2+(1.8 if self.her else .6)*unit
-                width = (.64 if start < .7 else 1.25)*(1-unit)+.036
+                width = (.63 if start < .66 else 2.04)*(1-unit)+.036
                 samples.append((east, level, self.surface(east, level)+1.35+unit*2, -side*width*.4, width))
             self.line_ink(samples, 0)
+        if self.her and not self.low:
+            for start in (.37, .56, .72, .85):
+                across, height = self.lid(start, -1)
+                self.line_ink([(across+side*unit*2.24, height-2.4*unit, self.surface(across, height)+1.48,
+                                side*.58, .48) for unit in steps(2)], 2, fringe=False)
         brow = []
         for unit in steps(5 if self.low else 12):
-            across = side*(self.center+(self.span+9)*(unit-.49))
+            across = side*(self.center+(self.span+6)*(unit-.50))
             tilt = {'angry': 13, 'shy': -6, 'sad': -12, 'pout': 8}.get(key, 0)
-            level = self.eye+(18.3 if self.her else 15.8)+tilt*(unit-.59)
-            level += (4.2 if self.her else 2.3)*sin(pi*unit*.87)-2.6*unit**5
+            level = self.eye+(21.7 if self.her else 13.7)+tilt*(unit-.59)
+            level += (5.66 if self.her else 5.25)*sin(pi*unit*.68)-3.25*unit**5
             level += {'surprised': 7, 'smile': 2, 'angry': -3, 'shy': -1.7, 'laugh': 4}.get(key, 0)
             level -= 2 if self.blink else 0
-            thick = (.10+sin(pi*unit)**.55*(1.88 if self.her else 2.75))*(1.45-unit**1.8)
+            thick = (.13+sin(pi*unit)**.44*(1.85 if self.her else 3.03))*(1.34-unit**2)
             brow.append((across, level, self.surface(across, level)+1.4, 0, thick))
         self.line_ink(brow, 1)
         if not self.low:

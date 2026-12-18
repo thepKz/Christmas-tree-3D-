@@ -181,6 +181,19 @@ test('natural blinks vary by actor and last 120–180 ms every 2–6 s across zo
   assert.notEqual(blinks[0][0].start,blinks[1][0].start);
 });
 
+test('idle gaze follows the lens up close, the partner nearby and otherwise faces forward', () => {
+  const {her,him,ctx,step} = stage();
+  ctx.camera.position.x = -1;
+  her.uniforms.expression.value.set(.26,.08,0,0);
+  step(35,undefined,'her',.82);
+  assert.ok(her.left.rotation.y < -.09);
+  step(60);
+  assert.ok(her.left.rotation.y > .07);
+  him.body.position.x = 4;
+  step(125);
+  assert.ok(Math.hypot(her.left.rotation.x,her.left.rotation.y)<.0001);
+});
+
 test('idle gaze meets the partner before the smile; hiding the partner releases both', () => {
   const {her,him,step} = stage();
   step(5);

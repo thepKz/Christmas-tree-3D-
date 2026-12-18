@@ -183,8 +183,8 @@ function performer(ctx: Ctx, role: Role, actor: Actor, partner: Actor) {
     if (warmth < .001) warmth = 0;
     if (now >= nextLook) {
       nextLook = now+.58+1.23*Math.random();
-      glanceX = (Math.random()-.5)*.084;
-      glanceY = (Math.random()-.5)*.035;
+      glanceX = (Math.random()-.5)*.052;
+      glanceY = (Math.random()-.5)*.024;
     }
     if (shot !== next) {
       shot = next;
@@ -202,21 +202,22 @@ function performer(ctx: Ctx, role: Role, actor: Actor, partner: Actor) {
     if (weight < .001 && !shot) weight = 0;
 
     nod = damp(nod,shot === 'portrait' ? 1 : 0,14,dt);
-    const lens = !shot && idle && !contact && !proximity;
-    if (shot || proximity || lens) {
-      if (shot === 'portrait' || lens) aim.copy(ctx.camera.position);
+    const focus = shot ? pose.attention : .92;
+    if (shot || proximity) {
+      if (shot === 'portrait') ctx.camera.getWorldPosition(aim);
       else if (shot === 'santa') aim.copy(host).y += 1.51;
       else {
-        aim.setFromMatrixPosition(partner.bones.head.matrixWorld);
-        aim.y += .1;
+        const other = partner.bones.head;
+        const eye = other.getObjectByName('leftEye');
+        aim.set(0,eye?.position.y ?? .1,eye?.position.z ?? 0);
+        other.localToWorld(aim);
       }
       head.worldToLocal(aim).sub(center);
       const toward = Math.atan2(aim.x,Math.max(.03,aim.z));
       const elevation = Math.atan2(aim.y,Math.hypot(aim.z,aim.x));
       const forward = smoothstep(aim.z,-.23,.05);
-      const focus = (shot ? pose.attention : .75)*forward;
-      yaw = damp(yaw,focus*clamp(toward,-.135,.135),21,dt);
-      pitch = damp(pitch,-focus*clamp(elevation,-.058,.058),19,dt);
+      yaw = damp(yaw,focus*forward*clamp(toward,-.15,.15),21,dt);
+      pitch = damp(pitch,-focus*forward*clamp(elevation,-.058,.058),19,dt);
     }
     if (nod > .001 && (!shot || shot === 'portrait')) {
       head.rotation.y += nod*(yaw*.37 + .013*Math.sin(age*1.71));
@@ -252,12 +253,12 @@ function performer(ctx: Ctx, role: Role, actor: Actor, partner: Actor) {
     }
     if (uniforms.blush) uniforms.blush.value = Math.max(pose.blush*weight,warmth*(her ? 1 : .69));
     uniforms.catchlight.value = 1-blink;
-    const attention = Math.max(weight,smoothstep(near,0,.5),lens ? .36 : 0);
+    const attention = Math.max(weight,smoothstep(near,0,.5));
     const shift = !shot || shot === 'portrait' ? attention : 0;
     shiftX = damp(shiftX,glanceX*shift,28,dt);
     shiftY = damp(shiftY,glanceY*shift,28,dt);
-    const vertical = lerp(-base.y*.38,pitch,attention)+shiftY;
-    const lateral = lerp(base.x*.47,yaw,attention)+shiftX;
+    const vertical = lerp(idle ? 0 : -base.y*.38,pitch,attention)+shiftY;
+    const lateral = lerp(idle ? 0 : base.x*.47,yaw,attention)+shiftX;
     left.rotation.set(clamp(vertical,-.066,.066)*(1-blink),clamp(lateral,-.139,.139)*(1-blink),0);
     right.rotation.copy(left.rotation);
     left.updateWorldMatrix(false,false);
