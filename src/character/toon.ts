@@ -332,53 +332,57 @@ const fragmentShader = `
       float frame = tint.g;
       float across = texCoord.x;
     #else
-      float lock = sin(118.*rest.x+56.*rest.z+9.*height);
       float frame = smoothstep(.055,.113,rest.z);
-      #ifdef HAIR_REST
-        float across = rest.x*9.+rest.z*6.;
+      #ifdef HAIR_ATLAS
+        float card = (texCoord.x*256.-2.)/31.;
       #else
-        float across = texCoord.x*4.;
+        float card = rest.x*9.+rest.z*6.;
       #endif
+      float lock = sin(2.4*floor(card)-1.);
+      float across = fract(card);
     #endif
-    float wave = sin(18.*across+4.*lock+progress*2.);
+    float edge = abs(2.*across-1.);
+    float tip = smoothstep(.77,1.,progress);
+    float graphite = .62*max(-.18,shade)+.14*normalDir.y+.045*frame+.09*tip;
+    graphite -= .22*(1.-smoothstep(.0,.32,progress))+.26*smoothstep(.33,.97,edge);
+    vec3 shadow = vec3(.021,.019,.010);
+    vec3 mid = vec3(.038,.032,.034);
+    vec3 lit = vec3(.080,.066,.072);
+    vec3 base = mix(shadow,mid,smoothstep(-.37,.09,graphite));
+    base = mix(base,lit,smoothstep(.38,.75,graphite))*(1.+.06*lock);
+
+    float wave = sin(7.*across+3.*lock+progress*2.);
     float brush = 0., glint = 1.;
     #ifndef LOW
-      vec2 flow = vec2(across*.22,progress*.68);
-      brush = (texture2D(silk,flow,-.55).r-.5)*strands;
+      vec2 flow = vec2(across*.19,progress*.68);
+      brush = (texture2D(silk,flow).r-.5)*strands;
       vec3 tangent = dFdy(positionView)*dFdx(across)-dFdx(positionView)*dFdy(across);
       float along = dot(tangent,halfway)*inversesqrt(max(1.e-18,dot(tangent,tangent)));
       float lobe = max(0.,1.-along*along);
-      glint = .35+.65*lobe*lobe*lobe;
+      glint = .42+.58*lobe*lobe*lobe;
     #endif
-    float tip = smoothstep(.77,1.,progress);
-    float graphite = .59*shade+.24*normalDir.y+.155*lock+.055*wave+.086*frame;
-    graphite += .14*tip-.26*(1.-smoothstep(.0,.32,progress));
-    vec3 shadow = vec3(.028,.024,.021);
-    vec3 mid = vec3(.061,.051,.058);
-    vec3 lit = vec3(.120,.094,.122);
-    vec3 base = mix(shadow,mid,smoothstep(-.47,.18,graphite));
-    base = mix(base,lit,smoothstep(.31,.78,graphite));
-    base *= 1.+.18*tip+.083*wave+.51*brush;
-
     float arc = height-mix(.061,.037,female)+.72*rest.x*rest.x;
-    arc += .044*(.46-progress)+.012*eyeView.y+.051*rest.x*headLight.x-.012*(headLight.y-.55);
-    arc += .005*lock+.0025*wave+.01*brush;
-    float feather = clamp(fwidth(arc)*.6,.0015,.012);
-    float strand = smoothstep(-.5,.69,.58*wave+.43*lock+1.9*brush);
-    float spread = .008+.012*strand+.008*play;
-    float band = 1.-smoothstep(.001-feather,spread+feather,abs(arc));
-    float echo = 1.-smoothstep(.0,.004+feather,abs(arc-.017));
-    float gloss = (.25+.75*smoothstep(-.55,.6,shade))*(.36+.64*strand)*glint;
-    vec3 violet = mix(vec3(.167,.123,.308),vec3(.149,.164,.242),female);
-    base += mix(violet,keyColor*.18,.23)*gloss*(band+.21*echo);
+    arc += .022*(.46-progress)+.012*eyeView.y+.051*rest.x*headLight.x-.012*(headLight.y-.55);
+    arc += .005*lock+.002*wave+.005*brush;
+    float feather = clamp(fwidth(arc)*.56,.001,.009);
+    float sweep = sin(91.*rest.x+55.*rest.z);
+    float cluster = smoothstep(-.62,.88,.55*wave+.43*lock+1.23*brush+.28*sweep);
+    float width = .0015+.007*cluster+.004*play;
+    float band = 1.-smoothstep(.001-feather,width+feather,abs(arc));
+    float spark = smoothstep(.73,.94,edge)*(1.-smoothstep(.0,.016,abs(arc-.042*lock)));
+    float light = smoothstep(.04,.72,shade);
+    float gloss = band*cluster*glint*(.035+.965*light);
+    vec3 sheen = mix(vec3(.38,.19,.91),vec3(.32,.34,.82),female);
+    base = mix(base,sheen,max(gloss,.15*spark*light));
 
-    float grazing = 1.-min(1.,abs(dot(normalDir,facing)));
+    float grazing = 1.-smoothstep(.025,.19,abs(dot(normalDir,facing)));
     grazing *= mix(.94,1.,female);
-    float warm = smoothstep(.1,.9,dot(normalDir,mat3(viewMatrix)*warmDir));
-    vec3 halo = keyColor*smoothstep(-.16,.73,shade)+glow*warm;
+    vec3 halo = keyColor;
     halo = mix(halo,vec3(.72,.65,1.26)*dot(halo,vec3(.3,.55,.15)),.36*(1.-female));
-    float rim = smoothstep(.63,.98,grazing)*(.15+.06*play)/(1.+.47*glow.r);
-    return max(shadow,base)+halo*rim;
+    vec3 dome = vec3(rest.x,max(height,0.),rest.z);
+    float silhouette = smoothstep(.08,.12,length(cross(dome,eyeView)));
+    float rim = silhouette*smoothstep(0.,.07,dot(dome,headLight));
+    return base+halo*light*grazing*rim*(.20+.08*play);
   }
   #endif
   #endif
