@@ -1,8 +1,10 @@
-"""Contact sheets from Chromium screenshots. Run after game9.mjs r15 before / r15 / r15 motion."""
+"""Contact sheets from game9.mjs r15 or r16 (before, default, motion)."""
 from pathlib import Path
+from sys import argv
 from PIL import Image, ImageDraw, ImageFont
 
-ROOT = Path('assets-src/S-char-body/r15')
+S16 = 'r16' in argv
+ROOT = Path('assets-src/S-char-body')/('r16' if S16 else 'r15')
 REVIEW = Path('lanes/review')
 NEW, OLD = ROOT/'tier2', ROOT/'before'
 GAP = 12
@@ -33,17 +35,23 @@ def plate(name, title, rows, width):
         for column,shot in enumerate(shots):
             canvas.paste(shot,(GAP+column*(width+GAP),top))
         top += max(shot.height for shot in shots)
-    destination = REVIEW/f'r45-hair-{name}.jpg'
+    destination = REVIEW/f'r{46 if S16 else 45}-hair-{name}.jpg'
     canvas.save(destination,quality=93,subsampling=0,optimize=True)
     print(destination,canvas.size,destination.stat().st_size)
 
 
 people = [('her','Em'),('him','Anh')]
 angles = [0,30,60,90,180]
-versions = [(OLD,'Trước'),(NEW,'Sau')]
-plate('now-new','S15   /   Chân dung trong game   /   755 × 889',
-      [(label+'     Trái: R44     Phải: S15', [REVIEW/f'r44-hair-{role}-now.jpg', NEW/f'{role}-close0.png'])
-       for role,label in people],755)
+versions = [(OLD,'S15'),(NEW,'S16')] if S16 else [(OLD,'Trước'),(NEW,'Sau')]
+if S16:
+    plate('now-new','S16   /   Chân dung trong game   /   755 × 889',
+          [(label+'     R44     /     S15     /     S16',
+            [REVIEW/f'r44-hair-{role}-now.jpg', OLD/f'{role}-close0.png', NEW/f'{role}-close0.png'])
+           for role,label in people],755)
+else:
+    plate('now-new','S15   /   Chân dung trong game   /   755 × 889',
+          [(label+'     Trái: R44     Phải: S15', [REVIEW/f'r44-hair-{role}-now.jpg', NEW/f'{role}-close0.png'])
+           for role,label in people],755)
 for role,label in people:
     plate(role,label+'   /   Cận cảnh     0°     30°     60°     90°     180°',
           [(version,[folder/f'{role}-close{angle}.png' for angle in angles]) for folder,version in versions],550)
