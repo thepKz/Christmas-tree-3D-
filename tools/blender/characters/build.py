@@ -77,11 +77,11 @@ def visibility(model):
     return ao
 
 
-def hair_normal(vertex,lift,normal):
+def hair_normal(vertex,lift,normal,softness):
     east, height, front = rel(vertex.co)
     height -= lift
     proxy = Vector((east,-front-.012,(height-1.481)*.92)).normalized()
-    weight = .76*clamp((height-1.391)/.17)
+    weight = softness*clamp((height-1.391)/.17)
     return normal.lerp(proxy,weight).normalized()
 
 
@@ -128,7 +128,10 @@ def assemble(model,rig,material):
             exposure.append(max(.84,ambient) if kind==HAIR else ambient)
             preview = (.022,.019,.035) if kind==HAIR else part.tint[index]
             color.data[index].color = tuple(channel*exposure[-1] for channel in preview)+(1.,)
-            normals.append(hair_normal(vertex,model.guide['eyeLine']-1.451,normal) if kind==HAIR else normal)
+            if kind==HAIR:
+                softness = .42 if not model.her and part.hair_normals else .76
+                normal = hair_normal(vertex,model.guide['eyeLine']-1.451,normal,softness)
+            normals.append(normal)
             finish.data[index].vector = (.63 if kind==GOLD else 0,.39 if kind==GEM else 0,.18 if kind==HAIR else 1.)
             if kind==HAIR:
                 point = part.points[index]
