@@ -86,6 +86,7 @@ export function company(ctx: Ctx, cast: Record<Character,Object3D>, actors: Weak
 
   function stage(actor: Actor, take: Duet, center: Vector3, yaw: number, at: number, touch: number, lift: number, dt: number) {
     const { body, rig } = actor;
+    const vrm = 'character' in rig;
     const girl = body === cast.her;
     const sign = girl ? 1 : -1;
     const turn = take === 'turnSmile', back = take === 'backHug', kiss = take === 'cheek' || take === 'forehead';
@@ -114,12 +115,12 @@ export function company(ctx: Ctx, cast: Record<Character,Object3D>, actors: Weak
       const { hips, spine, head } = rig.bones;
       const neck = head.parent!;
       if (girl) {
-        hips.position.y -= .15*touch;
+        hips.position.y -= (vrm ? .035 : .15)*touch;
         spine.rotation.z += .13*touch;
-        spine.rotation.x += .256*touch;
-        neck.rotation.set(.17*touch,-.45*touch,.56*touch);
+        spine.rotation.x += (vrm ? .08 : .256)*touch;
+        neck.rotation.set((vrm ? .04 : .17)*touch,(vrm ? -.28 : -.45)*touch,(vrm ? .24 : .56)*touch);
         actor.locks.rotation.z -= .77*touch;
-        head.rotation.set(-1.14*touch,-.52*touch,.07*touch);
+        head.rotation.set((vrm ? -.18 : -1.14)*touch,(vrm ? -.28 : -.52)*touch,(vrm ? .04 : .07)*touch);
       } else {
         spine.rotation.z -= .088*touch;
         spine.rotation.x -= .024*touch;
@@ -184,18 +185,21 @@ export function company(ctx: Ctx, cast: Record<Character,Object3D>, actors: Weak
 
   function wrap(actor: Actor, other: Actor, side: number, take: Duet, touch: number, lift: number) {
     const girl = actor.body === cast.her;
+    const vrm = 'character' in actor.rig;
     const arm = side === 1 ? actor.left : actor.right;
     const back = take === 'backHug';
     const spin = take === 'liftSpin';
     const target = back && girl ? actor.body : other.body;
     if (back) {
-      goal.set(side*(girl ? .049 : .194),girl ? 1.102+side*.032 : 1.024+side*.024,girl ? .205 : .113);
+      goal.set(side*(girl ? .049 : .194), girl ? 1.102+side*.032 : 1.024+side*.024,
+        vrm && !girl ? .025 : girl ? .205 : .113);
     } else {
-      const high = girl === spin;
+      const high = vrm && take === 'hug' ? false : girl === spin;
       goal.set(-side*(high ? .183 : .19), (high ? 1.415 : 1.018)+side*.018+(girl ? 0 : .165*lift),
         high ? -.091 : -.027);
       if (take === 'hug') {
         goal.x += (girl ? .024 : side === 1 ? -.099 : -.056)*touch;
+        if (vrm && girl) goal.y += (side === 1 ? .18 : .30)*touch;
         if (high) {
           goal.z += .24*(1-touch);
           goal.x += side*.155*(1-touch);
@@ -213,13 +217,21 @@ export function company(ctx: Ctx, cast: Record<Character,Object3D>, actors: Weak
           goal.z += .22*(1-touch);
           goal.y -= .113*(1-touch);
         }
+        if (vrm) {
+          goal.x = -side*(girl ? .13 : .105);
+          goal.y = girl ? 1.32+side*.014 : 1.12+side*.014;
+          goal.z = girl ? .035 : .045;
+        }
       }
     }
     goal.applyAxisAngle(up,target.rotation.y).add(target.position);
     const high = !back && girl === spin;
     if (spin && !girl) arm.upper.rotation.x *= touch;
-    const lateral = back ? 2.32 : take === 'hug' && girl && side === -1 ? .34 : 1;
-    const pole = take === 'hug' && high ? (side === 1 ? -.172 : -.36) : high ? .39-.3*lift : -.79;
+    const lateral = vrm && back ? 1.4 : vrm && spin ? girl ? .55 : .7 :
+      back ? 2.32 : take === 'hug' && girl && side === -1 ? .34 : 1;
+    const pole = vrm && back ? -1.05 : vrm && spin ? -1.15 :
+      take === 'hug' && high ? (side === 1 ? -.172 : -.36) : high ? .39-.3*lift :
+        (vrm && take === 'hug' ? -1.2 : -.79);
     arm.solve(goal,side*lateral,pole,-.07,high ? smoothstep(touch,0,spin ? .55 : .96) : touch);
     arm.tip.rotation.x -= touch*.09;
     arm.tip.rotation.y -= side*touch*.26;

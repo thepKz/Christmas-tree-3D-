@@ -211,7 +211,7 @@ export async function parseVrm(buffer: ArrayBuffer, who: Character, ctx?: Scene,
     const vrm: Vrm | undefined = model.userData.vrm;
     if (!vrm) throw new Error('Không có bộ xương VRM.');
     VRMUtils.rotateVRM0(vrm);
-    const root = new VrmBody(vrm);
+    const root = new VrmBody(vrm, who);
     const { bones } = root;
     root.updateMatrixWorld(true);
     const box = new Box3().setFromObject(model.scene, true);
