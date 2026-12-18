@@ -143,6 +143,14 @@ export function createPost(ctx: Ctx): Post {
   const sizeBlur = () => {
     if (!compact) bloom.mipmapBlurPass.setSize(extraction.width, extraction.height);
   };
+  let lost = false;
+  ctx.canvas.addEventListener('webglcontextlost', () => {
+    lost = true;
+    composer.inputBuffer.dispose();
+    composer.outputBuffer.dispose();
+    for (const pass of composer.passes) pass.setSize(1,1);
+  });
+  ctx.canvas.addEventListener('webglcontextrestored', () => { lost = false; });
   sizeBlur();
   if ((quality.tier === 0 || plazaLink()) && typeof globalThis.window?.addEventListener === 'function') {
     const compileForComposer = (event: Event) => {
@@ -160,6 +168,7 @@ export function createPost(ctx: Ctx): Post {
   ctx.bus.addEventListener('plaza:detail', () => { batches = undefined; }, { once:true });
   return {
     render(dt) {
+      if (lost) return;
       uHairDetail.value = ctx.player?.active ? hairDetail(quality.tier, camera.fov) : 1;
       if (!batches && !scene.getObjectByName('village')?.userData.preview) {
         clipVillage(scene);
@@ -170,6 +179,7 @@ export function createPost(ctx: Ctx): Post {
       else composer.render(dt);
     },
     setSize(width, height) {
+      if (lost) return;
       composer.setSize(width, height, false);
       sizeBlur();
     },

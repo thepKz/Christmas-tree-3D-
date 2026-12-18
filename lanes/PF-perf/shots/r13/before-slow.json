@@ -1,0 +1,121 @@
+{
+  "label": "before",
+  "mode": "slow",
+  "viewport": {
+    "width": 844,
+    "height": 390
+  },
+  "requests": [
+    {
+      "path": "/characters/vrm/her.vrm",
+      "priority": "High"
+    },
+    {
+      "path": "/characters/vrm/him.vrm",
+      "priority": "High"
+    },
+    {
+      "path": "/characters/vrm/her.vrm",
+      "status": 200,
+      "sw": false
+    },
+    {
+      "path": "/characters/vrm/him.vrm",
+      "status": 200,
+      "sw": false
+    },
+    {
+      "path": "/models/santa/sleigh_lod1.glb",
+      "priority": "High"
+    }
+  ],
+  "errors": [],
+  "warnings": [
+    "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+  ],
+  "chromium": "158.0.8127.18",
+  "profile": {
+    "offline": false,
+    "latency": 400,
+    "downloadThroughput": 50000,
+    "uploadThroughput": 50000,
+    "connectionType": "cellular3g"
+  },
+  "cold": {
+    "ms": 124039,
+    "marks": {
+      "envelope": 3914,
+      "ready": 28035,
+      "walk": 31204
+    },
+    "files": [
+      {
+        "url": "/characters/vrm/her.vrm",
+        "start": 27642,
+        "end": 116795,
+        "transfer": 300,
+        "size": 0,
+        "worker": false
+      },
+      {
+        "url": "/characters/vrm/him.vrm",
+        "start": 27643,
+        "end": 116813,
+        "transfer": 300,
+        "size": 0,
+        "worker": false
+      },
+      {
+        "url": "/wardrobe/her-winter.glb",
+        "start": 31229,
+        "end": 58865,
+        "transfer": 144104,
+        "size": 143804,
+        "worker": false
+      },
+      {
+        "url": "/wardrobe/him-winter.glb",
+        "start": 31229,
+        "end": 59587,
+        "transfer": 151448,
+        "size": 151148,
+        "worker": false
+      },
+      {
+        "url": "/models/gifts.glb",
+        "start": 32418,
+        "end": 98217,
+        "transfer": 428264,
+        "size": 427964,
+        "worker": false
+      },
+      {
+        "url": "/models/village/church.glb",
+        "start": 32419,
+        "end": 83584,
+        "transfer": 193808,
+        "size": 193508,
+        "worker": false
+      },
+      {
+        "url": "/models/village/market.glb",
+        "start": 32419,
+        "end": 123208,
+        "transfer": 326008,
+        "size": 325708,
+        "worker": false
+      }
+    ],
+    "position": [
+      0,
+      0,
+      7
+    ],
+    "heads": [],
+    "calls": 46,
+    "triangles": 98854,
+    "tier": 0,
+    "lost": false,
+    "time": 95.93729999999857
+  }
+}

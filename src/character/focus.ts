@@ -9,6 +9,8 @@ export function softFocus(ctx: Ctx, parent: THREE.Group) {
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position',new THREE.Float32BufferAttribute([-1,-1,0, 3,-1,0, -1,3,0],3));
   const source = new THREE.FramebufferTexture(1,1);
+  const release = () => source.dispose();
+  ctx.canvas?.addEventListener('webglcontextlost',release);
   source.minFilter = source.magFilter = THREE.LinearFilter;
   const depth = {value:3}, radius = {value:0};
   const material = new THREE.ShaderMaterial({
@@ -64,6 +66,7 @@ export function softFocus(ctx: Ctx, parent: THREE.Group) {
       layer.visible = amount > .02;
     },
     dispose() {
+      ctx.canvas?.removeEventListener('webglcontextlost',release);
       layer.removeFromParent();
       geometry.dispose();
       material.dispose();

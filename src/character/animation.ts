@@ -35,7 +35,12 @@ function pendulum(length: number, offset: number, bodyRadius: number) {
 
 export type Gait = { speed: number; vertical: number; turn: number; grounded: boolean; emote: 'wave' | 'hug' | null };
 
-export function animate(ctx: Ctx, body: THREE.Group, rig: Rig, clips: ClipSlots, phaseOffset: number) {
+interface Stride {
+  phase: number; air: number; landing: number; movement: number; run: number; salute: number; hug: number;
+  previousSpeed: number; grounded: boolean; warmth: number; glance: number; resting: number;
+}
+
+export function animate(ctx: Ctx, body: THREE.Group, rig: Rig, clips: ClipSlots, phaseOffset: number, stride?: Stride) {
   const { bones, cloth } = rig;
   const cues = new AbortController();
   let disposed = false;
@@ -64,6 +69,7 @@ export function animate(ctx: Ctx, body: THREE.Group, rig: Rig, clips: ClipSlots,
   let phase = 0, air = 0, landing = 0, movement = 0, run = 0, salute = 0, hug = 0, previousSpeed = 0;
   let grounded = true;
   let warmth = 0, glance = 0, resting = 0;
+  if (stride) ({phase,air,landing,movement,run,salute,hug,previousSpeed,grounded,warmth,glance,resting} = stride);
   const foot = new THREE.Vector3();
   const heights = [0,0];
   const ready = prepare().catch(() => console.warn('Không tải được chuyển động, dùng clip có sẵn.'));
@@ -223,7 +229,10 @@ export function animate(ctx: Ctx, body: THREE.Group, rig: Rig, clips: ClipSlots,
     rig.update(dt);
     return state;
   }
-  return { update, ready, dispose() {
+  function snapshot(): Stride {
+    return {phase,air,landing,movement,run,salute,hug,previousSpeed,grounded,warmth,glance,resting};
+  }
+  return { update, ready, snapshot, dispose() {
     disposed = true;
     cues.abort();
     if (film && performers.get(body) === film) performers.delete(body);

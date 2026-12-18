@@ -1,6 +1,6 @@
 import { ImageLoader, TextureLoader, Vector3, type Texture } from 'three';
 import type { Ctx } from '../types';
-import { plazaLink } from './plazaLink.ts';
+import { beforeExtras, plazaLink } from './plazaLink.ts';
 
 interface Pack {
   images: Record<string, string>;
@@ -67,7 +67,7 @@ export function afterOpening(ctx: Ctx, task: () => void) {
   const phase = (event: Event) => {
     if (!['explore', 'letter', 'finale'].includes((event as CustomEvent).detail.phase)) return;
     ctx.bus.removeEventListener('story:phase', phase);
-    setTimeout(() => { void Promise.resolve().then(task).catch(error => console.warn('[plaza]', error)); }, 1500);
+    setTimeout(() => { void Promise.resolve(beforeExtras()).then(task).catch(error => console.warn('[plaza]', error)); }, 1500);
   };
   ctx.bus.addEventListener('story:phase', phase);
 }
@@ -130,6 +130,7 @@ function upgrade(ctx: Ctx, texture: Texture, path: string, onUpgrade?: (map: Tex
     const image = await new ImageLoader().loadAsync(path).catch(() => null);
     texture.removeEventListener('dispose', cancel);
     if (image && !disposed) {
+      let full: HTMLImageElement | HTMLCanvasElement = image;
       const side = Math.max(image.width, image.height);
       if (side > 1024) {
         const canvas = globalThis.document?.createElement?.('canvas');
@@ -139,8 +140,10 @@ function upgrade(ctx: Ctx, texture: Texture, path: string, onUpgrade?: (map: Tex
         const paint = canvas.getContext?.('2d');
         if (!paint) return;
         paint.drawImage(image, 0, 0, canvas.width, canvas.height);
-        texture.image = canvas;
-      } else texture.image = image;
+        full = canvas;
+      }
+      texture.dispose();
+      texture.image = full;
       texture.needsUpdate = true;
       onUpgrade?.(texture);
     }

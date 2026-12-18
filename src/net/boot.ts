@@ -1,5 +1,5 @@
 import { base, loadLetter } from './invitation.ts';
-import { plazaLink } from '../render/plazaLink.ts';
+import { beforeExtras, plazaLink } from '../render/plazaLink.ts';
 import './net.css';
 
 
@@ -7,10 +7,12 @@ async function offline() {
   if (!base || !import.meta.env.PROD || !('serviceWorker' in navigator)) return;
   if (location.protocol !== 'https:' && location.hostname !== 'localhost') return;
   const worker = new URL('sw.js', base);
+  worker.searchParams.set('warm','page');
   const bundle = new URL(import.meta.url).pathname.split('/').pop();
   if (bundle) worker.searchParams.set('build', bundle);
   await navigator.serviceWorker.register(worker, { updateViaCache: 'none' });
   const registration = await navigator.serviceWorker.ready;
+  await beforeExtras();
   const paths = Object.keys(import.meta.glob('/public/{models,textures,sound,characters,wardrobe,gift,icons,ui}/**/*'))
     .filter(path => !path.endsWith('.md'))
     .map(path => path.slice('/public/'.length).split('/').map(encodeURIComponent).join('/').replaceAll('%40', '@'));

@@ -1,0 +1,125 @@
+{
+  "label": "ready",
+  "mode": "direct",
+  "viewport": {
+    "width": 844,
+    "height": 390
+  },
+  "requests": [
+    {
+      "path": "/characters/vrm/her.vrm",
+      "priority": "High"
+    },
+    {
+      "path": "/characters/vrm/her.vrm",
+      "status": 200,
+      "sw": false
+    },
+    {
+      "path": "/characters/vrm/him.vrm",
+      "priority": "High"
+    },
+    {
+      "path": "/characters/vrm/him.vrm",
+      "status": 200,
+      "sw": false
+    }
+  ],
+  "errors": [],
+  "warnings": [
+    "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+    "Service Worker registration blocked by Playwright"
+  ],
+  "chromium": "158.0.8127.18",
+  "profile": {
+    "offline": false,
+    "latency": 400,
+    "downloadThroughput": 50000,
+    "uploadThroughput": 50000,
+    "connectionType": "cellular3g"
+  },
+  "cold": {
+    "ms": 131889,
+    "marks": {
+      "envelope": 3916,
+      "ready": 27167,
+      "walk": 30351,
+      "her": {
+        "ms": 102868,
+        "previous": [
+          0,
+          0,
+          7
+        ],
+        "position": [
+          0,
+          0,
+          7
+        ],
+        "motion": "idle"
+      },
+      "him": {
+        "ms": 130363,
+        "previous": [
+          -0.9799999999999999,
+          0,
+          6.24
+        ],
+        "position": [
+          -0.9799999999999999,
+          0,
+          6.24
+        ],
+        "motion": "idle"
+      }
+    },
+    "files": [
+      {
+        "url": "/characters/vrm/her.vrm",
+        "start": 26540,
+        "end": 101046,
+        "transfer": 1606152,
+        "size": 1605852,
+        "worker": false
+      },
+      {
+        "url": "/wardrobe/her-winter.glb",
+        "start": 30354,
+        "end": 50125,
+        "transfer": 144104,
+        "size": 143804,
+        "worker": false
+      },
+      {
+        "url": "/wardrobe/him-winter.glb",
+        "start": 30355,
+        "end": 50916,
+        "transfer": 151448,
+        "size": 151148,
+        "worker": false
+      },
+      {
+        "url": "/characters/vrm/him.vrm",
+        "start": 102866,
+        "end": 130287,
+        "transfer": 1307824,
+        "size": 1307524,
+        "worker": false
+      }
+    ],
+    "position": [
+      0,
+      0,
+      7
+    ],
+    "heads": [
+      "her",
+      "him"
+    ],
+    "calls": 48,
+    "triangles": 115965,
+    "tier": 0,
+    "lost": false,
+    "time": 104.60340000000821
+  }
+}

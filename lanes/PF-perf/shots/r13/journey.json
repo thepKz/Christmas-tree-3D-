@@ -1,0 +1,524 @@
+{
+  "name": "r11-journey",
+  "chromium": "158.0.8127.18",
+  "completed": true,
+  "checks": [
+    "messages received by both peers",
+    "flight",
+    "journey 6/6",
+    "stayed",
+    "offline"
+  ],
+  "warm": {
+    "files": [
+      308
+    ],
+    "worker": "/sw.js"
+  },
+  "offline": {
+    "fromCache": 152,
+    "before": [
+      0,
+      0,
+      7
+    ],
+    "after": [
+      1.6815340271359935,
+      0,
+      7
+    ],
+    "errors": []
+  },
+  "posture": {
+    "05-village": [
+      [
+        {
+          "role": "her",
+          "vrm": true,
+          "headY": 1.475,
+          "footY": 0.129,
+          "knit": true
+        },
+        {
+          "role": "him",
+          "vrm": true,
+          "headY": 1.566,
+          "footY": 0.128,
+          "knit": true
+        }
+      ],
+      [
+        {
+          "role": "her",
+          "vrm": true,
+          "headY": 1.475,
+          "footY": 0.126,
+          "knit": true
+        },
+        {
+          "role": "him",
+          "vrm": true,
+          "headY": 1.565,
+          "footY": 0.136,
+          "knit": true
+        }
+      ]
+    ],
+    "05-together": [
+      [
+        {
+          "role": "her",
+          "vrm": true,
+          "headY": 1.471,
+          "footY": 0.131,
+          "knit": true
+        },
+        {
+          "role": "him",
+          "vrm": true,
+          "headY": 1.564,
+          "footY": 0.126,
+          "knit": true
+        }
+      ],
+      [
+        {
+          "role": "her",
+          "vrm": true,
+          "headY": 1.47,
+          "footY": 0.121,
+          "knit": true
+        },
+        {
+          "role": "him",
+          "vrm": true,
+          "headY": 1.565,
+          "footY": 0.136,
+          "knit": true
+        }
+      ]
+    ],
+    "08-gift": [
+      [
+        {
+          "role": "her",
+          "vrm": true,
+          "headY": 1.475,
+          "footY": 0.129,
+          "knit": true
+        },
+        {
+          "role": "him",
+          "vrm": true,
+          "headY": 1.566,
+          "footY": 0.128,
+          "knit": true
+        }
+      ],
+      [
+        {
+          "role": "her",
+          "vrm": true,
+          "headY": 1.475,
+          "footY": 0.126,
+          "knit": true
+        },
+        {
+          "role": "him",
+          "vrm": true,
+          "headY": 1.564,
+          "footY": 0.136,
+          "knit": true
+        }
+      ]
+    ],
+    "10-landed": [
+      [
+        {
+          "role": "her",
+          "vrm": true,
+          "headY": 1.47,
+          "footY": 0.131,
+          "knit": true
+        },
+        {
+          "role": "him",
+          "vrm": true,
+          "headY": 1.564,
+          "footY": 0.126,
+          "knit": true
+        }
+      ],
+      [
+        {
+          "role": "her",
+          "vrm": true,
+          "headY": 1.47,
+          "footY": 0.12,
+          "knit": true
+        },
+        {
+          "role": "him",
+          "vrm": true,
+          "headY": 1.565,
+          "footY": 0.136,
+          "knit": true
+        }
+      ]
+    ],
+    "11-wardrobe": [
+      [
+        {
+          "role": "her",
+          "vrm": true,
+          "headY": 1.474,
+          "footY": 0.13,
+          "knit": true
+        },
+        {
+          "role": "him",
+          "vrm": true,
+          "headY": 1.563,
+          "footY": 0.125,
+          "knit": true
+        }
+      ],
+      [
+        {
+          "role": "her",
+          "vrm": true,
+          "headY": 1.472,
+          "footY": 0.123,
+          "knit": true
+        },
+        {
+          "role": "him",
+          "vrm": true,
+          "headY": 1.562,
+          "footY": 0.136,
+          "knit": true
+        }
+      ]
+    ],
+    "12-flight": [
+      [
+        {
+          "role": "her",
+          "vrm": true,
+          "headY": 5.852,
+          "footY": 4.63,
+          "knit": true
+        },
+        {
+          "role": "him",
+          "vrm": true,
+          "headY": 1.568,
+          "footY": 0.13,
+          "knit": true
+        }
+      ],
+      [
+        {
+          "role": "her",
+          "vrm": true,
+          "headY": 5.45,
+          "footY": 4.1,
+          "knit": true
+        },
+        {
+          "role": "him",
+          "vrm": true,
+          "headY": 1.569,
+          "footY": 0.134,
+          "knit": true
+        }
+      ]
+    ],
+    "12-glide": [
+      [
+        {
+          "role": "her",
+          "vrm": true,
+          "headY": 6.091,
+          "footY": 4.868,
+          "knit": true
+        },
+        {
+          "role": "him",
+          "vrm": true,
+          "headY": 1.564,
+          "footY": 0.126,
+          "knit": true
+        }
+      ],
+      [
+        {
+          "role": "her",
+          "vrm": true,
+          "headY": 6.262,
+          "footY": 4.913,
+          "knit": true
+        },
+        {
+          "role": "him",
+          "vrm": true,
+          "headY": 1.565,
+          "footY": 0.136,
+          "knit": true
+        }
+      ]
+    ],
+    "13-landing": [
+      [
+        {
+          "role": "her",
+          "vrm": true,
+          "headY": 1.444,
+          "footY": 0.136,
+          "knit": true
+        },
+        {
+          "role": "him",
+          "vrm": true,
+          "headY": 1.564,
+          "footY": 0.126,
+          "knit": true
+        }
+      ],
+      [
+        {
+          "role": "her",
+          "vrm": true,
+          "headY": 1.474,
+          "footY": 0.125,
+          "knit": true
+        },
+        {
+          "role": "him",
+          "vrm": true,
+          "headY": 1.563,
+          "footY": 0.136,
+          "knit": true
+        }
+      ]
+    ],
+    "14-door": [
+      [
+        {
+          "role": "her",
+          "vrm": true,
+          "headY": 1.476,
+          "footY": 0.133,
+          "knit": true
+        },
+        {
+          "role": "him",
+          "vrm": true,
+          "headY": 1.563,
+          "footY": 0.125,
+          "knit": true
+        }
+      ],
+      [
+        {
+          "role": "her",
+          "vrm": true,
+          "headY": 1.475,
+          "footY": 0.125,
+          "knit": true
+        },
+        {
+          "role": "him",
+          "vrm": true,
+          "headY": 1.562,
+          "footY": 0.136,
+          "knit": true
+        }
+      ]
+    ],
+    "22-hands": [
+      [
+        {
+          "role": "her",
+          "vrm": true,
+          "headY": 1.475,
+          "footY": 0.126,
+          "knit": true
+        },
+        {
+          "role": "him",
+          "vrm": true,
+          "headY": 1.565,
+          "footY": 0.127,
+          "knit": true
+        }
+      ],
+      [
+        {
+          "role": "her",
+          "vrm": true,
+          "headY": 1.475,
+          "footY": 0.126,
+          "knit": true
+        },
+        {
+          "role": "him",
+          "vrm": true,
+          "headY": 1.564,
+          "footY": 0.126,
+          "knit": true
+        }
+      ]
+    ],
+    "22-hug": [
+      [
+        {
+          "role": "her",
+          "vrm": true,
+          "headY": 1.474,
+          "footY": 0.124,
+          "knit": true
+        },
+        {
+          "role": "him",
+          "vrm": true,
+          "headY": 1.568,
+          "footY": 0.13,
+          "knit": true
+        }
+      ],
+      [
+        {
+          "role": "her",
+          "vrm": true,
+          "headY": 1.475,
+          "footY": 0.125,
+          "knit": true
+        },
+        {
+          "role": "him",
+          "vrm": true,
+          "headY": 1.567,
+          "footY": 0.129,
+          "knit": true
+        }
+      ]
+    ],
+    "22-dance": [
+      [
+        {
+          "role": "her",
+          "vrm": true,
+          "headY": 1.504,
+          "footY": 0.226,
+          "knit": true
+        },
+        {
+          "role": "him",
+          "vrm": true,
+          "headY": 1.602,
+          "footY": 0.237,
+          "knit": true
+        }
+      ],
+      [
+        {
+          "role": "her",
+          "vrm": true,
+          "headY": 1.504,
+          "footY": 0.222,
+          "knit": true
+        },
+        {
+          "role": "him",
+          "vrm": true,
+          "headY": 1.6,
+          "footY": 0.232,
+          "knit": true
+        }
+      ]
+    ],
+    "26-back": [
+      [
+        {
+          "role": "her",
+          "vrm": true,
+          "headY": 1.473,
+          "footY": 0.13,
+          "knit": true
+        },
+        {
+          "role": "him",
+          "vrm": true,
+          "headY": 1.563,
+          "footY": 0.125,
+          "knit": true
+        }
+      ],
+      [
+        {
+          "role": "her",
+          "vrm": true,
+          "headY": 1.472,
+          "footY": 0.123,
+          "knit": true
+        },
+        {
+          "role": "him",
+          "vrm": true,
+          "headY": 1.563,
+          "footY": 0.136,
+          "knit": true
+        }
+      ]
+    ],
+    "27-home": [
+      [
+        {
+          "role": "her",
+          "vrm": true,
+          "headY": 1.47,
+          "footY": 0.131,
+          "knit": true
+        },
+        {
+          "role": "him",
+          "vrm": true,
+          "headY": 1.564,
+          "footY": 0.126,
+          "knit": true
+        }
+      ],
+      [
+        {
+          "role": "her",
+          "vrm": true,
+          "headY": 1.47,
+          "footY": 0.12,
+          "knit": true
+        },
+        {
+          "role": "him",
+          "vrm": true,
+          "headY": 1.565,
+          "footY": 0.136,
+          "knit": true
+        }
+      ]
+    ]
+  },
+  "warnings": [
+    {
+      "tab": 1,
+      "type": "warning",
+      "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+      "count": 1
+    },
+    {
+      "tab": 2,
+      "type": "warning",
+      "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+      "count": 1
+    }
+  ]
+}
