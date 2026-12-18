@@ -45,19 +45,63 @@ function fixture(tier = 0, aspect = 375 / 812) {
   return { ctx, cast, player, remote, active, director: motion(ctx, cast, false) };
 }
 
-test('solo greets between spawn and tree, waves back and returns after disconnect', () => {
+test('solo greets from a rear shoulder, waves back and returns after disconnect', () => {
   const { director, player, cast, remote } = fixture(1, 844 / 390);
   const step = (guest, time) => director.update(player, guest, undefined, 0, 1/60, time);
   const buddy = cast.getObjectByName('him');
   assert.ok(step(null, 0).near && buddy.visible);
-  assert.ok(buddy.position.z < player.position.z && buddy.position.x < -.7);
-  assert.ok(Math.cos(buddy.rotation.y) > .5);
+  assert.ok(buddy.position.z > player.position.z && buddy.position.x < -1);
+  assert.ok(buddy.position.distanceTo(player.position) >= 1.2);
+  assert.ok(buddy.getWorldDirection(new THREE.Vector3()).dot(player.position.clone().sub(buddy.position).normalize()) > .99);
   player.emote = 'wave';
   assert.ok(step(null, 1).wave);
   assert.ok(buddy.getObjectByName('rightLowerArm').rotation.z < -1);
   assert.ok(!step(null, 1.1).wave);
   assert.ok(step(remote, 2).other.equals(remote.position));
   assert.ok(step(null, 3).near && buddy.visible && buddy.position.x < -.7);
+});
+
+test('solo: hand formation owns the follower until release, then the partner steps out from that shoulder', () => {
+  const { director, player, active } = fixture();
+  for (const role of ['him', 'her']) {
+    player.character = active.lead = role;
+    director.reset();
+    director.update(player, null, undefined, 0, 1/60, 0);
+    player.velocity.set(0, 0, -1.5);
+    for (let frame = 0; frame < 90; frame++) {
+      player.position.addScaledVector(player.velocity, 1/60);
+      const stage = director.update(player, null, active, frame/60, 1/60, frame/60);
+      assert.ok(Math.abs(stage.other.distanceTo(player.position) - .84) < 1e-6);
+    }
+    player.velocity.setScalar(0);
+    director.release();
+    const previous = player.position.clone().add(new THREE.Vector3(-.84, 0, 0));
+    for (let frame = 0; frame < 60; frame++) {
+      const stage = director.update(player, null, undefined, 0, 1/60, 2 + frame/60);
+      assert.ok(stage.other.distanceTo(player.position) >= .7 && stage.near);
+      assert.ok(previous.distanceTo(stage.other) < .05);
+      previous.copy(stage.other);
+    }
+    assert.ok(previous.distanceTo(player.position) >= 1.2);
+  }
+});
+
+test('solo fallback: stance ankle stays planted on runs and idle head turns toward the leader', () => {
+  const { director, player, cast } = fixture();
+  const partner = cast.getObjectByName('him');
+  const ankles = ['leftFoot', 'rightFoot'].map(name => partner.getObjectByName(name));
+  const head = partner.getObjectByName('head');
+  const point = new THREE.Vector3();
+  const lowest = () => Math.min(...ankles.map(ankle => ankle.getWorldPosition(point).y));
+  const rest = lowest();
+  const angles = [];
+  for (let index = 0; index < 540; index++) {
+    if (index < 120) player.position.z -= 5.6 / 60;
+    director.update(player, null, undefined, 0, 1/60, index/60);
+    assert.ok(Math.abs(lowest() - rest) < .001);
+    if (index > 240) angles.push(Math.abs(head.rotation.y));
+  }
+  assert.ok(Math.max(...angles) > .38 && Math.min(...angles) < .02);
 });
 
 test('bench hint uses the invitation midpoint for peers, player position for a companion', () => {
