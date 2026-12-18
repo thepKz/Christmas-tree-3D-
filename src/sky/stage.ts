@@ -50,15 +50,17 @@ export function stage(ctx: Ctx, moon: Vector3, cast?: Cast) {
       }
     }
     if (time < 5.75) return;
-    if (!arrived) {
+    if (!arrived || actors?.changed()) {
+      actors?.restore();
       actors = cast?.couple(ctx);
+    }
+    if (!arrived) {
       start.copy(camera.position);
       facing.copy(camera.quaternion);
       arrived = true;
     }
     camera.zoom = 1;
     const close = time >= 15 && time < 22.5 && !!actors;
-    actors?.pose(time, close);
     if (!close) {
       const intro = smoothstep(time, 5.75, 9.2);
       const sky = smoothstep(time, 28.7, 33) - smoothstep(time, 41.3, 45.8);
@@ -86,16 +88,17 @@ export function stage(ctx: Ctx, moon: Vector3, cast?: Cast) {
         camera.fov = lerp(fov, camera.fov, intro);
       }
     }
+    actors?.pose(time, close);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
   }
   return { update, dispose() {
-    actors?.restore();
     for (const reset of restore) reset();
     camera.position.copy(position);
     camera.quaternion.copy(orientation);
     camera.zoom = zoom;
     camera.fov = fov;
+    actors?.restore();
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
   } };

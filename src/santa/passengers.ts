@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { vrmRigs } from '../character/vrm/rigs.ts';
+import { PoseGroup } from '../render/skinPalettes.ts';
 import { cast, choreography, place } from '../village/villagerMotion';
 
 function sit(body: THREE.Object3D, side: number) {
@@ -45,7 +47,11 @@ export function passenger(body: THREE.Object3D, wagon: THREE.Group, side: number
   const shadow = body.children.find(mesh => mesh instanceof THREE.Mesh && mesh.geometry instanceof THREE.PlaneGeometry);
   const offset = new THREE.Vector3(), walk = new THREE.Vector3(), walkRotation = new THREE.Euler();
   let rig: THREE.Object3D | undefined, pose: ReturnType<typeof sit> | undefined;
-  let visible = false, grounded = false, seated = false;
+  let visible = false, grounded = false, seated = false, held = false;
+  function syncPose() {
+    if (rig?.parent === body) vrmRigs.get(rig)?.update(0);
+    body.updateMatrixWorld(true);
+  }
   function restore() {
     if (!seated) return;
     seated = false;
@@ -55,7 +61,8 @@ export function passenger(body: THREE.Object3D, wagon: THREE.Group, side: number
     body.rotation.copy(walkRotation);
     body.visible = visible;
     if (shadow) shadow.visible = grounded;
-    body.updateMatrixWorld(true);
+    syncPose();
+    if (body instanceof PoseGroup) body.held = held;
   }
   return {
     show(time: number) {
@@ -65,6 +72,10 @@ export function passenger(body: THREE.Object3D, wagon: THREE.Group, side: number
         pose = sit(body,side);
       }
       seated = true;
+      if (body instanceof PoseGroup) {
+        held = body.held;
+        body.held = false;
+      }
       visible = body.visible;
       body.visible = true;
       if (shadow) { grounded = shadow.visible; shadow.visible = false; }
@@ -80,7 +91,7 @@ export function passenger(body: THREE.Object3D, wagon: THREE.Group, side: number
       else offset.set(0,.84,0);
       socket.getWorldQuaternion(body.quaternion);
       socket.getWorldPosition(body.position).sub(offset.multiply(body.scale).applyQuaternion(body.quaternion));
-      body.updateMatrixWorld(true);
+      syncPose();
     },
     restore,
     dispose() { restore(); socket.removeFromParent(); },
