@@ -5,13 +5,13 @@
   gap: 8px;
 }
 .gs-tracks { position: absolute; inset: 0; overflow: clip; }
-.gs-tracks i { position: absolute; top: 0; left: 0; width: 32px; height: 50px; will-change: transform; }
+.gs-tracks i { position: absolute; top: 0; left: 0; width: 32px; height: 50px; will-change: transform, opacity; }
 .gs-tracks i::before {
   content: '';
   position: absolute;
   inset: 0;
   background: url('/textures/story/sole.webp') center / contain no-repeat;
-  filter: drop-shadow(0 1px 1px #431d00) drop-shadow(0 0 6px #ffb83a);
+  filter: drop-shadow(0 1px 1px #431d00) drop-shadow(0 0 3px #ffb83a);
 }
 .gs-tracks i:nth-child(even)::before { transform: scaleX(-1); }
 .gs-tracks i:nth-child(n+5) { opacity: .74; }

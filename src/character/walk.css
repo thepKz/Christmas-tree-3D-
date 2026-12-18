@@ -64,7 +64,7 @@ html[data-walking] .gs-explore { display: none !important; }
   left: 0;
   bottom: 0;
   width: 46%;
-  height: 72%;
+  height: 58%;
   pointer-events: auto;
   touch-action: none;
   display: none;

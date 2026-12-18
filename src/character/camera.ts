@@ -4,8 +4,11 @@ import type { Character } from './rig';
 import { boomLimit } from './physics';
 
 const shoulderPitch = .085;
+const minPitch = MathUtils.degToRad(-10);
+const maxPitch = MathUtils.degToRad(35);
+const subjectClearance = 1.4;
 const walkDistance = 3.55;
-const portraitDistance = .82;
+const portraitDistance = 1.65;
 const zoomStops = [portraitDistance, walkDistance, 5.85];
 const walkTurnDamping = 14, manualTurnRate = 2.7;
 const { clamp, damp, lerp, smoothstep } = MathUtils;
@@ -28,7 +31,7 @@ export function shortest(angle: number) {
 
 export function follow(ctx: Ctx) {
   const { camera, world } = ctx;
-  const pivot = new Vector3(), ray = new Vector3();
+  const pivot = new Vector3(), ray = new Vector3(), corrected = new Vector3();
   const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   let yaw = Math.PI, pitch = shoulderPitch, desiredPitch = pitch, desiredYaw = yaw;
   let distance = walkDistance, zoom = distance, lastInput = 0;
@@ -38,6 +41,7 @@ export function follow(ctx: Ctx) {
   let basis: number | undefined, followTime = 0, lead = 0, lastBearing = 0;
   let walking = false, pivoting = false, zoomIndex = 1, wheel = 0, lastZoom = -1;
   let cast: Object3D | undefined, partner: Vector3 | undefined;
+  let minimumDistance = subjectClearance;
 
   function release() {
     basis = undefined;
@@ -74,7 +78,7 @@ export function follow(ctx: Ctx) {
     basis = undefined;
     turning = false;
     desiredYaw -= horizontal * .0054;
-    desiredPitch = clamp(desiredPitch - vertical * .004,-.75,1.14);
+    desiredPitch = clamp(desiredPitch - vertical * .004,minPitch,maxPitch);
   }
   function steer(right: number, forward: number, jump: boolean, rotate: boolean) {
     const player = ctx.player as Walker | null;
@@ -113,23 +117,23 @@ export function follow(ctx: Ctx) {
     const along = ray.x*east + ray.z*north;
     if (along <= 0) return wall;
     const flat = ray.x**2 + ray.z**2;
-    const discriminant = along**2 - flat*(east**2+north**2-.67**2);
-    if (discriminant <= 0) return wall;
+    const discriminant = along**2 - flat*(east**2+north**2-.72**2);
+    if (discriminant <= 0 || flat < 1e-8) return wall;
     const near = Math.max(.08,(along-Math.sqrt(discriminant))/flat);
     const height = pivot.y + ray.y*near - partner.y;
-    return height > 2.05 || height < -.16 ? wall : Math.min(wall,near);
+    return height > 2.05 || height < -.16 ? wall : Math.min(wall,Math.max(.08,near-.08));
   }
   function clearAngle(target: number) {
     const delta = shortest(viewYaw-target);
     for (let step = 1; step <= 12; step++) {
       const side = (step%2 ? 1 : -1)*(delta < 0 ? -1 : 1);
-      let clear = Math.ceil(step/2)*Math.PI/6, blocked = clear-Math.PI/6;
+      let clear = Math.ceil(step/2)*Math.PI/12, blocked = clear-Math.PI/12;
       aim(target+side*clear);
-      if (limit(.56) < .56) continue;
+      if (limit(minimumDistance) < minimumDistance) continue;
       for (let pass = 0; pass < 6; pass++) {
         const mid = (clear+blocked)*.5;
         aim(target+side*mid);
-        if (limit(.56) < .56) blocked = mid;
+        if (limit(minimumDistance) < minimumDistance) blocked = mid;
         else clear = mid;
       }
       return target+side*clear;
@@ -138,6 +142,8 @@ export function follow(ctx: Ctx) {
   }
   function update(dt: number, position: Vector3, heading: number, moving: boolean, eyeLine = 1.57, framing = false) {
     const player = ctx.player as Walker | null;
+    const catchingUp = camera.position.distanceTo(position) > walkDistance + 1.5;
+    minimumDistance = framing || catchingUp ? .56 : subjectClearance;
     cast ??= ctx.scene?.children.find(child => child.name === 'character');
     partner = player && !framing ? cast?.children.find(child => child.name === (player.character === 'her' ? 'him' : 'her'))?.position : undefined;
     if (framing) wake();
@@ -178,15 +184,23 @@ export function follow(ctx: Ctx) {
     const delta = shortest(yaw-viewYaw);
     const target = dt ? viewYaw+clamp(delta,-dt*5,dt*5) : yaw;
     aim(target);
-    distance = limit(eased);
-    if (distance < .56) {
+    distance = limit(Math.max(minimumDistance,eased));
+    if (distance < minimumDistance) {
       viewYaw = clearAngle(target);
       aim(viewYaw);
-      distance = limit(Math.max(.56,eased));
+      distance = limit(Math.max(minimumDistance,eased));
     } else viewYaw = target;
+    distance = Math.max(minimumDistance,distance);
     camera.position.copy(pivot).addScaledVector(ray,distance);
     camera.position.y = Math.max(camera.position.y,world.groundHeight(camera.position.x,camera.position.z)+.24);
-    const fov = 43 + 16.5 * smoothstep(eased,1.1,walkDistance);
+    const resolved = world.resolve(camera.position.x,camera.position.z,camera.position.y,.2);
+    corrected.set(resolved.x,camera.position.y,resolved.z);
+    if (camera.position.distanceTo(corrected) < .25) {
+      camera.position.x = corrected.x;
+      camera.position.z = corrected.z;
+    }
+    const fov = eased <= portraitDistance+.02 ? 43 :
+      43 + 16.5 * Math.pow(smoothstep(eased,portraitDistance,walkDistance),.5);
     if (camera.fov !== fov) {
       camera.fov = fov;
       camera.updateProjectionMatrix();
