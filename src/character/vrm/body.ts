@@ -48,7 +48,7 @@ export class VrmBody extends Group {
   constructor(vrm: Model, role: Character) {
     super();
     this.vrm = vrm;
-    if (vrm.springBoneManager) this.studio = fitStudio(vrm.scene, vrm.springBoneManager, role === 'him');
+    if (vrm.springBoneManager) this.studio = fitStudio(vrm.scene, vrm.springBoneManager);
     this.springs = Array.from(vrm.springBoneManager?.joints ?? [], ({ bone }) => ({ bone, rotation: bone.quaternion.clone() }));
     this.facing = vrm.meta.metaVersion === '0' ? -1 : 1;
     const controls = new Map<Object3D, Object3D>();
