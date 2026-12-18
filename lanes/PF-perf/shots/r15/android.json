@@ -1,0 +1,4294 @@
+{
+  "before": {
+    "name": "android",
+    "userAgent": "Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+    "chromium": "158.0.8127.18",
+    "shots": {
+      "walk": {
+        "tier": 1,
+        "scale": 0.8216563506305302,
+        "dpr": 2.4649690518915905,
+        "canvas": [
+          2080,
+          961
+        ],
+        "buffer": [
+          2080,
+          961
+        ],
+        "color": [
+          2080,
+          961
+        ],
+        "proxies": 0,
+        "visible": 0,
+        "camera": [
+          -4.331800260818596e-16,
+          1.511386773948577,
+          10.53718334448313
+        ],
+        "fov": 59.5,
+        "outlines": 0,
+        "draws": [
+          [
+            "Windblown powder",
+            1,
+            2976,
+            false
+          ],
+          [
+            "Fir: skyline",
+            1,
+            22,
+            false
+          ],
+          [
+            "village/market/baubles",
+            1,
+            2750,
+            false
+          ],
+          [
+            "village/village/night",
+            1,
+            3792,
+            false
+          ],
+          [
+            "village/snow/streets",
+            1,
+            11296,
+            false
+          ],
+          [
+            "village/snow/streets/snow/drifts",
+            1,
+            12684,
+            false
+          ],
+          [
+            "village/garlands/stars",
+            1,
+            1856,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            19072,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            2604,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            9180,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            27360,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            8703,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            1632,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            2496,
+            false
+          ],
+          [
+            "Đêm Giáng sinh",
+            1,
+            6386,
+            false
+          ],
+          [
+            "Đêm Giáng sinh/sugar_snow",
+            1,
+            11540,
+            false
+          ],
+          [
+            "Đêm Giáng sinh/Đường đèn ông sao",
+            1,
+            11296,
+            false
+          ],
+          [
+            "Đêm Giáng sinh/poinsettia_enamel",
+            1,
+            22244,
+            false
+          ],
+          [
+            "mercury",
+            1,
+            9856,
+            false
+          ],
+          [
+            "keepsakes",
+            1,
+            53300,
+            false
+          ],
+          [
+            "satin",
+            1,
+            1920,
+            false
+          ],
+          [
+            "Braided cord",
+            1,
+            2682,
+            false
+          ],
+          [
+            "character/her/WinterKnit",
+            1,
+            1377,
+            false
+          ],
+          [
+            "character/him/WinterKnit",
+            1,
+            640,
+            false
+          ],
+          [
+            "santa/Xe trượt tuyết",
+            1,
+            0,
+            false
+          ],
+          [
+            "santa/Xe trượt tuyết/Scene/sleigh_lod1",
+            1,
+            6368,
+            false
+          ],
+          [
+            "santa/Xe trượt tuyết/Scene/santa_lod1Rig/santa_lod1",
+            1,
+            10000,
+            false
+          ],
+          [
+            "santa/Xe trượt tuyết/Bốn tuần lộc",
+            1,
+            17400,
+            false
+          ],
+          [
+            "memories/tree/photo-hardware",
+            1,
+            11281,
+            false
+          ],
+          [
+            "memories",
+            1,
+            606,
+            false
+          ],
+          [
+            "memories",
+            1,
+            1440,
+            false
+          ],
+          [
+            "Scene/gifts/letterpress",
+            1,
+            20647,
+            false
+          ],
+          [
+            "village",
+            1,
+            11136,
+            false
+          ],
+          [
+            "village/villagers/far",
+            1,
+            7232,
+            false
+          ],
+          [
+            "village/village/snowfriend",
+            1,
+            2562,
+            false
+          ],
+          [
+            "village",
+            1,
+            54234,
+            false
+          ],
+          [
+            "village",
+            1,
+            12712,
+            false
+          ],
+          [
+            "village",
+            1,
+            12224,
+            false
+          ],
+          [
+            "character/her/Body",
+            1,
+            12074,
+            false
+          ],
+          [
+            "character/her/Body",
+            1,
+            12074,
+            true
+          ],
+          [
+            "character/her/Face",
+            1,
+            7510,
+            false
+          ],
+          [
+            "character/her/Face",
+            1,
+            7510,
+            true
+          ],
+          [
+            "character/him/Body",
+            1,
+            10448,
+            false
+          ],
+          [
+            "character/him/Body",
+            1,
+            10448,
+            true
+          ],
+          [
+            "character/him/Face",
+            1,
+            7012,
+            false
+          ],
+          [
+            "character/him/Face",
+            1,
+            7012,
+            true
+          ],
+          [
+            "Alpine skyline",
+            1,
+            3428,
+            false
+          ],
+          [
+            "Northern inlet",
+            1,
+            4096,
+            false
+          ],
+          [
+            "Polar night",
+            1,
+            360,
+            false
+          ],
+          [
+            "Scintillation",
+            1,
+            0,
+            false
+          ],
+          [
+            "Lụa cực quang",
+            1,
+            642,
+            false
+          ],
+          [
+            "Chòm sao",
+            1,
+            2,
+            false
+          ],
+          [
+            "Mây và khói",
+            1,
+            40,
+            false
+          ],
+          [
+            "Cánh cú đêm",
+            1,
+            144,
+            false
+          ],
+          [
+            "Moon shafts and ground mist",
+            1,
+            112,
+            false
+          ],
+          [
+            "Valley mist",
+            1,
+            1152,
+            false
+          ],
+          [
+            "Đèn trời",
+            1,
+            4664,
+            false
+          ],
+          [
+            "village/ice/reflections",
+            1,
+            3616,
+            false
+          ],
+          [
+            "village",
+            1,
+            16,
+            false
+          ],
+          [
+            "Dappled snow under the tree",
+            1,
+            576,
+            false
+          ],
+          [
+            "Streaming gold and rose silk",
+            1,
+            960,
+            false
+          ],
+          [
+            "Diamond dust",
+            1,
+            0,
+            false
+          ],
+          [
+            "santa/Ánh sao",
+            1,
+            0,
+            false
+          ],
+          [
+            "Đêm Giáng sinh/Biển thư",
+            1,
+            2,
+            false
+          ],
+          [
+            "Fairy light halation",
+            1,
+            3600,
+            false
+          ],
+          [
+            "memories/memory-glint",
+            1,
+            2,
+            false
+          ],
+          [
+            "village/lanterns/glints",
+            1,
+            3230,
+            false
+          ],
+          [
+            "village/chimneys/steam",
+            1,
+            782,
+            false
+          ],
+          [
+            "santa/Xe trượt tuyết",
+            1,
+            12,
+            false
+          ],
+          [
+            "character/her",
+            1,
+            2,
+            false
+          ],
+          [
+            "character/him",
+            1,
+            2,
+            false
+          ],
+          [
+            "village/snow/two-trails",
+            1,
+            72,
+            false
+          ],
+          [
+            "Đom đóm tuyết",
+            1,
+            0,
+            false
+          ],
+          [
+            "village/villagers/contact",
+            1,
+            10,
+            false
+          ],
+          [
+            "Đêm Giáng sinh/Hơi tuyết và ánh nến",
+            1,
+            68,
+            false
+          ],
+          [
+            "Points",
+            1,
+            0,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            1728,
+            false
+          ],
+          [
+            "Points",
+            1,
+            0,
+            false
+          ],
+          [
+            "LuminanceMaterial",
+            1,
+            1,
+            false
+          ],
+          [
+            "EffectMaterial",
+            1,
+            1,
+            false
+          ]
+        ],
+        "calls": 80,
+        "triangles": 498914,
+        "error": 0
+      },
+      "portrait": {
+        "tier": 1,
+        "scale": 0.8216563506305302,
+        "dpr": 2.4649690518915905,
+        "canvas": [
+          2080,
+          961
+        ],
+        "buffer": [
+          2080,
+          961
+        ],
+        "color": [
+          2080,
+          961
+        ],
+        "proxies": 0,
+        "visible": 0,
+        "camera": [
+          3.2246334372668846e-14,
+          1.415073770288968,
+          6.179999620726976
+        ],
+        "fov": 43,
+        "outlines": 0,
+        "draws": [
+          [
+            "Windblown powder",
+            1,
+            2976,
+            false
+          ],
+          [
+            "Fir: skyline",
+            1,
+            4,
+            false
+          ],
+          [
+            "village/market/baubles",
+            1,
+            2750,
+            false
+          ],
+          [
+            "village/village/night",
+            1,
+            2900,
+            false
+          ],
+          [
+            "village/snow/streets",
+            1,
+            7392,
+            false
+          ],
+          [
+            "village/snow/streets/snow/drifts",
+            1,
+            12684,
+            false
+          ],
+          [
+            "village/garlands/stars",
+            1,
+            1856,
+            false
+          ],
+          [
+            "Đêm Giáng sinh",
+            0,
+            0,
+            false
+          ],
+          [
+            "Đêm Giáng sinh/sugar_snow",
+            1,
+            11540,
+            false
+          ],
+          [
+            "Đêm Giáng sinh/Đường đèn ông sao",
+            0,
+            0,
+            false
+          ],
+          [
+            "Đêm Giáng sinh/poinsettia_enamel",
+            1,
+            22244,
+            false
+          ],
+          [
+            "mercury",
+            1,
+            0,
+            false
+          ],
+          [
+            "keepsakes",
+            1,
+            0,
+            false
+          ],
+          [
+            "Branch seeds",
+            1,
+            64,
+            false
+          ],
+          [
+            "Garland",
+            1,
+            2688,
+            false
+          ],
+          [
+            "character/her/WinterKnit",
+            1,
+            1377,
+            false
+          ],
+          [
+            "character/him/WinterKnit",
+            1,
+            640,
+            false
+          ],
+          [
+            "village",
+            1,
+            2240,
+            false
+          ],
+          [
+            "village/villagers/far",
+            1,
+            1808,
+            false
+          ],
+          [
+            "village",
+            1,
+            58044,
+            false
+          ],
+          [
+            "village",
+            1,
+            7296,
+            false
+          ],
+          [
+            "village",
+            1,
+            12898,
+            false
+          ],
+          [
+            "character/her/Body",
+            1,
+            12074,
+            false
+          ],
+          [
+            "character/her/Body",
+            1,
+            12074,
+            true
+          ],
+          [
+            "character/her/Face",
+            1,
+            7510,
+            false
+          ],
+          [
+            "character/her/Face",
+            1,
+            7510,
+            true
+          ],
+          [
+            "character/him/Body",
+            1,
+            10448,
+            false
+          ],
+          [
+            "character/him/Body",
+            1,
+            10448,
+            true
+          ],
+          [
+            "character/him/Face",
+            1,
+            7012,
+            false
+          ],
+          [
+            "character/him/Face",
+            1,
+            7012,
+            true
+          ],
+          [
+            "Alpine skyline",
+            1,
+            3520,
+            false
+          ],
+          [
+            "Northern inlet",
+            1,
+            2048,
+            false
+          ],
+          [
+            "Polar night",
+            1,
+            360,
+            false
+          ],
+          [
+            "Lụa cực quang",
+            1,
+            642,
+            false
+          ],
+          [
+            "Scintillation",
+            1,
+            0,
+            false
+          ],
+          [
+            "Mây và khói",
+            1,
+            40,
+            false
+          ],
+          [
+            "Pháo hoa",
+            1,
+            0,
+            false
+          ],
+          [
+            "Cánh cú đêm",
+            1,
+            144,
+            false
+          ],
+          [
+            "Moon shafts and ground mist",
+            1,
+            112,
+            false
+          ],
+          [
+            "Valley mist",
+            1,
+            1152,
+            false
+          ],
+          [
+            "Đèn trời",
+            1,
+            4664,
+            false
+          ],
+          [
+            "village/snow/two-trails",
+            1,
+            72,
+            false
+          ],
+          [
+            "village/chimneys/steam",
+            1,
+            782,
+            false
+          ],
+          [
+            "village/lanterns/glints",
+            1,
+            3230,
+            false
+          ],
+          [
+            "Fairy light halation",
+            1,
+            3600,
+            false
+          ],
+          [
+            "santa/Ánh sao",
+            1,
+            0,
+            false
+          ],
+          [
+            "Diamond dust",
+            1,
+            0,
+            false
+          ],
+          [
+            "Dappled snow under the tree",
+            1,
+            576,
+            false
+          ],
+          [
+            "village",
+            1,
+            16,
+            false
+          ],
+          [
+            "Đom đóm tuyết",
+            1,
+            0,
+            false
+          ],
+          [
+            "village/villagers/contact",
+            1,
+            2,
+            false
+          ],
+          [
+            "Đêm Giáng sinh/Hơi tuyết và ánh nến",
+            1,
+            68,
+            false
+          ],
+          [
+            "Points",
+            1,
+            0,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            1728,
+            false
+          ],
+          [
+            "Points",
+            1,
+            0,
+            false
+          ],
+          [
+            "character/Portrait focus",
+            1,
+            1,
+            false
+          ],
+          [
+            "LuminanceMaterial",
+            1,
+            1,
+            false
+          ],
+          [
+            "EffectMaterial",
+            1,
+            1,
+            false
+          ]
+        ],
+        "calls": 56,
+        "triangles": 248248,
+        "error": 0
+      },
+      "wide": {
+        "tier": 1,
+        "scale": 0.8216563506305302,
+        "dpr": 2.4649690518915905,
+        "canvas": [
+          2080,
+          961
+        ],
+        "buffer": [
+          2080,
+          961
+        ],
+        "color": [
+          2080,
+          961
+        ],
+        "proxies": 0,
+        "visible": 0,
+        "camera": [
+          0,
+          3.9,
+          17.4
+        ],
+        "fov": 44,
+        "outlines": 0,
+        "draws": [
+          [
+            "Windblown powder",
+            1,
+            2976,
+            false
+          ],
+          [
+            "Fir: skyline",
+            1,
+            22,
+            false
+          ],
+          [
+            "village/snow/streets/snow/drifts",
+            1,
+            12684,
+            false
+          ],
+          [
+            "village/snow/streets",
+            1,
+            10688,
+            false
+          ],
+          [
+            "village/garlands/stars",
+            1,
+            2016,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            19782,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            2604,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            27360,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            9180,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            1632,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            2496,
+            false
+          ],
+          [
+            "Đêm Giáng sinh",
+            1,
+            6386,
+            false
+          ],
+          [
+            "Đêm Giáng sinh/sugar_snow",
+            1,
+            11540,
+            false
+          ],
+          [
+            "Đêm Giáng sinh/Đường đèn ông sao",
+            1,
+            11296,
+            false
+          ],
+          [
+            "Đêm Giáng sinh/poinsettia_enamel",
+            1,
+            22244,
+            false
+          ],
+          [
+            "mercury",
+            1,
+            10192,
+            false
+          ],
+          [
+            "keepsakes",
+            1,
+            47351,
+            false
+          ],
+          [
+            "satin",
+            1,
+            1920,
+            false
+          ],
+          [
+            "Braided cord",
+            1,
+            2682,
+            false
+          ],
+          [
+            "santa/Xe trượt tuyết",
+            1,
+            0,
+            false
+          ],
+          [
+            "santa/Xe trượt tuyết/Scene/sleigh_lod1",
+            1,
+            6368,
+            false
+          ],
+          [
+            "santa/Xe trượt tuyết/Scene/santa_lod1Rig/santa_lod1",
+            1,
+            10000,
+            false
+          ],
+          [
+            "santa/Xe trượt tuyết/Bốn tuần lộc",
+            1,
+            17400,
+            false
+          ],
+          [
+            "memories/tree/photo-hardware",
+            1,
+            11281,
+            false
+          ],
+          [
+            "memories",
+            1,
+            606,
+            false
+          ],
+          [
+            "memories",
+            1,
+            1440,
+            false
+          ],
+          [
+            "Scene/gifts/letterpress",
+            1,
+            20647,
+            false
+          ],
+          [
+            "village",
+            1,
+            11712,
+            false
+          ],
+          [
+            "village/villagers/far",
+            1,
+            5424,
+            false
+          ],
+          [
+            "village/village/snowfriend",
+            1,
+            2562,
+            false
+          ],
+          [
+            "village",
+            1,
+            39282,
+            false
+          ],
+          [
+            "village",
+            1,
+            13361,
+            false
+          ],
+          [
+            "village",
+            1,
+            8760,
+            false
+          ],
+          [
+            "Alpine skyline",
+            1,
+            3140,
+            false
+          ],
+          [
+            "Northern inlet",
+            1,
+            3840,
+            false
+          ],
+          [
+            "Polar night",
+            1,
+            360,
+            false
+          ],
+          [
+            "Scintillation",
+            1,
+            0,
+            false
+          ],
+          [
+            "Lụa cực quang",
+            1,
+            642,
+            false
+          ],
+          [
+            "Mây và khói",
+            1,
+            40,
+            false
+          ],
+          [
+            "Pháo hoa",
+            1,
+            0,
+            false
+          ],
+          [
+            "Cánh cú đêm",
+            1,
+            144,
+            false
+          ],
+          [
+            "Valley mist",
+            1,
+            1152,
+            false
+          ],
+          [
+            "Moon shafts and ground mist",
+            1,
+            112,
+            false
+          ],
+          [
+            "Đèn trời",
+            1,
+            4664,
+            false
+          ],
+          [
+            "village",
+            1,
+            16,
+            false
+          ],
+          [
+            "Streaming gold and rose silk",
+            1,
+            960,
+            false
+          ],
+          [
+            "halo",
+            1,
+            2,
+            false
+          ],
+          [
+            "Dappled snow under the tree",
+            1,
+            576,
+            false
+          ],
+          [
+            "Diamond dust",
+            1,
+            0,
+            false
+          ],
+          [
+            "Fairy light halation",
+            1,
+            3600,
+            false
+          ],
+          [
+            "Đêm Giáng sinh/Biển thư",
+            1,
+            2,
+            false
+          ],
+          [
+            "memories/memory-glint",
+            1,
+            2,
+            false
+          ],
+          [
+            "village/chimneys/steam",
+            1,
+            782,
+            false
+          ],
+          [
+            "village/lanterns/glints",
+            1,
+            3230,
+            false
+          ],
+          [
+            "santa/Xe trượt tuyết",
+            1,
+            12,
+            false
+          ],
+          [
+            "village/snow/two-trails",
+            1,
+            72,
+            false
+          ],
+          [
+            "Đom đóm tuyết",
+            1,
+            0,
+            false
+          ],
+          [
+            "village/villagers/contact",
+            1,
+            8,
+            false
+          ],
+          [
+            "Đêm Giáng sinh/Hơi tuyết và ánh nến",
+            1,
+            64,
+            false
+          ],
+          [
+            "Points",
+            1,
+            0,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            1728,
+            false
+          ],
+          [
+            "Points",
+            1,
+            0,
+            false
+          ],
+          [
+            "LuminanceMaterial",
+            1,
+            1,
+            false
+          ],
+          [
+            "EffectMaterial",
+            1,
+            1,
+            false
+          ]
+        ],
+        "calls": 64,
+        "triangles": 379044,
+        "error": 0
+      },
+      "sign": {
+        "tier": 1,
+        "scale": 0.8216563506305302,
+        "dpr": 2.4649690518915905,
+        "canvas": [
+          2080,
+          961
+        ],
+        "buffer": [
+          2080,
+          961
+        ],
+        "color": [
+          2080,
+          961
+        ],
+        "proxies": 0,
+        "visible": 0,
+        "camera": [
+          3.7,
+          1.55,
+          5.45
+        ],
+        "fov": 39,
+        "outlines": 0,
+        "draws": [
+          [
+            "Windblown powder",
+            1,
+            2976,
+            false
+          ],
+          [
+            "Fir: skyline",
+            1,
+            14,
+            false
+          ],
+          [
+            "village/village/night",
+            1,
+            3792,
+            false
+          ],
+          [
+            "village/snow/streets",
+            1,
+            8736,
+            false
+          ],
+          [
+            "village/snow/streets/snow/drifts",
+            1,
+            12684,
+            false
+          ],
+          [
+            "village/garlands/stars",
+            1,
+            1664,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            8128,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            864,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            9180,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            27360,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            8703,
+            false
+          ],
+          [
+            "Snow-laden tips",
+            1,
+            13536,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            1632,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            2496,
+            false
+          ],
+          [
+            "Đêm Giáng sinh",
+            1,
+            1416,
+            false
+          ],
+          [
+            "Đêm Giáng sinh/sugar_snow",
+            1,
+            11540,
+            false
+          ],
+          [
+            "Đêm Giáng sinh/Đường đèn ông sao",
+            1,
+            11296,
+            false
+          ],
+          [
+            "Đêm Giáng sinh/poinsettia_enamel",
+            1,
+            22244,
+            false
+          ],
+          [
+            "mercury",
+            1,
+            2384,
+            false
+          ],
+          [
+            "keepsakes",
+            1,
+            16752,
+            false
+          ],
+          [
+            "satin",
+            1,
+            1920,
+            false
+          ],
+          [
+            "Braided cord",
+            1,
+            2682,
+            false
+          ],
+          [
+            "memories/tree/photo-hardware",
+            1,
+            11281,
+            false
+          ],
+          [
+            "memories",
+            1,
+            606,
+            false
+          ],
+          [
+            "memories",
+            1,
+            1440,
+            false
+          ],
+          [
+            "village",
+            1,
+            6272,
+            false
+          ],
+          [
+            "village/church/glb",
+            1,
+            24128,
+            false
+          ],
+          [
+            "village/villagers/near",
+            1,
+            5260,
+            false
+          ],
+          [
+            "village/villagers/far",
+            1,
+            3616,
+            false
+          ],
+          [
+            "village",
+            1,
+            36296,
+            false
+          ],
+          [
+            "village",
+            1,
+            12712,
+            false
+          ],
+          [
+            "village",
+            1,
+            6112,
+            false
+          ],
+          [
+            "Alpine skyline",
+            1,
+            2596,
+            false
+          ],
+          [
+            "Northern inlet",
+            1,
+            3072,
+            false
+          ],
+          [
+            "Polar night",
+            1,
+            360,
+            false
+          ],
+          [
+            "Scintillation",
+            1,
+            0,
+            false
+          ],
+          [
+            "Lụa cực quang",
+            1,
+            642,
+            false
+          ],
+          [
+            "Mây và khói",
+            1,
+            40,
+            false
+          ],
+          [
+            "Pháo hoa",
+            1,
+            0,
+            false
+          ],
+          [
+            "Moon shafts and ground mist",
+            1,
+            112,
+            false
+          ],
+          [
+            "Valley mist",
+            1,
+            1056,
+            false
+          ],
+          [
+            "Đèn trời",
+            1,
+            4664,
+            false
+          ],
+          [
+            "village",
+            1,
+            16,
+            false
+          ],
+          [
+            "Dappled snow under the tree",
+            1,
+            576,
+            false
+          ],
+          [
+            "Diamond dust",
+            1,
+            0,
+            false
+          ],
+          [
+            "Streaming gold and rose silk",
+            1,
+            960,
+            false
+          ],
+          [
+            "Đêm Giáng sinh/Biển thư",
+            1,
+            2,
+            false
+          ],
+          [
+            "village/lanterns/glints",
+            1,
+            3230,
+            false
+          ],
+          [
+            "Fairy light halation",
+            1,
+            3600,
+            false
+          ],
+          [
+            "village/chimneys/steam",
+            1,
+            782,
+            false
+          ],
+          [
+            "village/snow/two-trails",
+            1,
+            72,
+            false
+          ],
+          [
+            "Đom đóm tuyết",
+            1,
+            0,
+            false
+          ],
+          [
+            "village/villagers/contact",
+            1,
+            6,
+            false
+          ],
+          [
+            "Đêm Giáng sinh/Hơi tuyết và ánh nến",
+            1,
+            60,
+            false
+          ],
+          [
+            "Points",
+            1,
+            0,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            1728,
+            false
+          ],
+          [
+            "Points",
+            1,
+            0,
+            false
+          ],
+          [
+            "LuminanceMaterial",
+            1,
+            1,
+            false
+          ],
+          [
+            "EffectMaterial",
+            1,
+            1,
+            false
+          ]
+        ],
+        "calls": 59,
+        "triangles": 303298,
+        "error": 0
+      },
+      "motion": {
+        "tier": 1,
+        "scale": 0.8216563506305302,
+        "dpr": 2.4649690518915905,
+        "canvas": [
+          2080,
+          961
+        ],
+        "buffer": [
+          2080,
+          961
+        ],
+        "color": [
+          2080,
+          961
+        ],
+        "proxies": 0,
+        "visible": 0,
+        "camera": [
+          -5.881967278760296e-16,
+          1.511386773948577,
+          11.80299077485488
+        ],
+        "fov": 59.5,
+        "outlines": 0,
+        "draws": [
+          [
+            "Windblown powder",
+            1,
+            2976,
+            false
+          ],
+          [
+            "Fir: skyline",
+            1,
+            22,
+            false
+          ],
+          [
+            "village/market/baubles",
+            1,
+            2750,
+            false
+          ],
+          [
+            "village/village/night",
+            1,
+            3792,
+            false
+          ],
+          [
+            "village/snow/streets",
+            1,
+            11488,
+            false
+          ],
+          [
+            "village/snow/streets/snow/drifts",
+            1,
+            12684,
+            false
+          ],
+          [
+            "village/garlands/stars",
+            1,
+            1888,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            19520,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            2604,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            9180,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            27360,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            8703,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            1632,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            2496,
+            false
+          ],
+          [
+            "Đêm Giáng sinh",
+            1,
+            6386,
+            false
+          ],
+          [
+            "Đêm Giáng sinh/sugar_snow",
+            1,
+            11540,
+            false
+          ],
+          [
+            "Đêm Giáng sinh/Đường đèn ông sao",
+            1,
+            11296,
+            false
+          ],
+          [
+            "Đêm Giáng sinh/poinsettia_enamel",
+            1,
+            22244,
+            false
+          ],
+          [
+            "mercury",
+            1,
+            10192,
+            false
+          ],
+          [
+            "keepsakes",
+            1,
+            55216,
+            false
+          ],
+          [
+            "satin",
+            1,
+            1920,
+            false
+          ],
+          [
+            "Braided cord",
+            1,
+            2682,
+            false
+          ],
+          [
+            "character/her/WinterKnit",
+            1,
+            1377,
+            false
+          ],
+          [
+            "character/him/WinterKnit",
+            1,
+            640,
+            false
+          ],
+          [
+            "santa/Xe trượt tuyết",
+            1,
+            0,
+            false
+          ],
+          [
+            "santa/Xe trượt tuyết/Scene/sleigh_lod1",
+            1,
+            6368,
+            false
+          ],
+          [
+            "santa/Xe trượt tuyết/Scene/santa_lod1Rig/santa_lod1",
+            1,
+            10000,
+            false
+          ],
+          [
+            "santa/Xe trượt tuyết/Bốn tuần lộc",
+            1,
+            17400,
+            false
+          ],
+          [
+            "memories/tree/photo-hardware",
+            1,
+            11281,
+            false
+          ],
+          [
+            "memories",
+            1,
+            606,
+            false
+          ],
+          [
+            "memories",
+            1,
+            1440,
+            false
+          ],
+          [
+            "Scene/gifts/letterpress",
+            1,
+            20647,
+            false
+          ],
+          [
+            "village",
+            1,
+            11744,
+            false
+          ],
+          [
+            "village/villagers/far",
+            1,
+            7232,
+            false
+          ],
+          [
+            "village/village/snowfriend",
+            1,
+            2562,
+            false
+          ],
+          [
+            "village",
+            1,
+            54234,
+            false
+          ],
+          [
+            "village",
+            1,
+            12712,
+            false
+          ],
+          [
+            "village",
+            1,
+            12224,
+            false
+          ],
+          [
+            "character/her/Body",
+            1,
+            12074,
+            false
+          ],
+          [
+            "character/her/Body",
+            1,
+            12074,
+            true
+          ],
+          [
+            "character/her/Face",
+            1,
+            7510,
+            false
+          ],
+          [
+            "character/her/Face",
+            1,
+            7510,
+            true
+          ],
+          [
+            "character/him/Body",
+            1,
+            10448,
+            false
+          ],
+          [
+            "character/him/Body",
+            1,
+            10448,
+            true
+          ],
+          [
+            "character/him/Face",
+            1,
+            7012,
+            false
+          ],
+          [
+            "character/him/Face",
+            1,
+            7012,
+            true
+          ],
+          [
+            "Alpine skyline",
+            1,
+            3428,
+            false
+          ],
+          [
+            "Northern inlet",
+            1,
+            4096,
+            false
+          ],
+          [
+            "Polar night",
+            1,
+            360,
+            false
+          ],
+          [
+            "Scintillation",
+            1,
+            0,
+            false
+          ],
+          [
+            "Lụa cực quang",
+            1,
+            642,
+            false
+          ],
+          [
+            "Mây và khói",
+            1,
+            40,
+            false
+          ],
+          [
+            "Moon shafts and ground mist",
+            1,
+            112,
+            false
+          ],
+          [
+            "Valley mist",
+            1,
+            1184,
+            false
+          ],
+          [
+            "Đèn trời",
+            1,
+            4664,
+            false
+          ],
+          [
+            "village",
+            1,
+            16,
+            false
+          ],
+          [
+            "Dappled snow under the tree",
+            1,
+            576,
+            false
+          ],
+          [
+            "Streaming gold and rose silk",
+            1,
+            960,
+            false
+          ],
+          [
+            "Diamond dust",
+            1,
+            0,
+            false
+          ],
+          [
+            "santa/Ánh sao",
+            1,
+            0,
+            false
+          ],
+          [
+            "halo",
+            1,
+            2,
+            false
+          ],
+          [
+            "Đêm Giáng sinh/Biển thư",
+            1,
+            2,
+            false
+          ],
+          [
+            "Fairy light halation",
+            1,
+            3600,
+            false
+          ],
+          [
+            "memories/memory-glint",
+            1,
+            2,
+            false
+          ],
+          [
+            "village/lanterns/glints",
+            1,
+            3230,
+            false
+          ],
+          [
+            "village/chimneys/steam",
+            1,
+            782,
+            false
+          ],
+          [
+            "santa/Xe trượt tuyết",
+            1,
+            12,
+            false
+          ],
+          [
+            "character/him",
+            1,
+            2,
+            false
+          ],
+          [
+            "character/her",
+            1,
+            2,
+            false
+          ],
+          [
+            "village/snow/two-trails",
+            1,
+            72,
+            false
+          ],
+          [
+            "Đom đóm tuyết",
+            1,
+            0,
+            false
+          ],
+          [
+            "village/villagers/contact",
+            1,
+            10,
+            false
+          ],
+          [
+            "Đêm Giáng sinh/Hơi tuyết và ánh nến",
+            1,
+            64,
+            false
+          ],
+          [
+            "vfx",
+            1,
+            8,
+            false
+          ],
+          [
+            "Points",
+            1,
+            0,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            1728,
+            false
+          ],
+          [
+            "Points",
+            1,
+            0,
+            false
+          ],
+          [
+            "LuminanceMaterial",
+            1,
+            1,
+            false
+          ],
+          [
+            "EffectMaterial",
+            1,
+            1,
+            false
+          ]
+        ],
+        "calls": 79,
+        "triangles": 498722,
+        "error": 0
+      }
+    },
+    "errors": [],
+    "device": {
+      "viewport": [
+        844,
+        390
+      ],
+      "dpr": 3,
+      "cores": 8,
+      "memory": 32,
+      "latency": 190,
+      "pack": true,
+      "tier": 1
+    }
+  },
+  "after": {
+    "name": "android",
+    "userAgent": "Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+    "chromium": "158.0.8127.18",
+    "shots": {
+      "walk": {
+        "tier": 1,
+        "scale": 0.8216563506305302,
+        "dpr": 2.4649690518915905,
+        "canvas": [
+          2080,
+          961
+        ],
+        "buffer": [
+          2080,
+          961
+        ],
+        "color": [
+          2080,
+          961
+        ],
+        "proxies": 0,
+        "visible": 0,
+        "camera": [
+          -4.331800260818596e-16,
+          1.511386773948577,
+          10.53718334448313
+        ],
+        "fov": 59.5,
+        "outlines": 0,
+        "draws": [
+          [
+            "Windblown powder",
+            1,
+            2976,
+            false
+          ],
+          [
+            "Fir: skyline",
+            1,
+            22,
+            false
+          ],
+          [
+            "village/market/baubles",
+            1,
+            2750,
+            false
+          ],
+          [
+            "village/village/night",
+            1,
+            3792,
+            false
+          ],
+          [
+            "village/snow/streets",
+            1,
+            11296,
+            false
+          ],
+          [
+            "village/snow/streets/snow/drifts",
+            1,
+            5132,
+            false
+          ],
+          [
+            "village/garlands/stars",
+            1,
+            1856,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            19072,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            2604,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            9180,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            27360,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            1632,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            2496,
+            false
+          ],
+          [
+            "Đêm Giáng sinh",
+            1,
+            6386,
+            false
+          ],
+          [
+            "Đêm Giáng sinh/sugar_snow",
+            1,
+            11540,
+            false
+          ],
+          [
+            "Đêm Giáng sinh/Đường đèn ông sao",
+            1,
+            11296,
+            false
+          ],
+          [
+            "Đêm Giáng sinh/poinsettia_enamel",
+            1,
+            22244,
+            false
+          ],
+          [
+            "mercury",
+            1,
+            6312,
+            false
+          ],
+          [
+            "keepsakes",
+            1,
+            31737,
+            false
+          ],
+          [
+            "satin",
+            1,
+            1920,
+            false
+          ],
+          [
+            "Braided cord",
+            1,
+            2682,
+            false
+          ],
+          [
+            "character/her/WinterKnit",
+            1,
+            1377,
+            false
+          ],
+          [
+            "character/him/WinterKnit",
+            1,
+            640,
+            false
+          ],
+          [
+            "santa/Xe trượt tuyết",
+            1,
+            0,
+            false
+          ],
+          [
+            "santa/Xe trượt tuyết/Scene/sleigh_lod1",
+            1,
+            6368,
+            false
+          ],
+          [
+            "santa/Xe trượt tuyết/Scene/santa_lod1Rig/santa_lod1",
+            1,
+            10000,
+            false
+          ],
+          [
+            "santa/Xe trượt tuyết/Bốn tuần lộc",
+            1,
+            17400,
+            false
+          ],
+          [
+            "memories/tree/photo-hardware",
+            1,
+            11281,
+            false
+          ],
+          [
+            "memories",
+            1,
+            606,
+            false
+          ],
+          [
+            "memories",
+            1,
+            1440,
+            false
+          ],
+          [
+            "village",
+            1,
+            11136,
+            false
+          ],
+          [
+            "village/villagers/far",
+            1,
+            7232,
+            false
+          ],
+          [
+            "village/village/snowfriend",
+            1,
+            2562,
+            false
+          ],
+          [
+            "village",
+            1,
+            6850,
+            false
+          ],
+          [
+            "village",
+            1,
+            31974,
+            false
+          ],
+          [
+            "Scene/gifts/letterpress",
+            1,
+            20647,
+            false
+          ],
+          [
+            "character/her/Body",
+            1,
+            12074,
+            false
+          ],
+          [
+            "character/her/Face",
+            1,
+            7510,
+            false
+          ],
+          [
+            "character/him/Body",
+            1,
+            10448,
+            false
+          ],
+          [
+            "character/him/Face",
+            1,
+            7012,
+            false
+          ],
+          [
+            "Alpine skyline",
+            1,
+            3428,
+            false
+          ],
+          [
+            "Northern inlet",
+            1,
+            4096,
+            false
+          ],
+          [
+            "Polar night",
+            1,
+            360,
+            false
+          ],
+          [
+            "Lụa cực quang",
+            1,
+            642,
+            false
+          ],
+          [
+            "Chòm sao",
+            1,
+            2,
+            false
+          ],
+          [
+            "Cánh cú đêm",
+            1,
+            144,
+            false
+          ],
+          [
+            "Moon shafts and ground mist",
+            1,
+            112,
+            false
+          ],
+          [
+            "Valley mist",
+            1,
+            1152,
+            false
+          ],
+          [
+            "Đèn trời",
+            1,
+            4664,
+            false
+          ],
+          [
+            "village/ice/reflections",
+            1,
+            3616,
+            false
+          ],
+          [
+            "village",
+            1,
+            16,
+            false
+          ],
+          [
+            "Dappled snow under the tree",
+            1,
+            576,
+            false
+          ],
+          [
+            "Streaming gold and rose silk",
+            1,
+            960,
+            false
+          ],
+          [
+            "Diamond dust",
+            1,
+            0,
+            false
+          ],
+          [
+            "santa/Ánh sao",
+            1,
+            0,
+            false
+          ],
+          [
+            "Đêm Giáng sinh/Biển thư",
+            1,
+            2,
+            false
+          ],
+          [
+            "Fairy light halation",
+            1,
+            3600,
+            false
+          ],
+          [
+            "memories/memory-glint",
+            1,
+            2,
+            false
+          ],
+          [
+            "village/lanterns/glints",
+            1,
+            3230,
+            false
+          ],
+          [
+            "santa/Xe trượt tuyết",
+            1,
+            12,
+            false
+          ],
+          [
+            "character/her",
+            1,
+            2,
+            false
+          ],
+          [
+            "character/him",
+            1,
+            2,
+            false
+          ],
+          [
+            "village/snow/two-trails",
+            1,
+            72,
+            false
+          ],
+          [
+            "Đom đóm tuyết",
+            1,
+            0,
+            false
+          ],
+          [
+            "village/villagers/contact",
+            1,
+            10,
+            false
+          ],
+          [
+            "Đêm Giáng sinh/Hơi tuyết và ánh nến",
+            1,
+            64,
+            false
+          ],
+          [
+            "Points",
+            1,
+            0,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            864,
+            false
+          ],
+          [
+            "LuminanceMaterial",
+            1,
+            1,
+            false
+          ],
+          [
+            "EffectMaterial",
+            1,
+            1,
+            false
+          ]
+        ],
+        "calls": 70,
+        "triangles": 378472,
+        "error": 0
+      },
+      "portrait": {
+        "tier": 1,
+        "scale": 0.8216563506305302,
+        "dpr": 2.4649690518915905,
+        "canvas": [
+          2080,
+          961
+        ],
+        "buffer": [
+          2080,
+          961
+        ],
+        "color": [
+          2080,
+          961
+        ],
+        "proxies": 0,
+        "visible": 0,
+        "camera": [
+          4.9725696693248715e-14,
+          1.4150776689933144,
+          6.179999572307794
+        ],
+        "fov": 43,
+        "outlines": 4,
+        "draws": [
+          [
+            "Windblown powder",
+            1,
+            2976,
+            false
+          ],
+          [
+            "Fir: skyline",
+            1,
+            4,
+            false
+          ],
+          [
+            "village/market/baubles",
+            1,
+            2750,
+            false
+          ],
+          [
+            "village/village/night",
+            1,
+            2900,
+            false
+          ],
+          [
+            "village/snow/streets",
+            1,
+            7392,
+            false
+          ],
+          [
+            "village/snow/streets/snow/drifts",
+            1,
+            2336,
+            false
+          ],
+          [
+            "village/garlands/stars",
+            1,
+            1856,
+            false
+          ],
+          [
+            "Đêm Giáng sinh",
+            0,
+            0,
+            false
+          ],
+          [
+            "Đêm Giáng sinh/sugar_snow",
+            1,
+            11540,
+            false
+          ],
+          [
+            "Đêm Giáng sinh/Đường đèn ông sao",
+            0,
+            0,
+            false
+          ],
+          [
+            "Đêm Giáng sinh/poinsettia_enamel",
+            1,
+            22244,
+            false
+          ],
+          [
+            "mercury",
+            1,
+            0,
+            false
+          ],
+          [
+            "keepsakes",
+            1,
+            0,
+            false
+          ],
+          [
+            "Branch seeds",
+            1,
+            64,
+            false
+          ],
+          [
+            "Garland",
+            1,
+            2880,
+            false
+          ],
+          [
+            "character/her/WinterKnit",
+            1,
+            1377,
+            false
+          ],
+          [
+            "character/him/WinterKnit",
+            1,
+            640,
+            false
+          ],
+          [
+            "village",
+            1,
+            2240,
+            false
+          ],
+          [
+            "village/villagers/far",
+            1,
+            1808,
+            false
+          ],
+          [
+            "village",
+            1,
+            70942,
+            false
+          ],
+          [
+            "village",
+            1,
+            7296,
+            false
+          ],
+          [
+            "character/her/Body",
+            1,
+            12074,
+            false
+          ],
+          [
+            "character/her/Body",
+            1,
+            12074,
+            true
+          ],
+          [
+            "character/her/Face",
+            1,
+            7510,
+            false
+          ],
+          [
+            "character/her/Face",
+            1,
+            7510,
+            true
+          ],
+          [
+            "character/him/Body",
+            1,
+            10448,
+            false
+          ],
+          [
+            "character/him/Body",
+            1,
+            10448,
+            true
+          ],
+          [
+            "character/him/Face",
+            1,
+            7012,
+            false
+          ],
+          [
+            "character/him/Face",
+            1,
+            7012,
+            true
+          ],
+          [
+            "Alpine skyline",
+            1,
+            3520,
+            false
+          ],
+          [
+            "Northern inlet",
+            1,
+            2048,
+            false
+          ],
+          [
+            "Polar night",
+            1,
+            360,
+            false
+          ],
+          [
+            "Lụa cực quang",
+            1,
+            642,
+            false
+          ],
+          [
+            "Scintillation",
+            1,
+            0,
+            false
+          ],
+          [
+            "Mây và khói",
+            1,
+            40,
+            false
+          ],
+          [
+            "Pháo hoa",
+            1,
+            0,
+            false
+          ],
+          [
+            "Cánh cú đêm",
+            1,
+            144,
+            false
+          ],
+          [
+            "Moon shafts and ground mist",
+            1,
+            112,
+            false
+          ],
+          [
+            "Valley mist",
+            1,
+            1152,
+            false
+          ],
+          [
+            "Đèn trời",
+            1,
+            4664,
+            false
+          ],
+          [
+            "village/snow/two-trails",
+            1,
+            72,
+            false
+          ],
+          [
+            "village/chimneys/steam",
+            1,
+            782,
+            false
+          ],
+          [
+            "village/lanterns/glints",
+            1,
+            3230,
+            false
+          ],
+          [
+            "Fairy light halation",
+            1,
+            3600,
+            false
+          ],
+          [
+            "santa/Ánh sao",
+            1,
+            0,
+            false
+          ],
+          [
+            "Diamond dust",
+            1,
+            0,
+            false
+          ],
+          [
+            "Dappled snow under the tree",
+            1,
+            576,
+            false
+          ],
+          [
+            "village",
+            1,
+            16,
+            false
+          ],
+          [
+            "Đom đóm tuyết",
+            1,
+            0,
+            false
+          ],
+          [
+            "village/villagers/contact",
+            1,
+            2,
+            false
+          ],
+          [
+            "Đêm Giáng sinh/Hơi tuyết và ánh nến",
+            1,
+            68,
+            false
+          ],
+          [
+            "Points",
+            1,
+            0,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            1728,
+            false
+          ],
+          [
+            "Points",
+            1,
+            0,
+            false
+          ],
+          [
+            "character/Portrait focus",
+            1,
+            1,
+            false
+          ],
+          [
+            "LuminanceMaterial",
+            1,
+            1,
+            false
+          ],
+          [
+            "EffectMaterial",
+            1,
+            1,
+            false
+          ]
+        ],
+        "calls": 55,
+        "triangles": 238092,
+        "error": 0
+      },
+      "wide": {
+        "tier": 1,
+        "scale": 0.8216563506305302,
+        "dpr": 2.4649690518915905,
+        "canvas": [
+          2080,
+          961
+        ],
+        "buffer": [
+          2080,
+          961
+        ],
+        "color": [
+          2080,
+          961
+        ],
+        "proxies": 0,
+        "visible": 0,
+        "camera": [
+          0,
+          3.9,
+          17.4
+        ],
+        "fov": 44,
+        "outlines": 4,
+        "draws": [
+          [
+            "Windblown powder",
+            1,
+            2976,
+            false
+          ],
+          [
+            "Fir: skyline",
+            1,
+            22,
+            false
+          ],
+          [
+            "village/snow/streets/snow/drifts",
+            1,
+            5184,
+            false
+          ],
+          [
+            "village/snow/streets",
+            1,
+            10688,
+            false
+          ],
+          [
+            "village/garlands/stars",
+            1,
+            2016,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            19782,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            2604,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            27360,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            9180,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            1632,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            2496,
+            false
+          ],
+          [
+            "Đêm Giáng sinh",
+            1,
+            6386,
+            false
+          ],
+          [
+            "Đêm Giáng sinh/sugar_snow",
+            1,
+            11540,
+            false
+          ],
+          [
+            "Đêm Giáng sinh/Đường đèn ông sao",
+            1,
+            11296,
+            false
+          ],
+          [
+            "Đêm Giáng sinh/poinsettia_enamel",
+            1,
+            22244,
+            false
+          ],
+          [
+            "mercury",
+            1,
+            10192,
+            false
+          ],
+          [
+            "keepsakes",
+            1,
+            47351,
+            false
+          ],
+          [
+            "satin",
+            1,
+            1920,
+            false
+          ],
+          [
+            "Braided cord",
+            1,
+            2682,
+            false
+          ],
+          [
+            "santa/Xe trượt tuyết",
+            1,
+            0,
+            false
+          ],
+          [
+            "santa/Xe trượt tuyết/Scene/sleigh_lod1",
+            1,
+            6368,
+            false
+          ],
+          [
+            "santa/Xe trượt tuyết/Scene/santa_lod1Rig/santa_lod1",
+            1,
+            10000,
+            false
+          ],
+          [
+            "santa/Xe trượt tuyết/Bốn tuần lộc",
+            1,
+            17400,
+            false
+          ],
+          [
+            "memories/tree/photo-hardware",
+            1,
+            11281,
+            false
+          ],
+          [
+            "memories",
+            1,
+            606,
+            false
+          ],
+          [
+            "memories",
+            1,
+            1440,
+            false
+          ],
+          [
+            "village",
+            1,
+            11712,
+            false
+          ],
+          [
+            "village/villagers/far",
+            1,
+            5424,
+            false
+          ],
+          [
+            "village/village/snowfriend",
+            1,
+            2562,
+            false
+          ],
+          [
+            "village",
+            1,
+            48042,
+            false
+          ],
+          [
+            "village",
+            1,
+            13361,
+            false
+          ],
+          [
+            "Scene/gifts/letterpress",
+            1,
+            20647,
+            false
+          ],
+          [
+            "Alpine skyline",
+            1,
+            3140,
+            false
+          ],
+          [
+            "Northern inlet",
+            1,
+            3840,
+            false
+          ],
+          [
+            "Polar night",
+            1,
+            360,
+            false
+          ],
+          [
+            "Scintillation",
+            1,
+            0,
+            false
+          ],
+          [
+            "Lụa cực quang",
+            1,
+            642,
+            false
+          ],
+          [
+            "Mây và khói",
+            1,
+            40,
+            false
+          ],
+          [
+            "Pháo hoa",
+            1,
+            0,
+            false
+          ],
+          [
+            "Cánh cú đêm",
+            1,
+            144,
+            false
+          ],
+          [
+            "Valley mist",
+            1,
+            1152,
+            false
+          ],
+          [
+            "Moon shafts and ground mist",
+            1,
+            112,
+            false
+          ],
+          [
+            "Đèn trời",
+            1,
+            4664,
+            false
+          ],
+          [
+            "village",
+            1,
+            16,
+            false
+          ],
+          [
+            "Streaming gold and rose silk",
+            1,
+            960,
+            false
+          ],
+          [
+            "halo",
+            1,
+            2,
+            false
+          ],
+          [
+            "Dappled snow under the tree",
+            1,
+            576,
+            false
+          ],
+          [
+            "Diamond dust",
+            1,
+            0,
+            false
+          ],
+          [
+            "Fairy light halation",
+            1,
+            3600,
+            false
+          ],
+          [
+            "Đêm Giáng sinh/Biển thư",
+            1,
+            2,
+            false
+          ],
+          [
+            "memories/memory-glint",
+            1,
+            2,
+            false
+          ],
+          [
+            "village/chimneys/steam",
+            1,
+            782,
+            false
+          ],
+          [
+            "village/lanterns/glints",
+            1,
+            3230,
+            false
+          ],
+          [
+            "santa/Xe trượt tuyết",
+            1,
+            12,
+            false
+          ],
+          [
+            "village/snow/two-trails",
+            1,
+            72,
+            false
+          ],
+          [
+            "Đom đóm tuyết",
+            1,
+            0,
+            false
+          ],
+          [
+            "village/villagers/contact",
+            1,
+            8,
+            false
+          ],
+          [
+            "Đêm Giáng sinh/Hơi tuyết và ánh nến",
+            1,
+            60,
+            false
+          ],
+          [
+            "Points",
+            1,
+            0,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            1728,
+            false
+          ],
+          [
+            "Points",
+            1,
+            0,
+            false
+          ],
+          [
+            "LuminanceMaterial",
+            1,
+            1,
+            false
+          ],
+          [
+            "EffectMaterial",
+            1,
+            1,
+            false
+          ]
+        ],
+        "calls": 63,
+        "triangles": 371540,
+        "error": 0
+      },
+      "sign": {
+        "tier": 1,
+        "scale": 0.8216563506305302,
+        "dpr": 2.4649690518915905,
+        "canvas": [
+          2080,
+          961
+        ],
+        "buffer": [
+          2080,
+          961
+        ],
+        "color": [
+          2080,
+          961
+        ],
+        "proxies": 0,
+        "visible": 0,
+        "camera": [
+          3.7,
+          1.55,
+          5.45
+        ],
+        "fov": 39,
+        "outlines": 4,
+        "draws": [
+          [
+            "Windblown powder",
+            1,
+            2976,
+            false
+          ],
+          [
+            "Fir: skyline",
+            1,
+            14,
+            false
+          ],
+          [
+            "village/village/night",
+            1,
+            3792,
+            false
+          ],
+          [
+            "village/snow/streets",
+            1,
+            8736,
+            false
+          ],
+          [
+            "village/snow/streets/snow/drifts",
+            1,
+            3616,
+            false
+          ],
+          [
+            "village/garlands/stars",
+            1,
+            1664,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            8128,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            864,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            9180,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            27360,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            8703,
+            false
+          ],
+          [
+            "Snow-laden tips",
+            1,
+            13536,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            1632,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            2496,
+            false
+          ],
+          [
+            "Đêm Giáng sinh",
+            1,
+            1416,
+            false
+          ],
+          [
+            "Đêm Giáng sinh/sugar_snow",
+            1,
+            11540,
+            false
+          ],
+          [
+            "Đêm Giáng sinh/Đường đèn ông sao",
+            1,
+            11296,
+            false
+          ],
+          [
+            "Đêm Giáng sinh/poinsettia_enamel",
+            1,
+            22244,
+            false
+          ],
+          [
+            "mercury",
+            1,
+            2384,
+            false
+          ],
+          [
+            "keepsakes",
+            1,
+            16752,
+            false
+          ],
+          [
+            "satin",
+            1,
+            1920,
+            false
+          ],
+          [
+            "Braided cord",
+            1,
+            2682,
+            false
+          ],
+          [
+            "memories/tree/photo-hardware",
+            1,
+            11281,
+            false
+          ],
+          [
+            "memories",
+            1,
+            606,
+            false
+          ],
+          [
+            "memories",
+            1,
+            1440,
+            false
+          ],
+          [
+            "village",
+            1,
+            6272,
+            false
+          ],
+          [
+            "village/villagers/near",
+            1,
+            5260,
+            false
+          ],
+          [
+            "village/villagers/far",
+            1,
+            3616,
+            false
+          ],
+          [
+            "village",
+            1,
+            66536,
+            false
+          ],
+          [
+            "village",
+            1,
+            12712,
+            false
+          ],
+          [
+            "Alpine skyline",
+            1,
+            2596,
+            false
+          ],
+          [
+            "Northern inlet",
+            1,
+            3072,
+            false
+          ],
+          [
+            "Polar night",
+            1,
+            360,
+            false
+          ],
+          [
+            "Scintillation",
+            1,
+            0,
+            false
+          ],
+          [
+            "Lụa cực quang",
+            1,
+            642,
+            false
+          ],
+          [
+            "Mây và khói",
+            1,
+            40,
+            false
+          ],
+          [
+            "Pháo hoa",
+            1,
+            0,
+            false
+          ],
+          [
+            "Cánh cú đêm",
+            1,
+            144,
+            false
+          ],
+          [
+            "Moon shafts and ground mist",
+            1,
+            112,
+            false
+          ],
+          [
+            "Valley mist",
+            1,
+            1056,
+            false
+          ],
+          [
+            "Đèn trời",
+            1,
+            4664,
+            false
+          ],
+          [
+            "village",
+            1,
+            16,
+            false
+          ],
+          [
+            "Dappled snow under the tree",
+            1,
+            576,
+            false
+          ],
+          [
+            "Diamond dust",
+            1,
+            0,
+            false
+          ],
+          [
+            "Streaming gold and rose silk",
+            1,
+            960,
+            false
+          ],
+          [
+            "Đêm Giáng sinh/Biển thư",
+            1,
+            2,
+            false
+          ],
+          [
+            "village/lanterns/glints",
+            1,
+            3230,
+            false
+          ],
+          [
+            "Fairy light halation",
+            1,
+            3600,
+            false
+          ],
+          [
+            "village/chimneys/steam",
+            1,
+            782,
+            false
+          ],
+          [
+            "village/snow/two-trails",
+            1,
+            72,
+            false
+          ],
+          [
+            "Đom đóm tuyết",
+            1,
+            0,
+            false
+          ],
+          [
+            "village/villagers/contact",
+            1,
+            6,
+            false
+          ],
+          [
+            "Đêm Giáng sinh/Hơi tuyết và ánh nến",
+            1,
+            64,
+            false
+          ],
+          [
+            "Points",
+            1,
+            0,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            1728,
+            false
+          ],
+          [
+            "Points",
+            1,
+            0,
+            false
+          ],
+          [
+            "LuminanceMaterial",
+            1,
+            1,
+            false
+          ],
+          [
+            "EffectMaterial",
+            1,
+            1,
+            false
+          ]
+        ],
+        "calls": 58,
+        "triangles": 294378,
+        "error": 0
+      },
+      "motion": {
+        "tier": 1,
+        "scale": 0.8216563506305302,
+        "dpr": 2.4649690518915905,
+        "canvas": [
+          2080,
+          961
+        ],
+        "buffer": [
+          2080,
+          961
+        ],
+        "color": [
+          2080,
+          961
+        ],
+        "proxies": 0,
+        "visible": 0,
+        "camera": [
+          -5.903940168827275e-16,
+          1.511386773948577,
+          11.820933001203146
+        ],
+        "fov": 59.5,
+        "outlines": 0,
+        "draws": [
+          [
+            "Windblown powder",
+            1,
+            2976,
+            false
+          ],
+          [
+            "Fir: skyline",
+            1,
+            22,
+            false
+          ],
+          [
+            "village/market/baubles",
+            1,
+            2750,
+            false
+          ],
+          [
+            "village/village/night",
+            1,
+            3792,
+            false
+          ],
+          [
+            "village/snow/streets",
+            1,
+            11488,
+            false
+          ],
+          [
+            "village/snow/streets/snow/drifts",
+            1,
+            5388,
+            false
+          ],
+          [
+            "village/garlands/stars",
+            1,
+            1888,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            19520,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            2604,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            9180,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            27360,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            1632,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            2496,
+            false
+          ],
+          [
+            "Đêm Giáng sinh",
+            1,
+            6386,
+            false
+          ],
+          [
+            "Đêm Giáng sinh/sugar_snow",
+            1,
+            11540,
+            false
+          ],
+          [
+            "Đêm Giáng sinh/Đường đèn ông sao",
+            1,
+            11296,
+            false
+          ],
+          [
+            "Đêm Giáng sinh/poinsettia_enamel",
+            1,
+            22244,
+            false
+          ],
+          [
+            "mercury",
+            1,
+            6480,
+            false
+          ],
+          [
+            "keepsakes",
+            1,
+            32473,
+            false
+          ],
+          [
+            "satin",
+            1,
+            1920,
+            false
+          ],
+          [
+            "Braided cord",
+            1,
+            2682,
+            false
+          ],
+          [
+            "character/her/WinterKnit",
+            1,
+            1377,
+            false
+          ],
+          [
+            "character/him/WinterKnit",
+            1,
+            640,
+            false
+          ],
+          [
+            "santa/Xe trượt tuyết",
+            1,
+            0,
+            false
+          ],
+          [
+            "santa/Xe trượt tuyết/Scene/sleigh_lod1",
+            1,
+            6368,
+            false
+          ],
+          [
+            "santa/Xe trượt tuyết/Scene/santa_lod1Rig/santa_lod1",
+            1,
+            10000,
+            false
+          ],
+          [
+            "santa/Xe trượt tuyết/Bốn tuần lộc",
+            1,
+            17400,
+            false
+          ],
+          [
+            "memories/tree/photo-hardware",
+            1,
+            11281,
+            false
+          ],
+          [
+            "memories",
+            1,
+            606,
+            false
+          ],
+          [
+            "memories",
+            1,
+            1440,
+            false
+          ],
+          [
+            "village",
+            1,
+            11744,
+            false
+          ],
+          [
+            "village/villagers/far",
+            1,
+            7232,
+            false
+          ],
+          [
+            "village/village/snowfriend",
+            1,
+            2562,
+            false
+          ],
+          [
+            "village",
+            1,
+            6850,
+            false
+          ],
+          [
+            "village",
+            1,
+            31974,
+            false
+          ],
+          [
+            "Scene/gifts/letterpress",
+            1,
+            20647,
+            false
+          ],
+          [
+            "character/her/Body",
+            1,
+            12074,
+            false
+          ],
+          [
+            "character/her/Face",
+            1,
+            7510,
+            false
+          ],
+          [
+            "character/him/Body",
+            1,
+            10448,
+            false
+          ],
+          [
+            "character/him/Face",
+            1,
+            7012,
+            false
+          ],
+          [
+            "Alpine skyline",
+            1,
+            3428,
+            false
+          ],
+          [
+            "Northern inlet",
+            1,
+            4096,
+            false
+          ],
+          [
+            "Polar night",
+            1,
+            360,
+            false
+          ],
+          [
+            "Lụa cực quang",
+            1,
+            642,
+            false
+          ],
+          [
+            "Moon shafts and ground mist",
+            1,
+            112,
+            false
+          ],
+          [
+            "Valley mist",
+            1,
+            1184,
+            false
+          ],
+          [
+            "Đèn trời",
+            1,
+            4664,
+            false
+          ],
+          [
+            "village",
+            1,
+            16,
+            false
+          ],
+          [
+            "Dappled snow under the tree",
+            1,
+            576,
+            false
+          ],
+          [
+            "Streaming gold and rose silk",
+            1,
+            960,
+            false
+          ],
+          [
+            "Diamond dust",
+            1,
+            0,
+            false
+          ],
+          [
+            "santa/Ánh sao",
+            1,
+            0,
+            false
+          ],
+          [
+            "halo",
+            1,
+            2,
+            false
+          ],
+          [
+            "Đêm Giáng sinh/Biển thư",
+            1,
+            2,
+            false
+          ],
+          [
+            "Fairy light halation",
+            1,
+            3600,
+            false
+          ],
+          [
+            "village/lanterns/glints",
+            1,
+            3230,
+            false
+          ],
+          [
+            "memories/memory-glint",
+            1,
+            2,
+            false
+          ],
+          [
+            "santa/Xe trượt tuyết",
+            1,
+            12,
+            false
+          ],
+          [
+            "character/him",
+            1,
+            2,
+            false
+          ],
+          [
+            "character/her",
+            1,
+            2,
+            false
+          ],
+          [
+            "village/snow/two-trails",
+            1,
+            72,
+            false
+          ],
+          [
+            "Đom đóm tuyết",
+            1,
+            0,
+            false
+          ],
+          [
+            "village/villagers/contact",
+            1,
+            10,
+            false
+          ],
+          [
+            "Đêm Giáng sinh/Hơi tuyết và ánh nến",
+            1,
+            64,
+            false
+          ],
+          [
+            "vfx",
+            1,
+            8,
+            false
+          ],
+          [
+            "Points",
+            1,
+            0,
+            false
+          ],
+          [
+            "Mesh",
+            1,
+            864,
+            false
+          ],
+          [
+            "LuminanceMaterial",
+            1,
+            1,
+            false
+          ],
+          [
+            "EffectMaterial",
+            1,
+            1,
+            false
+          ]
+        ],
+        "calls": 69,
+        "triangles": 377192,
+        "error": 0
+      }
+    },
+    "errors": [],
+    "device": {
+      "viewport": [
+        844,
+        390
+      ],
+      "dpr": 3,
+      "cores": 8,
+      "memory": 32,
+      "latency": 190,
+      "pack": true,
+      "tier": 1
+    }
+  }
+}

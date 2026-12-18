@@ -1,7 +1,16 @@
 import type { Ctx, Quality, Tier } from '../types';
 
+export function striding(ctx: Ctx) {
+  const player = ctx.player;
+  return !!player?.active && 'anim' in player && (player.anim === 'walk' || player.anim === 'run');
+}
+
+export function streetView(ctx: Ctx, camera = ctx.camera) {
+  return ctx.quality.tier < 2 && !!ctx.player?.active && (camera.fov >= 49 || striding(ctx));
+}
+
 export function walkOverview(ctx: Ctx, camera = ctx.camera) {
-  return ctx.quality.tier === 0 && !!ctx.player?.active && camera.fov >= 49;
+  return ctx.quality.tier === 0 && streetView(ctx,camera);
 }
 
 export function hairDetail(tier: Tier, fov: number) {

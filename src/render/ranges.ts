@@ -12,9 +12,10 @@ export function clipSections(mesh: THREE.Mesh, sections: Section[]) {
   index.setUsage(THREE.DynamicDrawUsage);
   const view = new THREE.Matrix4(), previous = new THREE.Matrix4();
   const frustum = new THREE.Frustum();
+  const conditional = ranges.some(range => range.enabled);
   mesh.onBeforeRender = (_renderer, _scene, camera) => {
     view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(mesh.matrixWorld);
-    if (view.equals(previous)) return;
+    if (!conditional && view.equals(previous)) return;
     previous.copy(view);
     frustum.setFromProjectionMatrix(view);
     let firstChange = -1, count = 0;
@@ -68,5 +69,9 @@ export function clipVillage(scene: THREE.Scene) {
     }
     const parapets = !mesh.name && mesh.geometry.attributes.paint && mesh.material.vertexShader.includes('mat4 frame = modelMatrix;');
     if (!mesh.material.transparent && (mesh.name === 'snow/streets' || mesh.name === 'garlands/stars' || parapets)) clipSurface(mesh);
+    if (mesh.name === 'snow/streets') {
+      const banks = mesh.getObjectByName('snow/drifts');
+      if (banks instanceof THREE.Mesh) clipSurface(banks);
+    }
   }
 }

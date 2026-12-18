@@ -1,4 +1,4 @@
-import { walkOverview } from '../render/mobileTier.ts';
+import { streetView, walkOverview } from '../render/mobileTier.ts';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Ctx, SceneModule } from '../types';
@@ -110,7 +110,6 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
     heart: body('heart', heart(tier), [0, .84, 5]),
     bow: body('bow', bow(tier), [0, .89, 6]),
   };
-  const showCaps = () => Math.hypot(ctx.camera.position.x, ctx.camera.position.z) < 12;
   function pendants(parts: THREE.BufferGeometry[], material: THREE.Material) {
     const mesh = new THREE.Mesh(mergeGeometries(parts), material);
     let end = 0;
@@ -123,7 +122,19 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
       const pivot = row === starRow ? frame.position : slots[row].pivot;
       const scale = row === starRow ? frame.scale.x : slots[row].scale * .01;
       const bounds = new THREE.Sphere(pivot, (center.length() + radius) * scale);
-      return { end, bounds, enabled: part.attributes.mount.getW(0) === 7 ? showCaps : undefined };
+      if (row === starRow) return { end, bounds };
+      const hook = part.attributes.mount.getW(0) === 7;
+      const radial = pivot.x**2 + pivot.z**2;
+      const enabled = () => {
+        const { position } = ctx.camera;
+        const street = streetView(ctx) && position.y < 4;
+        const distance = position.x**2 + position.z**2;
+        if (hook && distance >= (street ? 7.5**2 : 12**2)) return false;
+        if (!street || distance < 6**2) return true;
+        const back = position.x*pivot.x + position.z*pivot.z;
+        return back >= 0 || back*back < (distance > 15**2 ? .16 : .36)*distance*radial;
+      };
+      return { end, bounds, enabled };
     }));
     mesh.frustumCulled = false;
     return mesh;
@@ -157,8 +168,8 @@ export async function createOrnaments(ctx: Ctx): Promise<SceneModule> {
   let lastSwing = -Infinity;
   function update() {
     const now = uTime.value;
-    if (walkOverview(ctx) && now >= lastSwing && now - lastSwing < 1/12 &&
-      ctx.camera.position.lengthSq() > 9**2 && ctx.player && ctx.player.position.lengthSq() > 6**2) return;
+    if (walkOverview(ctx) && now >= lastSwing && now - lastSwing < 1/8 &&
+      ctx.camera.position.lengthSq() > 8**2 && ctx.player && ctx.player.position.lengthSq() > 5**2) return;
     lastSwing = now;
     frame.rotation.y = reduced?.matches ? 0 : 0.52 * Math.sin(now * 0.18);
     frame.updateMatrix();

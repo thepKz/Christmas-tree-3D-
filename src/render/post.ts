@@ -177,7 +177,7 @@ export function createPost(ctx: Ctx): Post {
     window.addEventListener('boot-progress', compileForComposer);
     window.addEventListener('scene-ready', () => window.removeEventListener('boot-progress', compileForComposer), { once:true });
   }
-  const distant = quality.tier === 0 ? distantSquare(ctx) : undefined;
+  const distant = quality.tier < 2 ? distantSquare(ctx) : undefined;
   let batches: ReturnType<typeof facadeBatches> | undefined;
   ctx.bus.addEventListener('plaza:detail', () => { batches = undefined; }, { once:true });
   return {
@@ -186,7 +186,7 @@ export function createPost(ctx: Ctx): Post {
       uHairDetail.value = ctx.player?.active ? hairDetail(quality.tier, camera.fov) : 1;
       if (!batches && !scene.getObjectByName('village')?.userData.preview) {
         clipVillage(scene);
-        batches = renderer.extensions.has('WEBGL_multi_draw') ? facadeBatches(scene, quality.tier === 0) : [];
+        batches = renderer.extensions.has('WEBGL_multi_draw') ? facadeBatches(scene, quality.tier < 2) : [];
       }
       if (batches) for (const sync of batches) sync();
       if (distant) distant(() => composer.render(dt));

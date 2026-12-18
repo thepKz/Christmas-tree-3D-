@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { hairDetail, refineMobileTier } from '../../src/render/mobileTier.ts';
+import { hairDetail, refineMobileTier, streetView, walkOverview } from '../../src/render/mobileTier.ts';
 import { mobilePacing, renderLimits } from '../../src/mobile/pacing.ts';
 import { readFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
@@ -8,6 +8,22 @@ import { stripTypeScriptTypes } from 'node:module';
 const source = readFileSync(new URL('../../src/core/quality.ts', import.meta.url),'utf8');
 const compiled = stripTypeScriptTypes(source,{mode:'transform'});
 const { AdaptiveScale, detectQuality } = await import('data:text/javascript,'+encodeURIComponent(compiled));
+
+test('PF15: a tight turn keeps street LOD, not a portrait or inactive camera', () => {
+  for (const tier of [0,1,2]) {
+    const player = {active:true,anim:'idle'};
+    const ctx = {quality:{tier},player,camera:{fov:43}};
+    assert.equal(streetView(ctx),false);
+    player.anim = 'walk';
+    assert.equal(streetView(ctx),tier<2);
+    player.anim = 'run';
+    assert.equal(walkOverview(ctx),tier===0);
+    player.active = false;
+    assert.equal(streetView(ctx),false);
+    ctx.player = null;
+    assert.equal(streetView(ctx),false);
+  }
+});
 
 test('PF10: the cheap hair path fades back to full detail for a portrait', () => {
   assert.equal(hairDetail(0,59.5),0);

@@ -1,4 +1,5 @@
 import { textures as plazaTextures } from '../render/plaza.ts';
+import { streetView } from '../render/mobileTier.ts';
 import * as THREE from 'three';
 import type { BusEvents, Ctx, SceneModule } from '../types';
 import { clipSurface } from '../render/ranges';
@@ -96,12 +97,14 @@ export async function createTree(ctx: Ctx): Promise<SceneModule> {
   const skirt = treeSkirt(ctx, velvet);
   skirt.scale.set(0.76, 0.62, 0.76);
   const filaments = tufts.mesh(needles(tier), tips);
+  const mainSprays = sprays.mesh(foldedSprig(tier, false), leaves);
+  const fineSprays = shoots.mesh(foldedSprig(tier, true), leaves);
   const meshes = [
     new THREE.Mesh(wood.geometry(), timber),
     new THREE.Mesh(snow.geometry(), powder),
     filaments,
-    sprays.mesh(foldedSprig(tier, false), leaves),
-    shoots.mesh(foldedSprig(tier, true), leaves),
+    mainSprays,
+    fineSprays,
     new THREE.Mesh(lining.geometry(), heart),
     skirt,
     closeUp,
@@ -119,7 +122,9 @@ export async function createTree(ctx: Ctx): Promise<SceneModule> {
       const height = THREE.MathUtils.clamp(eye.y, TRUNK_HEIGHT, TREE_HEIGHT);
       const distance = Math.hypot(eye.x, eye.z) - radiusAt(height);
       closeUp.visible = distance < 7.6 && Math.abs(eye.y - height) < 6.5;
-      filaments.visible = distance < 9.5 && Math.abs(eye.y - height) < 9;
+      const wide = streetView(ctx);
+      fineSprays.visible = tier !== 1 || !wide || distance < 12;
+      filaments.visible = distance < (wide ? 5.5 : 9.5) && Math.abs(eye.y - height) < 9;
     },
     dispose() {
       unregister();
