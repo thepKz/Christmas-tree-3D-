@@ -1,0 +1,3 @@
+# Round 17, lane K: hair shader from research lane 24 (coordinator, 18/12 13:30)
+Read research/lane-24-top-tier-anime-hair-realtime.md Part III (angel-ring comparison, "Proposed production hair shader", black hair colour direction, hair shadow on forehead/face, eye-through-bangs, outline normal field). Implement the recommended production hair shader in src/character/* using lane S's UV/vertex contract (S17 runs in parallel; keep a fallback for current hair). Hand-drawn looking broken angel ring, forehead hair shadow, eyes visible through bangs.
+Proof: in-game 755x889 + 667x375, moon/lamp/fire/dawn, r49 vs K17 sheets; fps not worse (?debug=perf); typecheck + node --test green. Report result17.md. Do not ask questions.
