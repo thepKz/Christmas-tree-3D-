@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
-import { blender, hairLayout } from './blender.ts';
+import { blender, fringeProfile, hairLayout } from './blender.ts';
 import { fabrics } from './toon.ts';
 import { tuneMToon } from './mtoon.ts';
 
@@ -38,6 +38,29 @@ test('hair reads lock UV and width only on the hair surface, with atlas and rest
   assert.equal(hairLayout(geometry),'HAIR_REST');
   uv.setY(2,0);
   assert.equal(hairLayout(geometry),'HAIR_REST');
+});
+
+test('fringe traces only the nearest lower edge of front hair, leaving openings above the eyes', () => {
+  const geometry = new THREE.BufferGeometry();
+  const positions = [], surfaces = [];
+  for (const [kind,depth,left,right,height] of [
+    [4,.115,-.09,-.009,.022], [4,.11,.012,.09,.031], [4,.121,.024,.06,.013],
+    [4,-.11,-.09,.09,.001], [2,.14,-.09,.09,.002], [4,.14,-.09,.09,-.2],
+  ]) {
+    positions.push(left,1+height,depth, right,1+height,depth, left,1+height+.03,depth);
+    surfaces.push(kind,1, kind,1, kind,1);
+  }
+  geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+  geometry.setAttribute('_surface',new THREE.Float32BufferAttribute(surfaces,2));
+  geometry.setIndex(Array.from({length:positions.length/3},(_,index) => index));
+  const map = fringeProfile(geometry,1);
+  const {data,width} = map.image;
+  assert.equal(map.colorSpace,THREE.NoColorSpace);
+  assert.equal(map.magFilter,THREE.LinearFilter);
+  const heightAt = offset => Math.round(data[Math.floor((offset/192+.5)*width)]/2.55-25);
+  assert.deepEqual([-35,0,20,40,73].map(heightAt),[22,75,31,13,31]);
+  map.dispose();
+  geometry.dispose();
 });
 
 test('play shading tracks projected size, not distance alone, across zoom and resolution', context => {
@@ -93,6 +116,9 @@ test('GLB uses the final passenger transform and camera once per render, even wh
   const layout = hairLayout(body.geometry);
   assert.notEqual(layout,'HAIR_REST');
   assert.equal(body.material.defines[layout],1);
+  assert.equal(Boolean(body.material.defines.HAIR_RING),Boolean(body.geometry.attributes.uv1));
+  assert.equal(eyes.material.defines.FRINGE_INK,undefined,'acting owns the selective brow and lash pass');
+  assert.ok(face.material.uniforms.fringeMap.value.image.data.some(sample => sample < 150));
   assert.equal(hulls.find(mesh => mesh.parent === body).material.defines[layout],1);
   for (const hull of hulls) {
     assert.equal(hull.material.side,THREE.BackSide);
