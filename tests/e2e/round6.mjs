@@ -54,7 +54,7 @@ async function tree(open, data, tier) {
   data.checks.push('normal view and six inspection cameras');
 }
 
-function meter() {
+export function meter() {
   const connect = AudioNode.prototype.connect;
   AudioNode.prototype.connect = function (node, ...rest) {
     const result = connect.call(this, node, ...rest);
@@ -66,7 +66,7 @@ function meter() {
   };
 }
 
-async function listen(page, data, step, muted) {
+export async function listen(page, data, step, muted) {
   await page.waitForFunction(() => window.ceiling?.context.state === 'running', null, { timeout: 15000 });
   await page.waitForTimeout(600);
   const sample = await page.evaluate(async () => {
@@ -154,5 +154,7 @@ for (const tier of [0, 1, 2]) cases['r6-tree-' + tier] = (open, data) => tree(op
 for (const [width, height] of [[320, 568], [375, 667], [390, 844], [412, 915]]) {
   cases['r6-phone-' + height] = (open, data) => phone(open, data, width, height);
 }
-assert(process.argv.length > 2 && process.argv.slice(2).every(name => Object.hasOwn(cases, name)), 'Specify round 6 cases');
-await run(cases);
+if (import.meta.main) {
+  assert(process.argv.length > 2 && process.argv.slice(2).every(name => Object.hasOwn(cases, name)), 'Specify round 6 cases');
+  await run(cases);
+}

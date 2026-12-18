@@ -102,7 +102,7 @@ async function doors(open, data) {
   await returnToTree(page, data);
 }
 
-export async function visitRooms(page, data, prefix = '', { only, inside } = {}) {
+export async function visitRooms(page, data, prefix = '', { only, inside, navigate = approach } = {}) {
   if (!data.visits) await page.evaluate(() => {
     for (const event of ['world:enter', 'world:exit']) {
       __ctx.bus.addEventListener(event, ({ detail }) => qaEvents.push([event, detail.house]));
@@ -137,13 +137,13 @@ export async function visitRooms(page, data, prefix = '', { only, inside } = {})
     data.visits.push(visit);
     try {
       try {
-        await approach(page, route);
+        await navigate(page, route);
         await door.waitFor();
       } catch (error) {
         if (error.name !== 'TimeoutError' || await door.isVisible()) throw error;
         visit.approachRetry = await page.evaluate(() => __ctx.player.position.toArray());
         console.warn('Retrying approach before any door input', id, visit.approachRetry);
-        await approach(page, route);
+        await navigate(page, route);
         await door.waitFor();
       }
       assert.equal(await door.getAttribute('aria-label'), label);

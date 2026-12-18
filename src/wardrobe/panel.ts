@@ -92,7 +92,7 @@ export function panel(ctx: Ctx, signal: AbortSignal, handlers: {
     nav.querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed',String(button.dataset.tab===next)));
     if (vrm && next==='outfit') {
       const message = document.createElement('p');
-      message.textContent = `Giữ trang phục VRM. Anh và ${recipient} có thể đổi màu, chọn cánh và phụ kiện.`;
+      message.textContent = `Mình giữ kiểu áo này nhé. Anh và ${recipient} có thể đổi màu áo, chọn cánh và phụ kiện.`;
       items.append(message);
     } else cards(next);
     if (next==='head') cards('scarf');

@@ -1,0 +1,226 @@
+{
+  "name": "r11-slow",
+  "chromium": "158.0.8127.18",
+  "console": [
+    {
+      "tab": 1,
+      "type": "warning",
+      "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+      "count": 1
+    },
+    {
+      "tab": 1,
+      "type": "request",
+      "text": "GET net::ERR_ABORTED https://localhost:60082/characters/vrm/her.vrm",
+      "count": 1
+    },
+    {
+      "tab": 1,
+      "type": "request",
+      "text": "GET net::ERR_ABORTED https://localhost:60082/characters/vrm/him.vrm",
+      "count": 1
+    }
+  ],
+  "checks": [
+    "cold 3G, no unthrottle"
+  ],
+  "server": {
+    "sockets": 1,
+    "gift": 2,
+    "ranges": 0,
+    "br": 25
+  },
+  "avatars": [],
+  "profile": {
+    "offline": false,
+    "latency": 400,
+    "downloadThroughput": 50000,
+    "uploadThroughput": 50000,
+    "connectionType": "cellular3g"
+  },
+  "states": {
+    "postcard": {
+      "ms": 5658,
+      "phase": "intro",
+      "preview": false,
+      "active": false,
+      "vrm": false,
+      "bytes": 88981
+    },
+    "envelope": {
+      "ms": 13308,
+      "phase": "intro",
+      "preview": false,
+      "active": false,
+      "vrm": false,
+      "bytes": 434999
+    },
+    "open": {
+      "ms": 14708,
+      "phase": "intro",
+      "preview": true,
+      "active": false,
+      "vrm": false,
+      "bytes": 441929
+    },
+    "ready": {
+      "ms": 28321,
+      "ready": 28098,
+      "phase": "reveal",
+      "preview": false,
+      "modules": [
+        26817,
+        19,
+        19
+      ],
+      "memories": 6,
+      "active": false,
+      "vrm": false,
+      "bytes": 1262381
+    },
+    "village": {
+      "ms": 36388,
+      "ready": 28098,
+      "phase": "explore",
+      "preview": false,
+      "modules": [
+        26817,
+        19,
+        19
+      ],
+      "memories": 6,
+      "active": true,
+      "vrm": false,
+      "bytes": 1485609
+    },
+    "late": {
+      "ms": 124107,
+      "ready": 28098,
+      "phase": "explore",
+      "preview": false,
+      "modules": [
+        26817,
+        19,
+        19
+      ],
+      "memories": 6,
+      "active": true,
+      "vrm": false,
+      "bytes": 2576097
+    },
+    "moved": {
+      "ms": 124869,
+      "ready": 28098,
+      "phase": "explore",
+      "preview": false,
+      "modules": [
+        26817,
+        19,
+        19
+      ],
+      "memories": 6,
+      "active": true,
+      "vrm": false,
+      "bytes": 2576097
+    }
+  },
+  "steps": [
+    [
+      26395,
+      1,
+      19
+    ],
+    [
+      26505,
+      2,
+      19
+    ],
+    [
+      26510,
+      3,
+      19
+    ],
+    [
+      26554,
+      4,
+      19
+    ],
+    [
+      26620,
+      5,
+      19
+    ],
+    [
+      26694,
+      6,
+      19
+    ],
+    [
+      26712,
+      7,
+      19
+    ],
+    [
+      26712,
+      8,
+      19
+    ],
+    [
+      26722,
+      9,
+      19
+    ],
+    [
+      26753,
+      10,
+      19
+    ],
+    [
+      26761,
+      11,
+      19
+    ],
+    [
+      26801,
+      12,
+      19
+    ],
+    [
+      26804,
+      13,
+      19
+    ],
+    [
+      26804,
+      14,
+      19
+    ],
+    [
+      26806,
+      15,
+      19
+    ],
+    [
+      26808,
+      16,
+      19
+    ],
+    [
+      26814,
+      17,
+      19
+    ],
+    [
+      26814,
+      18,
+      19
+    ],
+    [
+      26817,
+      19,
+      19
+    ]
+  ],
+  "walked": 1.0449273095525755,
+  "completed": true
+}

@@ -1,0 +1,190 @@
+{
+  "name": "r11-1366",
+  "chromium": "158.0.8127.18",
+  "console": [
+    {
+      "tab": 1,
+      "type": "warning",
+      "text": "THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.",
+      "count": 2
+    },
+    {
+      "tab": 1,
+      "type": "warning",
+      "text": "[.WebGL-0x15d401e48200] GL_INVALID_VALUE: glGetProgramiv: Program object expected.",
+      "count": 12
+    },
+    {
+      "tab": 1,
+      "type": "warning",
+      "text": "[gl] context lost",
+      "count": 1
+    },
+    {
+      "tab": 1,
+      "type": "warning",
+      "text": "[gl] context restored",
+      "count": 1
+    },
+    {
+      "tab": 1,
+      "type": "warning",
+      "text": "WebGL: INVALID_OPERATION: delete: object does not belong to this context",
+      "count": 15
+    }
+  ],
+  "checks": [
+    "passcode, envelope, letter, sound, village",
+    "welcome, relock, direct entry, sound",
+    "context restored",
+    "walk, sprint, jump, land"
+  ],
+  "load": {
+    "readyMs": 3528,
+    "width": 1366,
+    "height": 768,
+    "dpr": 1,
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "mobile": false,
+    "memories": 6
+  },
+  "errors": [
+    "Nhập mật mã để mở quà nhé.",
+    "Chưa đúng rồi, thử lại nhé."
+  ],
+  "audio": [
+    {
+      "step": "start",
+      "muted": false,
+      "peak": 0.616293728351593,
+      "seconds": 0.9066666666666663,
+      "title": "Tắt âm thanh",
+      "pressed": "false",
+      "saved": false
+    },
+    {
+      "step": "return",
+      "muted": false,
+      "peak": 0.6993144154548645,
+      "seconds": 0.8906666666666663,
+      "title": "Tắt âm thanh",
+      "pressed": "false",
+      "saved": false
+    }
+  ],
+  "perf": {
+    "fps": 70.2,
+    "p50": 10,
+    "p95": 12.1,
+    "worst": 499.8,
+    "hitches50ms": 15,
+    "calls": 89,
+    "triangles": 772085,
+    "textures": 156,
+    "geometries": 84,
+    "tier": 2,
+    "scale": 1,
+    "dpr": 1,
+    "gpuMs": 2.64,
+    "cpu": {
+      "count": 220,
+      "updateMs": {
+        "environment": 0.0791,
+        "village": 0.6805,
+        "sky": 0.02,
+        "tree": 0.0045,
+        "props": 0.0864,
+        "ornaments": 0.385,
+        "lights": 0.0045,
+        "memories": 0.0659,
+        "particles": 0.0041,
+        "mobile": null,
+        "story": 0.0177,
+        "character": 0.2159,
+        "wardrobe": 0.0241,
+        "santa": 0.2614,
+        "vfx": 0.0177,
+        "net": null,
+        "social": 0.1714,
+        "sound": 0.0214,
+        "walk-hud": 0.0064
+      },
+      "totalMs": 2.0659,
+      "p95Ms": 2.7,
+      "renderMs": 6.3736
+    }
+  },
+  "repeat": {
+    "readyMs": 3369,
+    "width": 1366,
+    "height": 768,
+    "dpr": 1,
+    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "mobile": false,
+    "memories": 6
+  },
+  "gl": {
+    "before": {
+      "lost": false,
+      "calls": 88,
+      "time": 4.255200000002976
+    },
+    "after": {
+      "lost": false,
+      "calls": 63,
+      "time": 24.408499999999957,
+      "events": [
+        "lost",
+        "restored"
+      ]
+    }
+  },
+  "motion": {
+    "start": {
+      "position": [
+        0,
+        0,
+        7
+      ],
+      "speed": 0,
+      "time": 24.52499999999996
+    },
+    "walk": {
+      "position": [
+        -0.6343687747820709,
+        0,
+        7
+      ],
+      "speed": 1.8782548734828048,
+      "time": 25.08220000000296
+    },
+    "run": {
+      "position": [
+        -3.4930588624367704,
+        0,
+        7
+      ],
+      "speed": 5.599776053449266,
+      "time": 25.634799999997032
+    },
+    "jump": {
+      "position": [
+        -3.6991632269747092,
+        0.372222742033709,
+        7
+      ],
+      "speed": 0.0003214805886270447,
+      "time": 26.105100000008985
+    },
+    "ground": {
+      "position": [
+        -3.6992210267508767,
+        0.06584774401430393,
+        7
+      ],
+      "speed": 0.000025139420812032445,
+      "time": 26.61479999999711
+    }
+  },
+  "completed": true
+}

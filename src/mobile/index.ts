@@ -12,10 +12,22 @@ const installKey = 'gift:home-guide';
 
 export async function createMobile(ctx: Ctx): Promise<SceneModule> {
   const module = { name: 'mobile', object: new Group() };
-  if (!ctx.quality.isMobile) return module;
-
   const controller = new AbortController();
   const { signal } = controller;
+  if (!ctx.quality.isMobile) {
+    let recovery: AbortController | undefined;
+    const dismiss = () => { recovery?.abort(); recovery = undefined; };
+    ctx.canvas.addEventListener('webglcontextlost', event => {
+      event.preventDefault();
+      if (recovery) return;
+      recovery = new AbortController();
+      createGuide(ctx.quality.tier, false, false, recovery.signal, () => {}).show('recovery');
+    }, { signal });
+    ctx.canvas.addEventListener('webglcontextrestored', dismiss, { signal });
+    signal.addEventListener('abort', dismiss, { once: true });
+    return { ...module, dispose: () => controller.abort() };
+  }
+
   const ua = navigator.userAgent;
   const apple = /iPhone|iPod|iPad/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   const embedded = /Zalo|FBAN|FBAV|FB_IAB|FB4A|FBIOS|Messenger|Instagram|TikTok|BytedanceWebview|musical_ly|Aweme|;\s*wv\b/i.test(ua);
