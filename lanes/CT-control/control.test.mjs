@@ -416,7 +416,7 @@ test('667x375: spread zooms in, lift does not orbit, pinch out to third stop',as
   touch(canvas,'down',2,440,180);
   touch(canvas,'move',2,482,180);
   tick(60);
-  assert.ok(Math.abs(reach()-.82)<.02);
+  assert.ok(Math.abs(reach()-1.65)<.02);
   touch(canvas,'move',2,445,180);
   tick(60);
   assert.ok(Math.abs(reach()-3.55)<.03);
@@ -434,21 +434,30 @@ test('667x375: boom blocks walls and the partner, eases out and waits for 1.5 s 
   const position = new THREE.Vector3(0,0,7);
   ctx.player = {position,active:true,character:'her',yaw:Math.PI,velocity:new THREE.Vector3()};
   const orbit = follow(ctx);
+  let minPlayerGap = Infinity, minPartnerGap = Infinity, inside = 0;
+  const sampleSafety = () => {
+    minPlayerGap = Math.min(minPlayerGap,ctx.camera.position.distanceTo(position));
+    minPartnerGap = Math.min(minPartnerGap,ctx.camera.position.distanceTo(partner.position));
+    const resolved = ctx.world.resolve(ctx.camera.position.x,ctx.camera.position.z,ctx.camera.position.y,.2);
+    if (Math.hypot(resolved.x-ctx.camera.position.x,resolved.z-ctx.camera.position.z) > .001) inside++;
+  };
   const frame = (moving=false,heading=Math.PI) => {
     ctx.uniforms.uTime.value += dt;
-    return orbit.update(dt,position,heading,moving);
+    const distance = orbit.update(dt,position,heading,moving);
+    sampleSafety();
+    return distance;
   };
   orbit.reset(); orbit.update(0,position,Math.PI,false);
   ctx.world.addBox(-1,8.4,1,10,3);
   const wall = frame();
-  assert.ok(wall < 1.3 && ctx.camera.position.z < 8.25);
+  assert.ok(wall >= 1.4 && ctx.camera.position.z < 8.25);
   ctx.world.colliders.length = 0;
   const next = frame();
   assert.ok(next > wall && next < wall+.26);
   for (let index=0;index<70;index++) frame();
   partner.position.set(0,0,9);
   const blocked = frame();
-  assert.ok(blocked < 1.36);
+  assert.ok(blocked >= 1.4);
   let clearance = Infinity;
   for (let index=0;index<180;index++) {
     partner.position.set(.87*Math.sin(index*.035),0,7+.87*Math.cos(index*.035));
@@ -465,7 +474,37 @@ test('667x375: boom blocks walls and the partner, eases out and waits for 1.5 s 
   assert.ok(Math.abs(Math.atan2(-drag.x,-drag.z) - (Math.PI-.486)) < .001);
   for (let index=0;index<120;index++) frame(true,Math.PI/2);
   assert.ok(Math.abs(ctx.camera.position.z-7)<.04);
-  console.log('boom m: wall/next/partner/min clearance',...[wall,next,blocked,clearance].map(value=>value.toFixed(3)));
+  assert.ok(minPlayerGap >= 1.4,`player clearance ${minPlayerGap}`);
+  assert.ok(minPartnerGap >= 1.4,`partner gap ${minPartnerGap}`);
+  assert.equal(inside,0,`camera inside geometry for ${inside} frames`);
+  console.log('boom m: wall/next/partner/min partner/player/inside',...[wall,next,blocked,clearance,minPartnerGap,minPlayerGap,inside].map(value=>value.toFixed(3)));
+});
+
+test('camera pitch stays in the phone-safe envelope at 844x390 and 932x430',()=>{
+  for (const aspect of [844/390,932/430]) {
+    const ctx = scene();
+    ctx.camera.aspect = aspect;
+    ctx.camera.updateProjectionMatrix();
+    const position = new THREE.Vector3(0,0,7);
+    ctx.player = {position,active:true,character:'her',yaw:Math.PI,velocity:new THREE.Vector3()};
+    const orbit = follow(ctx);
+    const frame = () => {
+      ctx.uniforms.uTime.value += dt;
+      orbit.update(dt,position,Math.PI,false);
+    };
+    orbit.reset();
+    orbit.orbit(0,10000);
+    for (let index=0;index<60;index++) frame();
+    let direction = ctx.camera.getWorldDirection(new THREE.Vector3());
+    let pitch = THREE.MathUtils.radToDeg(Math.asin(-direction.y));
+    assert.ok(pitch >= -10.01 && pitch <= 35.01,`${aspect} low pitch ${pitch}`);
+    orbit.orbit(0,-10000);
+    for (let index=0;index<60;index++) frame();
+    direction = ctx.camera.getWorldDirection(direction);
+    pitch = THREE.MathUtils.radToDeg(Math.asin(-direction.y));
+    assert.ok(pitch >= -10.01 && pitch <= 35.01,`${aspect} high pitch ${pitch}`);
+    assert.ok(ctx.camera.position.distanceTo(position) >= 1.4);
+  }
 });
 
 test('coyote and buffered jump windows, snap down steps, head-on prop slide',()=>{

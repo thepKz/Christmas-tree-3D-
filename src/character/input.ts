@@ -105,6 +105,7 @@ export function controls(canvas: HTMLCanvasElement, camera: WalkCamera,
   let sprintHand = -1, pressedAt = 0, latched = false, running = false;
   const pointers = new Map<number,{left:number;top:number}>();
   let hand = -1, horizontal = 0, vertical = 0, jump = false, originX = 0, originY = 0;
+  let inputOriginX = 0, inputOriginY = 0;
 
   function release() {
     horizontal = vertical = 0;
@@ -190,7 +191,7 @@ export function controls(canvas: HTMLCanvasElement, camera: WalkCamera,
   // Floating joystick: the base appears where the thumb lands inside the left zone.
   function move(event: PointerEvent) {
     if (hand !== event.pointerId) return;
-    const across = event.clientX - originX, down = event.clientY - originY;
+    const across = event.clientX - inputOriginX, down = event.clientY - inputOriginY;
     const length = Math.hypot(across, down), clamped = Math.min(length, RADIUS);
     const nx = length ? across / length : 0, ny = length ? down / length : 0;
     horizontal = nx * clamped / RADIUS;
@@ -205,12 +206,23 @@ export function controls(canvas: HTMLCanvasElement, camera: WalkCamera,
     hand = event.pointerId;
     try { zone.setPointerCapture(hand); } catch { /* synthetic or already-released pointer: still usable */ }
     const box = zone.getBoundingClientRect();
-    originX = camera.steer ? event.clientX : Math.min(Math.max(event.clientX,box.left+66),box.right-66);
-    originY = camera.steer ? event.clientY : Math.min(Math.max(event.clientY,box.top+66),box.bottom-66);
+    const pad = 66;
+    const right = box.right ?? box.left + box.width, bottom = box.bottom ?? box.top + box.height;
+    const zoneWidth = box.width ?? right-box.left, zoneHeight = box.height ?? bottom-box.top;
+    const maxX = Math.min(right-pad,box.left+Math.max(pad,zoneWidth*.72));
+    const minY = Math.max(box.top+pad,bottom-Math.min(190,Math.max(120,zoneHeight*.72)));
+    originX = Math.min(Math.max(event.clientX,box.left+pad),maxX);
+    originY = Math.min(Math.max(event.clientY,minY),bottom-pad);
+    inputOriginX = camera.steer ? event.clientX : originX;
+    inputOriginY = camera.steer ? event.clientY : originY;
     stick.style.left = `${originX-box.left}px`;
     stick.style.top = `${originY-box.top}px`;
     stick.classList.add('is-active');
-    move(event);
+    if (camera.steer) {
+      horizontal = vertical = 0;
+      thumb.style.transform = '';
+      showSprint();
+    } else move(event);
   }, {signal});
   zone.addEventListener('pointermove', move, {signal});
   zone.addEventListener('pointerup', event => { if (hand === event.pointerId) release(); }, {signal});

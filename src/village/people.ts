@@ -132,6 +132,17 @@ export function people(ctx: Ctx, maps: Paints, sites: Site[], shapes: Map<string
     let visible = 0, closeSled = false;
     for (const actor of castList) {
       place(actor,time,player);
+      if (player) {
+        const axisX = player.x-camera.position.x, axisZ = player.z-camera.position.z;
+        const axisLength = axisX*axisX + axisZ*axisZ;
+        const actorX = actor.feet.x-camera.position.x, actorZ = actor.feet.z-camera.position.z;
+        const along = axisLength > 1e-6 ? (actorX*axisX + actorZ*axisZ) / axisLength : -1;
+        const corridorX = camera.position.x + axisX*along, corridorZ = camera.position.z + axisZ*along;
+        const corridor = along > .02 && along < 1.18 &&
+          (actor.feet.x-corridorX)**2 + (actor.feet.z-corridorZ)**2 < .78**2 &&
+          camera.position.distanceTo(actor.feet) < 9;
+        if (corridor) continue;
+      }
       bounds.center.copy(actor.feet);
       bounds.center.y += .91*actor.scale;
       bounds.radius = actor.part==='pitcher' ? 3.3 : 1.26*actor.scale;

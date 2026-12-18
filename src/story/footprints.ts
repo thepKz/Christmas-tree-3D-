@@ -1,4 +1,4 @@
-import { Vector3 } from 'three';
+import { MathUtils, Vector3 } from 'three';
 import type { Ctx } from '../types';
 import { layout } from '../village/layout';
 import type { Moment } from './visit';
@@ -6,6 +6,7 @@ import { snowPath, type Spot } from './path';
 
 export function footprints(ctx: Ctx, root: HTMLElement, signal: AbortSignal) {
   const { camera, world, quality } = ctx;
+  const { smoothstep } = MathUtils;
   const attic = layout(quality.tier).find(site => site.kind === 'house_06' && site.center.lengthSq() < 24 ** 2);
   const doorstep = attic && new Vector3(0, 0, attic.depth / 2 + 1.1).applyMatrix4(attic.matrix);
   const layer = document.createElement('div');
@@ -20,9 +21,11 @@ export function footprints(ctx: Ctx, root: HTMLElement, signal: AbortSignal) {
   const origin = new Vector3(Infinity, 0, 0);
   const lastView = camera.matrixWorld.clone();
   const lastProjection = camera.projectionMatrix.clone();
+  const lastPlayer = new Vector3(Infinity,0,0);
   let width = 0, height = 0;
   window.addEventListener('resize', () => { width = 0; }, { signal });
   const center = new Vector3(), across = new Vector3(), heel = new Vector3();
+  const cameraOffset = new Vector3(), toStep = new Vector3();
   let count = 0, colliders = -1;
   let previous: Moment | null = null;
   let path: ReturnType<typeof snowPath> | undefined;
@@ -73,8 +76,8 @@ export function footprints(ctx: Ctx, root: HTMLElement, signal: AbortSignal) {
         out.set(across, world.groundHeight(across, down) + .025, down);
       };
       ground(step.center, 0, 0);
-      ground(step.right, .135, 0);
-      ground(step.heel, 0, -.225);
+      ground(step.right, .105, 0);
+      ground(step.heel, 0, -.16);
       count++;
     }
   }
@@ -88,9 +91,11 @@ export function footprints(ctx: Ctx, root: HTMLElement, signal: AbortSignal) {
     }
     const feet = player.position;
     if (origin.distanceToSquared(feet) > .58 ** 2) plant(feet, goal);
-    else if (width && lastView.equals(camera.matrixWorld) && lastProjection.equals(camera.projectionMatrix)) return;
+    else if (width && lastPlayer.distanceToSquared(feet) < .01 && lastView.equals(camera.matrixWorld) &&
+      lastProjection.equals(camera.projectionMatrix)) return;
     lastView.copy(camera.matrixWorld);
     lastProjection.copy(camera.projectionMatrix);
+    lastPlayer.copy(feet);
     if (!width) {
       width = innerWidth;
       height = innerHeight;
@@ -98,10 +103,22 @@ export function footprints(ctx: Ctx, root: HTMLElement, signal: AbortSignal) {
     if (layer.hidden !== !count) layer.hidden = !count;
     if (!count) return;
     const halfWidth = width / 2, halfHeight = height / 2;
+    cameraOffset.subVectors(camera.position,feet);
+    const cameraLine = cameraOffset.lengthSq();
     for (const [index, step] of steps.entries()) {
       const { decal } = step;
       center.copy(step.center).project(camera);
-      const hide = index >= count || center.z > 1 || center.z < -1 || Math.abs(center.x) > 1 || Math.abs(center.y) > 1;
+      toStep.subVectors(step.center,feet);
+      const along = cameraLine > 1e-6 ? toStep.dot(cameraOffset) / cameraLine : -1;
+      const nearX = feet.x + cameraOffset.x * along;
+      const nearZ = feet.z + cameraOffset.z * along;
+      const corridor = along > .02 && along < 1.08 && (step.center.x-nearX)**2 + (step.center.z-nearZ)**2 < .72**2;
+      const proximity = Math.min(camera.position.distanceTo(step.center),feet.distanceTo(step.center));
+      const fade = smoothstep(proximity,.38,2.5);
+      const baseOpacity = index < 4 ? 1 : index < 6 ? .74 : index < 8 ? .52 : .32;
+      decal.style.opacity = (baseOpacity * fade).toFixed(3);
+      const hide = index >= count || corridor || fade <= .001 || center.z > 1 || center.z < -1 ||
+        Math.abs(center.x) > 1 || Math.abs(center.y) > 1;
       const visibility = hide ? 'hidden' : '';
       if (decal.style.visibility !== visibility) decal.style.visibility = visibility;
       if (hide) continue;
