@@ -1,0 +1,165 @@
+{
+  "name": "iphone",
+  "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.6 Mobile/15E148 Safari/604.1",
+  "chromium": "158.0.8127.18",
+  "shots": {
+    "walk": {
+      "tier": 0,
+      "scale": 0.8,
+      "dpr": 1,
+      "canvas": [
+        844,
+        390
+      ],
+      "buffer": [
+        844,
+        390
+      ],
+      "color": [
+        844,
+        390
+      ],
+      "proxies": 2,
+      "visible": 2,
+      "camera": [
+        0.40313207002123236,
+        1.4946118702554194,
+        10.44600566328328
+      ],
+      "fov": 59.46165194370867,
+      "outlines": 4,
+      "calls": 47,
+      "triangles": 192381,
+      "error": 0
+    },
+    "portrait": {
+      "tier": 0,
+      "scale": 0.8,
+      "dpr": 1,
+      "canvas": [
+        844,
+        390
+      ],
+      "buffer": [
+        844,
+        390
+      ],
+      "color": [
+        844,
+        390
+      ],
+      "proxies": 2,
+      "visible": 0,
+      "camera": [
+        3.1140724912172468e-15,
+        1.4152935001693585,
+        6.179998630850605
+      ],
+      "fov": 43,
+      "outlines": 4,
+      "calls": 42,
+      "triangles": 146974,
+      "error": 0
+    },
+    "wide": {
+      "tier": 0,
+      "scale": 0.8,
+      "dpr": 1,
+      "canvas": [
+        844,
+        390
+      ],
+      "buffer": [
+        844,
+        390
+      ],
+      "color": [
+        844,
+        390
+      ],
+      "proxies": 2,
+      "visible": 0,
+      "camera": [
+        0,
+        3.9,
+        17.4
+      ],
+      "fov": 44,
+      "outlines": 4,
+      "calls": 56,
+      "triangles": 257334,
+      "error": 0
+    },
+    "sign": {
+      "tier": 0,
+      "scale": 0.8,
+      "dpr": 1,
+      "canvas": [
+        844,
+        390
+      ],
+      "buffer": [
+        844,
+        390
+      ],
+      "color": [
+        844,
+        390
+      ],
+      "proxies": 2,
+      "visible": 0,
+      "camera": [
+        3.7,
+        1.55,
+        5.45
+      ],
+      "fov": 39,
+      "outlines": 4,
+      "calls": 52,
+      "triangles": 164915,
+      "error": 0
+    },
+    "motion": {
+      "tier": 0,
+      "scale": 0.8,
+      "dpr": 1,
+      "canvas": [
+        844,
+        390
+      ],
+      "buffer": [
+        844,
+        390
+      ],
+      "color": [
+        844,
+        390
+      ],
+      "proxies": 2,
+      "visible": 2,
+      "camera": [
+        -5.918771421485671e-16,
+        1.511386773948577,
+        11.833043638056743
+      ],
+      "fov": 59.5,
+      "outlines": 4,
+      "calls": 50,
+      "triangles": 197423,
+      "error": 0
+    }
+  },
+  "errors": [],
+  "device": {
+    "viewport": [
+      844,
+      390
+    ],
+    "dpr": 3,
+    "cores": 4,
+    "memory": 32,
+    "latency": 190,
+    "pack": true,
+    "tier": 0
+  }
+}

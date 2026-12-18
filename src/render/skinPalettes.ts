@@ -1,6 +1,6 @@
 import { AttachedBindMode, Bone, Group, Matrix4, Mesh, SkinnedMesh, type Object3D, type Skeleton } from 'three';
 
-function skipJointProjection(root: Bone) {
+function skipJointProjection(root: Object3D) {
   const joints: Object3D[] = [];
   root.traverse(node => joints.push(node));
   if (joints.length < 8 || joints.some(node => !['Bone','Object3D','Group'].includes(node.type))) return;
@@ -36,7 +36,10 @@ export function shareSkinPalettes(root: Object3D, owner?: PoseGroup) {
   const palettes: Skeleton[] = [];
   let attached = true;
   root.traverse(mesh => {
-    if (owner && mesh instanceof Bone && mesh.visible && !(mesh.parent instanceof Bone)) skipJointProjection(mesh);
+    if (owner && mesh.visible && !(mesh.parent instanceof Bone)) {
+      const controls = mesh.type === 'Object3D' && (mesh.name === 'VRMHumanoidRig' || mesh.name === 'hips');
+      if (mesh instanceof Bone || controls) skipJointProjection(mesh);
+    }
     if (mesh instanceof Mesh && (!(mesh instanceof SkinnedMesh) || mesh.bindMode !== AttachedBindMode)) attached = false;
     if (!(mesh instanceof SkinnedMesh)) return;
     owner?.skins.push(mesh);

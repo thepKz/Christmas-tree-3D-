@@ -21,7 +21,7 @@ function iconUrl(icon: string) {
 
 export async function openPlaza(ctx: Ctx) {
   const link = plazaLink();
-  if (!link || !ctx.quality.isMobile || ctx.quality.tier !== 0) return;
+  if (!link || !ctx.quality.isMobile || ctx.quality.tier === 2) return;
   try {
     const response = await fetch(link.href, { signal:AbortSignal.timeout(5000) });
     if (!response.ok) return;

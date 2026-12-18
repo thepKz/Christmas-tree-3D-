@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { distantSquare } from '../../src/render/distance.ts';
+import { PoseGroup } from '../../src/render/skinPalettes.ts';
 
 function fixture() {
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(59.5,16/9,.1,100);
@@ -47,6 +48,35 @@ function fixture() {
   };
   return {ctx,draw,shown,targets,programs,trunk,deer,fir,santa,sled};
 }
+
+test('PF14: trim only distant ink during movement, restore on errors, stop, approach and portrait', () => {
+  const {ctx,draw} = fixture();
+  const cast = new THREE.Group(), actor = new PoseGroup();
+  cast.name = 'character';
+  cast.add(actor);
+  ctx.scene.add(cast);
+  const color = new THREE.MeshBasicMaterial();
+  const outline = Object.assign(color.clone(),{isOutline:true});
+  const disabled = Object.assign(color.clone(),{isOutline:true,visible:false});
+  const mesh = new THREE.SkinnedMesh(undefined,[color,outline,disabled]);
+  actor.skins.push(mesh);
+  const check = visible => {
+    assert.equal(color.visible,true);
+    assert.equal(outline.visible,visible);
+    assert.equal(disabled.visible,false);
+  };
+  assert.throws(() => draw(() => { check(false); throw Error('draw interrupted'); }),/draw interrupted/);
+  check(true);
+  ctx.uniforms.uTime.value += .5;
+  draw(() => check(true));
+  ctx.camera.position.z = 2;
+  draw(() => check(true));
+  ctx.camera.position.z = 10;
+  draw(() => check(false));
+  ctx.camera.fov = 43;
+  draw(() => check(true));
+  check(true);
+});
 
 test('PF12: reliefs precompile once per atlas with identical source, keeping their own scale and depth', () => {
   const {ctx,shown,programs} = fixture();

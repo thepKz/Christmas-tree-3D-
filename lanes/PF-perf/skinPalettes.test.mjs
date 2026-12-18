@@ -1,7 +1,27 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Bone, Group, Matrix4, Mesh, Skeleton, SkinnedMesh, Vector3 } from 'three';
+import { Bone, Group, Matrix4, Mesh, Object3D, Skeleton, SkinnedMesh, Vector3 } from 'three';
 import { PoseGroup, shareSkinPalettes } from '../../src/render/skinPalettes.ts';
+
+test('PF14: control-only trees update transforms out of the render list until a wearable is added', () => {
+  for (const name of ['hips','VRMHumanoidRig']) {
+    const actor = new PoseGroup(), rig = new Group(), root = new Object3D();
+    actor.add(rig);
+    rig.add(root);
+    root.name = name;
+    const joints = Array.from({length:10}, () => new Object3D());
+    root.add(...joints);
+    shareSkinPalettes(rig,actor);
+    root.position.x = 1.2;
+    actor.updateMatrixWorld();
+    assert.equal(joints[0].matrixWorld.elements[12],1.2);
+    assert.equal(root.visible,false);
+    joints[0].add(new Mesh());
+    assert.equal(root.visible,true);
+    shareSkinPalettes(rig,actor);
+    assert.equal(root.visible,true);
+  }
+});
 
 test('PF12: joint-only branches still animate and rejoin projection if an accessory is attached', () => {
   const actor = new PoseGroup(), rig = new Group(), mesh = new SkinnedMesh();

@@ -97,9 +97,9 @@ test('PF6: plaza payload contains public mips and anchors, never private media o
   }
 });
 
-test('PF6: a slow link respects desktop and explicit quality; failed previews keep normal loads', async context => {
+test('PF14: a slow link never chooses the GPU tier; failed previews keep normal loads', async context => {
   phone(context);
-  for (const [isMobile, query, expected] of [[true,'',0],[true,'tier=1',1],[false,'',1]]) {
+  for (const [isMobile, query, expected] of [[true,'',1],[true,'tier=1',1],[false,'',1]]) {
     const quality = { isMobile, tier:1 };
     refineMobileTier(quality, new URLSearchParams(query), () => 0);
     assert.equal(quality.tier, expected);
@@ -109,6 +109,18 @@ test('PF6: a slow link respects desktop and explicit quality; failed previews ke
   await openPlaza(scene);
   assert.equal(plaza(scene), undefined);
   assert.equal(textures(scene).constructor, TextureLoader);
+});
+
+test('PF14: the network preview remains available on tier one, not desktop', async context => {
+  phone(context);
+  const pack = { images:{}, mounts:{plaza:[]} };
+  const fetch = context.mock.method(globalThis,'fetch',async () => Response.json(pack));
+  for (const [tier,isMobile] of [[1,true],[1,false],[2,true]]) {
+    const scene = { ...ctx(),quality:{tier,isMobile} };
+    await openPlaza(scene);
+    assert.deepEqual(plaza(scene), isMobile && tier === 1 ? pack : undefined);
+  }
+  assert.equal(fetch.mock.callCount(),1);
 });
 
 test('PF8: short HUD URLs survive slow upgrades and release only after a successful handoff', async context => {

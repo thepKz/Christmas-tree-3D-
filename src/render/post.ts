@@ -2,10 +2,12 @@ import * as THREE from 'three';
 import { clipVillage } from './ranges';
 import { distantSquare } from './distance';
 import {
-  BlendFunction, BloomEffect, Effect, EffectAttribute, EffectComposer, EffectPass,
+  BlendFunction, BloomEffect, Effect, EffectAttribute, EffectComposer, EffectPass, FXAAEffect,
   RenderPass, SMAAEffect, ToneMappingEffect, ToneMappingMode,
 } from 'postprocessing';
 import type { Ctx, Tier } from '../types';
+import { DPR_CAP } from '../core/quality';
+import { renderLimits } from '../mobile/pacing';
 import { facadeBatches } from './facades';
 import { hairDetail, refineMobileTier } from './mobileTier';
 import { plazaLink } from './plazaLink.ts';
@@ -109,6 +111,12 @@ export function createPost(ctx: Ctx): Post {
   const { renderer, scene, camera, quality } = ctx;
   const query = new URLSearchParams(globalThis.location?.search);
   refineMobileTier(quality, query);
+  const phone = quality.isMobile && quality.tier < 2;
+  if (phone) {
+    DPR_CAP[0] = DPR_CAP[1] = 4;
+    const ratio = Math.min(devicePixelRatio, DPR_CAP[quality.tier]);
+    quality.scale = renderLimits(quality.tier, innerWidth, innerHeight, ratio).ceiling;
+  }
   const { uHairDetail } = Object.assign(ctx.uniforms, { uHairDetail: { value: 1 } });
   const desktop = quality.tier === 2;
   const legacy = query.get('look') === '0';
@@ -122,7 +130,7 @@ export function createPost(ctx: Ctx): Post {
     intensity: (legacy ? [0.52, 0.56, 0.44] : [0.94, 1.05, 1.12])[quality.tier],
   });
   const extraction = bloom.luminancePass.resolution;
-  extraction.scale = desktop ? .75 : .375;
+  extraction.scale = desktop ? .75 : phone && quality.tier === 0 && devicePixelRatio >= 2 ? .25 : .375;
   const tone = new ToneMappingEffect({ mode: ToneMappingMode.AGX });
   const finish = new FilmPrint(ctx, desktop, legacy);
   const compact = !desktop && !legacy;
@@ -132,6 +140,12 @@ export function createPost(ctx: Ctx): Post {
     composer.addPass(bloom.luminancePass);
   }
   const lens: Effect[] = compact ? [] : [bloom];
+  if (phone && compact) {
+    const edges = new FXAAEffect();
+    edges.samples = 4;
+    edges.subpixelQuality = .4;
+    lens.push(edges);
+  }
   if (!legacy) lens.push(diffraction(bloom, quality.tier));
   lens.push(tone);
   if (desktop) {
