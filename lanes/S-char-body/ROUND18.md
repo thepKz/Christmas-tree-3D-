@@ -9,3 +9,7 @@ Review of renders/round17/s17-hair-her.jpg and s17-hair-him.jpg:
 - Her 180 deg: OK.
 
 Then: models:refit, typecheck, node --test green, regenerate the 3-column sheets (TARGET | r49 | S18), COMMIT, write result18.md (gates with numbers, what changed). Do not ask questions.
+
+## Run rule (S17 and the first S18 run both stopped early)
+In `codex exec` a reply with no tool call ENDS the run. Never send a progress-only message. Keep calling tools until result18.md is written and committed; your only text-only reply is the final summary.
+Renders are at lanes/S-char-body/renders/round17/ (not lanes/review/).
