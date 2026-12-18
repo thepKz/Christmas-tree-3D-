@@ -71,7 +71,7 @@ export async function capture(page,output,menuTap,tier) {
     const heading=portrait?Math.atan2(forward.x,forward.z):actor.rotation.y;
     const angle=Math.atan2(offset.x,offset.z)-heading;
     return {tier:quality.tier, angle:Math.atan2(Math.sin(angle),Math.cos(angle))*180/Math.PI,
-      fov:camera.fov, distance:Math.hypot(offset.x,offset.z),tris:body.geometry.index.count/3};
+      pitch:Math.asin(forward.y)*180/Math.PI,fov:camera.fov, distance:Math.hypot(offset.x,offset.z),tris:body.geometry.index.count/3};
   },close);
   const orbit=async (degrees,close)=>{
     for (let retry=0;retry<9;retry++) {
@@ -93,11 +93,17 @@ export async function capture(page,output,menuTap,tier) {
   };
   for (const who of ['her','him']) {
     if (who==='him') await menuTap('[data-role=him]');
-    await page.waitForFunction(name=>__ctx.player.character===name && __ctx.scene.getObjectByName('wardrobe:'+name+'-winter'),who);
+    await page.waitForFunction(name=>__ctx.player.character===name &&
+      __ctx.scene.getObjectByName('wardrobe:'+name+'-winter') &&
+      __ctx.scene.getObjectByName(name+'Body')?.skeleton?.getBoneByName('head'),who);
     for (const close of [false,true]) {
       const mode=close?'close':'follow';
       await page.setViewportSize(close?{width:755,height:889}:{width:667,height:375});
       await page.waitForTimeout(350);
+      if (!close) {
+        const started=await page.evaluate(()=>__ctx.uniforms.uTime.value);
+        await page.waitForFunction(start=>__ctx.uniforms.uTime.value>start+.8 && __ctx.camera.fov>59,started);
+      }
       if (close) {
         await page.evaluate(()=>__ctx.renderer.domElement.dispatchEvent(new WheelEvent('wheel',{deltaY:-480})));
         await page.waitForFunction(()=>__ctx.camera.fov===43,null,{timeout:6500});
@@ -105,11 +111,13 @@ export async function capture(page,output,menuTap,tier) {
       }
       for (const degrees of [0,30,60,90,180]) {
         let info;
-        for (let attempt=0;attempt<3;attempt++) {
+        for (let attempt=0;attempt<12;attempt++) {
           await orbit(-degrees,close);
           if(close) await page.waitForFunction(name=>__ctx.scene.getObjectByName(name+'Body').material.uniforms.catchlight.value>.94,who);
           info=await view(close);
-          if (Math.abs((info.angle+degrees+540)%360-180)<1.5) break;
+          if (Math.abs((info.angle+degrees+540)%360-180)<1.5 && Math.abs(info.pitch)<7 &&
+            (close ? Math.abs(info.distance-.82)<.01 : info.fov>59)) break;
+          await page.waitForTimeout(420);
         }
         console.log(who, mode, degrees, JSON.stringify(info));
         assert.equal(info.tier,tier);

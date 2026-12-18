@@ -10,10 +10,10 @@ const expected = ['Idle_01','Idle_Cold','Walk_Forward','Run_Forward','Jump_Start
 globalThis.self = globalThis;
 globalThis.createImageBitmap = async blob => {
   const input = Buffer.from(await blob.arrayBuffer());
-  const code = 'from PIL import Image; import io,sys; image=Image.open(io.BytesIO(sys.stdin.buffer.read())); assert image.format=="WEBP" and image.size==(1024,1024); sys.stdout.buffer.write(image.convert("RGBA").tobytes())';
-  const data = execFileSync('python',['-c',code],{input,maxBuffer:5000000});
-  assert.equal(data.length,4194304);
-  return {width:1024,height:1024,data};
+  const code = 'from PIL import Image; import io,sys; image=Image.open(io.BytesIO(sys.stdin.buffer.read())); assert image.format=="WEBP" and image.size in ((1024,1024),(2048,2048)); sys.stdout.buffer.write(image.convert("RGBA").tobytes())';
+  const data = execFileSync('python',['-c',code],{input,maxBuffer:2048*2048*4});
+  const size = Math.sqrt(data.length/4);
+  return {width:size,height:size,data};
 };
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const faces = process.argv[2];
@@ -26,6 +26,7 @@ async function fitFace(who, low, bones, triangles) {
   let total = triangles;
   scene.traverse(mesh => {
     if (!mesh.isSkinnedMesh) return;
+    assert.equal(mesh.material.map.image.width,low?1024:2048);
     const shared = mesh.skeleton.bones.map(joint => {
       const match = bones.find(bone=>bone.name===joint.name);
       assert(match, joint.name);
