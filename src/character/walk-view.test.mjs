@@ -42,7 +42,7 @@ test('walk keeps a 1.68 m actor in the 40–45% band, preserves portrait zoom an
   }
 });
 
-function pair(context, {tier=2,wrongBind=false,missing='',suffix='_lod1',winter=false}={}) {
+function pair(context, {tier=2,wrongBind=false,missing='',suffix='_lod1',winter=false,landmarks}={}) {
   const {shop} = fixture(context,tier);
   const bones = {...skeleton(true),leftEye:new THREE.Bone(),rightEye:new THREE.Bone()};
   for (const name of ['leftEye','rightEye']) {
@@ -82,6 +82,15 @@ function pair(context, {tier=2,wrongBind=false,missing='',suffix='_lod1',winter=
       const eyes = new THREE.SkinnedMesh(geometry.clone(),mesh.material);
       eyes.name = 'eye_over';
       eyes.userData.eyeLine = 1.459835;
+      if (landmarks) {
+        const {position,uv} = geometry.attributes;
+        position.setXYZ(0,0,eyes.userData.eyeLine-landmarks.nose,.124);
+        position.setXYZ(1,0,eyes.userData.eyeLine-landmarks.mouth,.1);
+        position.setXYZ(2,.035,eyes.userData.eyeLine-.02,.14);
+        uv.setXY(0,.5,.48);
+        uv.setXY(1,.55,.77);
+        uv.setXY(2,.6,.31);
+      }
       eyes.geometry.setAttribute('_glint',new THREE.BufferAttribute(new Float32Array(geometry.attributes.position.count),1));
       eyes.bind(mesh.skeleton,mesh.bindMatrix);
       eyes.morphTargetDictionary = {laugh:0,blinkLeft:1,blinkRight:2};
@@ -118,12 +127,25 @@ test('bind by name before playback, preserve morph indices and share them with t
   assert.ok(bones.leftEye.rotation.y>0);
 });
 
+test('face paint follows the nose tip and lip seam of different rest meshes', async context => {
+  for (const [nose,mouth] of [[.038,.069],[.071,.085]]) {
+    await context.test(String(nose),async scope => {
+      const { load } = pair(scope,{winter:true,landmarks:{nose,mouth}});
+      const rig = await load();
+      const {levels,eyeLevel} = rig.root.getObjectByName('Face').material.uniforms;
+      assert.ok(Math.abs(eyeLevel.value-levels.value.x-nose)<1e-6);
+      assert.ok(Math.abs(eyeLevel.value-levels.value.y-mouth)<1e-6);
+    });
+  }
+});
+
 test('winter eye order, opacity, glint and blink survive a missing SDF', async context => {
   const {load} = pair(context,{winter:true});
   THREE.TextureLoader.prototype.loadAsync.mock.mockImplementation(async () => {throw Error('404');});
   const rig = await load();
   const face = rig.root.getObjectByName('Face'), eyes = rig.root.getObjectByName('eye_over');
   assert.equal(face.material.defines.NO_SDF,1);
+  assert.ok(face.material.uniforms.levels.value.toArray().every(Number.isFinite));
   assert.equal(face.material.defines.WINTER_FACE,1);
   assert.equal(face.material.vertexColors,false);
   assert.equal(eyes.material.defines.GLINT,1);

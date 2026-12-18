@@ -12,6 +12,27 @@ const motions: Record<keyof Baked,string> = {
   air:'Jump_Air', land:'Jump_Land', turn:'Turn_L', turnRight:'Turn_R', wave:'Wave', hug:'Hug',
 };
 
+function faceLevels(geometry: THREE.BufferGeometry, eyeLevel: number) {
+  const { position, uv } = geometry.attributes;
+  let nose = eyeLevel-.038, depth = 0;
+  let mouth = 0, samples = 0;
+  for (let index=0; index<position.count; index++) {
+    if (Math.abs(position.getX(index)) > .003 || position.getZ(index) < .06) continue;
+    const height = position.getY(index), below = eyeLevel-height;
+    if (below < .012 || below > .105) continue;
+    if (uv.getY(index) < .63) {
+      if (position.getZ(index) > depth) {
+        depth = position.getZ(index);
+        nose = height;
+      }
+    } else if (uv.getX(index) < .63) {
+      mouth += height;
+      samples++;
+    }
+  }
+  return new THREE.Vector2(nose,samples ? mouth/samples : nose-.03);
+}
+
 function twoWeights(geometry: THREE.BufferGeometry) {
   const weights = geometry.attributes.skinWeight;
   if (!weights || weights.itemSize !== 4) return false;
@@ -154,6 +175,7 @@ export async function blender(path: string, contract: Contract, shop: Shop, sign
     signal.throwIfAborted();
     const eyeLevel = eyes?.userData.eyeLine ?? contract.faceGuide.eyeLine;
     if (!Number.isFinite(eyeLevel)) return null;
+    const levels = { value: faceLevels(face.geometry,eyeLevel) };
     const catchlight = { value: 1 };
     const laugh = eyes?.morphTargetDictionary?.laugh;
     const toon = shop.material(character);
@@ -188,7 +210,7 @@ export async function blender(path: string, contract: Contract, shop: Shop, sign
         if (!sdf) defines.NO_SDF = 1;
       }
       const options = {vertexShader:toon.fill.vertexShader, fragmentShader:toon.fill.fragmentShader,
-        uniforms:{...toon.fill.uniforms,catchlight,blush:{value:0},eyeLevel:{value:eyeLevel},albedo:{value:map},distanceMap:{value:sdf}},vertexColors:mesh === body};
+        uniforms:{...toon.fill.uniforms,catchlight,blush:{value:0},eyeLevel:{value:eyeLevel},levels,albedo:{value:map},distanceMap:{value:sdf}},vertexColors:mesh === body};
       mesh.material = new THREE.ShaderMaterial({...options,defines,transparent:brows,depthTest:true,depthWrite:!brows});
       mesh.onBeforeRender = relight;
       if (overlay) mesh.renderOrder = 3;
