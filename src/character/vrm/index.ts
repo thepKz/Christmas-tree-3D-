@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { Ctx } from '../../types';
 import type { Bones, Character, Rig } from '../rig';
 import { VrmBody } from './body';
+import { vrmRigs } from './rigs.ts';
 import { studioInk } from './ink';
 import type { Avatar } from '../vendor/three-vrm-3.6.1/lib/three-vrm.module.min.js';
 
@@ -237,6 +238,7 @@ export async function parseVrm(buffer: ArrayBuffer, who: Character, ctx?: Scene,
         root.queuePose(dt);
       },
     };
+    vrmRigs.set(root, rig);
     return rig;
   } catch (error) { dispose(); throw error; }
 }

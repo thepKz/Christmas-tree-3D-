@@ -1,9 +1,14 @@
 import { Group, MathUtils, Mesh, Quaternion, ShaderMaterial, Vector3, type Object3D } from 'three';
 import type { Ctx } from '../types';
 import { framing } from '../character/framing';
+import { chain } from '../character/kinematics';
+import { animate, type Gait } from '../character/animation';
+import { vrmRigs } from '../character/vrm/rigs.ts';
+import { PoseGroup } from '../render/skinPalettes.ts';
 import { joints, type Bones } from '../character/rig';
 
 const { smoothstep, lerp, radToDeg } = MathUtils;
+const standing: Gait = { speed: 0, vertical: 0, grounded: true, turn: 0, emote: null };
 
 export function couple(ctx: Ctx) {
   const group = ctx.scene.getObjectByName('character');
@@ -20,21 +25,58 @@ export function couple(ctx: Ctx) {
   function subject(role: 'her' | 'him') {
     const body = group?.getObjectByName(role);
     if (!(body instanceof Group)) return;
+    const root = body.children.at(-1);
+    const rig = root && vrmRigs.get(root);
     const bones = {} as Bones;
     for (const joint of joints) {
-      const node = body.getObjectByName(joint);
+      const node = rig?.bones[joint] ?? body.getObjectByName(joint);
       if (!node) return;
       remember(node);
       bones[joint] = node;
     }
     remember(body);
     const eye = body.getObjectByName('leftEye');
-    const eyeLine = eye ? eye.getWorldPosition(new Vector3()).y - body.position.y : 1.47;
+    const eyeLine = rig ? rig.stature - .17 : eye ? eye.getWorldPosition(new Vector3()).y - body.position.y : 1.47;
+    const expression = rig?.expression?.clone();
+    const held = body instanceof PoseGroup && body.held;
+    const hand = role === 'her' ? chain(bones.rightUpperArm, bones.rightLowerArm, bones.rightHand)
+      : chain(bones.leftUpperArm, bones.leftLowerArm, bones.leftHand);
+    function release() {
+      if (rig && rig.root.parent === body) {
+        if (expression) rig.expression?.copy(expression);
+        rig.update(0);
+        rig.root.updateMatrixWorld(true);
+      }
+      if (body instanceof PoseGroup) body.held = held;
+    }
+    const side = role === 'her' ? 1 : -1;
+    const grip = [.34, .72, .39];
+    const fingers: { node: Object3D; bend: number }[] = [];
+    if (rig) {
+      const handName = role === 'her' ? 'right' : 'left';
+      const prefix = 'Normalized_J_Bip_' + (role === 'her' ? 'R_' : 'L_');
+      for (const digit of ['Index', 'Middle', 'Ring', 'Little']) {
+        for (const [index, segment] of ['Proximal', 'Intermediate', 'Distal'].entries()) {
+          const node = rig.root.getObjectByName(handName + digit + segment)
+            ?? rig.root.getObjectByName(prefix + digit + (index + 1));
+          if (!node) continue;
+          remember(node);
+          fingers.push({ node, bend: side * grip[index] });
+        }
+      }
+    }
+    const idle = rig && animate(ctx, body, {
+      root: rig.root, bones, expression: rig.expression,
+      update() {
+        for (const finger of fingers) finger.node.rotation.z = finger.bend;
+      },
+      dispose: release,
+    }, {}, role === 'her' ? 0 : 1.81);
     const inverse = new Quaternion();
     const eyeView = new Vector3(0, 0, 1);
     const parting = { value: 0 };
     const smiles: ((glance: number, blink: number) => void)[] = [];
-    body.traverse(node => {
+    if (!rig) body.traverse(node => {
       if (!(node instanceof Mesh) || !(node.material instanceof ShaderMaterial)) return;
       const uniforms = node.material.uniforms;
       if (!uniforms.parting || !uniforms.eyeView) return;
@@ -58,55 +100,86 @@ export function couple(ctx: Ctx) {
       bones.head.getWorldQuaternion(inverse).invert();
       eyeView.setFromMatrixPosition(bones.head.matrixWorld).sub(ctx.camera.position).negate().normalize().applyQuaternion(inverse);
     }
-    return { body, bones, eyeLine, relight, smiles };
+    return { body, root, rig, bones, hand, eyeLine, relight, smiles, idle, side, release: idle?.dispose ?? release };
   }
   const her = subject('her'), him = subject('him');
-  if (!her || !him) return;
+  if (!her || !him) {
+    for (const reset of saved) reset();
+    her?.release();
+    him?.release();
+    return;
+  }
   remember(group);
   const actors = [her, him];
   const pair = framing(ctx, { her, him }, new Vector3());
   const { camera, world } = ctx;
-  const axis = new Vector3();
+  const axis = new Vector3(), goal = new Vector3(), wrist = new Quaternion();
+  const east = 2.55, south = 5.78;
   for (const actor of actors) {
-    const side = actor === her ? 1 : -1;
-    const east = 2.55 + side * .309, south = 5.78;
+    const { side } = actor;
+    const lateral = east + side * .309;
+    if (actor.body instanceof PoseGroup) actor.body.held = false;
     actor.body.visible = true;
-    actor.body.position.set(east, world.groundHeight(east, south), south);
+    actor.body.position.set(lateral, world.groundHeight(lateral, south), south);
     actor.body.rotation.set(0, -side * .19, 0);
-    for (const joint of joints) actor.bones[joint].rotation.set(0, 0, 0);
-    const arm = actor.bones.leftLowerArm.position;
-    const rest = Math.atan2(arm.x, -arm.y);
-    actor.bones.leftUpperArm.rotation.set(.045, 0, (side > 0 ? .18 : .07) - rest);
-    actor.bones.rightUpperArm.rotation.set(.045, 0, rest - (side > 0 ? .07 : .18));
-    actor.bones.leftLowerArm.rotation.x = actor === him ? -.49 : -.23;
-    actor.bones.rightLowerArm.rotation.x = actor === her ? -.57 : -.23;
+    if (!actor.rig) {
+      for (const joint of joints) actor.bones[joint].rotation.set(0, 0, 0);
+      const arm = actor.bones.leftLowerArm.position;
+      const rest = Math.atan2(arm.x, -arm.y);
+      const upper = side > 0 ? actor.bones.leftUpperArm : actor.bones.rightUpperArm;
+      const lower = side > 0 ? actor.bones.leftLowerArm : actor.bones.rightLowerArm;
+      upper.rotation.set(.045, 0, side * (.11 - rest));
+      lower.rotation.x = -.23;
+    }
   }
-  let entering = true;
+  const level = (her.body.position.y + him.body.position.y) / 2;
+  let entering = true, previous = 0;
   function pose(time: number, close: boolean) {
     group!.visible = true;
+    const dt = MathUtils.clamp(time - previous, 0, .05);
+    previous = time;
     const glance = smoothstep(time, 15.6, 18.6) - smoothstep(time, 19.4, 22);
     for (const actor of actors) {
-      const side = actor === her ? 1 : -1;
-      actor.bones.spine.rotation.set(.012 * Math.sin(time * 1.8 + side), 0, side * (.036 + .03 * glance));
-      actor.bones.head.rotation.set(-.08, 0, .06 * side);
-      actor.body.updateMatrixWorld(true);
+      const { side } = actor;
+      if (dt) actor.idle?.update(dt, standing, camera.position, false);
+      actor.bones.spine.rotation.z = side * (.036 + .03 * glance);
+      goal.set(east + side * .084, level + 1.145 + .034 * glance + side * .007, south + .212);
+      actor.hand.solve(goal, side * 1.25, -1, -.36, 1);
+      if (actor.rig) {
+        actor.hand.lower.rotateX(side > 0 ? 1.55 : -.23);
+        actor.hand.lower.getWorldQuaternion(wrist).invert();
+        actor.hand.tip.rotation.set(side > 0 ? -.22 : -2.66, side * .42, side > 0 ? .085 : -.2, 'YXZ');
+        actor.hand.tip.quaternion.premultiply(wrist);
+      }
+      if (close) {
+        actor.bones.head.updateWorldMatrix(true, true);
+        actor.bones.leftUpperArm.updateWorldMatrix(true, true);
+        actor.bones.rightUpperArm.updateWorldMatrix(true, true);
+      }
       const blink = 1 - smoothstep(Math.abs(time - 17.23 - .24 * side), .04, .16);
       for (const smile of actor.smiles) smile(glance, blink);
+      actor.rig?.expression?.set(-side * .33 * glance, -.1 * (1 - glance) - side * .055 * glance, blink, .56 + .14 * glance);
     }
-    if (!close) return;
-    const shot = pair.frame('hands', 'her', undefined, entering, 1);
-    entering = false;
+    if (close) {
+      const shot = pair.frame('hands', 'her', undefined, entering, 1);
+      entering = false;
+      axis.set(Math.sin(shot.yaw) * Math.cos(shot.pitch), Math.sin(shot.pitch), Math.cos(shot.yaw) * Math.cos(shot.pitch));
+      const span = shot.span * lerp(1.23, 1.08, smoothstep(time, 15, 22.5));
+      camera.position.copy(shot.focus).addScaledVector(axis, shot.distance);
+      camera.lookAt(shot.focus);
+      camera.fov = radToDeg(2 * Math.atan(span / (2 * shot.distance)));
+    }
     for (const actor of actors) {
-      const side = actor === her ? 1 : -1;
-      actor.bones.head.rotation.y -= side * .45 * glance;
-      actor.bones.head.rotation.x -= .085 * side * glance;
+      const { side } = actor;
+      actor.bones.head.rotation.set(lerp(-.18, -side * .155, glance), -side * (.065 + .96 * glance), side * .06);
+      if (actor.rig) actor.rig.update(dt);
+      else if (close) actor.relight(1);
     }
-    axis.set(Math.sin(shot.yaw) * Math.cos(shot.pitch), Math.sin(shot.pitch), Math.cos(shot.yaw) * Math.cos(shot.pitch));
-    const span = shot.span * lerp(1.23, 1.01, smoothstep(time, 15, 22.5));
-    camera.position.copy(shot.focus).addScaledVector(axis, shot.distance);
-    camera.lookAt(shot.focus);
-    camera.fov = radToDeg(2 * Math.atan(span / (2 * shot.distance)));
-    for (const actor of actors) actor.relight(1);
   }
-  return { pose, restore() { for (const reset of saved) reset(); } };
+  return { pose, changed: () => actors.some(actor => actor.root !== actor.body.children.at(-1)),
+    restore() {
+      for (const reset of saved) reset();
+      for (const actor of actors) actor.release();
+    },
+  };
 }
