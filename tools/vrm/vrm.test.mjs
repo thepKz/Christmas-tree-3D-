@@ -158,6 +158,7 @@ for (const tier of [0, 1, 2]) test(`preview: animation, face, spring pose and dr
   assert.deepEqual(budget, { calls: rig.calls + 1, triangles: rig.triangles + 2 });
   const materials = [rig.root.getObjectByName('herBody').material].flat();
   assert.equal(materials[0].ignoreVertexColor, false);
+  assert.doesNotMatch(materials[0].fragmentShader, /studioKey/);
   assert.match(materials[0].fragmentShader, /diffuseColor\.rgb \*= vColor\.rgb;/);
   const ink = materials.find(material => material.isOutline);
   assert.equal(ink.visible, tier > 0);
@@ -296,7 +297,16 @@ for (const who of ['her', 'him']) {
       assert.match(surface.fragmentShader, /directionalLight\.color\.b - directionalLight\.color\.r/);
       assert.match(surface.fragmentShader, /irradiance\.b - irradiance\.r/);
       assert.match(surface.fragmentShader, /diffuseLuma/);
+      assert.match(surface.fragmentShader, /vec3 studioKey =/);
+      assert.match(surface.fragmentShader, /studioKey \+= directLight\.direction/);
+      assert.match(surface.fragmentShader, /diffuseLuma[^]*float facing = dot\(normal, normalize\(studioKey\)\)/);
     }
+    assert.match(pass(face).fragmentShader, /float blush =/);
+    assert.match(pass(face).fragmentShader, /float catchlight =/);
+    assert.doesNotMatch(pass(face).fragmentShader, /moonRim/);
+    assert.match(body.fragmentShader, /float moonRim =/);
+    assert.match(body.fragmentShader, who === 'her' ? /float hood =/ : /float lapel =/);
+    assert.doesNotMatch(body.fragmentShader, /catchlight/);
     assert.match(body.fragmentShader, /glint = smoothstep/);
     assert.doesNotMatch(pass(face).fragmentShader, /glint = smoothstep/);
     const weight = key => face.morphTargetInfluences[face.morphTargetDictionary[key]];
