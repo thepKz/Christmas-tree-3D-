@@ -1,18 +1,24 @@
-import { MathUtils, SkinnedMesh, Vector3, type Object3D } from 'three';
+import { MathUtils, Quaternion, SkinnedMesh, Vector3, type Object3D } from 'three';
 import type { Character, Rig } from './rig';
 import type { Gait } from './animation';
 import type { Ctx } from '../types';
 import { cueVfx } from '../vfx/cue';
 import { bank, catalog, joints } from './reel';
+import { cmu } from './cmu';
 import { boot, chain } from './kinematics';
+import { jumpArc } from './physics';
 import { isVrmBody, retargetArm } from './vrm/pose';
 
 const { smoothstep, clamp, lerp, damp } = MathUtils;
+const identity = new Quaternion();
+const maxFlex = MathUtils.degToRad(145), maxWrist = MathUtils.degToRad(40);
 const leaders = new WeakMap<Ctx,{ phase: number; speed: number; body: Object3D }>();
-const clips = bank.map(blob => {
+function decode(blob: string) {
   const bytes = Uint8Array.from(atob(blob), char => char.charCodeAt(0));
   return new DataView(bytes.buffer);
-});
+}
+const clips = bank.map(decode);
+const capture = Object.fromEntries(Object.entries(cmu).map(([name,blob])=>[name,decode(blob)])) as Record<keyof typeof cmu,DataView>;
 export type Take = keyof typeof catalog.her;
 export type Cue = 'turn90' | 'turn180' | 'pivot' | 'start' | 'stop' | 'jump' | 'wave';
 export type Actor = ReturnType<typeof perform>;
@@ -75,6 +81,8 @@ function gesture(root: Object3D, side: string, sign: number) {
 export function perform(ctx: Ctx, body: Object3D, rig: Rig, rest: Vector3, offset: number) {
   const character = body.name as Character;
   const reel = catalog[character];
+  const normalized = isVrmBody(rig.root);
+  let captured = false;
   const { hips, spine, head } = rig.bones;
   const bones = joints.map(name => rig.root.getObjectByName(name)!);
   const skin = rig.root.getObjectByName(character+'Body') as SkinnedMesh;
@@ -106,6 +114,7 @@ export function perform(ctx: Ctx, body: Object3D, rig: Rig, rest: Vector3, offse
 
   function play(name: Take, at: number, dt: number, mirror = false, speed = 0) {
     if (!last) facing = body.rotation.y;
+    if (captured) { last = null; captured = false; }
     delta = dt;
     status.take = name;
     if (last !== name) {
@@ -157,6 +166,7 @@ export function perform(ctx: Ctx, body: Object3D, rig: Rig, rest: Vector3, offse
     spine.rotation.z += sway*.112;
     spine.rotation.x += breath;
     head.rotation.x -= breath*.8;
+    if (captured) return;
     if (!actor.external) {
       const relaxed = status.take === 'idle' || status.take === 'cold';
       const beat = Math.sin(time*1.68+offset);
@@ -179,8 +189,8 @@ export function perform(ctx: Ctx, body: Object3D, rig: Rig, rest: Vector3, offse
 
   function plant(at: number, stride: number, stance: number, height: number, toes = 0, reset = false, settle = 1) {
     status.phase = at;
-    const drop = Math.max(first.place(at,stride,stance,height,toes,reset,settle),
-      second.place((at+.5)%1,stride,stance,height,toes,reset,settle));
+    const drop = Math.max(first.place(at,stride,stance,height,toes,reset,settle,captured),
+      second.place((at+.5)%1,stride,stance,height,toes,reset,settle,captured));
     hips.position.y -= drop;
     first.apply();
     second.apply();
@@ -214,7 +224,7 @@ export function perform(ctx: Ctx, body: Object3D, rig: Rig, rest: Vector3, offse
     tips.rotation.x = .67*locks.rotation.x+gust*.64;
     scarf.rotation.set(-.19+.11*effort+gust,trail*.036,drag*.049-.03);
     fringe.rotation.set(-.11+.18*rebound+Math.sin(clock.value*2.7+offset-.56)*.044,.033*drag,.032*trail+gust);
-    const grip = status.take === 'hands' ? .73 : status.take === 'wave' ? .09 : .32+.28*effort;
+    const grip = captured ? .04 : status.take === 'hands' ? .73 : status.take === 'wave' ? .09 : .32+.28*effort;
     leftGrip(grip+sway);
     rightGrip(grip-sway+.068);
     const weights = skin?.morphTargetInfluences, keys = skin?.morphTargetDictionary;
@@ -234,6 +244,123 @@ export function perform(ctx: Ctx, body: Object3D, rig: Rig, rest: Vector3, offse
       name === 'hard' ? .52 : name === 'soft' ? .36 : name === 'jump' ? .16 : name === 'stop' ? .32 : .24;
   }
 
+  let bound = false, braking = false, stopClock = 0;
+  const takeoff = pose.slice();
+
+  function overlay(data: DataView, at: number, weight: number) {
+    if (weight <= 0) return;
+    sample(data,at,layer);
+    for (let channel=0;channel<pose.length;channel++) pose[channel] = lerp(pose[channel],layer[channel],weight);
+  }
+
+  function gestureLayer(arm: typeof left, sign: number, start: number) {
+    const { upper, lower } = arm;
+    upper.rotation.set(layer[start],layer[start+1],layer[start+2]);
+    lower.rotation.set(layer[start+3],layer[start+4],layer[start+5]);
+    retargetArm(upper,lower,sign);
+    layer[start] = upper.rotation.x;
+    layer[start+1] = upper.rotation.y;
+    layer[start+2] = upper.rotation.z;
+    layer[start+3] = lower.rotation.x;
+    layer[start+4] = lower.rotation.y;
+    layer[start+5] = lower.rotation.z;
+  }
+
+  function capturedGait(gait: Gait, speed: number, time: number, dt: number, stairs: boolean, grade: boolean) {
+    const windup = gait.anticipation ?? 0;
+    const landing = remaining > 0 && (cue === 'soft' || cue === 'hard');
+    if (!last) facing = body.rotation.y;
+    delta = dt;
+    if (!gait.grounded) {
+      if (air === dt) {
+        bound = speed > 1.6;
+        takeoff.set(pose);
+      }
+      const rising = gait.vertical > 0;
+      const ascent = clamp(1-gait.vertical/jumpArc.launch,0,1);
+      const descent = clamp(-gait.vertical/jumpArc.impact,0,1);
+      const frame = rising ? lerp(8,15,ascent) : lerp(15,21,descent);
+      sample(bound ? capture.bound : capture.jump,frame/30,pose);
+      if (rising && last) {
+        const weight = smoothstep(air,0,.075);
+        for (let channel=0;channel<pose.length;channel++) pose[channel] = lerp(takeoff[channel],pose[channel],weight);
+      }
+      status.take = rising && air < .16 ? 'jump' : 'air';
+      braking = false;
+    } else {
+      const idlePhase = (time%3.4)/3.4;
+      const blend = smoothstep(speed,1.6,4.2);
+      if (speed < .01) sample(capture.idle,idlePhase,pose);
+      else if (speed >= 6) sample(capture.sprint,phase,pose);
+      else {
+        sample(capture.walk,phase,pose);
+        overlay(capture.idle,idlePhase,1-smoothstep(speed,0,1.6));
+        overlay(capture.run,phase,blend);
+        overlay(capture.sprint,phase,smoothstep(speed,4.2,6));
+      }
+      status.take = speed < .01 ? 'idle' : stairs ? 'stairs' : grade ? 'slope' :
+        speed > 5.1 ? 'sprint' : speed > 3.46 ? 'run' : speed > 2.16 ? 'jog' : 'walk';
+      if (!braking && speed < lastSpeed-dt*4 && !landing) {
+        braking = true;
+        stopClock = 0;
+      }
+      if (braking) {
+        stopClock += dt;
+        const amount = smoothstep(stopClock,0,.1)*(1-smoothstep(stopClock,.2,.32));
+        if (speed > lastSpeed+.01 || stopClock >= .32) braking = false;
+        else {
+          overlay(capture.stop,stopClock/.32,amount);
+          status.take = 'stop';
+        }
+      }
+      if (windup) {
+        overlay(speed > 1.6 ? capture.bound : capture.jump,windup*7/30,smoothstep(windup,0,.85));
+      } else if (landing) {
+        const elapsed = duration-remaining;
+        const progress = clamp(elapsed/.23,0,1);
+        overlay(bound ? capture.bound : capture.jump,lerp(.7,1,progress),compression*(1-smoothstep(progress,.36,1)));
+        status.take = cue;
+      } else if (remaining > 0 && !braking) {
+        status.take = cue;
+        if (cue === 'pivot' || cue === 'turn90' || cue === 'turn180') {
+          const progress = 1-remaining/duration;
+          const weight = smoothstep(progress,0,.14)*(1-smoothstep(progress,.68,1));
+          sample(clips[reel[cue]],progress,layer);
+          for (let channel=3;channel<18;channel++) {
+            const sign = direction < 0 && channel%3 ? -1 : 1;
+            pose[channel] = lerp(pose[channel],sign*layer[channel],weight);
+          }
+        }
+      } else if (idle > .8 && !wave) {
+        const cold = ((time+offset*3)%15-7)/4;
+        if (cold>0 && cold<1) {
+          status.take = 'cold';
+          sample(clips[reel.cold],cold,layer);
+          gestureLayer(left,1,18);
+          gestureLayer(right,-1,36);
+          const weight = smoothstep(idle,.8,1.12)*smoothstep(cold,0,.16)*(1-smoothstep(cold,.84,1));
+          for (let channel=3;channel<45;channel++) {
+            if (channel<27 || channel>=36) pose[channel] = lerp(pose[channel],layer[channel],weight);
+          }
+        }
+      }
+    }
+    last = status.take;
+  }
+
+  function limitArm(arm: typeof left, sign: number, waving: boolean) {
+    const { upper, lower, tip } = arm;
+    if (!waving) {
+      const spread = Math.PI/2+sign*upper.rotation.z;
+      upper.rotation.z = sign*(clamp(spread,0,MathUtils.degToRad(15))-Math.PI/2);
+    }
+    lower.rotation.y = -sign*clamp(-sign*lower.rotation.y,0,maxFlex);
+    const bend = lower.quaternion.angleTo(identity)-maxFlex;
+    if (bend > 0) lower.quaternion.rotateTowards(identity,bend);
+    const excess = tip.quaternion.angleTo(identity)-maxWrist;
+    if (excess > 0) tip.quaternion.rotateTowards(identity,excess);
+  }
+
   function solo(dt: number, gait: Gait, target: Vector3, audible: boolean) {
     const { grounded, turn } = gait;
     const time = clock.value+offset;
@@ -251,6 +378,7 @@ export function perform(ctx: Ctx, body: Object3D, rig: Rig, rest: Vector3, offse
     origin.copy(position);
     lastYaw = yaw;
     slope = damp(slope,travel && grounded ? clamp(step/travel,-1,1) : 0,14,dt);
+    const impact = normalized && grounded && air > 0 && fall < -2;
     if (!grounded) {
       if (!air && gait.vertical > 1 && cue !== 'jump') trigger('jump');
       air += dt;
@@ -271,11 +399,11 @@ export function perform(ctx: Ctx, body: Object3D, rig: Rig, rest: Vector3, offse
     const grade = Math.abs(slope) > .085;
     const run = smoothstep(speed,1.6,4.2);
     const stride = moving ? stairs ? .78 : clamp(speed*.47+.56,.56,2.96) : 0;
-    const stance = stairs ? .57 : Math.min(.55,.72/Math.max(.1,stride));
+    const stance = stairs ? .57 : Math.min(.55,(normalized ? .61 : .72)/Math.max(.1,stride));
     const height = stairs ? .215 : .076+run*.138;
     const advance = Math.max(travel/Math.max(stride,.1),reset ? 0 : Math.abs(angle)/Math.PI);
     if (moving && !wasMoving && !reset && settling >= 1) phase = .21;
-    phase = (phase+advance)%1;
+    phase = impact ? 0 : (phase+advance)%1;
     if (audible) {
       beat.phase = phase;
       beat.speed = grounded ? speed : 0;
@@ -294,7 +422,10 @@ export function perform(ctx: Ctx, body: Object3D, rig: Rig, rest: Vector3, offse
     const turningFeet = turning || (!reset && Math.abs(angle) > dt*.08);
     if ('held' in body && (moving || turningFeet || settling < 1)) body.held = false;
     const at = duration ? 1-remaining/duration : 0;
-    if (!grounded && !takingOff) play('air',Math.max(0,air-.15)/.52,dt);
+    if (normalized && gait.emote !== 'hug') {
+      captured = true;
+      capturedGait(gait,speed,time,dt,stairs,grade);
+    } else if (!grounded && !takingOff) play('air',Math.max(0,air-.15)/.52,dt);
     else if (remaining > 0) play(cue,at,dt,turning && direction < 0);
     else if (gait.emote === 'hug') play('hug',.41,dt);
     else if (moving) play(stairs ? 'stairs' : grade ? 'slope' : 'walk',phase,dt,false,stairs || grade ? 0 : speed);
@@ -303,10 +434,12 @@ export function perform(ctx: Ctx, body: Object3D, rig: Rig, rest: Vector3, offse
       if (idle > .8 && cold > 7 && cold < 11) play('cold',(cold-7)/4,dt);
       else play('idle',(time%4.3)/4.3,dt);
     }
-    if (wave > 0) {
+    const waving = wave > 0;
+    if (waving) {
       const progress = 1-wave/1.82;
       sample(clips[reel.wave],progress,layer);
       const weight = smoothstep(progress,0,.11)*(1-smoothstep(progress,.87,1));
+      if (captured) gestureLayer(right,-1,36);
       for (let channel = 36; channel < 45; channel++) pose[channel] = lerp(pose[channel],layer[channel],weight);
       wave = Math.max(0,wave-dt);
     }
@@ -314,10 +447,12 @@ export function perform(ctx: Ctx, body: Object3D, rig: Rig, rest: Vector3, offse
     lean = damp(lean,clamp(turn/9,-1,1)*run*MathUtils.degToRad(8),21,dt);
     brake = damp(brake,grounded && dt ? clamp((lastSpeed-speed)/dt/36,0,1) : 0,15,dt);
     spine.rotation.z -= lean;
-    const crouch = Math.max(gait.anticipation ?? 0,compression);
-    spine.rotation.x += .15*crouch - .115*brake;
-    hips.position.y -= .077*crouch + .045*brake;
-    compression = Math.max(0,compression-dt*6);
+    if (!captured) {
+      const crouch = Math.max(gait.anticipation ?? 0,compression);
+      spine.rotation.x += .15*crouch - .115*brake;
+      hips.position.y -= .077*crouch + .045*brake;
+      compression = Math.max(0,compression-dt*6);
+    }
     spine.rotation.x += clamp(slope,-.35,.35)*.22;
     gaze = damp(gaze,Math.abs(aim) < 2.01 && !turning ? clamp(aim,-.61,.61)*(moving ? .23 : .74) : 0,7,dt);
     head.rotation.y += gaze;
@@ -339,10 +474,20 @@ export function perform(ctx: Ctx, body: Object3D, rig: Rig, rest: Vector3, offse
       }
     } else {
       release();
-      const tuck = smoothstep(air,0,.16)*(1-smoothstep(-gait.vertical,1,6));
-      rig.bones.leftUpperLeg.rotation.x -= .37*tuck;
-      rig.bones.leftLowerLeg.rotation.x += .54*tuck;
-      rig.bones.rightLowerLeg.rotation.x += .21*tuck;
+      if (!captured) {
+        const tuck = smoothstep(air,0,.16)*(1-smoothstep(-gait.vertical,1,6));
+        rig.bones.leftUpperLeg.rotation.x -= .37*tuck;
+        rig.bones.leftLowerLeg.rotation.x += .54*tuck;
+        rig.bones.rightLowerLeg.rotation.x += .21*tuck;
+      }
+    }
+    if (captured) {
+      limitArm(left,1,false);
+      limitArm(right,-1,waving);
+      if (!grounded) {
+        first.limitKnee();
+        second.limitKnee();
+      }
     }
     correct();
     rig.update(dt);

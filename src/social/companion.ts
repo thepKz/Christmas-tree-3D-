@@ -1,6 +1,7 @@
 import { MathUtils, PlaneGeometry, Ray, Vector3, type InstancedMesh, type Mesh } from 'three';
 import type { BoxCollider } from '../core/world';
 import type { Ctx } from '../types';
+import { jumpArc } from '../character/physics.ts';
 
 const { clamp, damp, smoothstep } = MathUtils;
 const { atan2, cos, sin, hypot, PI } = Math;
@@ -94,7 +95,38 @@ function obstacles({ world, scene }: Ctx) {
 export function companion(ctx: Ctx, still: boolean) {
   const floor = footing(ctx), { scan, clear } = obstacles(ctx);
   const position = new Vector3(), previous = new Vector3(), look = new Vector3();
-  const state = { position, look, yaw: 0, glance: 0, speed: 0 };
+  const state = { position, look, yaw: 0, glance: 0, speed: 0, grounded:true, vertical:0, anticipation:0 };
+
+  function land() {
+    state.grounded = true;
+    state.vertical = state.anticipation = 0;
+  }
+
+  function footingStep(dt: number, spawn: boolean) {
+    const ground = floor(position.x,position.z);
+    if (spawn) land();
+    if (!spawn && state.grounded && state.speed > .4 && !still) {
+      const distance = state.speed*.24;
+      const east = position.x+sin(state.yaw)*distance, south = position.z+cos(state.yaw)*distance;
+      const rise = floor(east,south)-ground;
+      if (rise > jumpArc.stepHeight && rise <= .62 && clear(east,south) &&
+        floor((position.x+east)/2,(position.z+south)/2) < ground+.09) {
+        state.anticipation += dt/jumpArc.anticipation;
+        if (state.anticipation >= 1) {
+          state.grounded = false;
+          state.anticipation = 0;
+          state.vertical = jumpArc.launch;
+        }
+      } else state.anticipation = 0;
+    } else state.anticipation = 0;
+    if (!state.grounded) {
+      const gravity = jumpArc.gravity*(state.vertical > 0 ? 1 : 1.6);
+      position.y += (state.vertical-.5*gravity*dt)*dt;
+      state.vertical -= gravity*dt;
+      if (position.y <= ground) land();
+    }
+    if (state.grounded) position.y = ground;
+  }
   let ready = false, heading = 0, resting = 0, steering = 0;
 
   function slot(player: Vector3, bearing: number, ahead: number) {
@@ -184,7 +216,7 @@ export function companion(ctx: Ctx, still: boolean) {
       }
     }
     previous.copy(player);
-    position.y = floor(position.x, position.z);
+    footingStep(dt,spawn);
     resting = walking || state.speed > .065 ? 0 : resting + dt;
     const toward = atan2(player.x - position.x, player.z - position.z);
     if (resting > .24) {
@@ -199,11 +231,12 @@ export function companion(ctx: Ctx, still: boolean) {
     return state;
   }
   function hold(player: Vector3, partner: Vector3, yaw: number) {
+    land();
     previous.copy(player);
     position.copy(partner);
     state.yaw = heading = yaw;
     steering = resting = 0;
     ready = true;
   }
-  return { update, position, hold, reset() { ready = false; } };
+  return { update, position, hold, state, reset() { ready = false; land(); } };
 }

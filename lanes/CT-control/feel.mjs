@@ -68,8 +68,8 @@ function shoe(actor,side) {
 export async function run({ctx,tick,button,zone,cues},touch,context) {
   const {scene,camera,bus,player} = ctx;
   const cast = scene.getObjectByName('character');
-  const lead = performers.get(cast.getObjectByName('her'));
-  const buddy = performers.get(cast.getObjectByName('him'));
+  const lead = performers.get(cast.getObjectByName(player.character));
+  const buddy = performers.get(cast.getObjectByName(player.character==='her' ? 'him' : 'her'));
   scene.updateMatrixWorld(true);
   const shoes = [shoe(lead,1),shoe(lead,-1),shoe(buddy,1),shoe(buddy,-1)];
   const vfx = await createVfx(ctx);
@@ -85,7 +85,9 @@ export async function run({ctx,tick,button,zone,cues},touch,context) {
   const frames = [], takes = new Set(), phaseErrors = [];
   const sampleBeat = ()=>phaseErrors.push(Math.abs((buddy.status.phase-lead.status.phase+1.5)%1-.5));
   const speed = ()=>Math.hypot(player.velocity.x,player.velocity.z);
-  const capture = process.env.CT4_STRIP && ctx.quality.tier===1 && await import('./strip.mjs');
+  const cameraProof = process.env.CT5_STRIP==='after';
+  const capture = (process.env.CT4_STRIP || cameraProof) && ctx.quality.tier===1 && player.character==='her' && await import('./strip.mjs');
+  const proof = ctx.quality.tier===1 && (await import('./poses.mjs')).inspect(lead,buddy);
   let peak = 0, maxTurn = 0, turn = 0, airborne = 0, fall = 0;
   const stageAt = (count,tag='',shot=0) => {
     for(let frame=1;frame<=count;frame++) {
@@ -98,6 +100,7 @@ export async function run({ctx,tick,button,zone,cues},touch,context) {
       const rate = Math.abs(player.yaw-before)*180/Math.PI;
       maxTurn = Math.max(maxTurn,rate/dt);
       turn += rate;
+      if (proof) proof.frame(player);
       const state = lead.status;
       takes.add(state.take);
       const contacts = shoes.map(foot=>foot.sample());
@@ -157,7 +160,8 @@ export async function run({ctx,tick,button,zone,cues},touch,context) {
   console.log('jump', {peak,airborne,fall,impact},'snow', {steps,sounds,prints},'takes',[...takes]);
   console.log('beat error cycles walk/run/sprint',phaseErrors);
   assert.ok(Math.max(...phaseErrors)<.03);
-  if (capture) await capture.save(frames);
+  if (proof) await proof.finish();
+  if (capture) await capture.save(frames,cameraProof?'ct5-camera.png':'feel-844.png');
   assert.ok(walk>=180 && walk<197 && run>=180 && run<=230 && sprint>=200 && sprint<=240);
   assert.ok([brake,stop].every(time=>time>=120 && time<=137));
   assert.ok(maxTurn>715 && maxTurn<720.001 && Math.abs(turn-180)<.1);

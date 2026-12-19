@@ -17,10 +17,14 @@ export function company(ctx: Ctx, cast: Record<Character,Object3D>, actors: Weak
   let phase = 0, held = false;
   const clock = ctx.uniforms.uTime;
 
-  function follow(body: Object3D, speed: number, wave: boolean, dt: number, target: Vector3) {
+  function follow(body: Object3D, speed: number, wave: boolean, dt: number, target: Vector3,
+    step?: Pick<Gait,'grounded'|'vertical'|'anticipation'>) {
     const actor = actors.get(body);
     if (!actor) return false;
     gait.speed = speed;
+    gait.grounded = step?.grounded ?? true;
+    gait.vertical = step?.vertical ?? 0;
+    gait.anticipation = step?.anticipation ?? 0;
     gait.emote = wave ? 'wave' : null;
     actor.solo(dt,gait,target,false);
     actor.external = true;
