@@ -24,3 +24,10 @@ ALSO in the other frames: walk start has elbows out and torso stiff; stop has le
 - Table of measured joint angles per phase vs the human reference values you cited.
 - Keep CT4 numbers: foot slide < 2 cm, accel times, jump apex 0.9 m.
 - Gates: typecheck, node --test all pass, vite build. Write lanes/CT-control/result5.md.
+## UPDATE from coordinator (user approved mocap, 19/12)
+Real human motion capture is now available: assets-src/mocap/cmu/*.bvh (CMU subject 16: walk, run, jog, stops,
+90-degree turns, forward jumps; licence in NOTE.md, free incl. commercial). USE IT as the primary source:
+retarget BVH -> VRM normalized humanoid offline (a Node/TS script in tools/, output compact clips into the existing
+animation bank format), trim to clean loops (walk/run cycles), keep root motion only for jump/stop, and keep the
+procedural layers only for foot-lock IK, lean, speed blend and the joint-limit clamp. Compare your procedural
+version vs the mocap version in the proof strips and pick what looks more human. Do NOT download anything else.
