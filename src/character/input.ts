@@ -13,8 +13,9 @@ const icon = {
 };
 
 export function stickSpeed(amount: number, sprint: boolean) {
-  const travel = Math.min(1, Math.max(0, (amount - .12) / .88));
-  return sprint ? 5.6 * Math.min(1,travel * 1.65) : travel * (3.28 + 1.07 * travel);
+  if (amount <= .12+1e-8) return 0;
+  if (amount <= .6) return 1.6 * (amount - .12) / .48;
+  return 1.6 + ((sprint ? 6 : 4.2) - 1.6) * (Math.min(1,amount) - .6) / .4;
 }
 
 function nearby(ctx: Ctx) {
@@ -102,7 +103,7 @@ export function controls(canvas: HTMLCanvasElement, camera: WalkCamera,
   const thumb = stick.querySelector('span')!;
   const RADIUS = 52;
   const sprint = button('sprint');
-  let sprintHand = -1, pressedAt = 0, latched = false, running = false;
+  let sprintHand = -1, pressedAt = 0, lastTap = -Infinity, latched = false, running = false;
   const pointers = new Map<number,{left:number;top:number}>();
   let hand = -1, horizontal = 0, vertical = 0, jump = false, originX = 0, originY = 0;
   let inputOriginX = 0, inputOriginY = 0;
@@ -119,11 +120,12 @@ export function controls(canvas: HTMLCanvasElement, camera: WalkCamera,
   function showSprint() {
     if (sprint.ariaPressed !== String(sprinting())) sprint.setAttribute('aria-pressed',String(sprinting()));
     const amount = Math.hypot(horizontal,vertical);
-    running = sprinting() && amount > .12 || amount > (running ? .69 : .82);
+    running = amount > (running ? .56 : .6);
     stick.classList.toggle('is-run',running);
   }
   function clear() {
     release(); pointers.clear(); keys.clear(); jump = latched = false; sprintHand = -1;
+    lastTap = -Infinity;
     showSprint();
     camera.release?.();
   }
@@ -147,7 +149,10 @@ export function controls(canvas: HTMLCanvasElement, camera: WalkCamera,
   };
   sprint.onpointerup = sprint.onpointercancel = sprint.onlostpointercapture = event => {
     if (sprintHand !== event.pointerId) return;
-    latched = event.type === 'pointerup' && event.timeStamp - pressedAt < 240 && !latched;
+    const tap = event.type === 'pointerup' && event.timeStamp - pressedAt < 240;
+    const twice = tap && pressedAt - lastTap < 280;
+    latched = tap && (twice || !latched);
+    lastTap = tap && !twice ? event.timeStamp : -Infinity;
     sprintHand = -1;
     showSprint();
   };
@@ -277,7 +282,7 @@ export function controls(canvas: HTMLCanvasElement, camera: WalkCamera,
       const right = horizontal + key('KeyD','ArrowRight') - key('KeyA','ArrowLeft');
       const forward = vertical + key('KeyW','ArrowUp') - key('KeyS','ArrowDown');
       const amount = Math.hypot(right,forward);
-      const pace = !amount ? 0 : hand !== -1 ? stickSpeed(amount,sprinting()) : sprinting() ? 5.6 : 1.88;
+      const pace = !amount ? 0 : hand !== -1 ? stickSpeed(amount,sprinting()) : sprinting() ? 6 : 1.6;
       const speed = pace / (amount || 1);
       const queued = jump;
       jump = false;

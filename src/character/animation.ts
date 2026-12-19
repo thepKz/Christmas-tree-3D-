@@ -34,7 +34,7 @@ function pendulum(length: number, offset: number, bodyRadius: number) {
   };
 }
 
-export type Gait = { speed: number; vertical: number; turn: number; grounded: boolean; emote: 'wave' | 'hug' | null };
+export type Gait = { speed: number; vertical: number; turn: number; grounded: boolean; anticipation?: number; emote: 'wave' | 'hug' | null };
 
 interface Stride {
   phase: number; air: number; landing: number; movement: number; run: number; salute: number; hug: number;
@@ -132,7 +132,7 @@ export function animate(ctx: Ctx, body: THREE.Group, rig: Rig, clips: ClipSlots,
     const turnStep = Math.min(1, Math.abs(turn) * .4) * (1-movement);
     const swing = Math.sin(phase) * stride;
     const bounce = (.031 + run*.016) * (Math.cos(phase * 2)-1) * stride;
-    const crouch = Math.sin(Math.PI * landing) * .105;
+    const crouch = Math.max(Math.sin(Math.PI * landing) * .105, (gait.anticipation ?? 0)*.077);
     const angle = clamp(turn, -2, 2);
     const attention = (1 - movement*.8) * (Math.abs(delta) < 2.06 ? 1 : 0);
     if (rig.expression) {

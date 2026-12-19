@@ -143,7 +143,7 @@ export async function createCharacter(ctx: Ctx): Promise<SceneModule> {
   object.add(actors.her.body,actors.him.body);
   const position = new THREE.Vector3(), plaza = new THREE.Vector3(), tree = new THREE.Vector3();
   const attention = new THREE.Vector3();
-  const motion = locomotion(world,position), companion = locomotion(world,plaza);
+  const motion = locomotion(world,position,true), companion = locomotion(world,plaza);
   const orbit = follow(ctx);
   const director = moments(ctx,object,actors,controller.signal);
   const player = { position, active:false, character:'her' as Character, yaw:Math.PI, velocity:motion.velocity,
@@ -234,6 +234,7 @@ export async function createCharacter(ctx: Ctx): Promise<SceneModule> {
     gait.turn = change / Math.max(dt,.001);
     gait.vertical = player.velocity.y;
     gait.grounded = step.grounded;
+    gait.anticipation = motion.anticipation;
     gait.speed = step.speed;
     if (moving || !step.grounded) wavingUntil = 0;
     player.emote = gait.emote = ctx.uniforms.uTime.value < wavingUntil ? 'wave' : null;
@@ -260,10 +261,9 @@ export async function createCharacter(ctx: Ctx): Promise<SceneModule> {
     idle.emote = gait.emote && separation < 18 ? 'wave' : null;
     const interval = range > 8**2 ? 1/8 : range > 4**2 ? 1/11 : 1/14;
     const stagger = distantIdle && !!lead.body.rig && !!other.body.rig && other.body.visible &&
-      distance >= (moving ? 1.8 : 2.3) && step.grounded &&
-      (player.anim === 'idle' || player.anim === 'walk' || player.anim === 'run');
+      distance >= 2.3 && player.anim === 'idle' && !moving && !motion.anticipation && step.speed < .01;
     const due = idleDebt + dt >= interval;
-    lead.body.held = stagger && !wasHeld && (moving || due);
+    lead.body.held = stagger && !wasHeld && due;
     if (distantIdle && other.body.visible && (!due || (stagger && wasHeld))) {
       other.body.held = true;
       idleDebt += dt;

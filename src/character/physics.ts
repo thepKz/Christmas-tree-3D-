@@ -3,10 +3,13 @@ import type { World } from '../core/world';
 
 const radius = .276, boundary = 70, stepHeight = .35;
 const margin = .001;
-const coyote = .12, buffer = .15;
+const coyote = .1, buffer = .12, anticipation = .06;
+const apexTime = .32, gravity = 2 * .9 / apexTime**2;
 
-export function locomotion(world: World, position: Vector3) {
+export function locomotion(world: World, position: Vector3, anticipateJump = false) {
   const safe = new Vector3(0,0,7), velocity = new Vector3();
+  let brakeSpeed = 0, windup = 0, lastVertical = 0;
+  let skirt = 0, slideX = 0, slideZ = 0;
   let overlap = 0, stopped = 0, grace = 0, queued = 0, grounded = true;
 
   function clear(east: number, north: number, height: number, padding = radius-margin) {
@@ -32,7 +35,7 @@ export function locomotion(world: World, position: Vector3) {
     position.set(east,level,north);
     safe.copy(position);
     velocity.setScalar(0);
-    overlap = stopped = queued = 0;
+    overlap = stopped = queued = brakeSpeed = windup = lastVertical = skirt = 0;
     grace = coyote;
     grounded = true;
     return true;
@@ -84,18 +87,32 @@ export function locomotion(world: World, position: Vector3) {
       return { speed:0, grounded, jumped:false };
     }
     const originalX = position.x, originalZ = position.z;
-    if (jump) queued = buffer;
-    const jumped = queued > 0 && (grounded || grace > 0);
+    const assisted = !grounded && velocity.y !== lastVertical;
+    if (jump && !windup) queued = buffer;
+    const accepted = queued > 1e-8 && (grounded || grace > 1e-8);
+    if (accepted) {
+      queued = 0;
+      windup = grounded && anticipateJump ? anticipation : 0;
+    }
+    const airborneTime = Math.max(0,dt-windup);
+    const jumped = (accepted || windup > 0) && windup <= dt+1e-8;
+    windup = jumped ? 0 : Math.max(0,windup-dt);
     if (jumped) {
-      grace = queued = 0;
-      velocity.y = 5.45;
+      grace = 0;
+      velocity.y = gravity*apexTime;
       grounded = false;
     }
     grace = grounded ? coyote : Math.max(0,grace-dt);
     queued = Math.max(0,queued-dt);
-    const acceleration = !grounded ? 5 : targetX || targetZ ? 18 : 24;
-    velocity.x = MathUtils.damp(velocity.x,targetX,acceleration,dt);
-    velocity.z = MathUtils.damp(velocity.z,targetZ,acceleration,dt);
+    const pace = Math.hypot(targetX,targetZ);
+    skirt = pace && grounded ? Math.max(0,skirt-dt) : 0;
+    const error = Math.hypot(targetX-velocity.x,targetZ-velocity.z);
+    if (pace || !error) brakeSpeed = 0;
+    else brakeSpeed ||= error;
+    const duration = !grounded ? .36 : !pace ? .12 : .18 + .04*MathUtils.smoothstep(pace,1.6,6);
+    const remaining = error ? Math.max(0,1-dt/duration*Math.sqrt((pace || brakeSpeed)/error)) : 0;
+    velocity.x = targetX + (velocity.x-targetX)*remaining**2;
+    velocity.z = targetZ + (velocity.z-targetZ)*remaining**2;
     const distance = Math.hypot(position.x,position.z);
     const push = MathUtils.smoothstep(distance, boundary-3,boundary)*5.3 / Math.max(distance,1);
     let east = position.x + (velocity.x - position.x*push)*dt;
@@ -115,14 +132,24 @@ export function locomotion(world: World, position: Vector3) {
         velocity.x -= inward*normalX;
         velocity.z -= inward*normalZ;
         const tangent = velocity.z*normalX - velocity.x*normalZ;
-        const assist = Math.hypot(targetX,targetZ)*.48;
+        const assist = pace*.48;
+        const feet = position.y+step-.05;
         if (Math.abs(tangent) < assist && propAt(east,north)) {
-          const slide = (tangent < -1e-6 ? -assist : assist) - tangent;
+          let along = tangent < -1e-6 ? -assist : assist;
+          const ahead = Math.min(.23,assist*.12)*Math.sign(along);
+          if (skirt) along = slideZ*normalX-slideX*normalZ < 0 ? -assist : assist;
+          else if (!clear(corrected.x-normalZ*ahead,corrected.z+normalX*ahead,feet) &&
+                   clear(corrected.x+normalZ*ahead,corrected.z-normalX*ahead,feet)) {
+            along = -along;
+            skirt = .28;
+            slideX = -normalZ*along;
+            slideZ = normalX*along;
+          }
+          const slide = along - tangent;
           corrected = world.resolve(corrected.x-normalZ*slide*dt,corrected.z+normalX*slide*dt,position.y+step-.05,radius);
           velocity.x -= normalZ*slide;
           velocity.z += normalX*slide;
         }
-        const feet = position.y+step-.05;
         if (!clear(corrected.x,corrected.z,feet) && clear(originalX,originalZ,feet)) {
           const bearing = Math.atan2(normalZ,normalX);
           const side = tangent < 0 ? -1 : 1;
@@ -149,11 +176,21 @@ export function locomotion(world: World, position: Vector3) {
     }
     const previousHeight = position.y;
     const floor = world.floorAt(position.x,position.z,position.y+step-stepHeight,grounded ? radius*2 : radius);
-    velocity.y -= 17.8*dt;
-    position.y += velocity.y*dt;
+    if (assisted && !jumped) {
+      velocity.y -= 17.8*dt;
+      position.y += velocity.y*dt;
+    } else {
+      const ascent = MathUtils.clamp(velocity.y/gravity,0,airborneTime);
+      const descent = airborneTime-ascent;
+      position.y += (velocity.y-.5*gravity*ascent)*ascent;
+      velocity.y -= gravity*ascent;
+      position.y += (velocity.y-.8*gravity*descent)*descent;
+      velocity.y -= 1.6*gravity*descent;
+    }
     const snap = stationary ? .085 : stepHeight+1e-6;
-    grounded = position.y <= floor || (grounded && previousHeight-floor <= snap);
+    grounded = (velocity.y <= 0 && position.y <= floor) || (grounded && previousHeight-floor <= snap);
     if (grounded) { position.y = floor; velocity.y = 0; }
+    lastVertical = velocity.y;
     let speed = Math.hypot(position.x-originalX,position.z-originalZ) / Math.max(.00001,dt);
     const free = (stationary && position.y >= previousHeight) || clear(position.x,position.z,position.y);
     overlap = free || distance > boundary ? 0 : overlap+dt;
@@ -168,7 +205,7 @@ export function locomotion(world: World, position: Vector3) {
     const second = stepBody(dt/2,targetX,targetZ,false);
     return { speed:(first.speed+second.speed)/2, grounded, jumped:first.jumped || second.jumped };
   }
-  return { velocity, spawn, advance };
+  return { velocity, spawn, advance, get anticipation() { return windup ? 1-windup/anticipation : 0; } };
 }
 
 export function boomLimit(world: World, pivot: Vector3, ray: Vector3, distance: number, subject?: Vector3, pad = .16) {
