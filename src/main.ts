@@ -92,6 +92,7 @@ async function boot() {
     ['createSocial', () => import('./social').then((m) => m.createSocial)],
     ['createSound', () => import('./sound').then((m) => m.createSound)],
     ['createWalkHud', () => import('./ui').then((m) => m.createWalkHud)],
+    ['createCombat', () => import('./combat').then((m) => m.createCombat)],
   ];
   const pending = loaders.map(([name, load]) => [name, load()] as const);
   for (const [, p] of pending) p.catch(() => undefined); // failures are reported per module below
