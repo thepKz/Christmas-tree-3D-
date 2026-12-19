@@ -5,4 +5,4 @@ overlaps, walks into reindeer, floats. Fix: follow at 1.2-2.0 m to the side/behi
 stay grounded (raycast to ground every frame, no floating), turn smoothly, match speed (walk/run),
 idle glances at the player when stopped. Also remove any jitter when the player stops/starts.
 Proof: 60 s scripted walk top-down trace of both positions + min distance stats + frame strips.
-All gates. result-r58.md, commit. Do not edit src/character/vrm/* (W) or camera files (CT).
+All gates. result11.md, commit. Do not edit src/character/vrm/* (W) or camera files (CT).

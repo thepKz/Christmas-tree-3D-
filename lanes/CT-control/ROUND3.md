@@ -13,4 +13,4 @@ Read lanes/r58-PHONE-ISSUES.md and open every image in lanes/review/r58/. Own P1
 Test on 844x390 and 932x430 touch emulation with a scripted 60 s walk like the user's (around the
 plaza, past Santa/reindeer, houses). Proof: frame strip before/after at the same seconds, plus an
 automated check: camera-to-player distance and occlusion per frame (0 frames inside geometry,
-0 frames closer than 1.4 m). All gates. result-r58.md, commit. Do not edit src/character/vrm/*.
+0 frames closer than 1.4 m). All gates. result3.md, commit. Do not edit src/character/vrm/*.
