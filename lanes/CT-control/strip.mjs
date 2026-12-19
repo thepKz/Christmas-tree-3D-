@@ -7,7 +7,7 @@ const cols = width*scale, rows = height*scale;
 const light = new Vector3(-.45,.83,.43).normalize();
 const clamp = value=>Math.max(0,Math.min(255,value));
 
-function surface(mesh,camera,depth,pixels) {
+export function surface(mesh,camera,depth,pixels) {
   const geometry = mesh.geometry;
   const {uv,position} = geometry.attributes;
   const indices = geometry.index.array;
@@ -95,9 +95,9 @@ export function frame({scene,camera,player,uniforms},label) {
     .then(input=>sharp(backdrop).composite([{input}]).png().toBuffer());
 }
 
-export async function save(frames) {
+export async function save(frames,filename='feel-844.png') {
   const shots = await Promise.all(frames);
-  const output = fileURLToPath(new URL('feel-844.png',import.meta.url));
+  const output = fileURLToPath(new URL(filename,import.meta.url));
   await sharp({create:{width:2*width,height:2*height,channels:3,background:'#0b1930'}})
     .composite(shots.map((input,index)=>({input,left:index%2*width,top:Math.floor(index/2)*height})))
     .png().toFile(output);

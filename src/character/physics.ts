@@ -5,6 +5,7 @@ const radius = .276, boundary = 70, stepHeight = .35;
 const margin = .001;
 const coyote = .1, buffer = .12, anticipation = .06;
 const apexTime = .32, gravity = 2 * .9 / apexTime**2;
+export const jumpArc = { anticipation, gravity, launch:gravity*apexTime, impact:gravity*apexTime*Math.sqrt(1.6), stepHeight };
 
 export function locomotion(world: World, position: Vector3, anticipateJump = false) {
   const safe = new Vector3(0,0,7), velocity = new Vector3();

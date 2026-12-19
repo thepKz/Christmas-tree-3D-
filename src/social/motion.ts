@@ -388,7 +388,7 @@ export function motion(ctx: Ctx, cast: Object3D, still: boolean) {
     if (!active) {
       lastId = '';
       const wave = remote ? remote.emote === 'wave' : time < waveUntil;
-      const driven = film.follow(them,speed,wave,dt,attention);
+      const driven = film.follow(them,speed,wave,dt,attention,remote ? undefined : guide.state);
       if (!driven && !remote) soloStep(them, speed, glance, dt);
       else if (!driven) {
         phase += dt * speed * 3.6;

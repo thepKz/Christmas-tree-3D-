@@ -303,6 +303,40 @@ if (process.env.CT_PROOF === '1') test('667x375: export CPU contact sheets',asyn
   await save('turn',frames);
 });
 
+test('CT5: a companion anticipates only its own tall step and resets on respawn',async ()=>{
+  const { companion } = await import('../../src/social/companion.ts');
+  for (const hz of [20,60,120]) for (const rise of [0,.16,.47]) {
+    const world = new World();
+    world.groundHeight = (_east,south)=>south<2 ? rise : 0;
+    const guide = companion({world},false), player = new THREE.Vector3(0,0,7);
+    let previous = true, jumps = 0, loading = false, peak = 0;
+    for (let frame=0;frame<3*hz;frame++) {
+      player.z -= 4.2/hz;
+      player.y = .9*Math.max(0,Math.sin(frame*2*Math.PI/hz));
+      const buddy = guide.update(player,Math.PI,1/hz);
+      if (buddy.anticipation>0) loading = true;
+      if (previous && !buddy.grounded) jumps++;
+      if (buddy.position.z>3.3) assert.equal(buddy.position.y,0);
+      peak = Math.max(peak,buddy.position.y);
+      previous = buddy.grounded;
+    }
+    assert.equal(loading,rise>.35);
+    assert.equal(jumps,Number(rise>.35));
+    assert.equal(previous,true);
+    assert.equal(guide.position.y,rise);
+    if (rise>.35) assert.ok(peak>.88 && peak<.92);
+    guide.reset();
+    assert.equal(guide.update(player.set(0,0,7),0,1/hz).vertical,0);
+  }
+});
+
+test('CT5: second player leads the same 844x390 course and jumps independently',async context=>{
+  const {loadLocal,run} = await import('./feel.mjs');
+  const route = await session(context,false,ctx=>loadLocal(ctx,context,1));
+  route.ctx.player.character = 'him';
+  await run(route,touch,context);
+});
+
 for (const tier of [0,1,2]) test('CT4: 844x390 touch, VRM soles, pivot, jump, tier '+tier,async context=>{
   const {loadLocal,run} = await import('./feel.mjs');
   await run(await session(context,false,ctx=>loadLocal(ctx,context,tier)),touch,context);
