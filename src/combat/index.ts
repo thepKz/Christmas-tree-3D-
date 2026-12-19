@@ -158,7 +158,8 @@ export async function createCombat(ctx: Ctx): Promise<SceneModule> {
     end.querySelector('h2')!.textContent = won ? 'Công Túa thắng rồi!' : 'Hết tim mất rồi';
     end.querySelector('p')!.textContent = won ? `Trúng ${score} lần, người tuyết xin thua.` : `Trúng ${score} lần. Làm thêm ván nữa nhé?`;
     end.showModal();
-    ctx.emit('sound:sfx', { name: won ? 'lights-on' : 'page' });
+    if (won) ctx.emit('sound:sfx', { name: 'lights-on' });
+    else ctx.emit('sound:sfx', { name: 'page' });
   }
 
   function spawnBall(from: THREE.Vector3, vel: THREE.Vector3, enemy: boolean) {
