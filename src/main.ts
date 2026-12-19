@@ -4,28 +4,8 @@ import './styles/base.css';
 import type { Ctx, GiftConfig, SceneModule, BusEvents } from './types';
 import { detectQuality, DPR_CAP, AdaptiveScale, GpuTimer } from './core/quality';
 import { PerfOverlay } from './core/perf';
-import { measureUpdates } from '../lanes/PF-perf/updates';
 import { World } from './core/world';
 import { createPost } from './render/post';
-import { createEnvironment } from './environment';
-import { createTree } from './tree';
-import { createOrnaments } from './ornaments';
-import { createLights } from './lights';
-import { createMemories } from './memories';
-import { createParticles } from './particles';
-import { createStory } from './story';
-import { createSound } from './sound';
-import { createProps } from './props';
-import { createVillage } from './village';
-import { createSky } from './sky';
-import { createCharacter } from './character';
-import { createWardrobe } from './wardrobe';
-import { createSanta } from './santa';
-import { createVfx } from './vfx';
-import { createNet } from './net';
-import { createSocial } from './social';
-import { createMobile } from './mobile';
-import { createWalkHud } from './ui';
 
 const base = import.meta.env.BASE_URL;
 
@@ -89,22 +69,47 @@ async function boot() {
   // Order matters only for envMap: environment first so materials can use ctx.envMap.
   // Robustness (VPS / bad networks): a module that throws or takes too long is skipped, never blocks the gift.
   const modules: SceneModule[] = [];
-  const factories = [createEnvironment, createVillage, createSky, createTree, createProps, createOrnaments, createLights,
-    createMemories, createParticles, createMobile, createStory, createCharacter, createWardrobe, createSanta, createVfx, createNet, createSocial, createSound, createWalkHud];
+  // Each module is its own chunk (lane PF16): all downloads start at once and parse in parallel,
+  // instead of one ~1 MB bundle that a phone must fetch and parse before anything runs.
+  type Factory = (c: Ctx) => Promise<SceneModule> | SceneModule;
+  const loaders: [string, () => Promise<Factory>][] = [
+    ['createEnvironment', () => import('./environment').then((m) => m.createEnvironment)],
+    ['createVillage', () => import('./village').then((m) => m.createVillage)],
+    ['createSky', () => import('./sky').then((m) => m.createSky)],
+    ['createTree', () => import('./tree').then((m) => m.createTree)],
+    ['createProps', () => import('./props').then((m) => m.createProps)],
+    ['createOrnaments', () => import('./ornaments').then((m) => m.createOrnaments)],
+    ['createLights', () => import('./lights').then((m) => m.createLights)],
+    ['createMemories', () => import('./memories').then((m) => m.createMemories)],
+    ['createParticles', () => import('./particles').then((m) => m.createParticles)],
+    ['createMobile', () => import('./mobile').then((m) => m.createMobile)],
+    ['createStory', () => import('./story').then((m) => m.createStory)],
+    ['createCharacter', () => import('./character').then((m) => m.createCharacter)],
+    ['createWardrobe', () => import('./wardrobe').then((m) => m.createWardrobe)],
+    ['createSanta', () => import('./santa').then((m) => m.createSanta)],
+    ['createVfx', () => import('./vfx').then((m) => m.createVfx)],
+    ['createNet', () => import('./net').then((m) => m.createNet)],
+    ['createSocial', () => import('./social').then((m) => m.createSocial)],
+    ['createSound', () => import('./sound').then((m) => m.createSound)],
+    ['createWalkHud', () => import('./ui').then((m) => m.createWalkHud)],
+  ];
+  const pending = loaders.map(([name, load]) => [name, load()] as const);
+  for (const [, p] of pending) p.catch(() => undefined); // failures are reported per module below
   const MODULE_TIMEOUT_MS = 15000;
-  for (const create of factories) {
+  for (const [name, factory] of pending) {
     const started = performance.now();
     try {
+      const create = await factory;
       const m = await Promise.race([
-        create(ctx),
+        Promise.resolve(create(ctx)),
         new Promise<never>((_, reject) => setTimeout(() => reject(new Error(`timeout after ${MODULE_TIMEOUT_MS} ms`)), MODULE_TIMEOUT_MS)),
       ]);
       scene.add(m.object);
       modules.push(m);
     } catch (err) {
-      console.warn(`[boot] module ${create.name} skipped:`, err);
+      console.warn(`[boot] module ${name} skipped:`, err);
     }
-    dispatchEvent(new CustomEvent('boot-progress', { detail: { done: modules.length, total: factories.length, ms: performance.now() - started } }));
+    dispatchEvent(new CustomEvent('boot-progress', { detail: { done: modules.length, total: loaders.length, ms: performance.now() - started } }));
   }
 
   // Pre-compile every shader and upload every texture before the reveal so the first frames do not hitch (lane 8).
@@ -130,7 +135,7 @@ async function boot() {
   canvas.addEventListener('webglcontextrestored', () => { console.warn('[gl] context restored'); resize(); });
 
   const perf = new PerfOverlay(renderer, quality);
-  if (new URLSearchParams(location.search).get('debug') === 'perf') measureUpdates(modules, post, perf);
+  if (new URLSearchParams(location.search).get('debug') === 'perf') void import('../lanes/PF-perf/updates').then(({ measureUpdates }) => measureUpdates(modules, post, perf));
   const adaptive = new AdaptiveScale(quality);
   const gpu = new GpuTimer(renderer.getContext() as WebGL2RenderingContext);
   const clock = new THREE.Clock();
