@@ -33,54 +33,62 @@ export function chain(upper: Object3D, lower: Object3D, tip: Object3D) {
 export function boot(ctx: Ctx, body: Object3D, rig: Rig, side: 'left' | 'right') {
   const { bones } = rig;
   const leg = chain(bones[`${side}UpperLeg`],bones[`${side}LowerLeg`],bones[`${side}Foot`]);
-  const lateral = leg.upper.position.x;
-  const sole = bones.hips.position.y + leg.upper.position.y + leg.lower.position.y + leg.tip.position.y;
+  const scale = rig.root.scale.y;
+  const lateral = leg.upper.position.x * scale;
+  const sole = rig.root.position.y + scale * (bones.hips.position.y + leg.upper.position.y + leg.lower.position.y + leg.tip.position.y);
   const anchor = new Vector3(), target = new Vector3(), from = new Vector3(), hip = new Vector3();
   const inverse = new Quaternion(), orientation = new Quaternion(), pitch = new Quaternion();
   const axis = new Vector3(1,0,0);
   let planted = false, valid = false, yaw = 0, liftoff = 0, roll = 0;
-  const contact = { planted:false, target };
-  function place(phase: number, stride: number, stance: number, height: number, toes: number, reset: boolean) {
+  let swingStart = 0, resting = false, support = false;
+  const contact = { planted:false, target, sole };
+  function place(phase: number, stride: number, stance: number, height: number, toes: number, reset: boolean, settle = 1) {
     const heading = body.rotation.y;
     const landing = stride * stance * .5;
     const standing = !height;
-    const down = phase < stance || standing;
-    const progress = down ? 0 : (phase-stance)/(1-stance);
-    const ahead = down ? landing-phase*stride : landing+(1-phase)*stride;
+    if (standing && !resting) support = planted && phase < .5;
+    const returnPhase = support ? clamp(2*settle-1,0,1) : Math.min(1,2*settle);
+    const down = standing ? returnPhase >= 1 || (support && !returnPhase) : phase < stance;
+    const ahead = down ? landing-phase*stride : landing+Math.min(.16,(1-phase)*stride);
     anchor.set(lateral,0,standing ? 0 : ahead).applyAxisAngle(up,heading).add(body.position);
-    anchor.y += clamp(ctx.world.floorAt(anchor.x,anchor.z,anchor.y,.06)-anchor.y,-.22,.24) + sole;
-    const changed = reset || !valid || target.distanceToSquared(body.position) > .57;
+    anchor.y += clamp(ctx.world.floorAt(anchor.x,anchor.z,anchor.y,.06)-anchor.y,-.35,.35) + sole;
+    const changed = reset || !valid || target.distanceToSquared(body.position) > 1;
     if (changed || (down && !planted)) {
       target.copy(anchor);
       yaw = heading;
       liftoff = heading;
       from.copy(target);
+      swingStart = 0;
     }
     if (!down) {
-      if (planted) {
+      if (planted || resting !== standing) {
         from.copy(target);
         liftoff = yaw;
+        swingStart = Math.max(phase,stance);
       }
+      const start = Math.max(stance,swingStart);
+      const progress = standing ? returnPhase : Math.max(0,(phase-start)/(1-start));
       const blend = smoothstep(progress,0,1);
       const arc = Math.sin(Math.PI*progress);
       target.lerpVectors(from,anchor,blend);
-      target.y += height*arc*arc + Math.max(0,anchor.y-from.y)*arc*.49;
+      target.y += (standing ? .046 : height)*arc*arc + Math.max(0,anchor.y-from.y)*arc*.49;
       yaw = liftoff + Math.atan2(Math.sin(heading-liftoff),Math.cos(heading-liftoff))*blend;
-      roll = arc*(.22+height*1.6)*Math.cos(progress*Math.PI*.72);
+      roll = arc*(standing ? .1 : .22+height*1.6)*Math.cos(progress*Math.PI*.72);
     } else {
       roll = toes;
-      if (standing) {
+      if (standing && returnPhase >= 1) {
         target.copy(anchor);
         target.y += .132*Math.sin(roll) + .049*(Math.cos(roll)-1);
         yaw = heading;
       }
     }
+    resting = standing;
     valid = true;
     planted = contact.planted = down;
     if (!down) return 0;
     leg.upper.getWorldPosition(hip);
     const span = (hip.x-target.x)**2+(hip.z-target.z)**2;
-    return clamp(hip.y-target.y-Math.sqrt(Math.max(.01,leg.length**2-span)),0,.24);
+    return clamp((hip.y-target.y-Math.sqrt(Math.max(.01,(leg.length*scale)**2-span)))/scale,0,.38);
   }
   function apply() {
     leg.solve(target,lateral,0,1,1);

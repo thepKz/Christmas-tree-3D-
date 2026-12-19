@@ -9,7 +9,7 @@ import { layout, register, walls } from '../../src/village/layout.ts';
 import { BASE_RADIUS, TREE_HEIGHT } from '../../src/tree/profile.ts';
 
 const hooks = registerHooks({resolve(specifier,context,next) {
-  if (!context.parentURL?.endsWith('.ts')) return next(specifier,context);
+  if (!context.parentURL?.split('?')[0].endsWith('.ts')) return next(specifier,context);
   if (specifier.endsWith('.css')) return {shortCircuit:true,url:'data:text/javascript,export default 0'};
   if (specifier === './vrm') return next('./vrm/index.ts',context);
   return next(specifier.startsWith('.') && !/\.\w+$/.test(specifier) ? specifier+'.ts' : specifier,context);
@@ -66,7 +66,7 @@ function scene(tier=1) {
     uniforms:{uTime:{value:0},uWind:{value:0},uReveal:{value:1}}};
 }
 
-async function session(context,keepDocument=false) {
+async function session(context,keepDocument=false,load) {
   const ctx = scene();
   const nodes = new Map(), targets = new Map();
   const body = new Element();
@@ -83,12 +83,12 @@ async function session(context,keepDocument=false) {
     MutationObserver:class {observe(){} disconnect(){}},
     PointerEvent:class extends Event {constructor(name,values){super(name);Object.assign(this,values);}},
   });
-  context.mock.method(THREE.TextureLoader.prototype,'load',()=>new THREE.Texture());
-  context.mock.method(globalThis,'fetch',(_url,{signal})=>new Promise((_resolve,reject)=>{
+  if (!THREE.TextureLoader.prototype.load.mock) context.mock.method(THREE.TextureLoader.prototype,'load',()=>new THREE.Texture());
+  if (!load && !globalThis.fetch.mock) context.mock.method(globalThis,'fetch',(_url,{signal})=>new Promise((_resolve,reject)=>{
     signal.throwIfAborted();
     signal.addEventListener('abort',()=>reject(signal.reason),{once:true});
   }));
-  const module = await createCharacter(ctx);
+  const module = load ? await load(ctx) : await createCharacter(ctx);
   ctx.scene.add(module.object);
   const control = new AbortController();
   mountPrompts(ctx,control.signal);
@@ -303,6 +303,11 @@ if (process.env.CT_PROOF === '1') test('667x375: export CPU contact sheets',asyn
   await save('turn',frames);
 });
 
+for (const tier of [0,1,2]) test('CT4: 844x390 touch, VRM soles, pivot, jump, tier '+tier,async context=>{
+  const {loadLocal,run} = await import('./feel.mjs');
+  await run(await session(context,false,ctx=>loadLocal(ctx,context,tier)),touch,context);
+});
+
 test('667x375: touch origin, speed curve, simultaneous orbit, jump, sprint latch/hold, focus loss',async context=>{
   const {ctx,zone,button,tick} = await session(context);
   const {player,canvas} = ctx;
@@ -324,7 +329,9 @@ test('667x375: touch origin, speed curve, simultaneous orbit, jump, sprint latch
   touch(canvas,'down',3,396,159);
   touch(canvas,'move',3,508,140);
   touch(button('jump'),'down',4,610,320);
-  tick(7);
+  tick(3);
+  assert.equal(player.position.y,0);
+  tick(6);
   assert.ok(player.position.y > .4 && Math.abs(player.yaw-Math.PI) > .1);
   touch(canvas,'up',3,508,140);
   touch(zone,'cancel',1,12,291);
@@ -363,7 +370,7 @@ test('667x375: WASD + Shift, shortest turn and AN edge cues, no recenter feedbac
   tick(15);
   turn('KeyA',45,180,720);
   input(window,'keydown',{code:'ShiftLeft'});
-  turn('KeyD',48,180,540);
+  turn('KeyD',48,180,720);
   assert.ok(player.velocity.length()>5.5);
   input(window,'keydown',{code:'KeyD'});
   tick(30);
@@ -507,22 +514,55 @@ test('camera pitch stays in the phone-safe envelope at 844x390 and 932x430',()=>
   }
 });
 
+test('CT4: physical timing at 30, 60 and 120 Hz',()=>{
+  for (const hz of [30,60,120]) {
+    const position = new THREE.Vector3(), motor = locomotion(new World(),position,true);
+    motor.spawn();
+    const tick = (speed,jump=false)=>motor.advance(1/hz,0,speed,jump);
+    for (const speed of [1.6,0,4.2,0,6,0]) {
+      const start = motor.velocity.z;
+      let previous = start, ticks = 0;
+      while (Math.abs(previous-speed)>1e-6 && ticks<hz) {
+        const current = tick(speed).speed;
+        assert.ok((speed-start)*(current-previous)>0 && current<=Math.max(start,speed)+1e-6);
+        previous = current;
+        ticks++;
+      }
+      const target = speed===0 ? .12 : speed===1.6 ? .18 : speed===4.2 ? .205 : .22;
+      assert.ok(Math.abs(ticks/hz-target)<=1/hz);
+    }
+    let peak=0,launch=0,landing=0;
+    for(let frame=1;frame<=hz;frame++) {
+      const step = tick(0,frame===1);
+      if (step.jumped) launch = frame/hz;
+      peak = Math.max(peak,position.y);
+      if (launch && step.grounded) { landing=frame/hz; break; }
+    }
+    assert.ok(Math.abs(launch-.06)<1/hz && peak>.897 && peak<=.900001);
+    assert.ok(Math.abs(landing-(.06+.32+.32/Math.sqrt(1.6)))<1/hz);
+    console.log('CT4 Hz, launch s, peak m, landing s',hz,launch,peak,landing);
+  }
+});
+
 test('coyote and buffered jump windows, snap down steps, head-on prop slide',()=>{
-  for (const wait of [.11,.13]) {
+  for (const wait of [.09,.11]) {
     const world = new World(), position = new THREE.Vector3(), body = locomotion(world,position);
     body.spawn();
     world.groundHeight = () => -1;
     assert.ok(!body.advance(.01,0,0,false).grounded);
     for (let frame=0;frame<Math.round(wait*100);frame++) body.advance(.01,0,0,false);
-    assert.equal(body.advance(.01,0,0,true).jumped,wait < .12);
+    assert.equal(body.advance(.01,0,0,true).jumped,wait < .1);
   }
-  for (const wait of [.14,.16]) {
-    const world = new World(), position = new THREE.Vector3(), body = locomotion(world,position);
+  for (const wait of [.11,.13]) {
+    const world = new World(), position = new THREE.Vector3(), body = locomotion(world,position,true);
     body.spawn();
-    body.advance(.01,0,0,true);
-    let jumps = 0;
-    for (let frame=1;frame<70;frame++) if (body.advance(.01,0,0,frame===61-Math.round(wait*100)).jumped) jumps++;
-    assert.equal(jumps,Number(wait<.15));
+    const launches = [];
+    const landing = Math.ceil((.06+.32+.32/Math.sqrt(1.6))*100);
+    for (let frame=0;frame<landing+10;frame++) {
+      const press = frame===0 || frame===landing-Math.round(wait*100);
+      if (body.advance(.01,0,0,press).jumped) launches.push(frame+1);
+    }
+    assert.deepEqual(launches,wait<.12 ? [6,landing+6] : [6]);
   }
   for (const shape of ['stair','lamp','crate']) {
     const world = new World(), position = new THREE.Vector3(), body = locomotion(world,position);
