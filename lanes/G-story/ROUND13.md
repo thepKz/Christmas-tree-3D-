@@ -16,3 +16,6 @@ Use eased camera paths (Catmull-Rom splines), constant slow speeds, no jerk. Mus
 Arrival from the sky: sleigh bells, trail of golden sparkles behind the sleigh and hooves, reindeer legs galloping cycle (not static), Rudolph nose glow, swoop with banking, landing puff of snow, then gift drop. Shots: follow cam alongside, then low-angle as it passes over the moon (moon is now dim, keep it so). Departure: climb, trail fading into stars.
 
 Performance budget: sparkles one InstancedMesh/Points; works on low tier (fewer particles). Proof: frame strip of each shot at 844x390 + short MP4/GIF if possible, tests green.
+
+## 3. "Tôi nên làm gì?" (user, 20/12)
+The player does not know the next step. Add a clear objective system like action games: one current objective line at top-left ("Treo 5 quả châu lên cây · 2/5"), a world marker (diamond + distance) on the target, a soft trail on the ground, and a short toast when a step completes, leading to the next. Steps follow the 5-act story (G12). Never more than one objective at a time; hide during cinematics.

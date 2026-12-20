@@ -20,3 +20,6 @@ Look at her hands in idle, walk, run, jump, hold-hands (explore + finale src/sky
 Measure with ?debug=perf on mid and low tier (CPU 4x / 6x). List top 5 costs per frame (draw calls, tris, shadow, post, particles, skinning, JS update). Cut the biggest without visible quality loss (instancing repeated props, shadow distance, particle counts by tier, skip work offscreen, cap pixel ratio by tier). Target: walk village 30 fps stable on low tier, no frame > 50 ms during walking.
 
 Keep: CT5 mocap, foot lock, all tests. Report result6.md with numbers before/after and images.
+
+## 4. Framing too tight (user: "khung hình rất chặt")
+Default outdoor boom 4.2–4.6 m, FOV 58–62° on landscape phones, player at lower third; show more of the scene. Indoors per section 1.
