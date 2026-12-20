@@ -2,6 +2,14 @@
 
 User (20/12, phone, Grep free): "khi chạy nhanh hay di chuyển, ở góc hẹp nhỏ trong nhà, camera góc nhìn thứ ba giật và rất khó nhìn" + "tay của nữ đang có vấn đề" + "mọi thứ rất giật, rất nặng".
 
+## 0. FIRST: her hands in every action (user 20/12 again: "Tay em và hành động, cái vị trí tay của em có vấn đề")
+Audit HER (Công Túa) hand and arm placement in EVERY action, with close-up renders (both hands, front + 3/4, 2x res) per state:
+idle, idle variants (cold rub, look around), walk, run, sprint, jump (takeoff/apex/land), stop, turn, wave (F), interact (E), hang ornament, throw snowball, hug, back hug, cheek kiss, forehead kiss, lift spin, turn smile, hold hands (walking + standing + finale src/sky/couple.ts), dance, sit, carry, photo poses, wardrobe preview, finale gestures (hands on chest).
+For each state write a row: where the hands should be (real human reference), where they are, defect (floating, through body/scarf/coat, bent-back wrist, stiff open palm, wrong height, mirrored, T-pose leftovers, not touching partner), fix, after image.
+Root cause first: most actions were authored for the old Blender rig; after the VRoid + CMU switch the arm targets/heights (e.g. couple.ts used 1.145 m wrist height = chest) are wrong. Grep every hand/arm goal and IK call (solve(, reach(, tip.rotation, hand targets) and fix them all at once by expressing targets relative to the character's own shoulder/hip bones, not hard-coded meters.
+Hands relaxed by default: fingers slightly curled (VRM finger bones), thumb in, wrist neutral.
+Gate: a test that, for each scripted action at its key frame, checks hand-to-body distance > 3 cm (no penetration) and wrist bend within human limits.
+
 ## 1. Camera (p1)
 Reproduce: enter a house interior (village doors), run along a wall and through the door, turn in a corner; also sprint outdoors past lamp posts/fences.
 Root causes to check (measure, do not guess): collision probe snapping distance in one frame; probe hitting thin props (lamps, fences, NPCs, door frames); pitch/yaw coupled to collision; camera following physics position without interpolation (fixed step vs render step jitter).
