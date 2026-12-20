@@ -9,6 +9,8 @@ import { joints, type Bones } from '../character/rig';
 
 const { smoothstep, lerp, radToDeg } = MathUtils;
 const standing: Gait = { speed: 0, vertical: 0, grounded: true, turn: 0, emote: null };
+/** Wrist height above the ground when the couple holds hands at the finale (relaxed arms, 1.70 m / 1.80 m). */
+export const HOLD_HEIGHT = .84;
 
 export function couple(ctx: Ctx) {
   const group = ctx.scene.getObjectByName('character');
@@ -114,6 +116,7 @@ export function couple(ctx: Ctx) {
   const pair = framing(ctx, { her, him }, new Vector3());
   const { camera, world } = ctx;
   const axis = new Vector3(), goal = new Vector3(), wrist = new Quaternion();
+  const up = new Vector3(0, 1, 0), forward = new Vector3(0, 0, 1), palm = new Quaternion();
   const east = 2.55, south = 5.78;
   for (const actor of actors) {
     const { side } = actor;
@@ -143,13 +146,13 @@ export function couple(ctx: Ctx) {
       const { side } = actor;
       if (dt) actor.idle?.update(dt, standing, camera.position, false);
       actor.bones.spine.rotation.z = side * (.036 + .03 * glance);
-      goal.set(east + side * .084, level + 1.145 + .034 * glance + side * .007, south + .212);
-      actor.hand.solve(goal, side * 1.25, -1, -.36, 1);
+      goal.set(east + side * .03, level + HOLD_HEIGHT + .02 * glance + side * .012, south + .07);
+      actor.hand.solve(goal, side * .55, -1, -.6, 1);
       if (actor.rig) {
-        actor.hand.lower.rotateX(side > 0 ? 1.55 : -.23);
         actor.hand.lower.getWorldQuaternion(wrist).invert();
-        actor.hand.tip.rotation.set(side > 0 ? -.22 : -2.66, side * .42, side > 0 ? .085 : -.2, 'YXZ');
-        actor.hand.tip.quaternion.premultiply(wrist);
+        wrist.multiply(palm.setFromAxisAngle(up, actor.body.rotation.y));
+        wrist.multiply(palm.setFromAxisAngle(forward, -side * .35));
+        actor.hand.tip.quaternion.copy(wrist);
       }
       if (close) {
         actor.bones.head.updateWorldMatrix(true, true);

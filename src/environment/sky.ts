@@ -95,10 +95,10 @@ function firmament(ctx: Ctx, maps: Landscape, moonDirection: THREE.Vector3, radi
         vec2 disk = vec2(dot(offset,axis),dot(offset,cross(axis,moonDirection))) / moonRadius;
         float maria = texture2D(lunar, .5 + .482 * disk).r;
         float disc = 1. - smoothstep(.983,1.008,radius);
-        float halo = .174 * exp(-.34 * radius * radius) + .35 * exp(-7. * abs(1. - radius));
-        float rings = .12 * exp(-40. * abs(radius - 1.18)) + .051 * exp(-32. * abs(radius - 1.58));
+        float halo = .06 * exp(-.5 * radius * radius) + .11 * exp(-9. * abs(1. - radius));
+        float rings = 0.;
         vec3 glow = vec3(.34,.55,1.) * halo + vec3(.98,.52,.7) * rings;
-        vec3 moon = vec3(.91,.968,1.1) * (.21 + 2.83 * maria * maria) * (1. + capture * 2.4);
+        vec3 moon = vec3(.84,.88,.96) * (.4 + .36 * maria) * (1. + capture * .6);
         sky = mix(sky + glow, moon, disc);
         vec2 cloud = texture2D(noiseMap, ray.xy * vec2(.72,3.4) - vec2(.005,.0007)*uTime).rg;
         float wisps = smoothstep(.586,.845,cloud.x + .36 * (cloud.y - .5));
@@ -167,7 +167,7 @@ function stars(ctx: Ctx, moonDirection: THREE.Vector3, moonRadius: number, weath
 export function sky(ctx: Ctx, group: THREE.Group, maps: Landscape, unlocked: boolean) {
   const portrait = ctx.camera.aspect < .8;
   const direction = new THREE.Vector3(portrait ? -.244 : -.114, .193, -1).normalize();
-  const radius = portrait ? .061 : .073;
+  const radius = portrait ? .05 : .058;
   const light = { uFlurry: { value: 0 }, uClear: { value: 0 }, uDawn: { value: 0 }, sunriseAt: { value: 0 } };
   const dome = firmament(ctx, maps, direction, radius, light);
   const captureScene = new THREE.Scene();
