@@ -20,7 +20,9 @@ export async function smoke(base, grant) {
     assert.match(cache, policy, `${path}: ${cache}`);
     if (policy !== immutable) assert.doesNotMatch(cache, /immutable/, path);
     if (path.startsWith('/gift/')) assert.match(cache, /\bprivate\b/, path);
-    if (type) assert.equal(header('content-type').split(';')[0], type, path);
+    // text/javascript is the current standard JS type (RFC 9239); nginx sends application/javascript, Caddy text/javascript
+    const same = (got, want) => got === want || (want === 'application/javascript' && got === 'text/javascript');
+    if (type) assert.ok(same(header('content-type').split(';')[0], type), `${path}: ${header('content-type')}`);
     const encoding = headers['accept-encoding'];
     if (encoding) {
       assert.equal(header('content-encoding'), encoding, path);

@@ -1,0 +1,63 @@
+# Giang sinh cua hai ta (static gift + room server on 127.0.0.1:8787)
+dang-xinh.minthep.com {
+	root * /srv/giang-sinh/current/dist
+	encode zstd gzip
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		-Server
+	}
+	handle_errors {
+		header X-Content-Type-Options nosniff
+		header Referrer-Policy no-referrer
+		header Cache-Control no-cache
+		respond {err.status_code}
+	}
+	@blocked {
+		path_regexp blocked (/\.|\.(br|gz|md)$)
+	}
+	@internal path /verify-gift /gift /_gift_access
+	handle @blocked {
+		header Cache-Control no-cache
+		respond 404
+	}
+	handle @internal {
+		header Cache-Control no-cache
+		respond 404
+	}
+
+	@hashed path_regexp hashed ^/assets/[^/]+-[A-Za-z0-9_-]{8}\.[A-Za-z0-9]+$
+	header @hashed Cache-Control "public, max-age=31536000, immutable"
+	@media path /models/* /textures/* /sound/* /characters/* /wardrobe/*
+	header @media Cache-Control "public, max-age=604800, stale-while-revalidate=86400"
+	@nostore path / /index.html /sw.js
+	header @nostore Cache-Control "no-cache, no-store, must-revalidate"
+
+	handle /ws {
+		reverse_proxy 127.0.0.1:8787 {
+			header_up -Cookie
+			header_up X-Real-IP {remote_host}
+		}
+	}
+	handle /gift/* {
+		forward_auth 127.0.0.1:8787 {
+			uri /verify-gift
+			header_up X-Gift-Grant {http.request.cookie.ct_gift}
+			header_up -Cookie
+		}
+		header Cache-Control "private, no-cache"
+		file_server
+	}
+	handle {
+		@spa {
+			path_regexp spa ^/[^./]+$
+			method GET HEAD
+			header Accept *text/html*
+		}
+		header @spa Cache-Control "no-cache, no-store, must-revalidate"
+		rewrite @spa /index.html
+		file_server {
+			precompressed br gzip
+		}
+	}
+}
