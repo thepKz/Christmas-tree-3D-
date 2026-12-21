@@ -42,6 +42,7 @@ export function follow(ctx: Ctx) {
   let viewYaw = yaw;
   let basis: number | undefined, followTime = 0, lead = 0, lastBearing = 0, widen = 0;
   let recovering = false;
+  let eye = walkDistance;
   let walking = false, pivoting = false, reversing = false, zoomIndex = 1, wheel = 0, lastZoom = -1;
   let minimumDistance = subjectClearance;
 
@@ -57,7 +58,7 @@ export function follow(ctx: Ctx) {
     lead = widen = 0;
     yaw = desiredYaw = viewYaw = Math.PI;
     pitch = desiredPitch = shoulderPitch;
-    zoom = distance = walkDistance;
+    zoom = distance = eye = walkDistance;
     lastInput = ctx.uniforms.uTime.value;
     idle = turning = touched = interrupted = false;
   }
@@ -79,8 +80,9 @@ export function follow(ctx: Ctx) {
     followTime = 0;
     basis = undefined;
     turning = false;
-    desiredYaw -= horizontal * .0054;
-    desiredPitch = clamp(desiredPitch - vertical * .004,minPitch,maxPitch);
+    // One pointer jump (finger lifted / relocated) must not throw the view around.
+    desiredYaw -= clamp(horizontal,-60,60) * .0054;
+    desiredPitch = clamp(desiredPitch - clamp(vertical,-60,60) * .004,minPitch,maxPitch);
   }
   function steer(right: number, forward: number, jump: boolean, rotate: boolean) {
     const player = ctx.player as Walker | null;
@@ -120,9 +122,9 @@ export function follow(ctx: Ctx) {
   function limit(reach: number) {
     if (seen !== world.colliders.length) {
       seen = world.colliders.length;
-      solid = world.colliders.filter(collider => collider.top > 1.2 && (collider.kind === 'circle'
+      solid = world.colliders.filter(collider => collider.top > 1 && (collider.kind === 'circle'
         ? collider.r > .45 : Math.min(collider.maxX-collider.minX, collider.maxZ-collider.minZ) > .3 ||
-          Math.max(collider.maxX-collider.minX, collider.maxZ-collider.minZ) > 2.5));
+          Math.max(collider.maxX-collider.minX, collider.maxZ-collider.minZ) > 1.2));
     }
     return boomLimit(lens, pivot, ray, reach);
   }
@@ -143,7 +145,9 @@ export function follow(ctx: Ctx) {
     }
     return target;
   }
-  function update(dt: number, position: Vector3, heading: number, moving: boolean, eyeLine = 1.57, framing = false) {
+  function update(rawDt: number, position: Vector3, heading: number, moving: boolean, eyeLine = 1.57, framing = false) {
+    // A hitch or tab resume must not make damping/recenter jump (and keeps 30 fps phones like 120 fps desktops).
+    const dt = Math.min(rawDt,.05);
     const player = ctx.player as Walker | null;
     const catchingUp = camera.position.distanceTo(position) > walkDistance + 1.5;
     minimumDistance = framing || catchingUp ? .56 : subjectClearance;
@@ -153,7 +157,8 @@ export function follow(ctx: Ctx) {
       interrupt();
       turning = false;
       if (!framing && !reduced && (followTime += dt) > followDelay) {
-        desiredYaw += clamp(shortest(heading-desiredYaw)*dt*1.2,-dt*.9,dt*.9);
+        const cap = dt*.9*smoothstep(followTime,followDelay,followDelay+1.5);
+        desiredYaw += clamp(shortest(heading-desiredYaw)*dt*1.2,-cap,cap);
       }
     }
     interrupted = touched;
@@ -178,11 +183,12 @@ export function follow(ctx: Ctx) {
     }
     yaw = damp(yaw,desiredYaw,22,dt);
     pitch = damp(pitch,desiredPitch,22,dt);
-    if (Math.abs(zoom-distance) < .05) recovering = false;
-    // After a wall pulled the lens in, come back out slowly (no pumping in tight rooms); zoom changes stay brisk.
-    const eased = !dt ? zoom : recovering ? Math.min(damp(distance,zoom,1.6,dt),distance+2.4*dt) : damp(distance,zoom,6,dt);
+    // The wanted (zoom) distance is eased on its own; it never reads back last frame's wall hit, which made
+    // the pivot height, FOV and lag flip between two values every frame in small rooms.
+    eye = !dt ? zoom : damp(eye,zoom,6,dt);
+    const eased = eye;
     const height = position.y + lerp(eyeLine-.035,1.21,smoothstep(eased,1.04,2.83));
-    const tracking = dt && !reduced && !framing && !catchingUp && distance > 2.3 &&
+    const tracking = dt && !reduced && !framing && !catchingUp && eased > 2.3 &&
       (pivot.x-position.x)**2 + (pivot.z-position.z)**2 < .65**2;
     const delay = tracking ? Math.exp(-dt*18) : 0;
     pivot.set(position.x + clamp((pivot.x-position.x)*delay,-.3,.3),
@@ -194,13 +200,20 @@ export function follow(ctx: Ctx) {
     viewYaw = target;
     const wanted = Math.max(minimumDistance,eased);
     if (limit(minimumDistance) < minimumDistance) {
-      // Last resort only: pinned against a wall or the tree with no room even for the closest lens, slide around it.
-      viewYaw = clearAngle(target);
+      // Pinned against a wall or the tree with no room even for the closest lens: slide around it. The slide is
+      // rate-limited and also moves the goal yaw; before, only viewYaw jumped (up to 90 degrees in one frame) while
+      // yaw kept pulling it back, so in small rooms the view swung back and forth every frame.
+      const clear = clearAngle(target);
+      viewYaw = target + clamp(shortest(clear-target),-dt*3,dt*3);
+      yaw = desiredYaw = viewYaw;
       aim(viewYaw);
     }
+    // Walls pull the lens in at once; once clear it eases back out slowly, so tight rooms do not pump.
     const allowed = Math.max(minimumDistance,limit(wanted));
     if (allowed < wanted - .01) recovering = true;
-    distance = allowed;
+    else if (Math.abs(allowed-distance) < .05) recovering = false;
+    distance = allowed <= distance || !dt || !recovering ? allowed :
+      Math.min(damp(distance,allowed,1.6,dt),distance+2.4*dt);
     camera.position.copy(pivot).addScaledVector(ray,distance);
     camera.position.y = Math.max(camera.position.y,world.groundHeight(camera.position.x,camera.position.z)+.24);
     const resolved = world.resolve(camera.position.x,camera.position.z,camera.position.y,.2);
@@ -221,7 +234,7 @@ export function follow(ctx: Ctx) {
       camera.updateProjectionMatrix();
     }
     const lateral = speed && player ? player.velocity.x*Math.cos(viewYaw) - player.velocity.z*Math.sin(viewYaw) : 0;
-    lead = damp(lead,clamp(lateral*.11,-.55,.55),9,dt);
+    lead = damp(lead,clamp(lateral*.11,-.3,.3),4,dt);
     const shoulder = (.26 * smoothstep(camera.aspect,.85,1.42) - lead) * smoothstep(distance,1.4,3.4);
     camera.lookAt(pivot.x-Math.cos(viewYaw)*shoulder,pivot.y,pivot.z+Math.sin(viewYaw)*shoulder);
     camera.updateMatrixWorld();

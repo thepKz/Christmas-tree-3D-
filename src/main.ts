@@ -6,6 +6,7 @@ import { detectQuality, DPR_CAP, AdaptiveScale, GpuTimer } from './core/quality'
 import { PerfOverlay } from './core/perf';
 import { World } from './core/world';
 import { createPost } from './render/post';
+import { startShaderWarmup, compileBoth } from './render/warmup';
 
 const base = import.meta.env.BASE_URL;
 
@@ -117,7 +118,7 @@ async function boot() {
   // compileAsync only visits visible objects, so temporarily show everything (lights/video/finale start hidden).
   const hidden: THREE.Object3D[] = [];
   scene.traverse((o) => { if (!o.visible) { hidden.push(o); o.visible = true; } });
-  await renderer.compileAsync(scene, camera);
+  await compileBoth(renderer, scene, camera, scene);
   const textures = new Set<THREE.Texture>();
   scene.traverse((o) => {
     const mats = (o as THREE.Mesh).material;
@@ -131,6 +132,7 @@ async function boot() {
   for (const o of hidden) o.visible = false;
   document.documentElement.dataset.ready = '1';
   dispatchEvent(new Event('scene-ready'));
+  startShaderWarmup(renderer, scene, camera);
 
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); console.warn('[gl] context lost'); });
   canvas.addEventListener('webglcontextrestored', () => { console.warn('[gl] context restored'); resize(); });

@@ -82,7 +82,16 @@ function actor(ctx: Ctx, name: Character, fabricsShared: ReturnType<typeof fabri
         void deliver(ctx.base,name,signal,async bytes => {
           const {parseVrm, fitsVrmBudget, fetchGarmentDetail} = await import('./vrm');
           const rig = await parseVrm(bytes,name,ctx,signal,await fetchGarmentDetail(ctx.base,name,signal));
-          if (fitsVrmBudget(rig)) return rig;
+          // Compile the VRM's MToon + outline programs off the main thread before the rig is shown;
+          // otherwise all of them link synchronously on the first village frame (measured ~1 s freeze).
+          if (fitsVrmBudget(rig)) {
+            // Best effort only: a failed precompile must never stop the characters from mounting.
+            if (typeof ctx.renderer?.compileAsync === 'function') {
+              try { await (await import('../render/warmup')).compileBoth(ctx.renderer, rig.root, ctx.camera, ctx.scene); }
+              catch { /* render path compiles on first draw */ }
+            }
+            return rig;
+          }
           rig.dispose();
           return null;
         },first).then(replace);
