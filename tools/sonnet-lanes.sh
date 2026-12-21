@@ -17,9 +17,10 @@ for LANE in "$@"; do
       (cd "$WT" && npm ci --no-audit --no-fund >/dev/null 2>&1) || echo "npm ci $LANE failed"
     else git -C "$WT" merge -q --no-edit main || echo "sync $LANE failed"; fi
   fi
-  DONE="lanes/$LANE/result.md"
-  PROMPT="You are lane $LANE. Read lanes/sonnet-coord.md first, then lanes/$LANE/BRIEF.md, and do the whole task. Finish only after writing $DONE (and, for code lanes, committing it with your work on your branch)."
-  (cd "$WT" && : > "$ROOT/logs/$LANE.log"
+  R="${ROUND:-1}"; B="lanes/$LANE/BRIEF.md"; DONE="lanes/$LANE/result.md"
+  if [ "$R" -gt 1 ]; then B="lanes/$LANE/ROUND$R.md"; DONE="lanes/$LANE/result$R.md"; fi
+  PROMPT="You are lane $LANE, round $R. Read lanes/sonnet-coord.md first, then $B (and earlier result files in lanes/$LANE/ for context), and do the whole task. Finish only after writing $DONE (and, for code lanes, committing it with your work on your branch)."
+  (cd "$WT" && : > "$ROOT/logs/$LANE.log"; [ "$R" -gt 1 ] && sleep 1
    for attempt in 1 2 3; do
      [ -f "$DONE" ] && grep -q . "$DONE" && break
      [ "$attempt" -gt 1 ] && echo "=== RETRY $attempt" >> "$ROOT/logs/$LANE.log"
