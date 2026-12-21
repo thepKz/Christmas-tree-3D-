@@ -1,13 +1,19 @@
 import * as THREE from 'three';
 import CameraControls from 'camera-controls';
 import { gsap } from 'gsap';
-import { MEMORY_SCALE, STAR_TIP, TREE_HEIGHT, TREE_SCALE } from '../tree/profile';
+import { MEMORY_SCALE, STAR_TIP, STAR_Y, TREE_HEIGHT, TREE_SCALE } from '../tree/profile';
 import type { Ctx } from '../types';
 
 CameraControls.install({ THREE });
 const { Vector3, MathUtils, CatmullRomCurve3 } = THREE;
 const fly = gsap.parseEase('power3.inOut');
 const glide = gsap.parseEase('sine.inOut');
+
+/** First-open tree film: six slow shots joined by hard cuts, then a glide to the explore pose. */
+export const CINEMA_SECONDS = 18;
+type Shot = { until: number; pose(t: number, eye: THREE.Vector3, look: THREE.Vector3): void };
+const ring = (eye: THREE.Vector3, radius: number, angle: number, y: number) =>
+  eye.set(Math.sin(angle) * radius, y, Math.cos(angle) * radius);
 
 export function createCamera({ camera, canvas, uniforms }: Ctx, reduced: MediaQueryList) {
   const controls = new CameraControls(camera, canvas);
@@ -82,6 +88,52 @@ export function createCamera({ camera, canvas, uniforms }: Ctx, reduced: MediaQu
     };
   }
 
+  /** Same handoff contract as reveal(), stretched over CINEMA_SECONDS with cut shots and its own light ramp. */
+  function cinematic() {
+    const final = reveal();
+    const halfFov = MathUtils.degToRad(camera.getEffectiveFOV() / 2);
+    const distance = STAR_TIP / (2 * Math.tan(halfFov) * 0.76);
+    const end = new Vector3(-0.062 * distance, 4.35, 0.99808 * distance);
+    const shots: Shot[] = [
+      // 1. wide establishing: the dark village, slow push in
+      { until: 3.2, pose(t, eye, look) { eye.set(-19 + 4 * t, 10.5 - 1.6 * t, 25 - 5 * t); look.set(0, 4.2, 0); } },
+      // 2. low crane up the trunk while the lights climb with it
+      { until: 6.6, pose(t, eye, look) { ring(eye, 5.6 - .6 * t, .35 + .12 * t, .7 + 5.2 * t); look.set(0, 1.6 + 5.4 * t, 0); } },
+      // 3. ornaments close, slow lateral track
+      { until: 9.4, pose(t, eye, look) { ring(eye, 4.3, 1.45 + .32 * t, 3.3 + .25 * t); ring(look, 1.9, 1.45 + .32 * t, 3.4 + .2 * t); } },
+      // 4. quarter orbit at mid height
+      { until: 12.6, pose(t, eye, look) { ring(eye, 11.5, 2.3 + Math.PI / 2 * t, 4.8); look.set(0, 4.3, 0); } },
+      // 5. tilt up to the star
+      { until: 15, pose(t, eye, look) { ring(eye, 5.8, 4.1 - .2 * t, 7.6 + .6 * t); look.set(0, MathUtils.lerp(7.2, STAR_Y, t), 0); } },
+      // 6. pull back to the explore pose (no cut: hands off to orbit controls)
+      { until: CINEMA_SECONDS, pose(t, eye, look) {
+        const from = new Vector3(), at = new Vector3();
+        ring(from, 7.5, 3.6, 7.2);
+        at.set(0, STAR_Y - .6, 0);
+        const amount = glide(t);
+        eye.lerpVectors(from, end, amount);
+        if (amount > 0) eye.y += Math.sin(Math.PI * amount) * 1.4;
+        look.lerpVectors(at, center, amount);
+      } },
+    ];
+    return (progress: number) => {
+      if (progress >= 1) { final(1, 1); return; }
+      const time = progress * CINEMA_SECONDS;
+      let begin = 0;
+      for (const shot of shots) {
+        if (time < shot.until) {
+          // slow constant drift inside a shot: ease only the first and last 15 %
+          const raw = (time - begin) / (shot.until - begin);
+          shot.pose(MathUtils.lerp(raw, glide(raw), .35), camera.position, gaze);
+          break;
+        }
+        begin = shot.until;
+      }
+      camera.lookAt(gaze);
+      uReveal.value = MathUtils.clamp((time - 3.6) / 2.8, 0, 1);
+    };
+  }
+
   function dolly(position: THREE.Vector3, target: THREE.Vector3, duration: number, done?: () => void) {
     const start = new THREE.Cylindrical().setFromVector3(camera.position);
     const end = new THREE.Cylindrical().setFromVector3(position);
@@ -121,7 +173,7 @@ export function createCamera({ camera, canvas, uniforms }: Ctx, reduced: MediaQu
   }
 
   return {
-    reveal, focusFrame, returnFromFrame, orbit,
+    reveal, cinematic, focusFrame, returnFromFrame, orbit,
     pause() {
       shot = undefined;
       controls.enabled = false;

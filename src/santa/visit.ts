@@ -182,7 +182,7 @@ export async function visit(ctx: Ctx) {
     sparkle.trail.value = false;
     sparkle.flight.value = true;
     sparkle.birth.value = boarding;
-    sparkle.size.value = 139;
+    sparkle.size.value = 380;
     journey.move(now-boarding);
     bells();
     if (!remote) signal('start');

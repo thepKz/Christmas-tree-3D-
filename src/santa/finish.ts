@@ -100,7 +100,7 @@ export function atelier(ctx: Ctx, atlas: THREE.Texture, poses: THREE.DataTexture
 }
 
 export function glints(ctx: Ctx, station: THREE.Vector3) {
-  const count = [18,36,64][ctx.quality.tier];
+  const count = [40,96,168][ctx.quality.tier];
   const geometry = new THREE.BufferGeometry();
   const seeds = new Float32Array(count*3);
   for (let index=0; index<count; index++) {
@@ -123,8 +123,8 @@ export function glints(ctx: Ctx, station: THREE.Vector3) {
         float radius = (.04+position.z*.32)*sqrt(age);
         vec3 spark = vec3(radius*cos(angle),age*.56-.21,radius*sin(angle));
         spark.x += .08*sin(uTime*2.+angle)*uWind;
-        if(flight) spark = vec3(spark.x*3.,spark.y*1.5,-age*6.);
-        gain = sin(3.14159*age);
+        if(flight) spark = vec3(spark.x*4.2+.3*sin(age*9.+angle),spark.y*1.8-age*age*1.6,-age*12.);
+        gain = sin(3.14159*age)*(.62+.38*sin(uTime*23.+angle*7.));
         if(trail) {
           float along = position.x;
           float crest = sin(3.14159*along);
@@ -138,7 +138,7 @@ export function glints(ctx: Ctx, station: THREE.Vector3) {
         vec4 point = modelViewMatrix*vec4(spark,1.);
         gl_Position = projectionMatrix*point;
         float size = trail ? 128. : flight ? flightSize : 45.;
-        gl_PointSize = clamp(size*gain/max(.1,-point.z),1.,30.);
+        gl_PointSize = clamp(size*gain/max(.1,-point.z),1.5,40.);
       }`,
     fragmentShader: `
       varying float gain;

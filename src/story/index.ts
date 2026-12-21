@@ -1,7 +1,7 @@
 import { Group } from 'three';
 import type { BusEvents, Ctx, SceneModule } from '../types';
 import { plazaLink } from '../render/plazaLink.ts';
-import { createCamera } from './camera';
+import { CINEMA_SECONDS, createCamera } from './camera';
 import { preparePhone } from './arrival';
 import { guide } from './guide';
 import { characterNames, nameplates } from './names';
@@ -156,6 +156,16 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
   root.addEventListener('click', event => {
     if (event.target === root || event.target === advance) opening?.finish();
   });
+  function letterbox(on: boolean) {
+    if (on && !document.querySelector('.gs-letterbox')) {
+      const bars = document.createElement('div');
+      bars.className = 'gs-letterbox';
+      bars.setAttribute('aria-hidden', 'true');
+      bars.innerHTML = '<i></i><i></i>';
+      document.body.append(bars);
+    }
+    document.documentElement.toggleAttribute('data-cinema', on);
+  }
   function reveal(reread: boolean, early: boolean) {
     if (muted()) ctx.emit('sound:mute', { muted: true });
     const letterOnly = returning && reread;
@@ -164,15 +174,18 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
     if (direct || !early) performance.mark(direct ? letterOnly ? 'story:reread' : 'story:direct' : 'story:seal');
     if (!early) root.setAttribute('data-opening', '');
     enter('reveal');
+    const film = !direct && !reduced.matches;
+    letterbox(film);
     opening = playOpening(release, {
       launch() {
         performance.mark('story:fly');
         root.removeAttribute('data-opening');
       },
-      fly: camera.reveal(),
+      fly: film ? camera.cinematic() : camera.reveal(),
       dock(instant) {
         opening = undefined;
         advance.hidden = true;
+        letterbox(false);
         root.removeAttribute('data-opening');
         docking = true;
         performance.mark('story:dock');
@@ -186,7 +199,7 @@ export async function createStory(ctx: Ctx): Promise<SceneModule> {
         }
         if (!walking) (walk.hidden ? read : walk).focus({ preventScroll: true });
       },
-    }, early);
+    }, early, film ? CINEMA_SECONDS : undefined);
     if (!direct && !early) sfx('seal');
     if (direct || reduced.matches) opening.finish();
     else {

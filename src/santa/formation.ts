@@ -16,6 +16,8 @@ export function performer(root: THREE.Object3D, clips: THREE.AnimationClip[], ph
         current.fadeOut(.19);
         current = next.reset().fadeIn(.19).play();
         if (name === 'Fly' || name === 'Trot') current.time = phase % current.getClip().duration;
+        // the authored leap is subtle at flight distance: gallop faster so the legs read from the ground
+        current.timeScale = name === 'Fly' ? 1.6 : 1;
       }
       mixer.update(delta);
     },

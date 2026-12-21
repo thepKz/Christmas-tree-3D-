@@ -95,5 +95,5 @@ export function fitStudio(scene: Group, manager: Springs) {
     }
   }
   const dye: Color | undefined = pass.uniforms.garmentDye?.value;
-  return { coat, dye, swing: coat ? coatSwing(pass, left, right) : undefined, clearance: coat ? .112 : .15 };
+  return { coat, dye, swing: coat ? coatSwing(pass, left, right) : undefined, clearance: coat ? .112 : .075 };
 }

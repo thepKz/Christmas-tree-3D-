@@ -20,7 +20,8 @@ export function guide(ctx: Ctx, root: HTMLElement, visit: ReturnType<typeof visi
   shell.className = 'gs-guide';
   shell.lang = 'vi';
   shell.innerHTML =
-    '<button class="gs-guide-toggle" aria-controls="gs-map"><span aria-hidden="true">✧</span> Hành trình</button>' +
+    '<button class="gs-guide-toggle" aria-controls="gs-map"><span aria-hidden="true">✧</span> ' +
+    '<b class="gs-goal">Hành trình</b><small class="gs-goal-step"></small></button>' +
     '<section id="gs-map" aria-label="Hành trình đêm Noel" hidden>' +
     '<svg aria-hidden="true" viewBox="0 0 240 48" fill="none">' +
     '<polyline points="' + constellation.join(' ') + '" stroke="#e9ce9e" stroke-dasharray="2 3"/>' +
@@ -37,11 +38,20 @@ export function guide(ctx: Ctx, root: HTMLElement, visit: ReturnType<typeof visi
   const hide = shell.querySelector<HTMLButtonElement>('.gs-hide')!;
   const route = shell.querySelector<HTMLButtonElement>('.gs-route')!;
   const title = shell.querySelector('h2')!;
+  const goal = shell.querySelector('.gs-goal')!;
+  const step = shell.querySelector('.gs-goal-step')!;
   const nodes = shell.querySelectorAll('g');
   const tracks = footprints(ctx, root, signal);
   const trail = journey(ctx, visit, signal, redraw);
   const compact = matchMedia('(max-height: 430px), (max-width: 960px) and (any-pointer: coarse)');
   const menu = () => document.querySelector<HTMLButtonElement>('.winter-menu');
+  // phones fold the journey button into the round menu: keep the current goal on screen anyway
+  const chip = document.createElement('button');
+  chip.type = 'button';
+  chip.className = 'gs-objective';
+  chip.hidden = true;
+  chip.innerHTML = '<span aria-hidden="true">✧</span><b></b><small></small>';
+  root.append(chip);
   const status = document.createElement('div');
   status.className = 'gs-whisper';
   status.setAttribute('role', 'status');
@@ -72,6 +82,12 @@ export function guide(ctx: Ctx, root: HTMLElement, visit: ReturnType<typeof visi
     title.textContent = heading;
     title.ariaLabel = next ? 'Chặng ' + (index + 1) + ' trên 6: ' + heading : heading;
     route.textContent = action;
+    // the current goal stays on the button itself, so the next step is always on screen
+    goal.textContent = heading;
+    step.textContent = next ? (index + 1) + '/6 · ' + action : '';
+    chip.querySelector('b')!.textContent = heading;
+    chip.querySelector('small')!.textContent = step.textContent;
+    chip.ariaLabel = 'Việc tiếp theo: ' + heading + (next ? ', ' + action : '');
     map.dataset.next = next ?? 'complete';
     nodes.forEach((node, position) => {
       node.classList.toggle('lit', lit[position]);
@@ -123,6 +139,7 @@ export function guide(ctx: Ctx, root: HTMLElement, visit: ReturnType<typeof visi
       default: end();
     }
   };
+  chip.onclick = () => route.click();
   function ready() {
     observeActions(trail, signal);
     registered = !ctx.bus.dispatchEvent(new CustomEvent('menu:register', { cancelable: true,
@@ -150,6 +167,8 @@ export function guide(ctx: Ctx, root: HTMLElement, visit: ReturnType<typeof visi
       whisper(title.textContent!);
     }
     tracks(enabled && !trail.indoors ? current : null);
+    const show = enabled && toggle.hidden && !!ctx.player?.active && map.hidden;
+    if (chip.hidden === show) chip.hidden = !show;
   }
   return { ready, update, close, dismiss };
 }
