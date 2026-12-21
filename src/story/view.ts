@@ -34,7 +34,7 @@ export function mountStory() {
       </svg>
     </button>
     <section class="gs-intro" aria-busy="true">
-      ${motes}
+      ${motes}<span class="gs-glow" aria-hidden="true"></span>
       <span class="gs-power"><svg aria-hidden="true" viewBox="0 0 26 16" fill="none" stroke="currentColor" stroke-width="1.5">
         <rect x="1" y="2" width="21" height="12" rx="3"/><path d="M25 6v4"/><rect x="4" y="5" width="6" height="6" rx="1" fill="currentColor"/>
       </svg>Tiết kiệm pin</span>
