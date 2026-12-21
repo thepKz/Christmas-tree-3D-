@@ -18,7 +18,7 @@ html[data-mobile] :is(input, textarea, [contenteditable="true"]) {
 html[data-mobile] :is(.gs-sheet, .qs-history) { touch-action: pan-y pinch-zoom; }
 html[data-keyboard] #ui { inset: var(--vv-top) auto auto var(--vv-left); width: var(--vv-width); height: var(--vv-height); }
 html[data-mobile]:has([data-mobile-chat]:not([hidden]):focus-within) :is(.gs-explore, .walk-controls, .gs-sound),
-body:has(.qs-dialog:not([hidden]), .qs-photo:not([hidden])) .gs-expand { visibility: hidden; }
+body:has(.qs-dialog:not([hidden]), .qs-photo:not([hidden]), .memories-view[open], .memories-enter:focus-visible) .gs-expand { visibility: hidden; }
 html[data-mobile] .walk-controls {
   --pad-l: calc(16px + var(--safe-left));
   --pad-r: calc(12px + var(--safe-right));
