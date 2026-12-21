@@ -95,8 +95,8 @@ export function createCamera({ camera, canvas, uniforms }: Ctx, reduced: MediaQu
     const distance = STAR_TIP / (2 * Math.tan(halfFov) * 0.76);
     const end = new Vector3(-0.062 * distance, 4.35, 0.99808 * distance);
     const shots: Shot[] = [
-      // 1. wide establishing: the dark village, slow push in
-      { until: 3.2, pose(t, eye, look) { eye.set(-19 + 4 * t, 10.5 - 1.6 * t, 25 - 5 * t); look.set(0, 4.2, 0); } },
+      // 1. the tree itself, from the envelope-era pose, slow push in (no village, no roofs in frame)
+      { until: 3.2, pose(t, eye, look) { eye.set(-6.2 + 1.6 * t, 6.4 - 1.4 * t, 12.5 - 2.4 * t); look.set(0, 4.6 + .3 * t, 0); } },
       // 2. low crane up the trunk while the lights climb with it
       { until: 6.6, pose(t, eye, look) { ring(eye, 5.6 - .6 * t, .35 + .12 * t, .7 + 5.2 * t); look.set(0, 1.6 + 5.4 * t, 0); } },
       // 3. ornaments close, slow lateral track

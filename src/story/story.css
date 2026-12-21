@@ -320,7 +320,7 @@ dialog .gs-sound svg { width: 22px; }
 }
 .gs-intro[aria-busy="false"] .gs-loader, .gs-intro[aria-busy="true"] .gs-entry > :not(.gs-loader) { display: none; }
 
-[data-phase="reveal"] .gs-intro { transition: opacity 760ms ease-in-out, visibility 0s 760ms; overflow: hidden; }
+[data-phase="reveal"] .gs-intro { transition: opacity 1300ms ease-in-out, visibility 0s 1300ms; overflow: hidden; }
 [data-phase="reveal"] .gs-intro::before, [data-phase="reveal"] .gs-intro::after {
   animation: gs-depth 2.3s ease-out both;
 }
@@ -440,17 +440,34 @@ dialog .gs-sound svg { width: 22px; }
 .gs-glow {
   position: absolute;
   z-index: 0;
-  inset: 0;
+  left: 50%;
+  top: 50%;
+  width: 150vmax;
+  height: 150vmax;
+  margin: -75vmax 0 0 -75vmax;
   pointer-events: none;
   opacity: 0;
-  background: radial-gradient(closest-side at 50% 47%, #fff3c4e6, #ffcf7ab3 38%, #ff9f4a40 66%, transparent);
+  background: radial-gradient(circle closest-side, #fff6d2f2, #ffd98acc 9%, #ffb25a73 22%, #ff8c3a26 42%, transparent 66%);
   will-change: transform, opacity;
 }
+.gs-glow::after {
+  content: '';
+  position: absolute;
+  inset: 40% 42%;
+  background:
+    radial-gradient(circle, #fff3c6 0 2px, transparent 3px) 10% 80% / 60% 40% no-repeat,
+    radial-gradient(circle, #ffe39a 0 2px, transparent 3px) 70% 60% / 50% 50% no-repeat,
+    radial-gradient(circle, #fff3c6 0 1.5px, transparent 2.5px) 40% 90% / 45% 45% no-repeat,
+    radial-gradient(circle, #ffd27a 0 2px, transparent 3px) 90% 90% / 40% 40% no-repeat;
+  filter: drop-shadow(0 0 4px #ffc261);
+  animation: gs-motes-up 2.4s 700ms ease-out both;
+}
+@keyframes gs-motes-up { from { transform: translateY(8vmax) scale(.5); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(-16vmax) scale(1.6); opacity: 0; } }
 [data-phase="reveal"] .gs-glow { animation: gs-bloom 2100ms 420ms cubic-bezier(.3,.1,.3,1) both; }
 @keyframes gs-bloom {
-  from { opacity: 0; transform: scale(.25); }
-  55% { opacity: .95; }
-  to { opacity: .9; transform: scale(1.7); }
+  from { opacity: 0; transform: scale(.06); }
+  50% { opacity: 1; }
+  to { opacity: .8; transform: scale(.62); }
 }
 @keyframes gs-sheen { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 @keyframes gs-lift { 50% { opacity: 1; } to { transform: translateY(18%) rotate(-1deg) scale(1.08); opacity: 0; } }
