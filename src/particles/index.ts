@@ -50,7 +50,8 @@ export async function createParticles(ctx: Ctx): Promise<SceneModule> {
       powder.update();
       group.visible = !state.memory || powder.points.visible;
       const wide = streetView(ctx);
-      flurry.visible = ice.visible = !state.memory;
+      flurry.visible = !state.memory;
+      ice.visible = !state.memory && !document.documentElement.hasAttribute('data-cinema');
       flurry.geometry.setDrawRange(0,wide ? (ctx.quality.tier ? 1600 : 900) : Infinity);
       ice.geometry.instanceCount = wide ? (ctx.quality.tier ? 72 : 36) : ice.geometry.attributes.aOrigin.count;
       dust.visible = !wide && ctx.uniforms.uReveal.value > 0 && !state.letter && !state.memory;
