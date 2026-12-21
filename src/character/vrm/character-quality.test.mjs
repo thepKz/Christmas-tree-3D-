@@ -35,3 +35,25 @@ test('garment detail geometry ships for both characters', () => {
     assert.ok(!json.images?.length, `${who}-detail.glb carries textures; it must reuse the garment atlas`);
   }
 });
+
+// 21/12: rings authored around a rest-pose arm axis (cuffs) took mixed forearm/hand weights and stood off the wrist
+// or boxed the forearm when posed. Sleeve ends are fixed in the shell (sleeves.py) instead; no arm-axis rings.
+test('garment build adds no rings around the arm axis', () => {
+  const build = readFileSync(new URL('../../../tools/blender/garments/build.py', import.meta.url), 'utf8');
+  const calls = build.split('\n').filter(line => /^\s*ring\(/.test(line));
+  for (const line of calls) assert.ok(!/\(1, 0, 0\)/.test(line), `arm-axis ring still built: ${line.trim()}`);
+});
+
+// Her shipped model is VRoid's reduced export, whose sleeves are saw-toothed in the rest pose. The offline
+// correction table must ship, be well-formed and stay a gentle fix (no vertex moved more than 2 cm).
+test('her sleeve correction table ships and is bounded', () => {
+  const bytes = readFileSync(new URL('../../../public/characters/vrm/her-sleeves.bin', import.meta.url));
+  assert.equal(bytes.byteLength % 36, 0);
+  const rows = new Float32Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+  assert.ok(rows.length / 9 > 100, 'too few sleeve vertices corrected');
+  for (let row = 0; row < rows.length; row += 9) {
+    const moved = Math.hypot(rows[row + 3] - rows[row], rows[row + 4] - rows[row + 1], rows[row + 5] - rows[row + 2]);
+    assert.ok(moved <= .0201, `vertex moved ${moved} m`);
+    assert.ok(Math.abs(Math.hypot(rows[row + 6], rows[row + 7], rows[row + 8]) - 1) < .01, 'normal not unit');
+  }
+});

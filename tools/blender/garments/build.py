@@ -163,23 +163,14 @@ if who == 'him':
     for i, (x, z) in enumerate(((.058, 1.2975), (.059, 1.166), (.064, 1.034))):
         for s in (1, -1):
             button(f'Button{i}{"L" if s > 0 else "R"}', s * x, z, material=shell)
-    for s in (1, -1):  # turned-back cuffs
-        c = slab_axis(s * .53)
-        ring(f'Cuff{"L" if s > 0 else "R"}', c, (1, 0, 0), .05, .045, thick=.006, material=shell)
+    # No add-on cuff rings: a ring authored around a rest-pose axis read as a box around the posed forearm (21/12).
 else:
     # Kangaroo pocket: raised panel with its own thickness and two slanted openings left as the panel's side edges.
     poly = [(-.150, .935), (.150, .935), (.150, 1.000), (.110, 1.095), (-.110, 1.095), (-.150, 1.000)]
-    patch('Pocket', poly, lift=.006, thick=.007, step=.008, material=shell, bulge=.006)
-    for s in (1, -1):  # ribbed cuffs
-        c = slab_axis(s * .505)
-        ring(f'Cuff{"L" if s > 0 else "R"}', c, (1, 0, 0), .05, .055, rings=5, rib=.0022, ribs=28, thick=.006,
-             material=shell)
-    # ribbed hem band: find the hem height on the centre front, then wrap a rib band around the torso there
-    z = 1.0
-    while front(0, z - .005)[0] is not None and front(0, z - .005)[0].y < -.05 and z > .6: z -= .005
-    torso = slab_axis_z(z + .03)
-    ring('Hem', torso, (0, 0, 1), .2, .05, segments=96, rings=4, rib=.0025, ribs=90, thick=.007, material=shell)
-    print('HEM', z)
+    patch('Pocket', poly, lift=.0025, thick=.004, step=.008, material=shell, bulge=.002)
+    # No add-on cuff or hem rings for her: rings authored around a rest-pose axis took mixed forearm/hand weights
+    # and stood off the wrist when posed (A/B in game, 21/12). Her sleeve ends are fixed in the shell itself by
+    # tools/blender/garments/sleeves.py instead.
 
 # skin + UVs from the shell, then bind to the armature
 for ob in parts:

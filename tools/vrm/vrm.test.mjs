@@ -102,7 +102,7 @@ test('production: subdirectory, valid GLB, 404, SPA HTML, truncated or wrong GLB
   testCase.mock.method(globalThis, 'fetch', (url, options) => {
     if (String(url).startsWith('blob:')) return fetchBlob(url, options);
     // optional garment detail geometry: absent here, the character must still load from the .vrm alone
-    if (/-detail\.glb$/.test(String(url))) return Promise.resolve(new Response(null, { status: 404 }));
+    if (/-(detail\.glb|sleeves\.bin)$/.test(String(url))) return Promise.resolve(new Response(null, { status: 404 }));
     return next(url, options);
   });
   const ctx = context(0);

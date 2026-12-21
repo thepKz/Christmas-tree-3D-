@@ -4,6 +4,53 @@ import { BufferAttribute, Matrix3, Matrix4, Vector3, type BufferGeometry, type G
 // tools/blender/garments/build.py on the VRoid model's rest pose. It is appended to the garment mesh as extra
 // vertices (no existing vertex is moved), skinned to the same bones and textured from the same atlas, so it adds no
 // draw call and deforms with the body.
+/** Corrected garment shell vertices, authored offline (tools/blender/garments/sleeves.py): float32 rows of
+ * [original xyz, corrected xyz, corrected normal xyz] in glTF scene space. Rows are matched by original position,
+ * so vertex order, UV-seam duplicates and quantization do not matter. Returns how many vertices were corrected. */
+export function correctGarmentShell(model: Group, table: ArrayBuffer): number {
+  const body = model.getObjectByName('Body') as SkinnedMesh | undefined;
+  if (!body?.isSkinnedMesh || table.byteLength % 36) return 0;
+  const rows = new Float32Array(table);
+  model.updateMatrixWorld(true);
+  const toScene = new Matrix4().copy(model.matrixWorld).invert().multiply(body.matrixWorld);
+  const toMesh = toScene.clone().invert();
+  const normalToMesh = new Matrix3().getNormalMatrix(toMesh);
+  const cell = .005, grid = new Map<string, number[]>();
+  const at = (x: number, y: number, z: number) => `${Math.floor(x / cell)},${Math.floor(y / cell)},${Math.floor(z / cell)}`;
+  for (let row = 0; row < rows.length; row += 9) {
+    const key = at(rows[row], rows[row + 1], rows[row + 2]);
+    const list = grid.get(key);
+    if (list) list.push(row); else grid.set(key, [row]);
+  }
+  const position = body.geometry.attributes.position, normal = body.geometry.attributes.normal;
+  const point = new Vector3(), fixed = new Vector3();
+  let corrected = 0;
+  for (let index = 0; index < position.count; index++) {
+    point.fromBufferAttribute(position, index).applyMatrix4(toScene);
+    const cx = Math.floor(point.x / cell), cy = Math.floor(point.y / cell), cz = Math.floor(point.z / cell);
+    let best = -1, bestDistance = 1e-6; // within 1 mm
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) {
+      for (const row of grid.get(`${cx + dx},${cy + dy},${cz + dz}`) ?? []) {
+        const distance = (rows[row] - point.x) ** 2 + (rows[row + 1] - point.y) ** 2 + (rows[row + 2] - point.z) ** 2;
+        if (distance < bestDistance) { bestDistance = distance; best = row; }
+      }
+    }
+    if (best < 0) continue;
+    fixed.set(rows[best + 3], rows[best + 4], rows[best + 5]).applyMatrix4(toMesh);
+    position.setXYZ(index, fixed.x, fixed.y, fixed.z);
+    if (normal) {
+      fixed.set(rows[best + 6], rows[best + 7], rows[best + 8]).applyMatrix3(normalToMesh).normalize();
+      normal.setXYZ(index, fixed.x, fixed.y, fixed.z);
+    }
+    corrected++;
+  }
+  position.needsUpdate = true;
+  if (normal) normal.needsUpdate = true;
+  body.geometry.computeBoundingBox();
+  body.geometry.computeBoundingSphere();
+  return corrected;
+}
+
 export function appendGarmentDetail(model: Group, detail: Group): number {
   const body = model.getObjectByName('Body') as SkinnedMesh | undefined;
   let added = 0;

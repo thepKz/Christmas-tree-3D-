@@ -6,7 +6,7 @@ import type { Bones, Character, Rig } from '../rig';
 import { VrmBody } from './body';
 import { vrmRigs } from './rigs.ts';
 import { studioInk } from './ink';
-import { appendGarmentDetail } from './garments';
+import { appendGarmentDetail, correctGarmentShell } from './garments';
 import type { Avatar } from '../vendor/three-vrm-3.6.1/lib/three-vrm.module.min.js';
 
 type Scene = Pick<Ctx, 'base' | 'quality' | 'camera' | 'uniforms'> & Partial<Pick<Ctx, 'renderer'>>;
@@ -193,7 +193,7 @@ function validHeader(buffer: ArrayBuffer) {
  * (model units, before stature scaling) so the shoulder line sits under the scarf like a real 1.70 m frame.
  */
 export async function parseVrm(buffer: ArrayBuffer, who: Character, ctx?: Scene, signal?: AbortSignal,
-  garment?: ArrayBuffer | null): Promise<VrmRig> {
+  garment?: GarmentFiles | null): Promise<VrmRig> {
   signal?.throwIfAborted();
   if (!validHeader(buffer)) throw new Error('Tệp VRM không hợp lệ.');
   const [{ VRMLoaderPlugin, VRMUtils }, { MeshoptDecoder }] = await Promise.all([
@@ -220,8 +220,9 @@ export async function parseVrm(buffer: ArrayBuffer, who: Character, ctx?: Scene,
     if (!vrm) throw new Error('Không có bộ xương VRM.');
     VRMUtils.rotateVRM0(vrm);
     const root = new VrmBody(vrm, who);
-    if (garment) {
-      try { appendGarmentDetail(model.scene, (await new GLTFLoader(local).parseAsync(garment, '')).scene); }
+    if (garment?.shell) correctGarmentShell(model.scene, garment.shell);
+    if (garment?.detail) {
+      try { appendGarmentDetail(model.scene, (await new GLTFLoader(local).parseAsync(garment.detail, '')).scene); }
       catch { console.info(`[VRM] ${who}: không đọc được chi tiết trang phục, dùng áo gốc.`); }
     }
     const { bones } = root;
@@ -254,10 +255,15 @@ export async function parseVrm(buffer: ArrayBuffer, who: Character, ctx?: Scene,
   } catch (error) { dispose(); throw error; }
 }
 
-/** Optional garment detail geometry; the character still loads with its plain garment when this is missing. */
-export function fetchGarmentDetail(base: string, who: Character, signal?: AbortSignal): Promise<ArrayBuffer | null> {
-  return fetch(`${base}characters/vrm/${who}-detail.glb`, { signal })
+export type GarmentFiles = { detail: ArrayBuffer | null; shell: ArrayBuffer | null };
+
+/** Optional garment files: extra detail geometry and a corrected shell table. The character still loads with its
+ * plain garment when either is missing. */
+export async function fetchGarmentDetail(base: string, who: Character, signal?: AbortSignal): Promise<GarmentFiles> {
+  const get = (name: string) => fetch(`${base}characters/vrm/${who}-${name}`, { signal })
     .then(reply => reply.ok ? reply.arrayBuffer() : null).catch(() => null);
+  const [detail, shell] = await Promise.all([get('detail.glb'), get('sleeves.bin')]);
+  return { detail, shell };
 }
 
 export async function loadVrmCharacter(who: Character, ctx?: Scene, signal?: AbortSignal): Promise<VrmRig | null> {

@@ -148,21 +148,52 @@ export function tailor(origin: Vector3, scale: number, coat: boolean, hat: Look[
 
   bone = 1;
   const yarn = scarf === 'berry' ? 0xb1213d : scarf === 'mist' ? 0x8abedb : coat ? 0x49475a : 0xffebc6;
-  const pleats = [
-    [59, 62, -53, .38], [76, 88, -52, .62], [85, 99, -45, .9], [86, 101, -36, 1],
-    [85, 98, -26, .95], [77, 93, -22, .48], [78, 100, -17, .82], [80, 102, -8, 1],
-    [78, 97, 1, .72], [72, 90, 6, .48], [75, 94, 9, .83], [74, 91, 20, 1],
-    [68, 77, 28, .94], [55, 60, 27, .78], [40, 43, 15, .44], [39, 43, -30, .28], [59, 62, -53, .38],
-  ];
-  shell(20, pleats.length - 1, yarn, wrap, (angle, row) => {
-    const [width, depth, height, shade] = pleats[row];
-    const front = Math.max(cos(angle), 0), side = sin(angle);
-    const slope = row < 6 || row === 16 ? -12 : row < 10 ? 9 : -5;
-    return [width * (coat ? 1.38 : 1.32) * side, (coat ? -78 : -63) + height + side * slope * .68
-      + (1 - front) * (height < -25 ? 19 : 9)
-      - front * (row < 6 || row === 16 ? 15 : 12) + sin(3 * angle + row * .25) * 2,
-      (coat ? 7 : 5) + depth * (coat ? 1.1 : 1.22) * cos(angle), shade, row / 16];
+  // A real knitted scarf: two overlapping wraps of soft flattened cloth (not one rigid tube), a loose knot at the
+  // front and two tails falling over the chest, each with its own thickness, sag and folds. Units: mm around the head.
+  const size = coat ? 1.08 : 1;
+  const wrapBand = (height: number, radius: number, deep: number, band: number, thick: number, sag: number,
+                    twist: number, shade: number) => {
+    const rows = 18;
+    shell(8, rows, yarn, wrap, (angle, row) => {
+      const around = (row / rows) * turn + twist;
+      const front = Math.max(0, cos(around));
+      const out = [sin(around), 0, cos(around)];
+      // flat knitted band (lens section, not a round tube), rolled outward at the top edge, with soft folds
+      const fold = 4.5 * sin(3 * around + 1.1) + 2.6 * sin(5 * around + .4) + 1.6 * sin(9 * around);
+      const lens = Math.pow(Math.abs(cos(angle)), .6) * Math.sign(cos(angle));
+      const roll = Math.max(0, sin(angle)) ** 3 * thick * .45;
+      const across = band * .5 * sin(angle), through = thick * .5 * lens * (1 + .3 * front) + roll;
+      // behind the neck the scarf tucks under the hair: pull the back half in so long hair covers it
+      const behind = Math.max(0, -cos(around));
+      const r = radius * size * (1 - (coat ? .06 : .16) * behind), d = deep * size * (1 - (coat ? .1 : .3) * behind);
+      return [out[0] * (r + through), height - sag * front * front + across + fold * .55,
+        out[2] * (d + through) + (coat ? 7 : 5), shade * (.86 + .14 * cos(angle)) * (1 - .06 * Math.max(0, -sin(angle))),
+        row / rows * 4];
+    });
+  };
+  // her hood gathers round the neck, so her scarf sits wider and further forward than his
+  const [low, high, ahead] = coat ? [[92, 90], [84, 82], 98] : [[114, 124], [104, 112], 134];
+  // the two passes overlap (the upper one lies on the lower one) so they read as one wrapped length of cloth
+  wrapBand(coat ? -100 : -98, low[0], low[1], 46, 12, 18, .35, .9);
+  wrapBand(coat ? -74 : -72, high[0], high[1], 40, 11, 9, -.4, 1);
+  const knot = { x: 26 * size, y: coat ? -108 : -112, z: (coat ? 7 : 5) + ahead * size };
+  shell(6, 6, yarn, wrap, (angle, row) => {
+    const latitude = (row - 3) * PI / 6;
+    const span = cos(latitude);
+    return [knot.x + 24 * span * sin(angle), knot.y + 19 * sin(latitude), knot.z + 15 * span * cos(angle) + 4,
+      .8 + .2 * sin(latitude), row / 8];
   });
+  for (const [offset, length, lean] of [[-8, 150, -.05], [16, 118, .08]] as const) {
+    const rows = 8;
+    shell(5, rows, yarn, wrap, (angle, row) => {
+      const t = row / rows, width = (46 - 10 * t) * size, thick = 9;
+      const drop = length * t;
+      const across = width * .5 * sin(angle), through = thick * .5 * cos(angle);
+      const ripple = 3 * sin(t * 5 + offset) * t;
+      return [knot.x + offset + lean * drop + across + ripple, knot.y - 8 - drop,
+        knot.z - 2 + through + (coat ? 26 : 14) * t + (coat ? 10 : 22) * t * t, .78 + .22 * cos(angle) - .08 * t, t * 3];
+    });
+  }
 
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new Float32BufferAttribute(points, 3));
