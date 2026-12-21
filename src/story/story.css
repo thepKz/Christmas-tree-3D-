@@ -320,7 +320,7 @@ dialog .gs-sound svg { width: 22px; }
 }
 .gs-intro[aria-busy="false"] .gs-loader, .gs-intro[aria-busy="true"] .gs-entry > :not(.gs-loader) { display: none; }
 
-[data-phase="reveal"] .gs-intro { transition: opacity 480ms, visibility 0s 480ms; overflow: hidden; }
+[data-phase="reveal"] .gs-intro { transition: opacity 760ms ease-in-out, visibility 0s 760ms; overflow: hidden; }
 [data-phase="reveal"] .gs-intro::before, [data-phase="reveal"] .gs-intro::after {
   animation: gs-depth 2.3s ease-out both;
 }
@@ -368,7 +368,7 @@ dialog .gs-sound svg { width: 22px; }
   background: linear-gradient(125deg, #fff8e4a3, #ffedd655), url('/textures/P-type/noel.webp') center / cover;
   box-shadow: 0 2px #b68355, 0 1cqw 3cqw #270417c9, inset 0 0 0 1.2cqw #fff4d9, inset 0 0 0 calc(1.2cqw + 1px) #cc9f63;
 }
-[data-phase="reveal"] .gs-card { animation: gs-slip 700ms 640ms cubic-bezier(.32,.01,.16,1) both; }
+[data-phase="reveal"] .gs-card { animation: gs-slip 1100ms 560ms cubic-bezier(.4,0,.2,1) both; }
 .gs-crest {
   display: flex;
   align-items: center;
@@ -433,9 +433,27 @@ dialog .gs-sound svg { width: 22px; }
   to { transform: rotateX(178deg); z-index: 0; }
 }
 @keyframes gs-reverse { from { opacity: 0; } 50%, to { opacity: 1; } }
-@keyframes gs-slip { to { transform: translateY(-81%) rotate(2deg); } }
+@keyframes gs-slip {
+  45% { opacity: 1; filter: none; }
+  to { transform: translateY(-16%) scale(1.14); opacity: 0; filter: blur(14px) brightness(2.4); }
+}
+.gs-glow {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(closest-side at 50% 47%, #fff3c4e6, #ffcf7ab3 38%, #ff9f4a40 66%, transparent);
+  will-change: transform, opacity;
+}
+[data-phase="reveal"] .gs-glow { animation: gs-bloom 2100ms 420ms cubic-bezier(.3,.1,.3,1) both; }
+@keyframes gs-bloom {
+  from { opacity: 0; transform: scale(.25); }
+  55% { opacity: .95; }
+  to { opacity: .9; transform: scale(1.7); }
+}
 @keyframes gs-sheen { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
-@keyframes gs-lift { from { transform: rotate(-4deg); } to { transform: translateY(35%) rotate(-1deg); } }
+@keyframes gs-lift { 50% { opacity: 1; } to { transform: translateY(18%) rotate(-1deg) scale(1.08); opacity: 0; } }
 
 .gs-letter, .gs-finale {
   display: flex;
@@ -707,6 +725,8 @@ body:has(.qs:is(.qs-lock, .qs-dialog):not([hidden])) .gs-back { display: none; }
   }
   .gift-story .gs-envelope:enabled:hover { transform: rotate(-4deg); }
   .gift-story button:not(:disabled):active { transform: none; }
+  .gift-story .gs-intro { transition: opacity 300ms, visibility 0s 300ms !important; }
+  .gs-card, .gs-glow { visibility: hidden; }
 }
 
 /* "Mở quà": the one call to action of the intro. Same display serif as the title, symmetric sparkles so the label is
