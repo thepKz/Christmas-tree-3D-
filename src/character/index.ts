@@ -229,7 +229,8 @@ export async function createCharacter(ctx: Ctx): Promise<SceneModule> {
     const step = motion.advance(dt,east,north,command.jump);
     if (step.jumped) ctx.emit('sound:sfx',{name:'jump'});
     const difference = Math.atan2(east,north)-player.yaw;
-    const change = moving ? Math.atan2(Math.sin(difference),Math.cos(difference))*(1-Math.exp(-dt*14)) : command.turn*dt*2.7;
+    const cap = 4*Math.PI*dt;
+    const change = moving ? THREE.MathUtils.clamp(Math.atan2(Math.sin(difference),Math.cos(difference))*(1-Math.exp(-dt*14)),-cap,cap) : command.turn*dt*2.7;
     player.yaw += change;
     gait.turn = change / Math.max(dt,.001);
     gait.vertical = player.velocity.y;

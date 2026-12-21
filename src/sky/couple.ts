@@ -146,7 +146,7 @@ export function couple(ctx: Ctx) {
       const { side } = actor;
       if (dt) actor.idle?.update(dt, standing, camera.position, false);
       actor.bones.spine.rotation.z = side * (.036 + .03 * glance);
-      goal.set(east + side * .03, level + HOLD_HEIGHT + .02 * glance + side * .012, south + .07);
+      goal.set(east + side * .04, level + HOLD_HEIGHT + .02 * glance + side * .012, south + .07);
       actor.hand.solve(goal, side * .55, -1, -.6, 1);
       if (actor.rig) {
         actor.hand.lower.getWorldQuaternion(wrist).invert();

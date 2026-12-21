@@ -1,13 +1,15 @@
-import { MathUtils, Vector3, type Object3D } from 'three';
+import { MathUtils, Vector3 } from 'three';
 import type { Ctx } from '../types';
 import type { Character } from './rig';
 import { boomLimit } from './physics';
 
 const shoulderPitch = .085;
-const minPitch = MathUtils.degToRad(-10);
-const maxPitch = MathUtils.degToRad(35);
-const subjectClearance = 1.4;
-const walkDistance = 3.55;
+const minPitch = MathUtils.degToRad(-28);
+const maxPitch = MathUtils.degToRad(62);
+const subjectClearance = .56;
+const walkDistance = 4.3;
+/** Seconds of steady movement before the camera starts drifting behind the player (Genshin-style soft follow). */
+const followDelay = 2.5;
 const portraitDistance = 1.65;
 const zoomStops = [portraitDistance, walkDistance, 5.85];
 const walkTurnDamping = 14, manualTurnRate = 2.7;
@@ -39,8 +41,8 @@ export function follow(ctx: Ctx) {
   let startYaw = yaw, startZoom = zoom, startPitch = pitch;
   let viewYaw = yaw;
   let basis: number | undefined, followTime = 0, lead = 0, lastBearing = 0, widen = 0;
-  let walking = false, pivoting = false, zoomIndex = 1, wheel = 0, lastZoom = -1;
-  let cast: Object3D | undefined, partner: Vector3 | undefined;
+  let recovering = false;
+  let walking = false, pivoting = false, reversing = false, zoomIndex = 1, wheel = 0, lastZoom = -1;
   let minimumDistance = subjectClearance;
 
   function release() {
@@ -92,15 +94,18 @@ export function follow(ctx: Ctx) {
     if (speed) basis ??= viewYaw;
     const radians = player && basis !== undefined ? shortest(basis-bearing-player.yaw) : 0;
     const cap = 4 * Math.PI;
-    const inPlace = Math.abs(radians) > (pivoting ? .32 : cap/walkTurnDamping);
+    // Only a near-reversal from a standstill turns on the spot; otherwise the character turns while moving.
+    const inPlace = !walking && speed > .01 && Math.abs(radians) > (pivoting ? .32 : 2.6);
     const starting = speed > .01 && !inPlace;
     let clip: LocomotionCue['clip'] | undefined;
     if (inPlace && !pivoting) clip = Math.abs(radians) < Math.PI*.75 ? 'turn90' : walking ? 'pivot' : 'turn180';
     else if (starting && !walking) clip = 'start';
+    else if (starting && Math.abs(radians) > 2.6 && !reversing) clip = 'pivot';
     else if (!speed && walking) clip = 'stop';
     if (clip && player) ctx.bus.dispatchEvent(new CustomEvent<LocomotionCue>('character:locomotion',{
       detail:{clip,character:player.character,radians,speed},
     }));
+    reversing = starting && Math.abs(radians) > 1.2 && (reversing || Math.abs(radians) > 2.6);
     pivoting = inPlace;
     walking = starting;
     if (inPlace) return { right:0,forward:0,jump,turn:clamp(radians*walkTurnDamping,-cap,cap)/manualTurnRate };
@@ -109,18 +114,17 @@ export function follow(ctx: Ctx) {
   function aim(angle: number) {
     ray.set(-Math.sin(angle)*Math.cos(pitch),Math.sin(pitch),-Math.cos(angle)*Math.cos(pitch));
   }
+  let solid: typeof world.colliders = [], seen = -1;
+  const lens: typeof world = Object.create(world, { colliders: { get: () => solid } });
+  /** Camera collision only against walls, houses and big props: lamp posts, fences, people and other thin things never shove the lens. */
   function limit(reach: number) {
-    const wall = boomLimit(world,pivot,ray,reach);
-    if (!partner) return wall;
-    const east = partner.x-pivot.x, north = partner.z-pivot.z;
-    const along = ray.x*east + ray.z*north;
-    if (along <= 0) return wall;
-    const flat = ray.x**2 + ray.z**2;
-    const discriminant = along**2 - flat*(east**2+north**2-.72**2);
-    if (discriminant <= 0 || flat < 1e-8) return wall;
-    const near = Math.max(.08,(along-Math.sqrt(discriminant))/flat);
-    const height = pivot.y + ray.y*near - partner.y;
-    return height > 2.05 || height < -.16 ? wall : Math.min(wall,Math.max(.08,near-.08));
+    if (seen !== world.colliders.length) {
+      seen = world.colliders.length;
+      solid = world.colliders.filter(collider => collider.top > 1.2 && (collider.kind === 'circle'
+        ? collider.r > .45 : Math.min(collider.maxX-collider.minX, collider.maxZ-collider.minZ) > .3 ||
+          Math.max(collider.maxX-collider.minX, collider.maxZ-collider.minZ) > 2.5));
+    }
+    return boomLimit(lens, pivot, ray, reach);
   }
   function clearAngle(target: number) {
     const delta = shortest(viewYaw-target);
@@ -143,22 +147,19 @@ export function follow(ctx: Ctx) {
     const player = ctx.player as Walker | null;
     const catchingUp = camera.position.distanceTo(position) > walkDistance + 1.5;
     minimumDistance = framing || catchingUp ? .56 : subjectClearance;
-    cast ??= ctx.scene?.children.find(child => child.name === 'character');
-    partner = player && !framing ? cast?.children.find(child => child.name === (player.character === 'her' ? 'him' : 'her'))?.position : undefined;
     if (framing) wake();
     if (!moving || framing) followTime = 0;
     if (moving) {
       interrupt();
       turning = false;
-      if (!framing && !reduced && (followTime += dt) > 1.5) {
-        desiredYaw += clamp(shortest(heading-desiredYaw)*dt*3.8,-dt*2.35,dt*2.35);
-        desiredPitch = damp(desiredPitch,shoulderPitch,3.8,dt);
+      if (!framing && !reduced && (followTime += dt) > followDelay) {
+        desiredYaw += clamp(shortest(heading-desiredYaw)*dt*1.2,-dt*.9,dt*.9);
       }
     }
     interrupted = touched;
     touched = false;
     const rest = ctx.uniforms.uTime.value - lastInput - 8;
-    if (rest > 0 && !reduced) {
+    if (rest > 0 && !reduced && framing) {
       if (!idle) {
         idle = true;
         startYaw = yaw;
@@ -177,7 +178,9 @@ export function follow(ctx: Ctx) {
     }
     yaw = damp(yaw,desiredYaw,22,dt);
     pitch = damp(pitch,desiredPitch,22,dt);
-    const eased = dt ? damp(distance,zoom,6,dt) : zoom;
+    if (Math.abs(zoom-distance) < .05) recovering = false;
+    // After a wall pulled the lens in, come back out slowly (no pumping in tight rooms); zoom changes stay brisk.
+    const eased = !dt ? zoom : recovering ? Math.min(damp(distance,zoom,1.6,dt),distance+2.4*dt) : damp(distance,zoom,6,dt);
     const height = position.y + lerp(eyeLine-.035,1.21,smoothstep(eased,1.04,2.83));
     const tracking = dt && !reduced && !framing && !catchingUp && distance > 2.3 &&
       (pivot.x-position.x)**2 + (pivot.z-position.z)**2 < .65**2;
@@ -188,13 +191,16 @@ export function follow(ctx: Ctx) {
     const delta = shortest(yaw-viewYaw);
     const target = dt ? viewYaw+clamp(delta,-dt*5,dt*5) : yaw;
     aim(target);
-    distance = limit(Math.max(minimumDistance,eased));
-    if (distance < minimumDistance) {
+    viewYaw = target;
+    const wanted = Math.max(minimumDistance,eased);
+    if (limit(minimumDistance) < minimumDistance) {
+      // Last resort only: pinned against a wall or the tree with no room even for the closest lens, slide around it.
       viewYaw = clearAngle(target);
       aim(viewYaw);
-      distance = limit(Math.max(minimumDistance,eased));
-    } else viewYaw = target;
-    distance = Math.max(minimumDistance,distance);
+    }
+    const allowed = Math.max(minimumDistance,limit(wanted));
+    if (allowed < wanted - .01) recovering = true;
+    distance = allowed;
     camera.position.copy(pivot).addScaledVector(ray,distance);
     camera.position.y = Math.max(camera.position.y,world.groundHeight(camera.position.x,camera.position.z)+.24);
     const resolved = world.resolve(camera.position.x,camera.position.z,camera.position.y,.2);

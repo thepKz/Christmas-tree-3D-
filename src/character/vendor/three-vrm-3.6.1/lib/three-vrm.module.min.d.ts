@@ -3,7 +3,7 @@ import type { GLTFParser } from 'three/addons/loaders/GLTFLoader.js';
 
 export interface Avatar {
   scene: Group;
-  humanoid: { getNormalizedBoneNode(name: string): Object3D | null };
+  humanoid: { getNormalizedBoneNode(name: string): Object3D | null; getRawBoneNode(name: string): Object3D | null };
   meta: { metaVersion: string };
   update(dt: number): void;
 }

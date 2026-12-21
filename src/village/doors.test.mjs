@@ -669,12 +669,13 @@ test('M11: clear default follow camera to player and each floating bauble from b
           }
           const label = 'tier '+tier+' spot '+(index+1)+' zOffset='+(-sign*distance)+' yaw='+yaw;
           const pivot = position.clone().setY(1.21);
-          if (distance<=1.65) assert.ok(Math.abs(camera.position.distanceTo(pivot)-3.55)<.001,'short boom: '+label);
+          if (distance<=1.65) assert.ok(Math.abs(camera.position.distanceTo(pivot)-4.3)<.001,'short boom: '+label);
           const mount = light.mesh.material.uniforms.mounts.value[index];
           assert.equal(mount.w,1,label);
           const bauble = new THREE.Vector3().copy(mount).add(light.mesh.position);
           const gap = Math.abs(screenX(bauble)-screenX(position.clone().setY(.94)));
-          assert.ok(gap>42,'behind player: '+label+' gap='+gap);
+          // 42 px at the old 3.55 m boom, scaled to the wider 4.3 m framing
+          assert.ok(gap>34,'behind player: '+label+' gap='+gap);
           assert.ok(bauble.clone().setY(0).distanceTo(spot)<.9,'drift: '+label);
           for (const target of [position.clone().setY(1.56),position.clone().setY(.98),bauble]) {
             const delta = target.clone().sub(camera.position);

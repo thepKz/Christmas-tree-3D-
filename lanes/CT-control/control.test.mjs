@@ -199,7 +199,7 @@ test('V21: shared tree 667x375, both roles and directions, walk/run/sprint, home
       if (proof) await projection.save('shared-667',frames);
       const label = [role,after?'finale':'home',direction,pace].join(' ');
       assert.ok(first<.25,label+': first='+first+', yaw='+player.yaw+', x='+player.position.x);
-      assert.deepEqual(cues.map(cue=>cue.clip),['turn90','start'],label);
+      assert.deepEqual(cues.map(cue=>cue.clip),['start'],label);
       assert.ok((player.position.x-start.x)*direction>1 && Math.abs(player.position.z-start.z)<.01,label);
       assert.ok(start.distanceTo(resident)>=.7,label+': occupied spawn '+start.x+' / '+resident.x);
       assert.ok(resident.equals(remote.position),label+': moved idle partner');
@@ -231,7 +231,7 @@ test('V21: simultaneous spawn, delayed pose, blocked side and leaving the room',
   assert.deepEqual(position.toArray(),[0,0,7]);
 });
 
-test('V21: forced boom avoidance during a turn does not steer; deliberate drag does',()=>{
+test('V21: a blocked boom never steers the view by itself; deliberate drag does',()=>{
   const ctx = scene(), orbit = follow(ctx);
   const cast = new THREE.Group(), body = new THREE.Group();
   cast.name = 'character'; body.name = 'him'; cast.add(body); ctx.scene.add(cast);
@@ -241,10 +241,11 @@ test('V21: forced boom avoidance during a turn does not steer; deliberate drag d
   orbit.steer(-4.35,0,false,false);
   body.position.set(0,0,7.8);
   orbit.update(dt,player.position,player.yaw,false);
-  assert.ok(Math.abs(ctx.camera.position.x)>.3);
+  assert.ok(Math.abs(ctx.camera.position.x)<.05);
   orbit.steer(-4.35,0,false,false);
   assert.equal(orbit.yaw(),Math.PI);
   orbit.orbit(100,0);
+  for (let index=0;index<8;index++) orbit.update(dt,player.position,player.yaw,false);
   orbit.steer(-4.35,0,false,false);
   assert.ok(Math.abs(orbit.yaw()-Math.PI)>.1);
 });
@@ -409,13 +410,13 @@ test('667x375: WASD + Shift, shortest turn and AN edge cues, no recenter feedbac
   input(window,'keydown',{code:'KeyD'});
   tick(30);
   assert.ok(Math.abs(camera.position.z-player.position.z)>3);
-  tick(175);
+  tick(420);
   assert.ok(Math.abs(camera.position.z-player.position.z)<.08);
   assert.ok(player.velocity.x > 5.5 && Math.abs(player.velocity.z)<.01);
   input(window,'keyup',{code:'KeyD'});
   tick();
   const clips = cues.map(cue=>cue.clip);
-  assert.deepEqual(clips,['turn90','start','stop','turn180','start','pivot','start','stop']);
+  assert.deepEqual(clips,['start','stop','turn180','start','pivot','stop']);
   console.log('AN',clips.join('/'));
 });
 
@@ -460,7 +461,7 @@ test('667x375: spread zooms in, lift does not orbit, pinch out to third stop',as
   assert.ok(Math.abs(reach()-1.65)<.02);
   touch(canvas,'move',2,445,180);
   tick(60);
-  assert.ok(Math.abs(reach()-3.55)<.03);
+  assert.ok(Math.abs(reach()-4.3)<.03);
   touch(canvas,'move',2,408,180);
   touch(canvas,'up',2,408,180);
   touch(canvas,'up',1,340,180);
@@ -468,57 +469,45 @@ test('667x375: spread zooms in, lift does not orbit, pinch out to third stop',as
   assert.ok(Math.abs(reach()-5.85)<.04);
 });
 
-test('667x375: boom blocks walls and the partner, eases out and waits for 1.5 s of uninterrupted motion',()=>{
+test('667x375: boom snaps in at walls, eases out slowly, ignores the partner and thin props, waits 2.5 s before following',()=>{
   const ctx = scene();
   const cast = new THREE.Group(), partner = new THREE.Group();
   cast.name = 'character'; partner.name = 'him'; cast.add(partner); ctx.scene.add(cast);
   const position = new THREE.Vector3(0,0,7);
   ctx.player = {position,active:true,character:'her',yaw:Math.PI,velocity:new THREE.Vector3()};
   const orbit = follow(ctx);
-  let minPlayerGap = Infinity, minPartnerGap = Infinity, inside = 0;
-  const sampleSafety = () => {
-    minPlayerGap = Math.min(minPlayerGap,ctx.camera.position.distanceTo(position));
-    minPartnerGap = Math.min(minPartnerGap,ctx.camera.position.distanceTo(partner.position));
-    const resolved = ctx.world.resolve(ctx.camera.position.x,ctx.camera.position.z,ctx.camera.position.y,.2);
-    if (Math.hypot(resolved.x-ctx.camera.position.x,resolved.z-ctx.camera.position.z) > .001) inside++;
-  };
+  let inside = 0, maxOut = 0, previous = 0;
   const frame = (moving=false,heading=Math.PI) => {
     ctx.uniforms.uTime.value += dt;
     const distance = orbit.update(dt,position,heading,moving);
-    sampleSafety();
+    const resolved = ctx.world.resolve(ctx.camera.position.x,ctx.camera.position.z,ctx.camera.position.y,.2);
+    if (Math.hypot(resolved.x-ctx.camera.position.x,resolved.z-ctx.camera.position.z) > .001) inside++;
+    if (previous) maxOut = Math.max(maxOut,distance-previous);
+    previous = distance;
     return distance;
   };
   orbit.reset(); orbit.update(0,position,Math.PI,false);
   ctx.world.addBox(-1,8.4,1,10,3);
   const wall = frame();
-  assert.ok(wall >= 1.4 && ctx.camera.position.z < 8.25);
+  assert.ok(wall >= .5 && ctx.camera.position.z < 8.25, 'wall '+wall);
+  assert.ok(Math.abs(ctx.camera.position.x) < .001, 'boom does not swing sideways');
   ctx.world.colliders.length = 0;
   const next = frame();
-  assert.ok(next > wall && next < wall+.26);
-  for (let index=0;index<70;index++) frame();
-  partner.position.set(0,0,9);
-  const blocked = frame();
-  assert.ok(blocked >= 1.4);
-  let clearance = Infinity;
-  for (let index=0;index<180;index++) {
-    partner.position.set(.87*Math.sin(index*.035),0,7+.87*Math.cos(index*.035));
-    frame();
-    clearance = Math.min(clearance,partner.position.clone().setY(ctx.camera.position.y).distanceTo(ctx.camera.position));
-  }
-  assert.ok(clearance >= .665,`partner clearance ${clearance}`);
-  partner.position.set(6,0,7);
+  assert.ok(next > wall && next < wall+.1, 'eases out '+next);
+  for (let index=0;index<240;index++) frame();
+  assert.ok(Math.abs(previous-4.3) < .05, 'back to walk distance '+previous);
+  assert.ok(maxOut < .08, 'no outward pop '+maxOut);
+  ctx.world.addCircle(0,8.2,.12,2.4);
+  partner.position.set(0,0,8.6);
+  const lamp = frame();
+  assert.ok(lamp > 4.2, 'thin post and partner do not shove the lens '+lamp);
+  ctx.world.colliders.length = 0;
   orbit.reset(); orbit.update(0,position,Math.PI,false);
-  for (let index=0;index<85;index++) frame(true,Math.PI/2);
-  orbit.orbit(90,0);
-  for (let index=0;index<90;index++) frame(true,Math.PI/2);
-  const drag = ctx.camera.position.clone().sub(position);
-  assert.ok(Math.abs(Math.atan2(-drag.x,-drag.z) - (Math.PI-.486)) < .001);
   for (let index=0;index<120;index++) frame(true,Math.PI/2);
-  assert.ok(Math.abs(ctx.camera.position.z-7)<.04);
-  assert.ok(minPlayerGap >= 1.4,`player clearance ${minPlayerGap}`);
-  assert.ok(minPartnerGap >= 1.4,`partner gap ${minPartnerGap}`);
+  assert.ok(Math.abs(ctx.camera.position.x) < .02, 'no follow before 2.5 s');
+  for (let index=0;index<240;index++) frame(true,Math.PI/2);
+  assert.ok(ctx.camera.position.x < -1, 'soft follow after 2.5 s');
   assert.equal(inside,0,`camera inside geometry for ${inside} frames`);
-  console.log('boom m: wall/next/partner/min partner/player/inside',...[wall,next,blocked,clearance,minPartnerGap,minPlayerGap,inside].map(value=>value.toFixed(3)));
 });
 
 test('camera pitch stays in the phone-safe envelope at 844x390 and 932x430',()=>{
@@ -538,13 +527,13 @@ test('camera pitch stays in the phone-safe envelope at 844x390 and 932x430',()=>
     for (let index=0;index<60;index++) frame();
     let direction = ctx.camera.getWorldDirection(new THREE.Vector3());
     let pitch = THREE.MathUtils.radToDeg(Math.asin(-direction.y));
-    assert.ok(pitch >= -10.01 && pitch <= 35.01,`${aspect} low pitch ${pitch}`);
+    assert.ok(pitch >= -28.01 && pitch <= 62.01,`${aspect} low pitch ${pitch}`);
     orbit.orbit(0,-10000);
     for (let index=0;index<60;index++) frame();
     direction = ctx.camera.getWorldDirection(direction);
     pitch = THREE.MathUtils.radToDeg(Math.asin(-direction.y));
-    assert.ok(pitch >= -10.01 && pitch <= 35.01,`${aspect} high pitch ${pitch}`);
-    assert.ok(ctx.camera.position.distanceTo(position) >= 1.4);
+    assert.ok(pitch >= -28.01 && pitch <= 62.01,`${aspect} high pitch ${pitch}`);
+    assert.ok(ctx.camera.position.distanceTo(position) >= .5);
   }
 });
 

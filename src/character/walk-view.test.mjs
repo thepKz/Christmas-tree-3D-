@@ -25,7 +25,7 @@ function fixture(context,tier=2) {
   return {ctx,shop};
 }
 
-test('walk keeps a 1.68 m actor in the 40–45% band, preserves portrait zoom and resets', context => {
+test('walk keeps a 1.68 m actor in the 30–40% band, preserves portrait zoom and resets', context => {
   const {ctx} = fixture(context);
   const orbit = follow(ctx), anchor = new THREE.Vector3(0,0,7);
   const actorHeight = () => (new THREE.Vector3(0,1.68,7).project(ctx.camera).y-anchor.clone().project(ctx.camera).y)/2;
@@ -33,9 +33,9 @@ test('walk keeps a 1.68 m actor in the 40–45% band, preserves portrait zoom an
     ctx.camera.aspect = aspect;
     ctx.camera.updateProjectionMatrix();
     orbit.reset();
-    assert.ok(orbit.update(0,anchor,Math.PI,false) < 3.82);
+    assert.ok(orbit.update(0,anchor,Math.PI,false) < 4.45);
     assert.ok(ctx.camera.position.y < 1.76);
-    assert.ok(actorHeight() > .40 && actorHeight() < .45);
+    assert.ok(actorHeight() > .30 && actorHeight() < .40, 'actor '+actorHeight());
     orbit.zoom(-4000);
     orbit.update(0,anchor,Math.PI,false);
     assert.equal(ctx.camera.fov,43);

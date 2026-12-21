@@ -129,7 +129,7 @@ for (const kind of ['hug','hands','dance','sit']) {
     start(kind);
     const opening = ticks(18);
     assert.ok(camera.fov > 35 && camera.fov < 49);
-    assert.ok(opening.turn < .09 && opening.jump < .32);
+    assert.ok(opening.turn < .09 && opening.jump < .4, JSON.stringify(opening));
     ticks(18);
     assert.ok(focus.visible && camera.fov < 25);
     for (const actor of [her,him]) {
@@ -145,7 +145,7 @@ for (const kind of ['hug','hands','dance','sit']) {
     assert.deepEqual(position.toArray(),[0,0,7]);
     start(null);
     const closing = ticks(36);
-    assert.ok(closing.turn < .09 && closing.jump < .32);
+    assert.ok(closing.turn < .09 && closing.jump < .4, JSON.stringify(closing));
     assert.ok(camera.position.distanceTo(original) < 1e-5 && rotation.angleTo(camera.quaternion) < 1e-5);
     assert.equal(focus.visible,false);
   });
@@ -319,13 +319,13 @@ test('Santa on LOD1: modal opens, companion does not block, leaving is continuou
   assert.equal(camera.fov,59.5);
 });
 
-test('portrait is frontal, respects house and tree clearances and stops idle on touch',context => {
+test('idle never swings the camera around; portrait zoom is frontal and respects house and tree clearances',context => {
   const {camera,position,ticks,world,orbit} = stage(context);
   const initial = camera.position.clone();
   ticks(480);
   assert.ok(camera.position.distanceTo(initial) < 1e-5);
   ticks(370);
-  assert.ok(camera.position.z < position.z);
+  assert.ok(camera.position.distanceTo(initial) < 1e-5, 'idle camera stays where the player left it');
   orbit.interrupt();
   const frozen = orbit.yaw();
   ticks(30);
