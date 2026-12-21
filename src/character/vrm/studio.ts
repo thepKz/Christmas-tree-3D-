@@ -1,4 +1,4 @@
-import { type Color, MathUtils, SkinnedMesh, Vector2, type Group, type Object3D, type ShaderMaterial } from 'three';
+import { type Color, SkinnedMesh, Vector2, type Group, type Object3D, type ShaderMaterial } from 'three';
 import { lightStudio } from './studioLight';
 
 type StudioSpring = { bone: Object3D; settings: { dragForce: number; stiffness: number } };
@@ -15,47 +15,6 @@ function coatSwing(pass: ShaderMaterial, left: Object3D, right: Object3D) {
     }
     #include <skinning_vertex>`);
   return () => hem.set((restLeft - left.quaternion.x) * .038, (restRight - right.quaternion.x) * .038);
-}
-
-function fitLayers(body: SkinnedMesh, coat: boolean) {
-  const { position, uv } = body.geometry.attributes;
-  for (let index = 0; index < position.count; index++) {
-    const across = position.getX(index), height = position.getY(index), depth = position.getZ(index);
-    const column = uv.getX(index), row = uv.getY(index);
-    const skin = coat ? row > .75 && column < .25 : row > .5 && column < .5;
-    const trousers = coat ? row < .125 && column < .25 : row > .25 && row < .5 && column > .75;
-    const outer = coat ? row > .5 && row < .75 : row < .5 && column < .5;
-    const shoulder = coat ? 1.434 : 1.347;
-    if (outer && height > 1.2) {
-      const sleeve = MathUtils.smoothstep(Math.abs(across), coat ? .15 : .23, coat ? .42 : .39);
-      const tuck = Math.max(0, height - shoulder) * (1 - sleeve);
-      position.setY(index, height + sleeve * (coat ? .022 : .046) - tuck * (coat ? .65 : .51));
-      position.setZ(index, MathUtils.lerp(depth, -.028, Math.min(.15, tuck * 1.4)) + sleeve * (coat ? .008 : 0));
-    } else if (coat && row > .25 && row < .5 && height > shoulder && Math.abs(across) < .23) {
-      const opening = 1 - MathUtils.smoothstep(Math.abs(across), .052, .10);
-      position.setY(index, MathUtils.lerp(height, shoulder - .06, .85 - .65 * opening));
-    } else if (skin && Math.abs(across) < .115 && height > 1.2 && height < shoulder + .04) {
-      position.setZ(index, depth * .58);
-    } else if (skin && height < 1.12) {
-      const coverage = coat ? 1 : MathUtils.smoothstep(height, .52, .58);
-      const axis = Math.sign(across) * (coat ? .086 : .073);
-      position.setX(index, MathUtils.lerp(across, axis, .49 * coverage));
-      position.setZ(index, MathUtils.lerp(depth, coat && height < .16 ? -.012 : 0, .68 * coverage));
-    } else if (trousers && height < 1.14) {
-      const ease = MathUtils.smoothstep(height, coat ? .58 : .79, coat ? .71 : .89);
-      const knee = coat ? 0 : 1 - MathUtils.smoothstep(Math.abs(height - .59), .025, .17);
-      position.setX(index, across * (1 - .14 * ease) + knee * (across - Math.sign(across) * .073) * .12);
-      position.setZ(index, depth * (1 - .34 * ease + knee * .31));
-    } else if (outer && height < 1.14) {
-      const ease = 1 - MathUtils.smoothstep(height, coat ? .72 : .90, 1.14);
-      position.setX(index, across * (1 + .045 * ease));
-      position.setZ(index, depth * (1 + .19 * ease));
-    } else if (coat && row > .25 && row < .50) {
-      const sleeve = MathUtils.smoothstep(Math.abs(across), .10, .18);
-      position.setY(index, MathUtils.lerp(height, 1.43, .45 * sleeve));
-      position.setZ(index, MathUtils.lerp(depth, -.03, .5 * sleeve));
-    }
-  }
 }
 
 export function fitStudio(scene: Group, manager: Springs) {
@@ -78,7 +37,9 @@ export function fitStudio(scene: Group, manager: Springs) {
       lightStudio(portrait, pass, coat, head.matrixWorld);
     }
   }
-  fitLayers(body, coat);
+  // The VRoid garments are used exactly as authored. A per-vertex height-threshold reshape used to live here; it
+  // flattened the hoodie into a box (sleeves hanging from mid-chest, hem pulled up) and squared the coat. Never again:
+  // garments are fixed in VRoid/Blender, not by moving vertices at load (see character-quality.test.mjs).
   const active = new Set<Object3D>();
   for (let index = 0; index < position.count; index++) {
     for (let slot = 0; slot < 4; slot++) {

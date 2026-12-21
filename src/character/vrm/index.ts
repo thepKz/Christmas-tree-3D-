@@ -191,23 +191,6 @@ function validHeader(buffer: ArrayBuffer) {
  * sleeves grew out of mid-chest and the arms hung hidden inside the body. Move the sockets out and up
  * (model units, before stature scaling) so the shoulder line sits under the scarf like a real 1.70 m frame.
  */
-export const SHOULDER_SHIFT: Record<Character, { out: number; up: number }> = {
-  her: { out: .03, up: .012 },
-  him: { out: 0, up: 0 },
-};
-
-function squareShoulders(vrm: Vrm, who: Character) {
-  const { out, up } = SHOULDER_SHIFT[who];
-  if (!out && !up) return;
-  for (const name of ['leftUpperArm', 'rightUpperArm'] as const) {
-    for (const bone of [vrm.humanoid.getRawBoneNode(name), vrm.humanoid.getNormalizedBoneNode(name)]) {
-      if (!bone) continue;
-      bone.position.x += Math.sign(bone.position.x) * out;
-      bone.position.y += up;
-    }
-  }
-}
-
 export async function parseVrm(buffer: ArrayBuffer, who: Character, ctx?: Scene, signal?: AbortSignal): Promise<VrmRig> {
   signal?.throwIfAborted();
   if (!validHeader(buffer)) throw new Error('Tệp VRM không hợp lệ.');
@@ -234,7 +217,6 @@ export async function parseVrm(buffer: ArrayBuffer, who: Character, ctx?: Scene,
     const vrm: Vrm | undefined = model.userData.vrm;
     if (!vrm) throw new Error('Không có bộ xương VRM.');
     VRMUtils.rotateVRM0(vrm);
-    squareShoulders(vrm, who);
     const root = new VrmBody(vrm, who);
     const { bones } = root;
     root.updateMatrixWorld(true);

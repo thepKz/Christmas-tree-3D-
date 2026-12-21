@@ -90,14 +90,15 @@ export class VrmBody extends Group {
     for (const side of sides) {
       const sign = side === 'left' ? 1 : -1;
       for (const [index, digit] of ['Thumb', 'Index', 'Middle', 'Ring', 'Little'].entries()) {
-        for (const segment of digit === 'Thumb' ? ['Proximal'] : ['Proximal', 'Intermediate']) {
+        for (const segment of digit === 'Thumb' ? ['Proximal', 'Intermediate'] : ['Proximal', 'Intermediate', 'Distal']) {
           const name = side + digit + segment;
           const target = vrm.humanoid.getNormalizedBoneNode(name);
           if (!target) { marker(name); continue; }
           const node = control(target);
           node.name = name;
-          const curl = (.12 + .06 * index) * (segment === 'Proximal' ? 1 : .71);
-          this.fingers.push({ node, curl: -sign * curl, tilt: index ? 0 : .18 });
+          // relaxed hand: every finger softly curled, more towards the little finger, thumb tucked towards the palm
+          const curl = index ? (.26 + .07 * index) * (segment === 'Proximal' ? 1 : segment === 'Intermediate' ? 1.2 : .85) : .12;
+          this.fingers.push({ node, curl: -sign * curl, tilt: index ? 0 : .32 });
         }
       }
     }
