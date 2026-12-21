@@ -80,8 +80,8 @@ function actor(ctx: Ctx, name: Character, fabricsShared: ReturnType<typeof fabri
     if (hasVrm(name)) {
       return new Promise<void>(first => {
         void deliver(ctx.base,name,signal,async bytes => {
-          const {parseVrm, fitsVrmBudget} = await import('./vrm');
-          const rig = await parseVrm(bytes,name,ctx,signal);
+          const {parseVrm, fitsVrmBudget, fetchGarmentDetail} = await import('./vrm');
+          const rig = await parseVrm(bytes,name,ctx,signal,await fetchGarmentDetail(ctx.base,name,signal));
           if (fitsVrmBudget(rig)) return rig;
           rig.dispose();
           return null;
